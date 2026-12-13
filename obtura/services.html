@@ -476,7 +476,7 @@ h1 em, h2 em, .nf .big.a, #t-404 {
   /* la scène 3D avance avec le défilement : chaque chapitre a son titre, qui arrive au moment où la caméra entre dans son décor */
   (() => {
     const sec = document.getElementById('film'), cv = document.getElementById('film-c'), steps = [...sec.querySelectorAll('.fs')], bars = [...sec.querySelectorAll('.film-bar i')];
-    const CUT = [0, .12, .27, .37, .48, .59, .70];   // début de chaque chapitre le long du trajet de la caméra (le même découpage que js/film3d.js)
+    const CUT = [0, .126, .245, .347, .462, .572, .69];   // début de chaque chapitre le long du trajet de la caméra (le même découpage que js/film3d.js)
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // sans animation : l'image fixe et les étapes en liste
     const gl = document.createElement('canvas'); if (!(gl.getContext('webgl2') || gl.getContext('webgl'))) return;
     sec.classList.add('live');

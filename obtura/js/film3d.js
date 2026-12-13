@@ -42,11 +42,11 @@ export function start(sec, canvas) {
   composer.addPass(new RenderPass(scene, cam));
   const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), .5, .4, 1.0); composer.addPass(bloom);
   composer.addPass(new OutputPass());
-  const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, t: { value: 0 }, vig: { value: .6 } },
+  const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null }, t: { value: 0 }, vig: { value: .6 }, vel: { value: new THREE.Vector2() } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: `uniform sampler2D tDiffuse; uniform float t, vig; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D tDiffuse; uniform float t, vig; uniform vec2 vel; varying vec2 vUv;
       float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-      void main(){ vec4 c = texture2D(tDiffuse, vUv); float d = length((vUv - .5) * vec2(1.1, 1.));
+      void main(){ vec4 c = vec4(0.); for (int i = 0; i < 9; i++) c += texture2D(tDiffuse, vUv + vel * (float(i) / 8. - .5)); c /= 9.; float d = length((vUv - .5) * vec2(1.1, 1.));
         c.rgb *= mix(1., smoothstep(.95, .2, d), vig); c.rgb += (h(vUv * 1400. + fract(t) * 37.) - .5) * .035; gl_FragColor = c; }` });
   composer.addPass(grade);
 
@@ -193,8 +193,8 @@ export function start(sec, canvas) {
     fade(x, x + 260, 1, 0); fade(x + w - 260, x + w, 0, 1); const T = pg.createLinearGradient(0, 120, 0, 300); T.addColorStop(0, 'rgba(255,250,244,1)'); T.addColorStop(1, 'rgba(255,250,244,0)'); pg.fillStyle = T; pg.fillRect(x, 0, w, 300);
     panoT.needsUpdate = true; }; im.src = 'images/hd/collines.webp';
   const pano = add(new THREE.CylinderGeometry(11, 11, 5.4, 96, 1, true, Math.PI - 1.02, 2.04), new THREE.MeshBasicMaterial({ map: panoT, side: THREE.BackSide, color: new THREE.Color(1.22, 1.15, 1.06), toneMapped: false }), 0, 2.7, 3, S1);
-  const colT = ctex(4, 256, (g) => { const r = g.createLinearGradient(0, 0, 0, 256); r.addColorStop(0, '#FFF6E2'); r.addColorStop(.45, '#FFC271'); r.addColorStop(1, '#8A4D1A'); g.fillStyle = r; g.fillRect(0, 0, 4, 256); });
-  const colM = new THREE.MeshStandardMaterial({ color: '#E8B76E', emissive: '#FFB866', emissiveMap: colT, emissiveIntensity: 1.25, roughness: .35, metalness: .3 });
+  const colT = ctex(4, 256, (g) => { const r = g.createLinearGradient(0, 0, 0, 256); r.addColorStop(0, '#FFFBF2'); r.addColorStop(.5, '#FFE0AE'); r.addColorStop(1, '#A8743A'); g.fillStyle = r; g.fillRect(0, 0, 4, 256); });
+  const colM = new THREE.MeshStandardMaterial({ color: '#F3D7A6', emissive: '#FFE1B0', emissiveMap: colT, emissiveIntensity: 1.05, roughness: .35, metalness: .3 });
   seed = 21;
   for (const [a0, a1, n] of [[Math.PI + .42, Math.PI + .98, 9], [Math.PI - .98, Math.PI - .36, 9]]) for (let i = 0; i < n; i++) {
     const a = a0 + (a1 - a0) * (i + rnd() * .5) / n, r = 9.4 - rnd() * 1.6, hgt = 1 + rnd() * 3 + Math.abs(a - Math.PI) * 1.4, rad = .22 + rnd() * .3;
@@ -221,9 +221,9 @@ export function start(sec, canvas) {
   const S2 = mkSet(-130, '#24180F', .6);
   const skyT = ctex(256, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2B5CC9'); gr.addColorStop(.32, '#6E9FE8'); gr.addColorStop(.62, '#E6EEF9'); gr.addColorStop(1, '#FFFFFF'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
     const rg = g.createRadialGradient(w / 2, h * .9, 0, w / 2, h * .9, w); rg.addColorStop(0, 'rgba(255,253,248,1)'); rg.addColorStop(1, 'rgba(255,253,248,0)'); g.fillStyle = rg; g.fillRect(0, 0, w, h); });
-  add(new THREE.PlaneGeometry(10.5, 9.5), new THREE.MeshBasicMaterial({ map: skyT, color: new THREE.Color(1.35, 1.35, 1.35), toneMapped: false }), 0, 4.75, -7.5, S2);
-  glow(S2, 0, 1.2, -6.8, 12, 4, '#FFF4E4', .35);
-  const ROCHE = std('#DCC8AE', .95);
+  add(new THREE.PlaneGeometry(10.5, 9.5), new THREE.MeshBasicMaterial({ map: skyT, color: new THREE.Color(1.05, 1.05, 1.05), toneMapped: false }), 0, 4.75, -7.5, S2);
+  glow(S2, 0, 1.2, -6.8, 12, 4, '#FFF4E4', .3);
+  const ROCHE = std('#F2E8DA', .95);
   function rock(S, x, z, sx, sy, sz, sd, ry = 0) { const g = new THREE.SphereGeometry(1, 80, 60), p = g.attributes.position, v = new THREE.Vector3();
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const n = fbm(v.x * 1.4 + sd, v.y * 1.1, v.z * 1.4), rid = 1 - Math.abs(n3(v.x * 2.6 + sd, v.y * 6, v.z * 2.6) * 2 - 1);
       const str = n3(v.x * 7 + sd, v.y * .9, v.z * 7); v.multiplyScalar(.72 + n * .5 + rid * .1 + str * .18); if (v.y < -.35) v.y = -.35; p.setXYZ(i, v.x, v.y, v.z); }
@@ -236,7 +236,7 @@ export function start(sec, canvas) {
   { const a = pedestal(S2, -.85, .15, -.25); laptop(a, -.1, .84, .05, Math.PI); stool(S2, -1.45, .45, .66); person(S2, -1.45, .45, Math.PI / 2 - .25, 'sit', { hs: .66, dh: .84, f: true, hair: 'queue', top: 'sombre' });
     person(S2, -.55, -.35, -.25, 'table', { f: true, hair: 'long', dh: .84 });
     const b = pedestal(S2, 1.1, 0, .25); laptop(b, 0, .84, -.05, 0); archLamp(S2, b, -.35, .84, -.15, Math.PI - .4); stool(S2, 1.75, .25, .66); person(S2, 1.75, .25, -Math.PI / 2 + .25, 'sit', { hs: .66, dh: .84, top: 'sombre' }); }
-  const L2 = logo(S2, -.1, 2.95, -1.4, 2.2, OR);
+  const L2 = logo(S2, -.1, 2.8, -1.4, 1.8, OR);
   const clouds2 = [[-1.6, 1.1, 6.5, 6], [1.8, 1.4, 5.5, 5], [0, .7, 4.2, 6], [3.4, .9, 3.2, 4]].map(([x, y, z, s]) => { const c = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudT, transparent: true, opacity: .95, depthWrite: false, color: '#FFF4E8' }));
     c.position.set(x, y, z); c.scale.set(s * .7, s * .4, 1); S2.add(c); return c; });
 
@@ -244,10 +244,10 @@ export function start(sec, canvas) {
   const S3 = mkSet(-190, '#D7AE84', .9);
   glow(S3, 0, .6, -16, 46, 7, '#FFB463', .9); glow(S3, 0, 4, -12, 30, 14, '#FFF3E6', .35);
   const TRAIT = std('#2A2420', .7); const traits = [];
-  for (let r = 2.6, k = 0; r < 16; r += .5, k++) { const n = Math.round(4 + r * .9), y = 3.7 + (r - 2.6) * .3;
-    for (let i = 0; i < n; i++) { const a0 = (i / n) * Math.PI * 2 + rnd() * .6, span = .18 + rnd() * .32, pts = [];
-      for (let j = 0; j <= 10; j++) { const a = a0 + span * j / 10; pts.push(V(Math.cos(a) * r, y + (rnd() - .5) * .02, Math.sin(a) * r)); }
-      const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, .028, 5, false); const m = add(g, TRAIT, 0, 0, -1, S3); m.userData = { n: g.index.count, at: rnd() }; g.setDrawRange(0, 0); traits.push(m); } }
+  for (let k = 0; k < 14; k++) { const r = 2.4 + k * .46 + (rnd() - .5) * .2, y = 3.55 + k * .1, n = 9 + k + Math.round(rnd() * 3);
+    for (let i = 0; i < n; i++) { const a0 = (i / n) * Math.PI * 2 + rnd() * .2, span = .12 + rnd() * .2, pts = []; if (Math.sin(a0 + span / 2) < -.25) continue;
+      for (let j = 0; j <= 10; j++) { const a = a0 + span * j / 10; pts.push(V(Math.cos(a) * r, y - Math.sin(a) * .12, Math.sin(a) * r)); }
+      const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, .02, 5, false); const m = add(g, TRAIT, 0, 0, -1, S3); m.userData = { n: g.index.count, at: rnd() }; g.setDrawRange(0, 0); traits.push(m); } }
   { drafting(S3, -1.6, .6, .15); stool(S3, -2.05, 1.1); person(S3, -2.05, 1.1, Math.PI - .85, 'sit', { top: 'noir', bas: 'noir' }); person(S3, -1.0, .35, -Math.PI / 2 - .35, 'table', { top: 'beige', bas: 'noir' });
     person(S3, -1.75, -.05, .1, 'stand', { f: true, hair: 'queue', top: 'sombre', s: .97 });
     drafting(S3, -3.4, -1.7, .3); person(S3, -3.85, -1.5, Math.PI / 2, 'table', { top: 'noir' }); stool(S3, -3.0, -1.25); person(S3, -3.0, -1.25, Math.PI + .3, 'sit', { top: 'gris' });
@@ -298,15 +298,15 @@ export function start(sec, canvas) {
 
   // ================================================================ 6 · construisons le vôtre : salle pêche, cartes flottantes, puis des flammes
   const S6 = mkSet(-370, '#E4B08E', .95);
-  const peche = std('#EDBE9F', 1); box(24, 9, .2, peche, 0, 4.5, -9, S6); box(.2, 9, 22, peche, -9, 4.5, 1, S6); box(.2, 9, 22, peche, 9, 4.5, 1, S6); box(24, .2, 22, std('#F2C8AB', 1), 0, 7, 1, S6);
+  const peche = new THREE.MeshBasicMaterial({ color: '#EBC2A4' }); box(24, 9, .2, peche, 0, 4.5, -9, S6); box(.2, 9, 22, peche, -9, 4.5, 1, S6); box(.2, 9, 22, peche, 9, 4.5, 1, S6); box(24, .2, 22, peche, 0, 7, 1, S6); box(24, .05, 22, new THREE.MeshBasicMaterial({ color: '#E9B996' }), 0, -.02, 1, S6);
   const cards = []; const shots = ['boutique', 'ville-2cv', 'vins', 'particules', 'concept-1', 'concept-2', 'concept-3', 'concept-4', 'concept-5', 'concept-6']; seed = 5;
   const grid = [[-6.6, 2.4, -5], [-4.9, 3.9, -5.8], [-3.6, 2.0, -4.2], [-2.4, 3.6, -6], [-1.1, 2.2, -5.2], [0, 3.95, -6.2], [1.1, 2.1, -4.8], [2.3, 3.5, -5.6], [3.5, 2.3, -4.4], [4.7, 3.9, -5.4], [5.9, 2.2, -4.6], [6.8, 3.5, -5.2],
-    [-5.6, 1.0, -3.4], [-1.9, .95, -3.1], [2.2, 1.0, -3.0], [5.2, 1.1, -3.2], [-3.1, 4.9, -6.6], [2.8, 4.9, -6.6]];
-  grid.forEach(([x, y, z], i) => { const w = .9 + rnd() * .7, h = w * .72, G = new THREE.Group(); G.position.set(x, y, z); G.rotation.y = (rnd() - .5) * .5 - x * .03; S6.add(G);
+    [-5.6, 1.0, -3.4], [-1.9, .95, -3.1], [2.2, 1.0, -3.0], [3.5, 1.5, .2], [-3.1, 4.9, -6.6], [2.8, 4.9, -6.6]];
+  grid.forEach(([x, y, z], i) => { const w = (i === 15 ? 1.55 : .9 + rnd() * .7), h = w * .72, G = new THREE.Group(); G.position.set(x, y, z); G.rotation.y = (rnd() - .5) * .5 - x * .03; S6.add(G);
     const b = add(new THREE.PlaneGeometry(w + .08, h + .08), std('#F7F1EB', .9), 0, 0, -.005, G);
     const m = add(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex(`images/hd/projets/${shots[i % shots.length]}.webp`), toneMapped: false }), 0, 0, 0, G);
     cards.push({ G, b, m, y, ph: rnd() * 6 }); });
-  box(5.6, .38, 1.3, std('#E8AE86', 1), 0, .19, 1.6, S6);
+  { const c = add(new THREE.CapsuleGeometry(.32, 4.6, 8, 24), std('#F3D3BC', .9), 0, .3, 2.6, S6); c.rotation.z = Math.PI / 2; c.scale.set(1, 1, 2.1); }
   const feu = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, fog: false, uniforms: { t: { value: 0 }, k: { value: 0 } },
     vertexShader: 'varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader: `varying vec2 v; uniform float t, k;
@@ -314,9 +314,9 @@ export function start(sec, canvas) {
       float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
       float fbm(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 5; i++) { s += a * n(p); p *= 2.02; a *= .5; } return s; }
       void main(){ vec2 p = v * vec2(4., 2.4); float q = fbm(p + vec2(0., -t * .6)); float f = fbm(p * 1.3 + q * 2.2 + vec2(t * .1, -t * 1.1));
-        float flame = smoothstep(.3, .9, f * (1.3 - v.y * .55));
+        float flame = smoothstep(.42, .95, f * (1.3 - v.y * .5));
         vec3 c = mix(vec3(.16, .04, .01), vec3(.62, .18, .03), smoothstep(.0, .4, flame)); c = mix(c, vec3(1., .5, .12), smoothstep(.35, .7, flame)); c = mix(c, vec3(1., .86, .55), smoothstep(.75, 1., flame));
-        gl_FragColor = vec4(c * 1.15, k * (.55 + .45 * flame)); }` });
+        gl_FragColor = vec4(c * 1.08, k * (.93 + .07 * flame)); }` });
   add(new THREE.PlaneGeometry(24, 9), feu, 0, 4.5, -8.85, S6); const fg = add(new THREE.PlaneGeometry(22, 9), feu, -8.85, 4.5, 1, S6); fg.rotation.y = Math.PI / 2;
   const fd = add(new THREE.PlaneGeometry(22, 9), feu, 8.85, 4.5, 1, S6); fd.rotation.y = -Math.PI / 2; const ff = add(new THREE.PlaneGeometry(24, 22), feu, 0, .02, 1, S6); ff.rotation.x = -Math.PI / 2;
 
@@ -324,15 +324,15 @@ export function start(sec, canvas) {
   const C3 = pts => new THREE.CatmullRomCurve3(pts, false, 'centripetal');
   // début, fin, décor, trajet, regard, brume, densité, ciel, contre-jour, halo, vignettage, encre du titre, couleur du voile vers le plan suivant
   const SH = [
-    { a: 0, b: .12, S: S0, pos: C3([V(0, 1.55, 5), V(0, 1.55, 3.2), V(.4, 1.55, 1.2), V(1.4, 1.5, -.6)]), look: C3([V(0, 2.4, -10), V(0, 2.4, -10), V(2.2, 2.3, -8), V(6.6, 2, -5)]), fog: '#D9A88E', den: .055, hemi: 1.1, back: .4, bloom: .3, vig: .45, ink: 'w', veil: '#140C08' },
-    { a: .12, b: .24, S: S1, pos: C3([V(-7.5, 1.35, 6.5), V(-4, 1.3, 9), V(0, 1.35, 9.6), V(.6, 1.4, 9.2), V(3.2, 1.5, 5.2)]), look: C3([V(3.5, 2, -4), V(1, 2.2, -2), V(0, 2.3, -1.5), V(.2, 2.3, -1.5), V(7, 2.4, -4)]), fog: '#0B0806', den: .022, hemi: .25, back: 1.6, bloom: .38, vig: .72, ink: 'w', veil: '#000000' },
-    { a: .24, b: .27, S: S1b, pos: C3([V(0, 2, 6.4), V(0, 2, 5.6)]), look: C3([V(0, 2, 0), V(0, 2, 0)]), fog: '#000000', den: .02, hemi: .15, back: .6, bloom: .7, vig: .85, ink: 'w', veil: '#0E0906' },
-    { a: .27, b: .37, S: S2, pos: C3([V(0, 1.45, 11), V(0, 1.4, 8.6), V(-.3, 1.45, 7.6), V(-2.6, 1.5, 5)]), look: C3([V(0, 2.4, -3), V(0, 2.55, -2), V(0, 2.55, -2), V(1.6, 2.5, -2)]), fog: '#120C08', den: .022, hemi: .55, back: 1.6, bloom: .45, vig: .65, ink: 'w', veil: '#140C07' },
-    { a: .37, b: .48, S: S3, pos: C3([V(-1, 1.45, 10.5), V(0, 1.45, 8.6), V(.5, 1.5, 8.3), V(3, 1.55, 6.4), V(5, 1.6, 4.8)]), look: C3([V(0, 2.6, -1), V(0, 2.7, -1), V(.2, 2.7, -1), V(1, 2.7, -1), V(2, 2.6, -1.5)]), fog: '#EADBCB', den: .036, hemi: 1.6, back: .4, bloom: .15, vig: .35, ink: 'n', veil: '#1A120C' },
-    { a: .48, b: .59, S: S4, pos: C3([V(-6.5, 1.45, 5.5), V(-2.5, 1.4, 8.4), V(0, 1.4, 8.8), V(.2, 1.42, 8.6), V(-2, 1.5, 4.8), V(-4, 1.55, 3)]), look: C3([V(-.5, 2.5, -4), V(0, 2.5, -3.5), V(.1, 2.5, -3.5), V(0, 2.5, -3.5), V(-2.5, 2.4, -4), V(-5.5, 2.2, -4)]), fog: '#130C08', den: .022, hemi: .45, back: 1.8, bloom: .5, vig: .7, ink: 'w', veil: '#050403' },
-    { a: .59, b: .70, S: S5, pos: C3([V(6, 1.5, 4.5), V(3.4, 1.5, 6.8), V(.8, 1.5, 8.2), V(-1.6, 1.5, 7)]), look: C3([V(7, 2.6, -3.5), V(3.6, 2.95, -4), V(1.2, 3.05, -4.2), V(1.6, 3.05, -4.2)]), fog: '#060504', den: .02, hemi: .2, back: 1.2, bloom: .35, vig: .75, ink: 'w', veil: '#FFD7B0' },
-    { a: .70, b: 1, S: S6, pos: C3([V(0, 1.7, 15), V(0, 1.75, 9), V(0, 1.75, 7.6), V(.3, 1.8, 7.2)]), look: C3([V(0, 2.6, -5), V(0, 2.7, -5), V(0, 2.8, -5), V(.2, 2.8, -5)]), fog: '#EEC6A6', den: .03, hemi: 1.5, back: .5, bloom: .2, vig: .4, ink: 'n', veil: '#EEC6A6' }];
-  const fa = new THREE.Color(), fb = new THREE.Color();
+    { a: 0, b: .126, S: S0, pos: C3([V(0, 1.55, 5), V(0, 1.55, 3.2), V(.4, 1.55, 1.2), V(1.4, 1.5, -.6)]), look: C3([V(0, 2.4, -10), V(0, 2.4, -10), V(2.2, 2.3, -8), V(6.6, 2, -5)]), fog: '#D9A88E', den: .055, hemi: 1.1, back: .4, bloom: .3, vig: .45, ink: 'w', veil: '#140C08' },
+    { a: .126, b: .228, S: S1, pos: C3([V(-7.5, 1.35, 6.5), V(-4, 1.3, 9), V(0, 1.35, 9.6), V(.6, 1.4, 9.2), V(3.2, 1.5, 5.2)]), look: C3([V(3.5, 2, -4), V(1, 2.2, -2), V(0, 2.3, -1.5), V(.2, 2.3, -1.5), V(7, 2.4, -4)]), fog: '#0B0806', den: .022, hemi: .25, back: 1.6, bloom: .38, vig: .72, ink: 'w', veil: '#000000' },
+    { a: .228, b: .245, S: S1b, pos: C3([V(0, 2, 6.4), V(0, 2, 5.6)]), look: C3([V(0, 2, 0), V(0, 2, 0)]), fog: '#000000', den: .02, hemi: .15, back: .6, bloom: .7, vig: .85, ink: 'w', veil: '#0E0906' },
+    { a: .245, b: .347, S: S2, pos: C3([V(0, 1.7, 14.5), V(0, 1.65, 11.8), V(-.3, 1.65, 10.8), V(-2.8, 1.6, 7.5)]), look: C3([V(0, 2.4, -3), V(0, 2.55, -2), V(0, 2.55, -2), V(1.6, 2.5, -2)]), fog: '#120C08', den: .022, hemi: .55, back: 1.6, bloom: .28, vig: .7, ink: 'w', veil: '#140C07' },
+    { a: .347, b: .462, S: S3, pos: C3([V(-1, 1.45, 10.5), V(0, 1.45, 8.6), V(.5, 1.5, 8.3), V(3, 1.55, 6.4), V(5, 1.6, 4.8)]), look: C3([V(0, 2.6, -1), V(0, 2.7, -1), V(.2, 2.7, -1), V(1, 2.7, -1), V(2, 2.6, -1.5)]), fog: '#EBD3BA', den: .026, hemi: 1.6, back: .4, bloom: .15, vig: .35, ink: 'n', veil: '#1A120C' },
+    { a: .462, b: .572, S: S4, pos: C3([V(-6.5, 1.45, 5.5), V(-2.5, 1.4, 8.4), V(0, 1.4, 8.8), V(.2, 1.42, 8.6), V(-2, 1.5, 4.8), V(-4, 1.55, 3)]), look: C3([V(-.5, 2.5, -4), V(0, 2.5, -3.5), V(.1, 2.5, -3.5), V(0, 2.5, -3.5), V(-2.5, 2.4, -4), V(-5.5, 2.2, -4)]), fog: '#130C08', den: .022, hemi: .45, back: 1.8, bloom: .5, vig: .7, ink: 'w', veil: '#050403' },
+    { a: .572, b: .69, S: S5, pos: C3([V(6, 1.5, 4.5), V(3.4, 1.5, 6.8), V(.8, 1.5, 8.2), V(-1.6, 1.5, 7)]), look: C3([V(7, 2.6, -3.5), V(3.6, 2.95, -4), V(1.2, 3.05, -4.2), V(1.6, 3.05, -4.2)]), fog: '#060504', den: .02, hemi: .2, back: 1.2, bloom: .35, vig: .75, ink: 'w', veil: '#FFD7B0' },
+    { a: .69, b: 1, S: S6, pos: C3([V(0, 1.7, 15), V(0, 1.75, 9), V(0, 1.75, 7.6), V(.3, 1.8, 7.2)]), look: C3([V(0, 2.6, -5), V(0, 2.7, -5), V(0, 2.8, -5), V(.2, 2.8, -5)]), fog: '#EEC6A6', den: .03, hemi: 1.5, back: .5, bloom: .2, vig: .4, ink: 'n', veil: '#EEC6A6' }];
+  const fa = new THREE.Color(), fb = new THREE.Color(), tmpV = new THREE.Vector3(), mv = new THREE.Vector2(), prevVP = new THREE.Matrix4(); let prevS = null;
 
   let cur = 0, tgt = 0, w = 0, h = 0, t0 = performance.now(), last = 0, shown = null, ink = 'w';
   const resize = () => { const r = canvas.getBoundingClientRect(); if (r.width === w && r.height === h) return; w = r.width; h = r.height;
@@ -346,7 +346,7 @@ export function start(sec, canvas) {
     cam.position.y += Math.sin(time * .5) * .01; cam.position.x += Math.sin(time * .37) * .012; cam.lookAt(l);
     // voile entre deux plans : la brume se referme vers la couleur de transition, comme dans la vidéo
     const len = sh.b - sh.a, prev = SH[si - 1];
-    const vin = si === 0 ? 0 : Math.exp(-(((u * len) / .01) ** 2)), vout = si === SH.length - 1 ? 0 : Math.exp(-((((1 - u) * len) / .01) ** 2));
+    const vw = Math.min(.01, len * .18), vin = si === 0 ? 0 : Math.exp(-(((u * len) / vw) ** 2)), vout = si === SH.length - 1 ? 0 : Math.exp(-((((1 - u) * len) / vw) ** 2));
     fa.set(sh.fog); if (vout >= vin) fa.lerp(fb.set(sh.veil), vout); else fa.lerp(fb.set(prev.veil), vin);
     scene.fog.color.copy(fa); scene.background.copy(fa); scene.fog.density = sh.den + Math.max(vin, vout) * 1.4;
     hemi.intensity = sh.hemi; key.intensity = sh.hemi * .9; back.intensity = sh.back; bloom.strength = sh.bloom; grade.uniforms.vig.value = sh.vig; grade.uniforms.t.value = time;
@@ -361,9 +361,12 @@ export function start(sec, canvas) {
     escalier.rotation.y = 0; L4.rotation.y = -1.1 + u * 1.5; L4.position.y = L4.userData.y + bob;
     drawLogo(ease(u / .3)); draw.material.opacity = 1;
     films.forEach((m, i) => { const c = .3 + i * .17, o = ease((u - c) / .05) * (i === films.length - 1 ? 1 : 1 - ease((u - c - .17) / .05)); m.material.opacity = o; m.scale.setScalar(1 + (u - c) * .12); });
-    feu.uniforms.t.value = time; const fk = ease((u - .5) / .3); feu.uniforms.k.value = fk;
-    cards.forEach(c => { c.G.position.y = c.y + Math.sin(time * .5 + c.ph) * .05; c.m.material.color.setScalar(1 - fk * .55); c.b.material.color.set('#F7F1EB').lerp(fb.set('#3A1E10'), fk * .7); });
+    feu.uniforms.t.value = time; const fk = ease((u - .6) / .25); feu.uniforms.k.value = fk;
+    cards.forEach(c => { c.G.position.y = c.y + Math.sin(time * .5 + c.ph) * .05; c.m.material.color.setScalar(1 - fk * .82); c.b.material.color.set('#F7F1EB').lerp(fb.set('#3A1E10'), fk * .7); });
     if (sh.S === S6 && fk > .45) ink = 'w';
+    cam.updateMatrixWorld(); const fw = cam.getWorldDirection(tmpV).multiplyScalar(8).add(cam.position).applyMatrix4(prevVP);
+    if (prevS === sh.S && fw.z < 1) mv.set(fw.x * .5, fw.y * .5).clampLength(0, .045); else mv.set(0, 0);
+    grade.uniforms.vel.value.lerp(mv, .6); prevS = sh.S; prevVP.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
     composer.render();
   }
   return {
@@ -372,7 +375,7 @@ export function start(sec, canvas) {
     tick(now) {
       resize();
       const dt = last ? Math.min(.1, (now - last) / 1000) : .016; last = now;
-      cur += (tgt - cur) * (1 - Math.exp(-dt * 5.5)); if (Math.abs(tgt - cur) < .00005) cur = tgt;   // même douceur quel que soit le nombre d'images par seconde
+      cur += (tgt - cur) * (1 - Math.exp(-dt * 5.5)); if (Math.abs(tgt - cur) < .00005 || window.__filmSnap) cur = tgt;   // même douceur quel que soit le nombre d'images par seconde
       frame(Math.min(.9999, Math.max(0, cur)), (now - t0) / 1000);
     }
   };
