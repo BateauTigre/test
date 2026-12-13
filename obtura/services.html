@@ -170,36 +170,35 @@ body.inverted .dark .big, body.inverted .dark .sec-head h2 { color: var(--creme)
 #t-proj em { color: #434343; }
 
 
-/* ---------- le film : la vidéo 3D avance avec le défilement (12/2026) ---------- */
-.film { position: relative; background: #FFFFFF; }
-.film.live { height: 520vh; }
-.film.live .film-stick { position: sticky; top: 0; height: 100vh; height: 100svh; }
-.film-stick { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 2rem 4vw; padding: var(--head) var(--gr) 1.5rem var(--gl); box-sizing: border-box; overflow: hidden; }
-.film-txt { display: grid; gap: 2rem; align-content: center; min-width: 0; }
-.film-k { font: 400 .68rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: #9C9C9C; margin: 0; }
+/* ---------- le film : la vidéo 3D plein écran avance avec le défilement (12/2026) ---------- */
+.film { position: relative; background: #0B0B0D; color: #FFFFFF; }
+.film.live { height: 560vh; }
+.film-stick { position: relative; display: grid; }
+.film.live .film-stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.film-vid { position: relative; aspect-ratio: 16 / 9; }
+.film.live .film-vid { position: absolute; inset: 0; aspect-ratio: auto; }
+.film-vid img, .film-vid canvas { display: block; width: 100%; height: 100%; object-fit: cover; background: #C7A07F; filter: none; }   /* la scène garde ses couleurs */
+.film-vid canvas { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s cubic-bezier(.16, 1, .3, 1); }
+.film.ready .film-vid canvas { opacity: 1; }
+.film:not(.live) .film-vid canvas { display: none; }
+.film.live .film-stick::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(8, 8, 10, .62), transparent 48%), linear-gradient(to right, rgba(8, 8, 10, .35), transparent 55%); }
+.film-txt { position: relative; z-index: 2; display: grid; gap: 1.4rem; padding: clamp(2rem, 6vh, 4rem) var(--gr) clamp(2rem, 6vh, 4rem) var(--gl); min-width: 0; }
+.film.live .film-txt { position: absolute; left: 0; right: 0; bottom: 0; max-width: 40rem; }
+.film-k { font: 400 .68rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .7); margin: 0; }
 .film-steps { list-style: none; margin: 0; padding: 0; display: grid; }
-.fs { grid-area: 1 / 1; display: grid; gap: .9rem; align-content: start; opacity: 0; transform: translateY(28px); transition: opacity .6s ease, transform 1s cubic-bezier(.16, 1, .3, 1); pointer-events: none; }
-.fs.on { opacity: 1; transform: none; transition-delay: .12s; }
-.fs-n { font: 400 .68rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: #6B6B6B; }
-.fs h3 { margin: 0; font: 400 clamp(2.6rem, 5.4vw, 5.6rem)/.92 var(--f-big); text-transform: uppercase; letter-spacing: 0; color: #212121; }
+.fs { display: grid; gap: .8rem; align-content: end; }
+.film.live .fs { grid-area: 1 / 1; opacity: 0; transform: translateY(28px); transition: opacity .6s ease, transform 1s cubic-bezier(.16, 1, .3, 1); pointer-events: none; }
+.film.live .fs.on { opacity: 1; transform: none; transition-delay: .12s; }
+.fs-n { font: 400 .68rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .75); }
+.fs h3 { margin: 0; font: 400 clamp(2.6rem, 5.6vw, 6rem)/.92 var(--f-big); text-transform: uppercase; letter-spacing: 0; color: #FFFFFF; }
 .fs h3 em { font-style: normal; }
-.fs p { margin: 0; max-width: 26rem; color: #5C5C5C; line-height: 1.55; }
+.fs p { margin: 0; max-width: 28rem; color: rgba(255, 255, 255, .84); line-height: 1.55; }
 .film-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; max-width: 22rem; }
-.film-bar i { display: block; height: 2px; background: rgba(33, 33, 33, .14); position: relative; overflow: hidden; }
-.film-bar i::after { content: ""; position: absolute; inset: 0; background: var(--fan, #212121); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; }
-.film-vid { justify-self: center; width: min(100%, calc(100svh - var(--head) - 3rem)); aspect-ratio: 1; }
-.film-vid { -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(transparent, #000 5%, #000 93%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(transparent, #000 5%, #000 93%, transparent); mask-composite: intersect; }   /* bords fondus dans le blanc de la page */
-.film-vid video { display: block; width: 100%; height: 100%; object-fit: contain; background: #FFFFFF; filter: none; }   /* le film garde ses couleurs */
-@media (max-width: 860px) {
-  .film-stick { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; align-content: start; gap: .6rem; padding-top: calc(var(--head) + .6rem); }
-  .film-vid { order: -1; width: min(100%, 54svh); }
-  .film-txt { align-content: start; gap: 1.1rem; }
-  .fs h3 { font-size: clamp(2.2rem, 10vw, 3.4rem); }
-}
-.film:not(.live) .film-stick { padding-block: clamp(4rem, 10vh, 6rem); }
+.film-bar i { display: block; height: 2px; background: rgba(255, 255, 255, .25); position: relative; overflow: hidden; }
+.film-bar i::after { content: ""; position: absolute; inset: 0; background: var(--fan, #FFFFFF); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; }
 .film:not(.live) .film-steps { gap: 2.2rem; }
-.film:not(.live) .fs { grid-area: auto; opacity: 1; transform: none; }
 .film:not(.live) .film-bar { display: none; }
+@media (max-width: 760px) { .fs h3 { font-size: clamp(2.3rem, 11vw, 3.6rem); } .film.live .film-stick::after { background: linear-gradient(to top, rgba(8, 8, 10, .72), transparent 55%); } }
 .duo-hero { position: relative; min-height: 100vh; min-height: 100svh; display: grid; align-items: end; padding-block: var(--head) clamp(2rem, 7vh, 4.5rem); overflow: hidden; }
 .dh-text { position: relative; z-index: 2; display: grid; gap: 1.4rem; pointer-events: none; }
 .dh-text h1 { font: 600 clamp(3.6rem, 11vw, 11.5rem)/.9 var(--f-sans); letter-spacing: -.06em; }
@@ -451,29 +450,30 @@ h1 em, h2 em, .nf .big.a, #t-404 {
         </ol>
         <div class="film-bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       </div>
-      <div class="film-vid"><video id="film-v" muted playsinline preload="auto" poster="images/film/film-poster.webp" data-src="images/film/film-1000.mp4" data-src-m="images/film/film-720.mp4" aria-hidden="true"></video></div>
+      <div class="film-vid"><img class="film-poster" src="images/film/film-poster.webp" alt="" width="1280" height="720" decoding="async"><canvas id="film-c" aria-hidden="true"></canvas></div>
     </div>
   </section>
   <script>
-  /* la vidéo avance avec le défilement : chaque étape du texte arrive au moment où la scène la montre */
+  /* la scène 3D avance avec le défilement : chaque étape du texte arrive au moment où la caméra la montre */
   (() => {
-    const sec = document.getElementById('film'), v = document.getElementById('film-v'), steps = [...sec.querySelectorAll('.fs')], bars = [...sec.querySelectorAll('.film-bar i')];
-    const CUT = [0, 72 / 480, 168 / 480, 288 / 480, 396 / 480];   // début de chaque étape dans le film
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) return;   // sans animation : l'image fixe et les quatre étapes en liste
+    const sec = document.getElementById('film'), cv = document.getElementById('film-c'), steps = [...sec.querySelectorAll('.fs')], bars = [...sec.querySelectorAll('.film-bar i')];
+    const CUT = [0, .14, .34, .6, .82];   // début de chaque étape le long du trajet de la caméra
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // sans animation : l'image fixe et les quatre étapes en liste
+    const gl = document.createElement('canvas'); if (!(gl.getContext('webgl2') || gl.getContext('webgl'))) return;
     sec.classList.add('live');
-    v.src = innerWidth < 760 ? v.dataset.srcM : v.dataset.src;
-    let tgt = 0, cur = 0, on = 0, near = false;
-    new IntersectionObserver(e => { near = e[0].isIntersecting; }, { rootMargin: '50% 0px' }).observe(sec);
+    let on = 0, near = false, film = null, asked = false;
     const prog = () => { const r = sec.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight))); };
-    const tick = () => {
+    new IntersectionObserver(e => {
+      near = e[0].isIntersecting;
+      if (near && !asked) { asked = true; import('./js/film3d.js').then(m => { film = m.start(sec, cv); if (film) sec.classList.add('ready'); }).catch(() => {}); }
+    }, { rootMargin: '80% 0px' }).observe(sec);
+    const tick = now => {
       requestAnimationFrame(tick); if (!near) return;
-      const p = prog(); tgt = p;
+      const p = prog();
       let k = 0; CUT.forEach((c, i) => { if (p >= c - .002) k = i; });
       if (k !== on) { steps[on].classList.remove('on'); steps[k].classList.add('on'); on = k; }
       bars.forEach((b, i) => b.style.setProperty('--p', `${Math.min(1, Math.max(0, (p - CUT[i + 1]) / ((CUT[i + 2] || 1) - CUT[i + 1])))}`));
-      cur += (tgt - cur) * .16; if (Math.abs(tgt - cur) < .0004) cur = tgt;
-      if (v.duration && !v.seeking) { const t = cur * (v.duration - .05); if (Math.abs(v.currentTime - t) > .01) v.currentTime = t; }
+      if (film) { film.set(p); film.tick(now); }
     };
     requestAnimationFrame(tick);
   })();
