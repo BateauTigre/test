@@ -170,9 +170,9 @@ body.inverted .dark .big, body.inverted .dark .sec-head h2 { color: var(--creme)
 #t-proj em { color: #434343; }
 
 
-/* ---------- le film : la vidéo 3D plein écran avance avec le défilement (12/2026) ---------- */
+/* ---------- le film : une scène 3D plein écran avance avec le défilement, un titre serif centré par chapitre (12/2026) ---------- */
 .film { position: relative; background: #0B0B0D; color: #FFFFFF; }
-.film.live { height: 560vh; }
+.film.live { height: 720vh; }
 .film-stick { position: relative; display: grid; }
 .film.live .film-stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .film-vid { position: relative; aspect-ratio: 16 / 9; }
@@ -181,24 +181,33 @@ body.inverted .dark .big, body.inverted .dark .sec-head h2 { color: var(--creme)
 .film-vid canvas { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s cubic-bezier(.16, 1, .3, 1); }
 .film.ready .film-vid canvas { opacity: 1; }
 .film:not(.live) .film-vid canvas { display: none; }
-.film.live .film-stick::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(8, 8, 10, .62), transparent 48%), linear-gradient(to right, rgba(8, 8, 10, .35), transparent 55%); }
-.film-txt { position: relative; z-index: 2; display: grid; gap: 1.4rem; padding: clamp(2rem, 6vh, 4rem) var(--gr) clamp(2rem, 6vh, 4rem) var(--gl); min-width: 0; }
-.film.live .film-txt { position: absolute; left: 0; right: 0; bottom: 0; max-width: 40rem; }
-.film-k { font: 400 .68rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .7); margin: 0; }
+.film-txt { position: relative; z-index: 2; display: grid; gap: 1.2rem; padding: clamp(2rem, 6vh, 4rem) var(--gr) clamp(2rem, 6vh, 4rem) var(--gl); min-width: 0; }
+.film.live .film-txt { position: absolute; left: 0; right: 0; top: clamp(4.8rem, 12vh, 7.5rem); padding-top: 0; padding-bottom: 0; justify-items: center; text-align: center; transition: color .8s cubic-bezier(.16, 1, .3, 1); }
+.film-k { font: 500 .68rem var(--f-sans); letter-spacing: .16em; text-transform: uppercase; opacity: .72; margin: 0; }
 .film-steps { list-style: none; margin: 0; padding: 0; display: grid; }
-.fs { display: grid; gap: .8rem; align-content: end; }
-.film.live .fs { grid-area: 1 / 1; opacity: 0; transform: translateY(28px); transition: opacity .6s ease, transform 1s cubic-bezier(.16, 1, .3, 1); pointer-events: none; }
-.film.live .fs.on { opacity: 1; transform: none; transition-delay: .12s; }
-.fs-n { font: 400 .68rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 255, 255, .75); }
-.fs h3 { margin: 0; font: 400 clamp(2.6rem, 5.6vw, 6rem)/.92 var(--f-big); text-transform: uppercase; letter-spacing: 0; color: #FFFFFF; }
-.fs h3 em { font-style: normal; }
-.fs p { margin: 0; max-width: 28rem; color: rgba(255, 255, 255, .84); line-height: 1.55; }
-.film-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; max-width: 22rem; }
-.film-bar i { display: block; height: 2px; background: rgba(255, 255, 255, .25); position: relative; overflow: hidden; }
+.fs { display: grid; gap: .7rem; min-width: 0; }
+.film.live .fs { grid-area: 1 / 1; justify-items: center; opacity: 0; transform: translateY(22px); filter: blur(6px); transition: opacity .7s ease, transform 1.1s cubic-bezier(.16, 1, .3, 1), filter .9s cubic-bezier(.16, 1, .3, 1); pointer-events: none; }
+.film.live .fs.on { opacity: 1; transform: none; filter: none; transition-delay: .1s; pointer-events: auto; }
+.fs-n { font: 500 .68rem var(--f-sans); letter-spacing: .16em; text-transform: uppercase; opacity: .8; }
+.fs h3 { margin: 0; font: italic 400 clamp(2.6rem, 6vw, 5.4rem)/1 "Instrument Serif", Georgia, "Times New Roman", serif; letter-spacing: -.01em; max-width: 14em; text-wrap: balance; }
+.fs p { margin: 0; max-width: 30rem; opacity: .88; line-height: 1.55; font-size: .98rem; }
+.film.live .fs h3, .film.live .fs p, .film.live .fs-n, .film.live .film-k { text-shadow: 0 1px 22px rgba(10, 8, 6, .38); }
+.film.live.ink-n .film-txt { color: #17130F; }
+.film.live.ink-n .fs h3, .film.live.ink-n .fs p, .film.live.ink-n .fs-n, .film.live.ink-n .film-k { text-shadow: 0 1px 20px rgba(255, 246, 236, .7); }
+.film-go { display: inline-flex; margin-top: .4rem; padding: .7rem 1.15rem; border-radius: 99px; background: #FFFFFF; color: #111 !important; text-decoration: none; font-weight: 500; font-size: .92rem; text-shadow: none !important; transition: transform .5s cubic-bezier(.16, 1, .3, 1); }
+.film-go:hover { transform: translateY(-2px); }
+.film:not(.live) .film-go { background: var(--fan); color: #FFFFFF !important; }
+.film-cue, .film-bar { display: none; }
+.film.live .film-cue { display: grid; justify-items: center; gap: .6rem; position: absolute; left: 50%; bottom: clamp(3.2rem, 8vh, 5rem); transform: translateX(-50%); z-index: 2; font: 500 .66rem var(--f-sans); letter-spacing: .16em; text-transform: uppercase; color: #FFFFFF; text-shadow: 0 1px 14px rgba(10, 8, 6, .4); transition: opacity .6s ease; }
+.film-cue i { width: 1px; height: 34px; background: linear-gradient(#FFFFFF, transparent); animation: cue 2.4s cubic-bezier(.16, 1, .3, 1) infinite; transform-origin: 50% 0; }
+@keyframes cue { 0% { transform: scaleY(0); opacity: 1; } 60% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }
+.film.moved .film-cue { opacity: 0; }
+.film.live .film-bar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35rem; width: min(16rem, 60vw); position: absolute; left: 50%; bottom: clamp(1.4rem, 4vh, 2.4rem); transform: translateX(-50%); z-index: 2; }
+.film-bar i { display: block; height: 2px; background: rgba(255, 255, 255, .3); position: relative; overflow: hidden; }
+.film.ink-n .film-bar i { background: rgba(23, 19, 15, .2); }
 .film-bar i::after { content: ""; position: absolute; inset: 0; background: var(--fan, #FFFFFF); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; }
 .film:not(.live) .film-steps { gap: 2.2rem; }
-.film:not(.live) .film-bar { display: none; }
-@media (max-width: 760px) { .fs h3 { font-size: clamp(2.3rem, 11vw, 3.6rem); } .film.live .film-stick::after { background: linear-gradient(to top, rgba(8, 8, 10, .72), transparent 55%); } }
+@media (max-width: 760px) { .fs h3 { font-size: clamp(2.3rem, 10.5vw, 3.4rem); } .fs p { font-size: .93rem; } }
 .duo-hero { position: relative; min-height: 100vh; min-height: 100svh; display: grid; align-items: end; padding-block: var(--head) clamp(2rem, 7vh, 4.5rem); overflow: hidden; }
 .dh-text { position: relative; z-index: 2; display: grid; gap: 1.4rem; pointer-events: none; }
 .dh-text h1 { font: 600 clamp(3.6rem, 11vw, 11.5rem)/.9 var(--f-sans); letter-spacing: -.06em; }
@@ -439,26 +448,28 @@ h1 em, h2 em, .nf .big.a, #t-404 {
 
   <section class="film" id="film" aria-labelledby="t-meth">
     <div class="film-stick">
+      <div class="film-vid"><img class="film-poster" src="images/film/film-poster.webp" alt="" width="1280" height="720" decoding="async"><canvas id="film-c" aria-hidden="true"></canvas></div>
       <div class="film-txt">
         <h2 class="film-k" id="t-meth">Comment ça se passe</h2>
         <ol class="film-steps">
-          <li class="fs on"><h3>Du premier mot <em>à la mise à jour.</em></h3><p>Quatre étapes, toujours dans le même ordre. Vous validez chacune avant de passer à la suivante.</p></li>
-          <li class="fs"><span class="fs-n">Étape 1</span><h3>On en parle</h3><p>Vous nous expliquez votre activité et ce que votre site doit faire pour vous.</p></li>
-          <li class="fs"><span class="fs-n">Étape 2</span><h3>On dessine</h3><p>On vous montre le design avant de coder, et on l'ajuste avec vous.</p></li>
-          <li class="fs"><span class="fs-n">Étape 3</span><h3>On construit</h3><p>On développe le site, rapide et lisible sur tous les écrans, puis on le met en ligne.</p></li>
-          <li class="fs"><span class="fs-n">Étape 4</span><h3>On l'entretient</h3><p>On reste là après la mise en ligne : mises à jour, corrections et évolutions.</p></li>
+          <li class="fs on" data-ink="w"><h3>Du premier mot à la mise à jour.</h3><p>Quatre étapes, toujours dans le même ordre. Vous validez chacune avant de passer à la suivante.</p></li>
+          <li class="fs" data-ink="w"><span class="fs-n">Étape 1</span><h3>On en parle</h3><p>Vous nous expliquez votre activité et ce que votre site doit faire pour vous.</p></li>
+          <li class="fs" data-ink="n"><span class="fs-n">Étape 2</span><h3>On dessine</h3><p>On vous montre le design avant de coder, et on l'ajuste avec vous.</p></li>
+          <li class="fs" data-ink="n"><span class="fs-n">Étape 3</span><h3>On construit</h3><p>On développe le site, rapide et lisible sur tous les écrans, puis on le met en ligne.</p></li>
+          <li class="fs" data-ink="w"><span class="fs-n">Étape 4</span><h3>On l'entretient</h3><p>On reste là après la mise en ligne : mises à jour, corrections et évolutions.</p></li>
+          <li class="fs" data-ink="w"><span class="fs-n">Nos projets</span><h3>Construisons le vôtre.</h3><p><a class="film-go" href="contact.html#devis">Demander un devis →</a></p></li>
         </ol>
-        <div class="film-bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       </div>
-      <div class="film-vid"><img class="film-poster" src="images/film/film-poster.webp" alt="" width="1280" height="720" decoding="async"><canvas id="film-c" aria-hidden="true"></canvas></div>
+      <div class="film-cue" aria-hidden="true"><span>Défiler pour explorer</span><i></i></div>
+      <div class="film-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     </div>
   </section>
   <script>
-  /* la scène 3D avance avec le défilement : chaque étape du texte arrive au moment où la caméra la montre */
+  /* la scène 3D avance avec le défilement : chaque chapitre a son titre, qui arrive au moment où la caméra entre dans son décor */
   (() => {
     const sec = document.getElementById('film'), cv = document.getElementById('film-c'), steps = [...sec.querySelectorAll('.fs')], bars = [...sec.querySelectorAll('.film-bar i')];
-    const CUT = [0, .14, .34, .6, .82];   // début de chaque étape le long du trajet de la caméra
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // sans animation : l'image fixe et les quatre étapes en liste
+    const CUT = [0, .12, .37, .53, .69, .84];   // début de chaque chapitre le long du trajet de la caméra (le même découpage que js/film3d.js)
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // sans animation : l'image fixe et les étapes en liste
     const gl = document.createElement('canvas'); if (!(gl.getContext('webgl2') || gl.getContext('webgl'))) return;
     sec.classList.add('live');
     let on = 0, near = false, film = null, asked = false;
@@ -471,7 +482,8 @@ h1 em, h2 em, .nf .big.a, #t-404 {
       requestAnimationFrame(tick); if (!near) return;
       const p = prog();
       let k = 0; CUT.forEach((c, i) => { if (p >= c - .002) k = i; });
-      if (k !== on) { steps[on].classList.remove('on'); steps[k].classList.add('on'); on = k; }
+      if (k !== on) { steps[on].classList.remove('on'); steps[k].classList.add('on'); on = k; sec.classList.toggle('ink-n', steps[k].dataset.ink === 'n'); }
+      sec.classList.toggle('moved', p > .025);
       bars.forEach((b, i) => b.style.setProperty('--p', `${Math.min(1, Math.max(0, (p - CUT[i + 1]) / ((CUT[i + 2] || 1) - CUT[i + 1])))}`));
       if (film) { film.set(p); film.tick(now); }
     };
