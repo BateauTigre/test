@@ -170,6 +170,36 @@ body.inverted .dark .big, body.inverted .dark .sec-head h2 { color: var(--creme)
 #t-proj em { color: #434343; }
 
 
+/* ---------- le film : la vidéo 3D avance avec le défilement (12/2026) ---------- */
+.film { position: relative; background: #FFFFFF; }
+.film.live { height: 520vh; }
+.film.live .film-stick { position: sticky; top: 0; height: 100vh; height: 100svh; }
+.film-stick { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 2rem 4vw; padding: var(--head) var(--gr) 1.5rem var(--gl); box-sizing: border-box; overflow: hidden; }
+.film-txt { display: grid; gap: 2rem; align-content: center; min-width: 0; }
+.film-k { font: 400 .68rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: #9C9C9C; margin: 0; }
+.film-steps { list-style: none; margin: 0; padding: 0; display: grid; }
+.fs { grid-area: 1 / 1; display: grid; gap: .9rem; align-content: start; opacity: 0; transform: translateY(28px); transition: opacity .6s ease, transform 1s cubic-bezier(.16, 1, .3, 1); pointer-events: none; }
+.fs.on { opacity: 1; transform: none; transition-delay: .12s; }
+.fs-n { font: 400 .68rem var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: #6B6B6B; }
+.fs h3 { margin: 0; font: 400 clamp(2.6rem, 5.4vw, 5.6rem)/.92 var(--f-big); text-transform: uppercase; letter-spacing: 0; color: #212121; }
+.fs h3 em { font-style: normal; }
+.fs p { margin: 0; max-width: 26rem; color: #5C5C5C; line-height: 1.55; }
+.film-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; max-width: 22rem; }
+.film-bar i { display: block; height: 2px; background: rgba(33, 33, 33, .14); position: relative; overflow: hidden; }
+.film-bar i::after { content: ""; position: absolute; inset: 0; background: var(--fan, #212121); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; }
+.film-vid { justify-self: center; width: min(100%, calc(100svh - var(--head) - 3rem)); aspect-ratio: 1; }
+.film-vid { -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(transparent, #000 5%, #000 93%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent), linear-gradient(transparent, #000 5%, #000 93%, transparent); mask-composite: intersect; }   /* bords fondus dans le blanc de la page */
+.film-vid video { display: block; width: 100%; height: 100%; object-fit: contain; background: #FFFFFF; filter: none; }   /* le film garde ses couleurs */
+@media (max-width: 860px) {
+  .film-stick { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; align-content: start; gap: .6rem; padding-top: calc(var(--head) + .6rem); }
+  .film-vid { order: -1; width: min(100%, 54svh); }
+  .film-txt { align-content: start; gap: 1.1rem; }
+  .fs h3 { font-size: clamp(2.2rem, 10vw, 3.4rem); }
+}
+.film:not(.live) .film-stick { padding-block: clamp(4rem, 10vh, 6rem); }
+.film:not(.live) .film-steps { gap: 2.2rem; }
+.film:not(.live) .fs { grid-area: auto; opacity: 1; transform: none; }
+.film:not(.live) .film-bar { display: none; }
 .duo-hero { position: relative; min-height: 100vh; min-height: 100svh; display: grid; align-items: end; padding-block: var(--head) clamp(2rem, 7vh, 4.5rem); overflow: hidden; }
 .dh-text { position: relative; z-index: 2; display: grid; gap: 1.4rem; pointer-events: none; }
 .dh-text h1 { font: 600 clamp(3.6rem, 11vw, 11.5rem)/.9 var(--f-sans); letter-spacing: -.06em; }
@@ -408,25 +438,53 @@ h1 em, h2 em, .nf .big.a, #t-404 {
   })();
   </script>
 
+  <section class="film" id="film" aria-labelledby="t-meth">
+    <div class="film-stick">
+      <div class="film-txt">
+        <h2 class="film-k" id="t-meth">Comment ça se passe</h2>
+        <ol class="film-steps">
+          <li class="fs on"><h3>Du premier mot <em>à la mise à jour.</em></h3><p>Quatre étapes, toujours dans le même ordre. Vous validez chacune avant de passer à la suivante.</p></li>
+          <li class="fs"><span class="fs-n">Étape 1</span><h3>On en parle</h3><p>Vous nous expliquez votre activité et ce que votre site doit faire pour vous.</p></li>
+          <li class="fs"><span class="fs-n">Étape 2</span><h3>On dessine</h3><p>On vous montre le design avant de coder, et on l'ajuste avec vous.</p></li>
+          <li class="fs"><span class="fs-n">Étape 3</span><h3>On construit</h3><p>On développe le site, rapide et lisible sur tous les écrans, puis on le met en ligne.</p></li>
+          <li class="fs"><span class="fs-n">Étape 4</span><h3>On l'entretient</h3><p>On reste là après la mise en ligne : mises à jour, corrections et évolutions.</p></li>
+        </ol>
+        <div class="film-bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="film-vid"><video id="film-v" muted playsinline preload="auto" poster="images/film/film-poster.webp" data-src="images/film/film-1000.mp4" data-src-m="images/film/film-720.mp4" aria-hidden="true"></video></div>
+    </div>
+  </section>
+  <script>
+  /* la vidéo avance avec le défilement : chaque étape du texte arrive au moment où la scène la montre */
+  (() => {
+    const sec = document.getElementById('film'), v = document.getElementById('film-v'), steps = [...sec.querySelectorAll('.fs')], bars = [...sec.querySelectorAll('.film-bar i')];
+    const CUT = [0, 72 / 480, 168 / 480, 288 / 480, 396 / 480];   // début de chaque étape dans le film
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;   // sans animation : l'image fixe et les quatre étapes en liste
+    sec.classList.add('live');
+    v.src = innerWidth < 760 ? v.dataset.srcM : v.dataset.src;
+    let tgt = 0, cur = 0, on = 0, near = false;
+    new IntersectionObserver(e => { near = e[0].isIntersecting; }, { rootMargin: '50% 0px' }).observe(sec);
+    const prog = () => { const r = sec.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight))); };
+    const tick = () => {
+      requestAnimationFrame(tick); if (!near) return;
+      const p = prog(); tgt = p;
+      let k = 0; CUT.forEach((c, i) => { if (p >= c - .002) k = i; });
+      if (k !== on) { steps[on].classList.remove('on'); steps[k].classList.add('on'); on = k; }
+      bars.forEach((b, i) => b.style.setProperty('--p', `${Math.min(1, Math.max(0, (p - CUT[i + 1]) / ((CUT[i + 2] || 1) - CUT[i + 1])))}`));
+      cur += (tgt - cur) * .16; if (Math.abs(tgt - cur) < .0004) cur = tgt;
+      if (v.duration && !v.seeking) { const t = cur * (v.duration - .05); if (Math.abs(v.currentTime - t) > .01) v.currentTime = t; }
+    };
+    requestAnimationFrame(tick);
+  })();
+  </script>
+
   <section class="sec gut" id="liste" aria-label="Les services">
     <ol class="sv-list">
       <li class="sv rise"><div class="sv-t"><span class="sv-n">(1)</span><h3>Création</h3><p>On imagine et on construit votre site, de la première maquette à la mise en ligne.</p><ul><li>Maquette avant le code</li><li>Textes et structure des pages</li><li>Mise en ligne et nom de domaine</li></ul></div><figure class="sv-img" aria-hidden="true"><!-- À COMPLÉTER : image du service Création (Gabriel l'enverra) --></figure></li>
       <li class="sv rise flip"><div class="sv-t"><span class="sv-n">(2)</span><h3>Design</h3><p>Une identité qui vous ressemble : couleurs, typographie, mise en page et animations.</p><ul><li>Palette et typographie</li><li>Pages pensées pour vos clients</li><li>Animations sobres</li></ul></div><figure class="sv-img" aria-hidden="true"><!-- À COMPLÉTER : image du service Design (Gabriel l'enverra) --></figure></li>
       <li class="sv rise"><div class="sv-t"><span class="sv-n">(3)</span><h3>Développement</h3><p>Un code propre et rapide, lisible sur téléphone comme sur ordinateur, pensé pour être bien trouvé sur Google.</p><ul><li>Chargement rapide</li><li>Adapté à tous les écrans</li><li>Bases du référencement</li></ul></div><figure class="sv-img" aria-hidden="true"><!-- À COMPLÉTER : image du service Développement (Gabriel l'enverra) --></figure></li>
       <li class="sv rise flip"><div class="sv-t"><span class="sv-n">(4)</span><h3>Maintenance</h3><p>On garde votre site à jour et en bonne santé, longtemps après sa mise en ligne.</p><ul><li>Mises à jour et sauvegardes</li><li>Corrections rapides</li><li>Nouvelles pages quand il en faut</li></ul></div><figure class="sv-img" aria-hidden="true"><!-- À COMPLÉTER : image du service Maintenance (Gabriel l'enverra) --></figure></li>
-    </ol>
-  </section>
-
-  <section class="sec gut dark" aria-labelledby="t-meth">
-    <div class="sec-head">
-      <h2 id="t-meth">Comment ça se passe</h2>
-      <p class="muted">Quatre étapes, toujours dans le même ordre. Vous validez chacune avant de passer à la suivante.</p>
-    </div>
-    <ol class="steps">
-      <li class="rise"><span class="lab">Étape 1</span><h3>On en parle</h3><p>Vous nous expliquez votre activité et ce que votre site doit faire pour vous.</p></li>
-      <li class="rise"><span class="lab">Étape 2</span><h3>On dessine</h3><p>On vous montre le design avant de coder, et on l'ajuste avec vous.</p></li>
-      <li class="rise"><span class="lab">Étape 3</span><h3>On construit</h3><p>On développe le site, rapide et lisible sur tous les écrans, puis on le met en ligne.</p></li>
-      <li class="rise"><span class="lab">Étape 4</span><h3>On l'entretient</h3><p>On reste là après la mise en ligne : mises à jour, corrections et évolutions.</p></li>
     </ol>
   </section>
 
