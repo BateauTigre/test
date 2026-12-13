@@ -306,7 +306,7 @@ export function start(sec, canvas) {
   glow(S3, 0, .6, -16, 46, 7, '#FFB463', .9); glow(S3, 0, 4, -12, 30, 14, '#FFF3E6', .35);
   const TRAIT = std('#2A2420', .7); const traits = [];
   for (let k = 0; k < 14; k++) { const r = 2.4 + k * .46 + (rnd() - .5) * .2, y = 3.55 + k * .1, n = 9 + k + Math.round(rnd() * 3);
-    for (let i = 0; i < n; i++) { const a0 = (i / n) * Math.PI * 2 + rnd() * .2, span = .12 + rnd() * .2, pts = []; if (Math.sin(a0 + span / 2) < -.25) continue;
+    for (let i = 0; i < n; i++) { const a0 = (i / n) * Math.PI * 2 + rnd() * .2, span = .12 + rnd() * .2, pts = []; const am = a0 + span / 2; if (Math.sin(am) < -.25 || (Math.sin(am) > 0 && Math.abs(Math.cos(am) * r) < 2.6)) continue;
       for (let j = 0; j <= 10; j++) { const a = a0 + span * j / 10; pts.push(V(Math.cos(a) * r, y - Math.sin(a) * .12, Math.sin(a) * r)); }
       const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, .02, 5, false); const m = add(g, TRAIT, 0, 0, -1, S3); m.userData = { n: g.index.count, at: rnd() }; g.setDrawRange(0, 0); traits.push(m); } }
   { drafting(S3, -1.6, .6, .15); stool(S3, -2.05, 1.1); person(S3, -2.05, 1.1, Math.PI - .85, 'sit', { top: 'noir', bas: 'noir' }); person(S3, -1.0, .35, -Math.PI / 2 - .35, 'table', { top: 'beige', bas: 'noir' });
