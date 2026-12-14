@@ -305,10 +305,10 @@ export function start(sec, canvas) {
   const cyclo = add(new THREE.CylinderGeometry(12, 12, 13, 72, 1, true, Math.PI - 1.15, 2.3), new THREE.MeshBasicMaterial({ color: '#F1E2D0', side: THREE.BackSide }), 0, 6.5, 1.5, S3);
   glow(S3, 0, .6, -16, 46, 7, '#FFB463', .9); glow(S3, 0, 4, -12, 30, 14, '#FFF3E6', .35);
   const TRAIT = std('#2A2420', .7); const traits = [];
-  for (let k = 0; k < 14; k++) { const r = 2.4 + k * .46 + (rnd() - .5) * .2, y = 3.55 + k * .1, n = 9 + k + Math.round(rnd() * 3);
-    for (let i = 0; i < n; i++) { const a0 = (i / n) * Math.PI * 2 + rnd() * .2, span = .12 + rnd() * .2, pts = []; const am = a0 + span / 2; if (Math.sin(am) < -.25 || (Math.sin(am) > 0 && Math.abs(Math.cos(am) * r) < 2.6)) continue;
+  for (let k = 0; k < 14; k++) { const r = 2.4 + k * .46 + (rnd() - .5) * .2, y = 1.7 + k * .3, n = 6 + Math.round(k * .6 + rnd() * 2);
+    for (let i = 0; i < n; i++) { const a0 = (i / n) * Math.PI * 2 + rnd() * .3, span = .4 + rnd() * .45, pts = []; const am = a0 + span / 2; if ((Math.sin(am) < -.25 && Math.abs(Math.cos(am) * r) < 2.4) || (Math.sin(am) > 0 && Math.abs(Math.cos(am) * r) < 2.6)) continue;
       for (let j = 0; j <= 10; j++) { const a = a0 + span * j / 10; pts.push(V(Math.cos(a) * r, y - Math.sin(a) * .12, Math.sin(a) * r)); }
-      const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, .02, 5, false); const m = add(g, TRAIT, 0, 0, -1, S3); m.userData = { n: g.index.count, at: rnd() }; g.setDrawRange(0, 0); traits.push(m); } }
+      const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, .032, 6, false); const m = add(g, TRAIT, 0, 0, -1, S3); m.userData = { n: g.index.count, at: rnd() }; g.setDrawRange(0, 0); traits.push(m); } }
   { drafting(S3, -1.6, .6, .15); stool(S3, -2.05, 1.1); person(S3, -2.05, 1.1, Math.PI - .85, 'sit', { top: 'noir', bas: 'noir' }); person(S3, -1.0, .35, -Math.PI / 2 - .35, 'table', { top: 'beige', bas: 'noir' });
     person(S3, -1.75, -.05, .1, 'stand', { f: true, hair: 'queue', top: 'sombre', s: .97 });
     drafting(S3, -3.4, -1.7, .3); person(S3, -3.85, -1.5, Math.PI / 2, 'table', { top: 'noir' }); stool(S3, -3.0, -1.25); person(S3, -3.0, -1.25, Math.PI + .3, 'sit', { top: 'gris' });
@@ -326,7 +326,7 @@ export function start(sec, canvas) {
   const tab1 = add(new THREE.PlaneGeometry(4.6, 3.6), new THREE.MeshBasicMaterial({ map: paint(5), color: new THREE.Color(1.25, 1.25, 1.25), toneMapped: false }), -4.4, 3.6, -9.3, S4);
   const tab2 = add(new THREE.PlaneGeometry(4.6, 3.6), new THREE.MeshBasicMaterial({ map: paint(9), color: new THREE.Color(1.25, 1.25, 1.25), toneMapped: false }), 4.6, 3.6, -9.3, S4);
   glow(S4, .6, 2.6, -6.5, 9, 7, '#FFC478', .55); glow(S4, 0, .05, -2, 14, 2.6, '#FF9F45', .6); glow(S4, 0, .05, 3, 10, 2, '#FF9F45', .35);
-  const BOISE = new THREE.MeshStandardMaterial({ color: '#B8763A', roughness: .55, emissive: '#7A3A0C', emissiveIntensity: .45 });
+  const BOISE = new THREE.MeshStandardMaterial({ color: '#C8893F', roughness: .45, emissive: '#8A4A12', emissiveIntensity: .45 });
   const escalier = new THREE.Group(); escalier.position.set(.5, 0, -3.4); S4.add(escalier);
   for (let i = 0; i < 30; i++) { const a = -i * .34, y = .12 + i * .2; const st = box(1.75, .09, .6, BOISE, Math.cos(a) * 1.15, y, Math.sin(a) * 1.15, escalier); st.rotation.y = -a + Math.PI / 2;
     const rs = box(1.75, .2, .05, BOISE, Math.cos(a) * 1.15, y - .1, Math.sin(a) * 1.15, escalier); rs.rotation.y = -a + Math.PI / 2; }
@@ -387,7 +387,7 @@ export function start(sec, canvas) {
   const KEYS = [
     [0, S0, [0, 1.55, 5], [0, 2.4, -10]], [1.0, S0, [0, 1.55, 3.6], [0, 2.4, -10]], [1.3, S0, [.6, 1.55, 2.2], [4.5, 2.3, -8]], [1.42, S0, [2.6, 1.5, .6], [26, 2.4, -17.5]], [1.52, S0, [7, 1.45, -1], [26, 2.4, -17.5]],
     [1.62, S1, [-8.5, 1.4, 6], [2, 2.2, -3]], [1.8, S1, [-5, 1.3, 8.8], [1, 2.2, -2]], [2.1, S1, [0, 1.35, 9.6], [0, 2.3, -1.5]], [2.42, S1, [.6, 1.4, 9.2], [.2, 2.3, -1.5]], [2.6, S1, [5, 1.5, 6.4], [16, 2.5, -3]],
-    [2.72, S2, [-7.2, 2.0, -.9], [-.1, 2.8, -1.4]], [2.92, S2, [-5, 1.75, 5.8], [-.1, 2.75, -1.4]], [3.25, S2, [-.5, 1.7, 12.6], [0, 2.6, -1.5]], [3.7, S2, [.3, 1.65, 11.2], [0, 2.6, -1.5]], [3.96, S2, [4.2, 1.6, 6.8], [-.3, 2.6, -1.4]],
+    [2.72, S2, [-7.2, 2.0, -.9], [-.1, 2.8, -1.4]], [2.92, S2, [-5, 1.75, 5.8], [-.1, 2.75, -1.4]], [3.25, S2, [-.3, 1.3, 8.8], [0, 2.6, -1.5]], [3.7, S2, [.3, 1.3, 8.0], [0, 2.6, -1.5]], [3.96, S2, [4.2, 1.6, 6.8], [-.3, 2.6, -1.4]],
     [4.08, S3, [-6.5, 1.5, 5.5], [.35, 3.0, -1.1]], [4.3, S3, [-2.6, 1.45, 9.4], [0, 2.7, -1]], [4.8, S3, [.5, 1.5, 8.3], [.2, 2.7, -1]], [5.2, S3, [3, 1.55, 6.6], [1, 2.7, -1]], [5.36, S3, [6.5, 1.6, 4.6], [14, 2.5, -3]],
     [5.48, S4, [-6.5, 1.45, 5.5], [-.5, 2.5, -4]], [5.8, S4, [-2.5, 1.4, 8.4], [0, 2.5, -3.5]], [6.2, S4, [0, 1.4, 8.8], [.1, 2.5, -3.5]], [6.45, S4, [.4, 1.42, 8.6], [0, 2.5, -3.5]], [6.62, S4, [4.5, 1.5, 7.5], [9, 2.2, -4]],
     [6.78, S5, [-6.5, 1.5, 6.5], [-2.5, 1.6, -2]], [6.98, S5, [-1.8, 1.5, 8.2], [1.2, 2.9, -4.2]], [7.3, S5, [.8, 1.5, 8.2], [1.2, 3.05, -4.2]], [7.55, S5, [1.8, 1.5, 7.8], [1.8, 3.0, -4.2]], [7.86, S5, [7.5, 1.6, 7], [16, 2.6, -3]],
@@ -453,8 +453,9 @@ export function start(sec, canvas) {
     cam.updateMatrixWorld(); const fw = cam.getWorldDirection(tmpV).multiplyScalar(8).add(cam.position).applyMatrix4(prevVP);
     if (started && fw.z < 1) mv.set(fw.x * .5, fw.y * .5).clampLength(0, .05); else mv.set(0, 0);
     grade.uniforms.vel.value.lerp(mv, .6); started = true; prevVP.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
-    composer.render();
+    if (!window.__filmNoRender) composer.render();
   }
+  if (window.__filmExport) window.__film = { THREE, scene, cam, sets, frame, L1, L2, L3, L4, pano, ciel, glow2, ROCHE, cyclo, tab1, tab2, draw, films, cards, traits, feu, cloud, sol, hemi, drawC, drawLogo, key, back, PEOPLE, DUR, renderer };   // export Blender (outil interne)
   return {
     set(p) { tgt = p; },
     get ink() { return ink; },
