@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Tableau de bord · Obtura clientèle</title>
+<link rel="icon" href="../obtura/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="cl.css">
+</head>
+<body>
+<header class="top">
+  <a href="tableau.html" style="text-decoration:none"><span class="brand-name"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M44.05,60.02C45.91,59.69 48.38,58.56 51.04,56.82C56.51,53.24 59.91,49.03 61.37,44.05C62.34,40.72 62.28,37.30 61.20,34.38C59.76,30.49 56.86,27.94 52.92,27.11C52.43,27.01 51.94,26.98 50.80,26.98C49.51,26.98 49.20,27.00 48.53,27.15C45.71,27.78 42.74,29.64 40.41,32.24C39.41,33.36 38.41,34.71 36.57,37.47C33.80,41.62 32.93,42.77 31.30,44.40C30.72,44.98 29.95,45.67 29.59,45.94C27.92,47.18 25.94,48.04 23.85,48.44C22.80,48.63 20.15,48.61 19.17,48.39C17.00,47.91 15.41,47.05 14.04,45.63C12.81,44.36 12.07,42.98 11.66,41.23C11.53,40.65 11.50,40.30 11.50,39.26C11.50,37.31 11.80,36.11 12.76,34.20C13.31,33.09 13.87,32.24 14.67,31.27C15.22,30.61 16.62,29.24 17.37,28.62C21.22,25.43 26.52,23.44 32.17,23.06C34.43,22.91 36.33,23.10 39.30,23.77C40.09,23.95 41.01,24.14 41.34,24.19C42.13,24.31 43.68,24.31 44.28,24.19C46.64,23.75 48.40,22.31 49.39,20.03C49.79,19.10 49.95,18.39 49.99,17.26C50.08,15.09 49.52,13.26 48.17,11.23C47.51,10.24 46.06,8.73 45.03,7.95C42.30,5.90 38.86,4.57 34.94,4.04C33.58,3.85 30.19,3.85 28.87,4.04C25.86,4.46 23.29,5.24 20.80,6.51C13.66,10.12 7.60,17.46 4.12,26.70C2.22,31.74 1.57,36.83 2.29,41.05C2.95,44.85 4.64,48.53 7.24,51.80C7.85,52.57 9.79,54.49 10.56,55.09C12.55,56.63 14.51,57.58 16.67,58.07C17.36,58.22 17.63,58.24 19.12,58.24C20.94,58.23 21.48,58.16 22.85,57.76C25.76,56.90 28.25,55.21 30.58,52.51C31.69,51.22 32.58,49.92 34.24,47.19C35.17,45.66 36.54,43.55 37.12,42.77C37.76,41.90 38.86,40.72 39.52,40.18C41.67,38.43 44.18,38.23 45.73,39.68C47.12,40.97 47.31,43.13 46.23,45.36C45.60,46.64 45.10,47.26 42.83,49.53C40.74,51.63 39.93,52.56 39.31,53.64C38.48,55.07 38.21,56.45 38.54,57.62C39.10,59.65 41.14,60.53 44.05,60.02Z"/></svg> Obtura <em>clientèle</em></span></a>
+  <button class="out" id="out" type="button">Se déconnecter</button>
+</header>
+<main class="wrap">
+  <div class="hello">
+    <div>
+      <h1>Bienvenue <em id="who">Client démo</em></h1>
+      <p><span id="site">Adresse du site : À COMPLÉTER</span> · <span class="demo">Données d'exemple, pas encore reliées à votre site</span></p>
+    </div>
+    <div class="range" role="group" aria-label="Période">
+      <button class="chip" type="button" data-d="7" aria-pressed="false">7 jours</button>
+      <button class="chip" type="button" data-d="30" aria-pressed="true">30 jours</button>
+      <button class="chip" type="button" data-d="90" aria-pressed="false">90 jours</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="card s3 rise kpi"><span class="lab">Visiteurs</span><span class="v" id="k-vis">–</span><span class="d" id="d-vis"></span></section>
+    <section class="card s3 rise kpi" style="animation-delay:.05s"><span class="lab">Pages vues</span><span class="v" id="k-pv">–</span><span class="d" id="d-pv"></span></section>
+    <section class="card s3 rise kpi" style="animation-delay:.1s"><span class="lab">Durée moyenne d'une visite</span><span class="v" id="k-dur">–</span><span class="d" id="d-dur"></span></section>
+    <section class="card s3 rise kpi" style="animation-delay:.15s"><span class="lab">Visiteurs qui repartent tout de suite</span><span class="v" id="k-reb">–</span><span class="d" id="d-reb"></span></section>
+
+    <section class="card s8 rise" style="animation-delay:.2s" aria-labelledby="t-vis">
+      <div class="hd"><h2 id="t-vis">Visiteurs par jour</h2><span id="p-vis"></span></div>
+      <div class="chart" id="c-vis"></div>
+      <details class="tbl"><summary>Voir en tableau</summary><div id="tb-vis"></div></details>
+    </section>
+    <section class="card s4 rise" style="animation-delay:.25s" aria-labelledby="t-info">
+      <div class="hd"><h2 id="t-info">Votre site</h2></div>
+      <ul class="info">
+        <li><span>État</span><span class="ok">En ligne</span></li>
+        <li><span>Adresse</span><span id="i-site" class="todo">À COMPLÉTER</span></li>
+        <li><span>Mise en ligne</span><span class="todo">À COMPLÉTER</span></li>
+        <li><span>Dernière mise à jour</span><span class="todo">À COMPLÉTER</span></li>
+        <li><span>Nom de domaine renouvelé le</span><span class="todo">À COMPLÉTER</span></li>
+        <li><span>Formule de maintenance</span><span class="todo">À COMPLÉTER</span></li>
+        <li><span>Sauvegarde</span><span class="todo">À COMPLÉTER</span></li>
+      </ul>
+    </section>
+
+    <section class="card s6 rise" aria-labelledby="t-dur">
+      <div class="hd"><h2 id="t-dur">Durée moyenne des visites</h2><span>par jour</span></div>
+      <div class="chart" id="c-dur"></div>
+      <details class="tbl"><summary>Voir en tableau</summary><div id="tb-dur"></div></details>
+    </section>
+    <section class="card s6 rise" aria-labelledby="t-h">
+      <div class="hd"><h2 id="t-h">À quelle heure on vous visite</h2><span>moyenne sur la période</span></div>
+      <div class="chart" id="c-h"></div>
+      <details class="tbl"><summary>Voir en tableau</summary><div id="tb-h"></div></details>
+    </section>
+
+    <section class="card s4 rise" aria-labelledby="t-pg"><div class="hd"><h2 id="t-pg">Pages les plus vues</h2><span>vues</span></div><ul class="bars" id="b-pg"></ul></section>
+    <section class="card s4 rise" aria-labelledby="t-src"><div class="hd"><h2 id="t-src">D'où viennent vos visiteurs</h2><span>visiteurs</span></div><ul class="bars" id="b-src"></ul></section>
+    <section class="card s4 rise" aria-labelledby="t-dev"><div class="hd"><h2 id="t-dev">Appareils</h2><span>part des visites</span></div><ul class="bars" id="b-dev"></ul></section>
+
+    <section class="card s4 rise" aria-labelledby="t-city"><div class="hd"><h2 id="t-city">Villes</h2><span>visiteurs</span></div><ul class="bars" id="b-city"></ul></section>
+    <section class="card s4 rise" aria-labelledby="t-act"><div class="hd"><h2 id="t-act">Ce que font vos visiteurs</h2><span>sur la période</span></div><ul class="info" id="i-act"></ul></section>
+    <section class="card s4 rise" aria-labelledby="t-team">
+      <div class="hd"><h2 id="t-team">Votre équipe Obtura</h2></div>
+      <ul class="info">
+        <li><span>Vos contacts</span><span>Gabriel et Arthur</span></li>
+        <li><span>E-mail</span><span><a class="lnk" href="mailto:contact@obturastudio.fr">contact@obturastudio.fr</a></span></li>
+        <li><span>Prochain point</span><span class="todo">À COMPLÉTER</span></li>
+      </ul>
+      <p style="margin:18px 0 0"><a class="btn" style="display:block;text-align:center;text-decoration:none" href="mailto:contact@obturastudio.fr?subject=Demande%20de%20modification%20de%20mon%20site">Demander une modification</a></p>
+    </section>
+  </div>
+  <p class="note"><span class="demo">Les chiffres de cette page sont des exemples. Ils seront remplacés par les vraies statistiques de votre site.</span></p>
+</main>
+<script>
+(() => {
+  const S = { get(k) { try { return JSON.parse(localStorage.getItem('obtura-cl-' + k)); } catch (e) { return null; } }, del(k) { try { localStorage.removeItem('obtura-cl-' + k); } catch (e) {} } };
+  // sans session, retour à la connexion
+  let store = true; try { localStorage.setItem('obtura-cl-t', '1'); localStorage.removeItem('obtura-cl-t'); } catch (e) { store = false; }
+  if (store && !S.get('session')) { location.replace('./'); return; }
+  const me = S.get('compte') || {};
+  const name = [me.prenom, me.nom].filter(Boolean).join(' ') || me.ent || 'Client démo';
+  document.getElementById('who').textContent = name;
+  if (me.site) { document.getElementById('site').textContent = me.site; const i = document.getElementById('i-site'); i.textContent = me.site; i.className = ''; }
+  document.getElementById('out').onclick = () => { S.del('session'); location.href = './'; };
+
+  // ---------- données d'exemple (toujours les mêmes, calculées ici) ----------
+  let seed = 42; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const N = 180, today = new Date(); today.setHours(0, 0, 0, 0);
+  const days = Array.from({ length: N }, (_, i) => { const d = new Date(today); d.setDate(d.getDate() - (N - 1 - i));
+    const wk = [0.78, 1.06, 1.1, 1.08, 1.04, .95, .72][(d.getDay() + 6) % 7], trend = 70 + i * .32;
+    const vis = Math.round(trend * wk * (.84 + rnd() * .32)); const pv = Math.round(vis * (2.1 + rnd() * .7));
+    const dur = Math.round(95 + 40 * Math.sin(i / 9) * .3 + rnd() * 70); const reb = 38 + rnd() * 14;
+    return { d, vis, pv, dur, reb }; });
+  const fmtN = n => n.toLocaleString('fr-FR'), fmtD = s => `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, '0')} s`;
+  const fmtDay = d => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }), fmtLong = d => d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const sum = (a, k) => a.reduce((s, x) => s + x[k], 0);
+
+  // ---------- graphiques en SVG ----------
+  const NS = 'http://www.w3.org/2000/svg', el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+  const nice = m => { const p = Math.pow(10, Math.floor(Math.log10(m))), f = m / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; };
+  function frame(box, H, max, fmtY) {
+    box.innerHTML = ''; const W = Math.max(260, box.clientWidth), m = { l: 44, r: 8, t: 10, b: 26 };
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img' }, box);
+    const top = nice(max / 4) * 4, y = v => m.t + (H - m.t - m.b) * (1 - v / top);
+    for (let i = 0; i <= 4; i++) { const v = top * i / 4; el('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: i ? '#EFEFED' : '#D9D9D6', 'stroke-width': 1 }, svg);
+      el('text', { x: m.l - 8, y: y(v) + 4, 'text-anchor': 'end', class: 'ax' }, svg).textContent = fmtY(v); }
+    const tip = document.createElement('div'); tip.className = 'tip'; box.appendChild(tip);
+    return { W, H, m, svg, y, tip }; }
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function lineChart(box, data, key, fmt, label) {
+    const H = box.clientWidth < 500 ? 200 : 250, max = Math.max(...data.map(d => d[key])), F = frame(box, H, max, v => fmtN(Math.round(v)));
+    const { W, m, svg, y, tip } = F, x = i => m.l + (W - m.l - m.r) * (data.length === 1 ? .5 : i / (data.length - 1));
+    const pts = data.map((d, i) => [x(i), y(d[key])]), dl = 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(',')).join('L');
+    const g = el('linearGradient', { id: 'ga', x1: 0, x2: 0, y1: 0, y2: 1 }, el('defs', {}, svg)); el('stop', { offset: 0, 'stop-color': '#1E4FE6', 'stop-opacity': .16 }, g); el('stop', { offset: 1, 'stop-color': '#1E4FE6', 'stop-opacity': 0 }, g);
+    el('path', { d: dl + `L${x(data.length - 1)},${y(0)}L${x(0)},${y(0)}Z`, fill: 'url(#ga)' }, svg);
+    const ln = el('path', { d: dl, fill: 'none', stroke: '#1E4FE6', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
+    if (!reduce) { const L = ln.getTotalLength(); ln.style.strokeDasharray = L; ln.style.strokeDashoffset = L; ln.getBoundingClientRect(); ln.style.transition = 'stroke-dashoffset 1.4s cubic-bezier(.16,1,.3,1)'; ln.style.strokeDashoffset = 0; }
+    const step = Math.ceil(data.length / (W < 500 ? 4 : 7));
+    data.forEach((d, i) => { if ((data.length - 1 - i) % step === 0) el('text', { x: x(i), y: H - 6, 'text-anchor': 'middle', class: 'ax' }, svg).textContent = fmtDay(d.d); });
+    const cross = el('line', { y1: m.t, y2: y(0), stroke: '#111', 'stroke-width': 1, 'stroke-dasharray': '3 3', opacity: 0 }, svg);
+    const dot = el('circle', { r: 5, fill: '#1E4FE6', stroke: '#fff', 'stroke-width': 2, opacity: 0 }, svg);
+    const hit = el('rect', { x: m.l, y: 0, width: W - m.l - m.r, height: H, fill: 'transparent' }, svg);
+    const show = cx => { const r = svg.getBoundingClientRect(), sx = (cx - r.left) * W / r.width, i = Math.max(0, Math.min(data.length - 1, Math.round((sx - m.l) / (W - m.l - m.r) * (data.length - 1))));
+      const [px, py] = pts[i]; cross.setAttribute('x1', px); cross.setAttribute('x2', px); cross.setAttribute('opacity', .35); dot.setAttribute('cx', px); dot.setAttribute('cy', py); dot.setAttribute('opacity', 1);
+      tip.innerHTML = `${fmtLong(data[i].d)}<br><b>${fmt(data[i][key])}</b> ${label}`; tip.style.left = Math.min(Math.max(px * r.width / W, 70), r.width - 70) + 'px'; tip.style.top = py * r.height / H + 'px'; tip.classList.add('on'); };
+    const hide = () => { cross.setAttribute('opacity', 0); dot.setAttribute('opacity', 0); tip.classList.remove('on'); };
+    hit.addEventListener('pointermove', e => show(e.clientX)); hit.addEventListener('pointerdown', e => show(e.clientX)); hit.addEventListener('pointerleave', hide);
+  }
+  function barChart(box, rows, fmtY, fmtTip, every) {
+    const H = box.clientWidth < 500 ? 190 : 220, max = Math.max(...rows.map(r => r.v)), F = frame(box, H, max, fmtY), { W, m, svg, y, tip } = F;
+    const bw = (W - m.l - m.r) / rows.length, w = Math.max(1, bw - 2);
+    rows.forEach((r, i) => { const x0 = m.l + i * bw + 1, h = y(0) - y(r.v), rr = Math.min(4, w / 2, h);
+      const p = el('path', { d: `M${x0},${y(0)}V${y(r.v) + rr}Q${x0},${y(r.v)} ${x0 + rr},${y(r.v)}H${x0 + w - rr}Q${x0 + w},${y(r.v)} ${x0 + w},${y(r.v) + rr}V${y(0)}Z`, fill: '#1E4FE6' }, svg);
+      if (!reduce) { p.style.transformOrigin = `0 ${y(0)}px`; p.style.transform = 'scaleY(0)'; p.style.transition = `transform .9s cubic-bezier(.16,1,.3,1) ${i * 12}ms`; requestAnimationFrame(() => requestAnimationFrame(() => { p.style.transform = 'none'; })); }
+      if (i % every === 0) el('text', { x: x0 + w / 2, y: H - 6, 'text-anchor': 'middle', class: 'ax' }, svg).textContent = r.l;
+      const hit = el('rect', { x: m.l + i * bw, y: m.t, width: bw, height: y(0) - m.t, fill: 'transparent' }, svg);
+      const on = () => { svg.querySelectorAll('path').forEach(q => q.setAttribute('opacity', q === p ? 1 : .45)); tip.innerHTML = fmtTip(r); const R = svg.getBoundingClientRect();
+        tip.style.left = Math.min(Math.max((x0 + w / 2) * R.width / W, 70), R.width - 70) + 'px'; tip.style.top = y(r.v) * R.height / H + 'px'; tip.classList.add('on'); };
+      hit.addEventListener('pointerenter', on); hit.addEventListener('pointerdown', on);
+      hit.addEventListener('pointerleave', () => { svg.querySelectorAll('path').forEach(q => q.setAttribute('opacity', 1)); tip.classList.remove('on'); }); });
+  }
+  const table = (id, head, rows) => { document.getElementById(id).innerHTML = `<table class="tv"><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`; };
+  const bars = (id, rows, fmt) => { const max = Math.max(...rows.map(r => r[1])), ul = document.getElementById(id);
+    ul.innerHTML = rows.map(([n, v]) => `<li><div class="t"><span>${n}</span><span>${fmt(v)}</span></div><div class="b"><i style="--w:0" data-w="${(v / max).toFixed(3)}"></i></div></li>`).join('');
+    requestAnimationFrame(() => requestAnimationFrame(() => ul.querySelectorAll('i').forEach(i => i.style.setProperty('--w', i.dataset.w)))); };
+  const split = (total, parts) => { const s = parts.reduce((a, p) => a + p[1], 0); return parts.map(([n, w]) => [n, Math.round(total * w / s)]); };
+  const delta = (a, b, inv) => { const p = b ? (a - b) / b * 100 : 0, s = (p >= 0 ? '+' : '−') + Math.abs(p).toFixed(0) + ' %'; return `<b>${s}</b> par rapport à la période d'avant`; };
+
+  let D = 30;
+  function render() {
+    const cur = days.slice(-D), prev = days.slice(-2 * D, -D);
+    const vis = sum(cur, 'vis'), pv = sum(cur, 'pv'), dur = cur.reduce((s, x) => s + x.dur * x.vis, 0) / vis, reb = cur.reduce((s, x) => s + x.reb * x.vis, 0) / vis;
+    const pvis = sum(prev, 'vis'), ppv = sum(prev, 'pv'), pdur = prev.reduce((s, x) => s + x.dur * x.vis, 0) / pvis, preb = prev.reduce((s, x) => s + x.reb * x.vis, 0) / pvis;
+    const set = (id, v) => { document.getElementById(id).innerHTML = v; };
+    set('k-vis', fmtN(vis)); set('d-vis', delta(vis, pvis)); set('k-pv', fmtN(pv)); set('d-pv', delta(pv, ppv));
+    set('k-dur', fmtD(dur)); set('d-dur', delta(dur, pdur)); set('k-reb', Math.round(reb) + ' %'); set('d-reb', delta(reb, preb));
+    set('p-vis', `${fmtDay(cur[0].d)} – ${fmtDay(cur[cur.length - 1].d)}`);
+    lineChart(document.getElementById('c-vis'), cur, 'vis', fmtN, 'visiteurs');
+    table('tb-vis', ['Jour', 'Visiteurs', 'Pages vues'], cur.map(x => [fmtDay(x.d), fmtN(x.vis), fmtN(x.pv)]));
+    // durée : par jour (7 et 30 jours) ou par semaine (90 jours)
+    let dr = cur.map(x => ({ l: fmtDay(x.d), v: x.dur, d: x.d }));
+    if (D === 90) { dr = []; for (let i = 0; i < cur.length; i += 7) { const w = cur.slice(i, i + 7); dr.push({ l: fmtDay(w[0].d), v: Math.round(w.reduce((s, x) => s + x.dur, 0) / w.length), d: w[0].d, wk: 1 }); } }
+    barChart(document.getElementById('c-dur'), dr, v => v ? Math.round(v / 60 * 10) / 10 + ' min' : '0', r => `${r.wk ? 'Semaine du ' : ''}${r.wk ? fmtDay(r.d) : fmtLong(r.d)}<br><b>${fmtD(r.v)}</b> en moyenne`, Math.ceil(dr.length / 6));
+    table('tb-dur', ['Jour', 'Durée moyenne'], dr.map(r => [r.l, fmtD(r.v)]));
+    const hw = h => .15 + Math.exp(-((h - 12.5) ** 2) / 9) + .85 * Math.exp(-((h - 20.5) ** 2) / 5) + .4 * Math.exp(-((h - 9) ** 2) / 3);
+    const hs = Array.from({ length: 24 }, (_, h) => hw(h)), ht = hs.reduce((a, b) => a + b, 0), hr = hs.map((w, h) => ({ l: h + ' h', v: Math.round(vis * w / ht), h }));
+    barChart(document.getElementById('c-h'), hr, v => fmtN(Math.round(v)), r => `Entre ${r.h} h et ${r.h + 1} h<br><b>${fmtN(r.v)}</b> visiteurs`, 3);
+    table('tb-h', ['Heure', 'Visiteurs'], hr.map(r => [r.l, fmtN(r.v)]));
+    bars('b-pg', split(pv, [['Accueil', 46], ['Nos services', 17], ['Contact', 12], ['À propos', 9], ['Galerie', 8], ['Mentions légales', 2]]), fmtN);
+    bars('b-src', split(vis, [['Google', 48], ['Accès direct', 24], ['Instagram', 13], ['Facebook', 7], ['Google Maps', 5], ['Autres sites', 3]]), fmtN);
+    bars('b-dev', [['Téléphone', 68], ['Ordinateur', 27], ['Tablette', 5]], v => v + ' %');
+    bars('b-city', split(vis, [['Nantes', 44], ['Saint-Herblain', 11], ['Rezé', 9], ['Paris', 8], ['Rennes', 5], ['Autres villes', 23]]), fmtN);
+    const k = vis / 2400;
+    document.getElementById('i-act').innerHTML = [['Clics sur le numéro de téléphone', Math.round(58 * k)], ['Clics sur l\'adresse e-mail', Math.round(21 * k)], ['Formulaires de contact envoyés', Math.round(14 * k)], ['Clics vers l\'itinéraire', Math.round(33 * k)], ['Pages vues par visite', (pv / vis).toFixed(1).replace('.', ',')]]
+      .map(([a, b]) => `<li><span>${a}</span><span class="blue">${typeof b === 'number' ? fmtN(b) : b}</span></li>`).join('');
+  }
+  document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b)); D = +b.dataset.d; render(); }));
+  render();
+  let rw = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - rw) < 40) return; rw = innerWidth; render(); });
+})();
+</script>
+</body>
+</html>
