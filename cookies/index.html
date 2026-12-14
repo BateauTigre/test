@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Miette — Cookies cuits ce matin</title>
-<meta name="description" content="Miette, cookies artisanaux : bords dorés, cœur fondant, chocolat 70 %. Cuits chaque matin.">
-<meta name="theme-color" content="#1E130D">
-<link rel="preload" href="fonts/fraunces-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
+<title>Miette — des cookies trop gros pour être raisonnables</title>
+<meta name="description" content="Miette, cookies cuits chaque matin à la Croix-Rousse. Beurre demi-sel, chocolat 70 %, pâte reposée 48 h.">
+<meta name="theme-color" content="#F2EADB">
+<link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/cookie.webp" as="image">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -14,184 +14,109 @@
 <div class="cursor" aria-hidden="true"></div>
 
 <header class="top">
-  <a class="logo" href="#" aria-label="Miette, retour en haut">Miette</a>
-  <nav class="nav" aria-label="Sections">
-    <a href="#gamme">Cookies</a>
-    <a href="#gamme">Brownies</a>
-    <a href="#histoire">Atelier</a>
-    <a href="#selection">Sélection</a>
-    <a href="#commander">Histoire</a>
-  </nav>
-  <div class="top-r">
-    <a class="ico" href="#selection" aria-label="Rechercher"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></a>
-    <a class="ico" href="#commander" aria-label="Panier"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></a>
-    <a class="btn btn-gold" href="#commander" data-magnet>Commander</a>
-  </div>
+  <a class="top-logo" href="#">Miette</a>
+  <p class="top-mid">Croix-Rousse, Lyon</p>
+  <p class="top-open"><span class="open-dot"></span><span class="open-txt">Ouvert jusqu'à 19h</span></p>
+  <a class="top-cta" href="#commande">Commander&nbsp;↗</a>
 </header>
 
 <main>
-  <!-- 1. Accueil : le cookie reste à l'écran et se compose pendant que les couleurs défilent -->
-  <section class="story" aria-label="Accueil">
-    <div class="stage" aria-hidden="true">
-      <div class="stage-sticky">
-        <div class="prod">
-          <span class="glow"></span>
-          <span class="prod-shadow"></span>
-          <div class="prod-in">
-            <img class="l l-cookie" src="img/cookie.webp" alt="" width="1000" height="983">
-            <img class="l l-carre" src="img/carre.webp" alt="" width="552" height="600">
-            <img class="l l-pile" src="img/pile.webp" alt="" width="972" height="1000">
-            <svg class="ring" viewBox="0 0 200 200">
-            <defs><path id="ringPath" d="M100,100 m-88,0 a88,88 0 1,1 176,0 a88,88 0 1,1 -176,0"/></defs>
-            <text><textPath href="#ringPath">CUIT CE MATIN ✦ BEURRE DEMI-SEL ✦ CHOCOLAT 70 % ✦ FAIT MAIN ✦ MIETTE ✦</textPath></text>
-          </svg>
-          </div>
-          <img class="mi mi1" src="img/miette1.webp" alt="">
-          <img class="mi mi2" src="img/miette2.webp" alt="">
-          <img class="mi mi3" src="img/miette3.webp" alt="">
-          <img class="mi mi4" src="img/miette4.webp" alt="">
-          <img class="mi mi5" src="img/miette5.webp" alt="">
-          <img class="mi mi6" src="img/miette6.webp" alt="">
-        </div>
-        <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
-        <button class="next" type="button" tabindex="-1">→</button>
-      </div>
+  <!-- 1. Accueil -->
+  <section class="hero" aria-label="Accueil">
+    <h1 class="word" aria-label="Miette"><span class="word-in" data-fit>MIETTE</span></h1>
+
+    <div class="hero-cookie">
+      <img src="img/cookie.webp" alt="Un gros cookie aux pépites de chocolat, croqué" width="1000" height="983">
     </div>
 
-    <div class="step s-nuit">
-      <div class="step-text">
-        <p class="eyebrow">Sorti du four</p>
-        <h1 class="big"><span>Cuit pour</span><span>vous faire</span><span>sourire.</span></h1>
-        <p class="step-p">Bords dorés, cœur fondant, et un petit moment rien qu'à vous. Cuits chaque matin.</p>
-        <div class="btns">
-          <a class="btn btn-gold" href="#selection" data-magnet>Voir la sélection</a>
-          <a class="btn btn-line" href="#histoire" data-magnet>Notre histoire</a>
-        </div>
-      </div>
+    <div class="sticker" aria-hidden="true">
+      <svg viewBox="0 0 200 200"><path class="sticker-bg" d="M100 6l11 13 16-7 6 16 17-1-1 17 16 5-7 16 13 11-13 11 7 16-16 5 1 17-17-1-6 16-16-7-11 13-11-13-16 7-6-16-17 1 1-17-16-5 7-16-13-11 13-11-7-16 16-5-1-17 17 1 6-16 16 7z"/></svg>
+      <p>Sorti<br>du four<br><b>7h12</b></p>
     </div>
-    <div class="step s-caramel">
-      <div class="step-text">
-        <p class="eyebrow">(02) — Le cœur</p>
-        <h2 class="big"><span>Cœur</span><span>chocolat.</span></h2>
-        <p class="step-p">Un carré de chocolat noir 70 % glissé au centre, qui fond à la cuisson.</p>
-        <a class="btn btn-dark" href="#selection" data-magnet>Le goûter</a>
-      </div>
+
+    <p class="note note-hero" aria-hidden="true">encore tiède !
+      <svg viewBox="0 0 130 120"><path class="draw" d="M6 8 C46 10 84 34 104 92"/><path class="draw" d="M86 80 L105 96 L112 70"/></svg>
+    </p>
+
+    <p class="hero-line">Des cookies <span class="u">trop gros<svg viewBox="0 0 240 22" preserveAspectRatio="none"><path class="draw" d="M4 14 C60 6 150 18 236 7"/><path class="draw" d="M18 19 C90 12 170 20 230 14"/></svg></span><br>pour être raisonnables.</p>
+    <a class="hero-down" href="#menu">Le menu du jour ↓</a>
+  </section>
+
+  <!-- 2. Le menu, comme l'ardoise du comptoir -->
+  <section class="menu" id="menu" aria-label="Le menu">
+    <div class="menu-head">
+      <h2 class="h2">Ce matin<br>au comptoir</h2>
+      <p class="menu-date"><span class="js-date">aujourd'hui</span><br>cuits à 7h12, partis vers 16h</p>
     </div>
-    <div class="step s-creme">
-      <div class="step-text">
-        <p class="eyebrow">(03) — La pile</p>
-        <h2 class="big"><span>La pile</span><span>parfaite.</span></h2>
-        <p class="step-p">Quatre cookies, quatre façons de craquer. On ne choisit pas, on empile.</p>
-        <a class="btn btn-dark" href="#gamme" data-magnet>Toute la gamme</a>
-      </div>
-    </div>
-    <div class="step s-final">
-      <div class="final-band">
-        <p class="final-band-t">Une bouchée. Tout fond.</p>
-        <svg class="wave" viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0,0 H1440 V40 C1180,40 1120,118 860,112 C600,106 520,30 300,34 C160,37 80,70 0,96 Z"/></svg>
-      </div>
-      <div class="step-text">
-        <p class="eyebrow">(04) — Irrésistible</p>
-        <h2 class="big"><span>Impossible</span><span>à lâcher.</span></h2>
-        <p class="step-p">La boîte de six, 18 €. Cuite le matin, croquée l'après-midi.</p>
-        <a class="btn btn-dark" href="#commander" data-magnet>Commander</a>
+    <ol class="rows">
+      <li class="row" data-img="img/grille.webp"><span class="r-n">Le Classique</span><span class="r-d">beurre demi-sel, pépites 70&nbsp;%</span><span class="r-p">3,50</span><img class="r-thumb" src="img/grille.webp" alt="" loading="lazy"></li>
+      <li class="row" data-img="img/chunky.webp"><span class="r-n">Le Chunky</span><span class="r-d">noisettes torréfiées, gros éclats</span><span class="r-p">3,90</span><img class="r-thumb" src="img/chunky.webp" alt="" loading="lazy"></li>
+      <li class="row" data-img="img/brownie2.webp"><span class="r-n">Le Brookie</span><span class="r-d">moitié brownie, caramel salé</span><span class="r-p">3,20</span><img class="r-thumb" src="img/brownie2.webp" alt="" loading="lazy"></li>
+      <li class="row" data-img="img/funfetti.webp"><span class="r-n">Le Funfetti</span><span class="r-d">vanille, vermicelles, zéro sérieux</span><span class="r-p">3,50</span><img class="r-thumb" src="img/funfetti.webp" alt="" loading="lazy"></li>
+      <li class="row" data-img="img/lait.webp"><span class="r-n">La Pile</span><span class="r-d">quatre cookies et un verre de lait</span><span class="r-p">12,00</span><img class="r-thumb" src="img/lait.webp" alt="" loading="lazy"></li>
+    </ol>
+    <p class="note note-menu" aria-hidden="true">le Chunky part en premier, venez tôt</p>
+    <div class="peek" aria-hidden="true"><img alt=""></div>
+  </section>
+
+  <!-- 3. Les chiffres, en deux encres -->
+  <section class="chiffres" aria-label="Notre recette en chiffres">
+    <div class="c c1"><p class="c-big">48&nbsp;h</p><p class="note">de repos pour la pâte</p></div>
+    <div class="c c2"><p class="c-big">11&nbsp;min</p><p class="note">au four, pas une de plus</p></div>
+    <div class="c c3"><p class="c-big">3&nbsp;s</p><p class="note">pour qu'il disparaisse</p></div>
+  </section>
+
+  <!-- 4. Les coulisses : photos scotchées -->
+  <section class="coulisses" aria-label="Les coulisses">
+    <div class="cou-pin">
+      <h2 class="h2 cou-title">Les<br>coulisses</h2>
+      <div class="strip">
+        <figure class="ph" style="--r:-3deg"><i class="tape"></i><img src="img/farine.webp" alt="Sac de farine" loading="lazy"><figcaption>la farine, 6h du mat'</figcaption></figure>
+        <figure class="ph" style="--r:2.5deg"><i class="tape"></i><img src="img/eclats.webp" alt="Éclats de chocolat noir" loading="lazy"><figcaption>chocolat 70 %, on en met trop</figcaption></figure>
+        <figure class="ph" style="--r:-1.5deg"><i class="tape"></i><img src="img/grille.webp" alt="Cookies qui refroidissent sur la grille" loading="lazy"><figcaption>sur la grille, 7h12</figcaption></figure>
+        <figure class="ph" style="--r:3deg"><i class="tape"></i><img src="img/coulant.webp" alt="Chocolat fondu versé sur une pile de cookies" loading="lazy"><figcaption>le nappage, un peu trop</figcaption></figure>
+        <figure class="ph" style="--r:-2.5deg"><i class="tape"></i><img src="img/panier.webp" alt="Panier de cookies" loading="lazy"><figcaption>la fournée de 10h</figcaption></figure>
+        <figure class="ph" style="--r:1.5deg"><i class="tape"></i><img src="img/lait.webp" alt="Pile de cookies et verre de lait" loading="lazy"><figcaption>avec du lait, obligé</figcaption></figure>
       </div>
     </div>
   </section>
 
-  <!-- 2. La gamme -->
-  <section class="gamme" id="gamme" aria-label="La gamme">
-    <ul class="cats">
-      <li><a href="#selection"><span class="cat-img"><img src="img/chunky.webp" alt="Cookies aux pépites" loading="lazy"></span><b>Cookies<br>maison</b><small>Découvrir</small></a></li>
-      <li><a href="#selection"><span class="cat-img"><img src="img/brownie.webp" alt="Brownies" loading="lazy"></span><b>Brownies<br>fondants</b><small>Découvrir</small></a></li>
-      <li><a href="#selection"><span class="cat-img"><img src="img/gateau.webp" alt="Gâteau au chocolat" loading="lazy"></span><b>Gâteaux</b><small>Découvrir</small></a></li>
-      <li><a href="#selection"><span class="cat-img"><img src="img/cupcake.webp" alt="Cupcakes" loading="lazy"></span><b>Cupcakes</b><small>Découvrir</small></a></li>
-      <li><a href="#selection"><span class="cat-img"><img src="img/funfetti.webp" alt="Cookie funfetti" loading="lazy"></span><b>Éditions<br>colorées</b><small>Découvrir</small></a></li>
-      <li><a href="#commander"><span class="cat-img"><img src="img/panier.webp" alt="Panier de cookies" loading="lazy"></span><b>Boîtes<br>à offrir</b><small>Découvrir</small></a></li>
-    </ul>
-  </section>
-
-  <!-- 3. Histoire -->
-  <section class="histoire" id="histoire" aria-label="Notre histoire">
-    <div class="hist-text">
-      <p class="eyebrow">Notre histoire</p>
-      <h2 class="hist-title" data-words>Fait avec passion. <em>Cuit à la perfection.</em></h2>
-      <p class="hist-p">Chez Miette, chaque cookie part d'un beurre demi-sel, d'un chocolat noir 70 % et de beaucoup de patience : la pâte repose 48 heures avant d'aller au four.</p>
-      <a class="btn btn-line-dark" href="#selection" data-magnet>Découvrir l'atelier</a>
-      <svg class="stamp" viewBox="0 0 200 200" aria-hidden="true">
-        <defs><path id="stampPath" d="M100,100 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0"/></defs>
-        <text><textPath href="#stampPath">MIETTE ✦ COOKIES ✦ FAIT MAIN ✦ DEPUIS 2026 ✦</textPath></text>
-        <text x="100" y="108" text-anchor="middle" class="stamp-m">M</text>
-      </svg>
+  <!-- 5. Commander : le ticket de caisse -->
+  <section class="commande" id="commande" aria-label="Commander">
+    <div class="cmd-text">
+      <h2 class="cmd-title">Commandez la veille.<br>On vous garde la fournée.</h2>
+      <a class="btn" href="#commande">Réserver ma boîte ↗</a>
     </div>
-    <figure class="hist-photo">
-      <img src="img/atelier.webp" alt="Pâtissière qui décore un gâteau au chocolat" loading="lazy">
-      <a class="play" href="#selection" data-magnet aria-label="Voir l'atelier">
-        <svg viewBox="0 0 200 200" aria-hidden="true">
-          <defs><path id="playPath" d="M100,100 m-82,0 a82,82 0 1,1 164,0 a82,82 0 1,1 -164,0"/></defs>
-          <text><textPath href="#playPath">VOIR L'ATELIER ✦ VOIR L'ATELIER ✦ VOIR L'ATELIER ✦</textPath></text>
-        </svg>
-        <span>▶</span>
-      </a>
-    </figure>
-  </section>
-
-  <!-- 4. Bandeau -->
-  <section class="band" aria-hidden="true">
-    <div class="band-track">
-      <span>Beurre demi-sel <b>✦</b> Chocolat 70 % <b>✦</b> Fleur de sel <b>✦</b> Pâte reposée 48 h <b>✦</b>&nbsp;</span>
-      <span>Beurre demi-sel <b>✦</b> Chocolat 70 % <b>✦</b> Fleur de sel <b>✦</b> Pâte reposée 48 h <b>✦</b>&nbsp;</span>
-    </div>
-  </section>
-
-  <!-- 5. Sélection -->
-  <section class="selection" id="selection" aria-label="La sélection">
-    <div class="sel-head">
-      <div>
-        <p class="eyebrow">La sélection</p>
-        <h2 class="sel-title">Fait main. Fait cœur. <em>Irrésistible.</em></h2>
-      </div>
-      <a class="btn btn-line-dark" href="#commander" data-magnet>Tout voir</a>
-    </div>
-    <div class="cards">
-      <article class="card"><div class="card-img"><img src="img/grille.webp" alt="Cookies classiques sur une grille" loading="lazy"></div><h3>Le classique<br>pépites</h3><p>3,50 €</p></article>
-      <article class="card"><div class="card-img"><img src="img/chunky.webp" alt="Cookies épais au chocolat" loading="lazy"></div><h3>Le chunky<br>noisette</h3><p>3,90 €</p></article>
-      <article class="card"><div class="card-img"><img src="img/brownie2.webp" alt="Brownies au caramel" loading="lazy"></div><h3>Brownie<br>caramel</h3><p>3,20 €</p></article>
-      <article class="card"><div class="card-img"><img src="img/lait.webp" alt="Pile de cookies et verre de lait" loading="lazy"></div><h3>Cookies<br>&amp; lait</h3><p>4,50 €</p></article>
-      <article class="card"><div class="card-img"><img src="img/funfetti.webp" alt="Cookie funfetti" loading="lazy"></div><h3>Le<br>funfetti</h3><p>3,50 €</p></article>
-    </div>
-  </section>
-
-  <!-- 6. Grand visuel + commande -->
-  <section class="coulant" aria-label="Fondant à cœur">
-    <div class="coulant-img"><img src="img/coulant.webp" alt="Chocolat fondu qui coule sur une pile de cookies" loading="lazy"></div>
-    <p class="coulant-t" data-split>Fondant</p>
-    <p class="coulant-t it" data-split>à cœur.</p>
-  </section>
-
-  <section class="commander" id="commander" aria-label="Commander">
-    <div class="cmd-grid">
-      <div>
-        <p class="eyebrow">Commander</p>
-        <h2 class="cmd-title">Commandez avant 11 h,<br><em>croquez l'après-midi.</em></h2>
-        <a class="btn btn-gold" href="#commander" data-magnet>Composer ma boîte</a>
-      </div>
-      <dl class="hours">
-        <div><dt>Mar — Ven</dt><dd>08:00 / 19:00</dd></div>
-        <div><dt>Samedi</dt><dd>08:00 / 20:00</dd></div>
-        <div><dt>Dimanche</dt><dd>09:00 / 13:00</dd></div>
-        <div><dt>Lundi</dt><dd>Le four se repose</dd></div>
-      </dl>
+    <div class="ticket" aria-label="Ticket de caisse d'exemple">
+      <p class="t-c t-logo">MIETTE</p>
+      <p class="t-c">12 rue d'Austerlitz, Lyon 4e</p>
+      <p class="t-c">— — — — — — — — — — — —</p>
+      <p class="t-l"><span>1 × Le Classique</span><span>3,50</span></p>
+      <p class="t-l"><span>2 × Le Chunky</span><span>7,80</span></p>
+      <p class="t-l"><span>1 × Le Brookie</span><span>3,20</span></p>
+      <p class="t-l"><span>1 × Verre de lait</span><span>offert</span></p>
+      <p class="t-c">— — — — — — — — — — — —</p>
+      <p class="t-l t-tot"><span>TOTAL</span><span>14,50 €</span></p>
+      <p class="t-c">— — — — — — — — — — — —</p>
+      <p class="t-l"><span>Mar – Ven</span><span>8h – 19h</span></p>
+      <p class="t-l"><span>Sam</span><span>8h – 20h</span></p>
+      <p class="t-l"><span>Dim</span><span>9h – 13h</span></p>
+      <p class="t-l"><span>Lun</span><span>le four dort</span></p>
+      <p class="t-c t-merci">Merci, à demain !</p>
     </div>
   </section>
 </main>
 
 <footer class="foot">
-  <p class="foot-word" data-split>Miette</p>
+  <p class="foot-big">À demain<br>matin.</p>
+  <div class="floor" aria-hidden="true">
+    <img class="cr" src="img/miette1.webp" alt=""><img class="cr" src="img/miette2.webp" alt=""><img class="cr" src="img/miette3.webp" alt="">
+    <img class="cr" src="img/miette4.webp" alt=""><img class="cr" src="img/miette5.webp" alt=""><img class="cr" src="img/miette6.webp" alt="">
+  </div>
   <div class="foot-line">
-    <span>Cookies artisanaux</span>
+    <span>Miette, cookies — Croix-Rousse</span>
     <span>Photos : Unsplash</span>
-    <span>© 2026</span>
+    <a href="#">Remonter ↑</a>
   </div>
 </footer>
 
