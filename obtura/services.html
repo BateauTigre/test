@@ -172,13 +172,23 @@ body.inverted .dark .big, body.inverted .dark .sec-head h2 { color: var(--creme)
 
 
 .duo-hero { position: relative; min-height: 100vh; min-height: 100svh; display: grid; align-items: end; padding-block: var(--head) clamp(2rem, 7vh, 4.5rem); overflow: hidden; }
-.dh-text { position: relative; z-index: 2; display: grid; gap: 1.4rem; pointer-events: none; }
-.dh-text h1 { font: 600 clamp(3.6rem, 11vw, 11.5rem)/.9 var(--f-sans); letter-spacing: -.06em; }
-.dh-text h1 em { font: 300 1em/1 var(--f-sans); letter-spacing: -.04em; text-transform: none; }
-.dh-text p { max-width: 27rem; font-size: 1.02rem; color: var(--grey); }
-/* la traînée : des photos de la même taille posées sous la souris */
-.trail { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.trail img { position: absolute; width: clamp(150px, 15vw, 230px); aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; transform: translate(-50%, -50%); will-change: transform, opacity; }
+/* notre appart en 3D : la maquette prend tout l'écran, le titre reste en bas à gauche, dans le vide */
+.appart { background: radial-gradient(ellipse 60% 55% at 64% 50%, #F7E7DC 0%, rgba(247, 231, 220, 0) 70%); }
+.ap-3d { position: absolute; inset: 0; z-index: 1; }
+.ap-3d canvas { display: block; width: 100%; height: 100%; opacity: 0; transform: translateY(14px) scale(.985); transition: opacity 1.2s cubic-bezier(.16, 1, .3, 1), transform 1.6s cubic-bezier(.16, 1, .3, 1); }
+.ap-3d.ready canvas { opacity: 1; transform: none; }
+.dh-text { position: relative; z-index: 2; display: grid; gap: 1.2rem; pointer-events: none; max-width: 31vw; }
+.dh-text h1 { font: 600 clamp(2.6rem, 5vw, 6.2rem)/.92 var(--f-sans); letter-spacing: -.06em; }
+.dh-text h1 em { display: block; font: 300 1em/1 var(--f-sans); letter-spacing: -.04em; text-transform: none; }
+.dh-text p { max-width: 24rem; font-size: 1rem; color: var(--grey); }
+@media (max-width: 900px), (max-aspect-ratio: 23/20) {
+  .duo-hero { min-height: 0; align-items: start; padding-bottom: clamp(2rem, 6vh, 3rem); }
+  .appart { background: radial-gradient(ellipse 90% 40% at 50% 34%, #F7E7DC 0%, rgba(247, 231, 220, 0) 72%); }
+  .ap-3d { position: relative; inset: auto; height: min(112vw, 62svh); margin-inline: calc(-1 * var(--gl)) calc(-1 * var(--gr)); }
+  .dh-text { max-width: none; }
+  .dh-text h1 { font-size: clamp(2.8rem, 12vw, 4.6rem); }
+}
+@media (prefers-reduced-motion: reduce) { .ap-3d canvas { transition: none; transform: none; } }
 .sv-list { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1.5px solid var(--olive); }
 .sv { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-areas: "t i"; gap: 2rem 5vw; align-items: center; padding: clamp(2rem, 5vw, 4rem) 0; border-bottom: 1px solid var(--line); }
 .sv.flip { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-areas: "i t"; }
@@ -377,35 +387,18 @@ h1 em, h2 em, .nf .big.a, #t-404 {
 
 <main>
 
-  <section class="duo-hero gut" id="trail-zone" aria-labelledby="t-serv">
-    <div class="trail" id="trail" aria-hidden="true"></div>
+  <section class="duo-hero appart gut" aria-labelledby="t-serv">
+    <div class="ap-3d" id="ap-3d"></div>
     <div class="dh-text">
       <h1 id="t-serv">On s'occupe <em>de tout.</em></h1>
       <p>Création, design, développement et maintenance : votre site de A à Z, par les deux mêmes personnes du premier appel aux mises à jour.</p>
     </div>
   </section>
   <script>
-  /* traînée de photos : la souris laisse derrière elle des photos, toutes de la même taille, qui s'effacent */
+  /* notre appart en 3D (js/appart3d.js), chargé dès que la page est prête ; sans WebGL, le titre reste seul */
   (() => {
-    const zone = document.getElementById('trail-zone'), box = document.getElementById('trail');
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const SRC = ['canopee', 'cascade', 'nuages', 'ponton', 'cretes', 'neige', 'brume', 'lac', 'collines', 'ocean', 'sentier', 'falaise', 'sommets', 'vallee', 'pont', 'route', 'chalet', 'arbre'].map(n => 'images/nb/mini/' + n + '.webp');
-    // petites versions (480 px), préchargées quand la page est prête : pas de trou dans la traînée, sans ralentir l'arrivée
-    const pre = () => SRC.forEach(s => { const i = new Image(); i.src = s; });
-    if (document.readyState === 'complete') setTimeout(pre, 300); else addEventListener('load', () => setTimeout(pre, 300), { once: true });
-    let k = 0, lx = -1e4, ly = -1e4, z = 1;
-    zone.addEventListener('pointermove', e => {
-      const r = zone.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, gap = Math.min(innerWidth, 1400) * .075;
-      if (Math.hypot(x - lx, y - ly) < gap) return;
-      lx = x; ly = y;
-      const im = document.createElement('img'); im.src = SRC[k++ % SRC.length]; im.alt = ''; im.decoding = 'async';
-      im.style.left = x + 'px'; im.style.top = y + 'px'; im.style.zIndex = z++;
-      box.appendChild(im);
-      im.animate([{ opacity: 0, transform: 'translate(-50%,-50%) scale(.6)' }, { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .18 },
-                  { opacity: 1, transform: 'translate(-50%,-50%) scale(1)', offset: .62 }, { opacity: 0, transform: 'translate(-50%,-50%) scale(.92)' }],
-                 { duration: 1300, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' }).onfinish = () => im.remove();
-      while (box.childElementCount > 14) box.firstElementChild.remove();
-    });
+    const host = document.getElementById('ap-3d'), go = () => import('./js/appart3d.js').then(m => m.start(host)).catch(() => {});
+    if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
   })();
   </script>
 
