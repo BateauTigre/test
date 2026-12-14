@@ -411,22 +411,25 @@ h1 em, h2 em, .nf .big.a, #t-404 {
 .ph-ttl { font: 600 clamp(2.6rem, 4.8vw, 5.6rem)/.92 var(--f-sans); letter-spacing: -.06em; }
 .ph-ttl em { display: block; font: 300 1em/1 var(--f-sans); letter-spacing: -.04em; }
 .ph.live .ph-ttl em { background: none !important; color: inherit !important; -webkit-text-fill-color: currentColor; padding-right: 0; }
-.ph .ph-ttl em .g { background: linear-gradient(100deg, #2F45FF 0%, #7A3CFF 35%, #FF4F8B 70%, #FF8A3D 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; padding-right: .06em; }
 .ph-txt { max-width: 24rem; font-size: 1rem; color: var(--grey); }
 .ph-step .btn { justify-self: start; margin-top: .4rem; }
 /* mots révélés par masque */
-.ph .w { display: inline-block; overflow: hidden; vertical-align: top; padding: .04em .03em .16em; margin: -.04em -.03em -.16em; }
-.ph .w > span { display: inline-block; transform: translateY(135%); transition: transform .95s var(--out); transition-delay: calc(var(--i, 0) * 45ms); }
-.ph .ph-step.on .w > span { transform: none; transition-delay: calc(180ms + var(--i, 0) * 45ms); }
-.ph .ph-step.past .w > span { transform: translateY(-135%); transition-duration: .6s; transition-timing-function: var(--io); transition-delay: calc(var(--i, 0) * 15ms); }
+.ph .w { display: inline-block; white-space: nowrap; }
+.ph.live .l { display: inline-block; opacity: 0; transform: translateY(.42em); filter: blur(10px); transition: opacity .6s var(--out), transform 1.1s var(--out), filter .9s var(--out); transition-delay: calc(var(--i, 0) * 10ms); }
+.ph.live .ph-txt .l { transform: translateY(.6em); filter: blur(5px); }
+.ph.live .ph-step.on .l, .ph.live .ph-step.past .l { opacity: 1; transform: none; filter: blur(0); }
+.ph.live .ph-step.on .l { transition-delay: calc(220ms + var(--i, 0) * 26ms); }
+.ph .ph-ttl em .l.g { background: linear-gradient(100deg, #2F45FF 0%, #7A3CFF 35%, #FF4F8B 70%, #FF8A3D 100%) var(--gx, 0) 0 / var(--gw, 100%) 100% no-repeat; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+.ph.live .ph-step { transition: translate 1s var(--io), opacity .8s var(--io), filter .8s var(--io); }
+.ph.live .ph-step.past { translate: 0 -2.6rem; opacity: 0; filter: blur(6px); }
 .ph.live .ph-n, .ph.live .ph-step .btn { opacity: 0; transform: translateY(12px); transition: opacity .5s, transform .8s var(--out); }
 .ph.live .ph-step.on .ph-n, .ph.live .ph-step.on .btn { opacity: 1; transform: none; transition-delay: .15s, .15s; }
 .ph.live .ph-step.on .btn { transition-delay: .6s, .6s; }
 /* avancement des quatre étapes */
 .ph-bar { display: none; }
-.ph.live .ph-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; width: min(12rem, 50vw); position: absolute; z-index: 2; left: var(--gl); bottom: max(1.6rem, env(safe-area-inset-bottom, 0px)); }
-.ph-bar i { display: block; height: 2px; background: rgba(33, 33, 33, .14); position: relative; overflow: hidden; }
-.ph-bar i::after { content: ""; position: absolute; inset: 0; background: var(--ink); transform-origin: left; transform: scaleX(var(--p, 0)); }
+.ph.live .ph-bar { display: block; position: absolute; z-index: 2; left: var(--gl); right: var(--gr); bottom: max(1.6rem, env(safe-area-inset-bottom, 0px)); }
+.ph-bar i { display: block; height: 3px; border-radius: 3px; background: rgba(33, 33, 33, .1); position: relative; overflow: hidden; }
+.ph-bar i::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, #2F45FF, #7A3CFF 35%, #FF4F8B 70%, #FF8A3D); transform-origin: left; transform: scaleX(var(--p, 0)); }
 /* sans WebGL : l'écran dessiné dans un téléphone en CSS */
 .ph-fb { display: none; }
 .ph.no-gl .ph-fb { display: grid; position: absolute; z-index: 1; left: var(--px, 29%); top: calc(50% + var(--head) / 2); transform: translate(-50%, -50%); }
@@ -439,12 +442,12 @@ h1 em, h2 em, .nf .big.a, #t-404 {
   .ph-step { top: auto; bottom: 0; transform: none; max-width: none; gap: .8rem; }
   .ph-ttl { font-size: clamp(2.1rem, 9.4vw, 3.4rem); }
   .ph-txt { font-size: .95rem; max-width: 30rem; }
-  .ph.live .ph-bar { width: auto; right: var(--gr); bottom: max(1.4rem, env(safe-area-inset-bottom, 0px)); }
+  .ph.live .ph-bar { bottom: max(1.4rem, env(safe-area-inset-bottom, 0px)); }
   .ph.no-gl .ph-fb { left: 50%; top: 40svh; }
   .ph-fb-phone { height: 44svh; }
 }
 @media (max-aspect-ratio: 17/20) and (max-height: 600px) { .ph-txt { display: none; } }
-@media (prefers-reduced-motion: reduce) { .ph .w > span, .ph.live .ph-n, .ph.live .ph-step .btn { transition-duration: .01s !important; transition-delay: 0s !important; } }
+@media (prefers-reduced-motion: reduce) { .ph .l, .ph .ph-step, .ph.live .ph-n, .ph.live .ph-step .btn { transition-duration: .01s !important; transition-delay: 0s !important; } }
 </style>
 </head>
 <body>
@@ -490,7 +493,7 @@ h1 em, h2 em, .nf .big.a, #t-404 {
         <div class="ph-step"><span class="ph-n">Étape 3 · Contenu</span><h2 class="ph-ttl">On raconte <em>votre histoire.</em></h2><p class="ph-txt">Photos, textes, réservations&nbsp;: le site se remplit de ce qui vous ressemble.</p></div>
         <div class="ph-step"><span class="ph-n">Étape 4 · Mouvement</span><h2 class="ph-ttl">Puis on le met <em>en vie.</em></h2><p class="ph-txt">Animations, tests sur chaque écran, mise en ligne&nbsp;: votre site est prêt.</p><a class="btn" href="contact.html" data-label="Contact">Parlons de votre projet</a></div>
       </div>
-      <div class="ph-bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="ph-bar" aria-hidden="true"><i></i></div>
     </div>
   </section>
   <script>
