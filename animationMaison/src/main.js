@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
@@ -30,7 +30,7 @@ try {
   document.body.classList.add('no-webgl');
   throw e;
 }
-let pixelRatio = Math.min(devicePixelRatio, isMobile ? 1.35 : 1.75);
+let pixelRatio = Math.min(devicePixelRatio, isMobile ? 1.35 : 1.5);
 renderer.setPixelRatio(pixelRatio);
 renderer.setSize(innerWidth, innerHeight, false);
 renderer.shadowMap.enabled = true;
@@ -52,8 +52,23 @@ manager.onProgress = (_u, l, t) => { loaded = l; total = t; setProgress(l / t * 
 function setProgress(p) { const v = Math.round(p * 100); progressEl.textContent = String(v).padStart(2, '0'); barEl.style.transform = `scaleX(${p})`; }
 
 const texLoader = new THREE.TextureLoader(manager);
-const gltfLoader = new GLTFLoader(manager);
-const hdrLoader = new HDRLoader(manager).setDataType(THREE.FloatType);
+const gltfLoader = new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder);
+// ciel HDR compacté : moitié gauche = couleur (racine carrée), moitié droite = multiplicateur (x 32)
+function loadSky(url) {
+  return new Promise((res, rej) => new THREE.ImageLoader(manager).load(url, (img) => {
+    const w = img.width / 2, h = img.height, c = document.createElement('canvas'); c.width = img.width; c.height = h;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0);
+    const src = x.getImageData(0, 0, img.width, h).data, out = new Float32Array(w * h * 4);
+    for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) {
+      const a = (y * img.width + i) * 4, b = (y * img.width + i + w) * 4, o = ((h - 1 - y) * w + i) * 4;
+      const m = (src[b] / 255) ** 2 * 32;
+      out[o] = (src[a] / 255) ** 2 * m; out[o + 1] = (src[a + 1] / 255) ** 2 * m; out[o + 2] = (src[a + 2] / 255) ** 2 * m; out[o + 3] = 1;
+    }
+    const t = new THREE.DataTexture(out, w, h, THREE.RGBAFormat, THREE.FloatType);
+    t.colorSpace = THREE.LinearSRGBColorSpace; t.magFilter = t.minFilter = THREE.LinearFilter; t.generateMipmaps = false; t.needsUpdate = true;
+    res(t);
+  }, undefined, rej));
+}
 const loadTex = (u, srgb = true) => new Promise((res, rej) => texLoader.load(u, (t) => { if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); res(t); }, undefined, rej));
 const glbCache = {};
 function loadGLB(name) {
@@ -62,18 +77,17 @@ function loadGLB(name) {
 }
 
 async function init() {
-  const [oak, oakR, oakB, grass, hdr] = await Promise.all([
-    loadTex('assets/tex/oak_floor.jpg'), loadTex('assets/tex/oak_floor_rough.jpg', false), loadTex('assets/tex/oak_floor_bump.jpg', false),
-    loadTex('assets/tex/grass.jpg'),
-    new Promise((res, rej) => hdrLoader.load('assets/tex/sky.hdr', res, undefined, rej)),
+  const [oak, oakRB, grass, hdr] = await Promise.all([
+    loadTex('assets/tex/oak_floor.webp'), loadTex('assets/tex/oak_floor_rb.webp', false),
+    loadTex('assets/tex/grass.webp'),
+    loadSky('assets/tex/sky.webp'),
     ...['GlamVelvetSofa', 'SheenChair', 'ChairDamaskPurplegold', 'AnisotropyBarnLamp', 'GlassVaseFlowers', 'IridescentDishWithOlives', 'GlassHurricaneCandleHolder', 'DiffuseTransmissionPlant'].map((n) => loadGLB(n)),
   ]);
   hdr.mapping = THREE.EquirectangularReflectionMapping;
-  // le soleil du panorama est remplacé par une vraie lumière directionnelle (ombres nettes) : on l'écrête
-  { const d = hdr.image.data; for (let i = 0; i < d.length; i += 4) { const m = Math.max(d[i], d[i + 1], d[i + 2]); if (m > 24) { const k = 24 / m; d[i] *= k; d[i + 1] *= k; d[i + 2] *= k; } } hdr.needsUpdate = true; }
+  // (le soleil du panorama est déjà écrêté dans l'image : la vraie lumière directionnelle le remplace)
 
   const T = makeTextures();
-  const M = makeMaterials(T, { oak, oakR, oakB, grass });
+  const M = makeMaterials(T, { oak, oakR: oakRB, oakB: oakRB, grass });
   setProgress(0.84);
 
   // ciel + sol du panorama, tourné pour que le soleil arrive de l'avant gauche
@@ -89,7 +103,7 @@ async function init() {
   for (const k of ['render', 'grass', 'paver', 'cladding']) { M[k].envMap = envExt; M[k].envMapRotation.set(0, skyRot, 0); }
   scene.environment = envExt; scene.environmentIntensity = 1;
 
-  const H = buildHouse(scene, M, { shadowSize: isMobile ? 2048 : 4096 });
+  const H = buildHouse(scene, M, { shadowSize: isMobile ? 2048 : 3072 });
   const F = await buildFurniture(scene, M, loadGLB, { reflections: true });
   // rideaux et vitres ne bloquent pas les clics
   scene.traverse((o) => { if (o.isMesh && (o.userData.glass || (o.material && o.material.transparent && !o.userData.product))) o.userData.noHit = true; });
@@ -161,7 +175,7 @@ function setupComposer() {
   composer = new EffectComposer(renderer, rt);
   composer.addPass(new RenderPass(scene, camera));
   gtao = new GTAOPass(scene, camera, size.x, size.y);
-  gtao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.5, thickness: 1.4, scale: 1.45, samples: isMobile ? 8 : 16, distanceFallOff: 1 });
+  gtao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.5, thickness: 1.4, scale: 1.45, samples: isMobile ? 8 : 12, distanceFallOff: 1 });
   gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
   gtao.blendIntensity = 1;
   gtao.setSceneClipBox(new THREE.Box3(new THREE.Vector3(-8.6, -0.2, -10.6), new THREE.Vector3(8.6, 3.3, 1.6))); // pas d'ombrage d'ambiance sur le ciel

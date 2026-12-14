@@ -129,7 +129,7 @@ export async function buildFurniture(scene, M, loadGLB, opts = {}) {
     const ring = mesh(new THREE.TorusGeometry(0.4, 0.014, 16, 96), M.brass, 0, 0, 0, mg);
     let mirror;
     if (opts.reflections !== false) {
-      mirror = new Reflector(new THREE.CircleGeometry(0.392, 64), { textureWidth: 1024, textureHeight: 1024, color: 0xd8d8d4, clipBias: 0.003 });
+      mirror = new Reflector(new THREE.CircleGeometry(0.392, 64), { textureWidth: 640, textureHeight: 640, color: 0xd8d8d4, clipBias: 0.003 });
       mirror.position.z = 0.002; mg.add(mirror); dynamic.mirror = mirror;
     } else mirror = mesh(new THREE.CircleGeometry(0.392, 64), M.mirror, 0, 0, 0.002, mg);
     register('miroir', mg, V(0.1 + 0.32, 1.58 + 0.25, -3.42), 1);
