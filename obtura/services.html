@@ -397,6 +397,54 @@ h1 em, h2 em, .nf .big.a, #t-404 {
 .side a[aria-current] { padding: .45rem 0 !important; }
 .side a[aria-current]::after { content: "" !important; left: 0 !important; right: 0 !important; bottom: .15rem !important; height: 2px; background: var(--fan) !important; transform: none !important; }
 /*END-MIN-CSS*/
+/* ---------- premier écran : le téléphone sur lequel un site se construit (js/telephone3d.js, 12/2026) ---------- */
+.ph { position: relative; --ph-head: 70; }
+.ph.live { height: calc(var(--ph-len, 10.1) * 100vh); height: calc(var(--ph-len, 10.1) * 100svh); }
+.ph-stick { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
+.ph.live .ph-stick { position: sticky; top: 0; }
+.ph-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.ph-copy { position: absolute; z-index: 2; left: 54%; right: var(--gr); top: calc(50% + var(--head) / 2); transform: translateY(-50%); height: min(60vh, 520px); pointer-events: none; }
+.ph-step { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); max-width: 42rem; display: grid; gap: 1.3rem; }
+.ph-step.on { pointer-events: auto; }
+.ph:not(.live) .ph-step:not(:first-child) { display: none; }
+.ph-n { font: 500 .62rem/1 var(--f-sans); letter-spacing: .18em; text-transform: uppercase; color: var(--grey); }
+.ph-ttl { font: 600 clamp(2.6rem, 4.8vw, 5.6rem)/.92 var(--f-sans); letter-spacing: -.06em; }
+.ph-ttl em { display: block; font: 300 1em/1 var(--f-sans); letter-spacing: -.04em; }
+.ph.live .ph-ttl em { background: none !important; color: inherit !important; -webkit-text-fill-color: currentColor; padding-right: 0; }
+.ph .ph-ttl em .g { background: linear-gradient(100deg, #2F45FF 0%, #7A3CFF 35%, #FF4F8B 70%, #FF8A3D 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; padding-right: .06em; }
+.ph-txt { max-width: 24rem; font-size: 1rem; color: var(--grey); }
+.ph-step .btn { justify-self: start; margin-top: .4rem; }
+/* mots révélés par masque */
+.ph .w { display: inline-block; overflow: hidden; vertical-align: top; padding: .04em .03em .16em; margin: -.04em -.03em -.16em; }
+.ph .w > span { display: inline-block; transform: translateY(135%); transition: transform .95s var(--out); transition-delay: calc(var(--i, 0) * 45ms); }
+.ph .ph-step.on .w > span { transform: none; transition-delay: calc(180ms + var(--i, 0) * 45ms); }
+.ph .ph-step.past .w > span { transform: translateY(-135%); transition-duration: .6s; transition-timing-function: var(--io); transition-delay: calc(var(--i, 0) * 15ms); }
+.ph.live .ph-n, .ph.live .ph-step .btn { opacity: 0; transform: translateY(12px); transition: opacity .5s, transform .8s var(--out); }
+.ph.live .ph-step.on .ph-n, .ph.live .ph-step.on .btn { opacity: 1; transform: none; transition-delay: .15s, .15s; }
+.ph.live .ph-step.on .btn { transition-delay: .6s, .6s; }
+/* avancement des quatre étapes */
+.ph-bar { display: none; }
+.ph.live .ph-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; width: min(12rem, 50vw); position: absolute; z-index: 2; left: var(--gl); bottom: max(1.6rem, env(safe-area-inset-bottom, 0px)); }
+.ph-bar i { display: block; height: 2px; background: rgba(33, 33, 33, .14); position: relative; overflow: hidden; }
+.ph-bar i::after { content: ""; position: absolute; inset: 0; background: var(--ink); transform-origin: left; transform: scaleX(var(--p, 0)); }
+/* sans WebGL : l'écran dessiné dans un téléphone en CSS */
+.ph-fb { display: none; }
+.ph.no-gl .ph-fb { display: grid; position: absolute; z-index: 1; left: var(--px, 29%); top: calc(50% + var(--head) / 2); transform: translate(-50%, -50%); }
+.ph-fb-phone { position: relative; height: min(64vh, 128vw); aspect-ratio: 715 / 1496; border-radius: 16% / 7.6%; background: #2b2c2f; padding: 2.2%; box-shadow: 0 40px 80px -30px rgba(0, 0, 0, .35); }
+.ph-fb-phone canvas { display: block; width: 100%; height: 100%; border-radius: 14% / 6.6%; background: #fff; }
+.ph-fb-island { position: absolute; left: 50%; top: 4.6%; width: 27%; height: 3.6%; transform: translateX(-50%); background: #000; border-radius: 99px; }
+@media (max-width: 1100px) and (min-aspect-ratio: 17/20) { .ph-copy { left: 52%; } .ph-ttl { font-size: clamp(2.2rem, 4.6vw, 3.6rem); } }
+@media (max-aspect-ratio: 17/20) {
+  .ph-copy { left: var(--gl); right: var(--gr); top: auto; bottom: 3.4rem; transform: none; height: 32svh; }
+  .ph-step { top: auto; bottom: 0; transform: none; max-width: none; gap: .8rem; }
+  .ph-ttl { font-size: clamp(2.1rem, 9.4vw, 3.4rem); }
+  .ph-txt { font-size: .95rem; max-width: 30rem; }
+  .ph.live .ph-bar { width: auto; right: var(--gr); bottom: max(1.4rem, env(safe-area-inset-bottom, 0px)); }
+  .ph.no-gl .ph-fb { left: 50%; top: 40svh; }
+  .ph-fb-phone { height: 44svh; }
+}
+@media (max-aspect-ratio: 17/20) and (max-height: 600px) { .ph-txt { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ph .w > span, .ph.live .ph-n, .ph.live .ph-step .btn { transition-duration: .01s !important; transition-delay: 0s !important; } }
 </style>
 </head>
 <body>
@@ -430,6 +478,25 @@ h1 em, h2 em, .nf .big.a, #t-404 {
 </div>
 
 <main>
+
+  <section class="ph" id="ph" aria-labelledby="ph-t0">
+    <div class="ph-stick">
+      <canvas class="ph-gl" aria-hidden="true"></canvas>
+      <div class="ph-fb" aria-hidden="true"><div class="ph-fb-phone"><div class="ph-fb-island"></div></div></div>
+      <div class="ph-copy">
+        <div class="ph-step"><h2 class="ph-ttl" id="ph-t0">Votre site, <em>construit sous vos yeux.</em></h2><p class="ph-txt">Quatre étapes, un seul studio&nbsp;: regardez le site prendre forme sur l'écran.</p></div>
+        <div class="ph-step"><span class="ph-n">Étape 1 · Structure</span><h2 class="ph-ttl">On pose <em>les fondations.</em></h2><p class="ph-txt">Arborescence, wireframes, parcours&nbsp;: chaque page trouve sa place avant la moindre couleur.</p></div>
+        <div class="ph-step"><span class="ph-n">Étape 2 · Identité</span><h2 class="ph-ttl">On lui donne <em>une âme.</em></h2><p class="ph-txt">Typographies, couleurs, rythme&nbsp;: votre univers devient une interface.</p></div>
+        <div class="ph-step"><span class="ph-n">Étape 3 · Contenu</span><h2 class="ph-ttl">On raconte <em>votre histoire.</em></h2><p class="ph-txt">Photos, textes, réservations&nbsp;: le site se remplit de ce qui vous ressemble.</p></div>
+        <div class="ph-step"><span class="ph-n">Étape 4 · Mouvement</span><h2 class="ph-ttl">Puis on le met <em>en vie.</em></h2><p class="ph-txt">Animations, tests sur chaque écran, mise en ligne&nbsp;: votre site est prêt.</p><a class="btn" href="contact.html" data-label="Contact">Parlons de votre projet</a></div>
+      </div>
+      <div class="ph-bar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </div>
+  </section>
+  <script>
+  /* le téléphone en 3D (js/telephone3d.js) ; sans WebGL, l'écran est dessiné dans un téléphone en CSS ; sans JS, le premier titre reste seul */
+  (() => { const sec = document.getElementById('ph'); import('./js/telephone3d.js').then(m => m.start(sec)).catch(() => {}); })();
+  </script>
 
   <section class="duo-hero appart gut" aria-labelledby="t-serv">
     <div class="ap-3d" id="ap-3d"></div>
