@@ -24,7 +24,7 @@ const LOGO = new Path2D('M44.05,60.02C45.91,59.69 48.38,58.56 51.04,56.82C56.51,
 
 /* ------------------------------------------------------- chronologie (défilement) */
 // unités de défilement : 1 unité = 1 hauteur d'écran
-const INTRO = .6, ROT = .9, STEP = 2, N = 4;   // tour du téléphone sur presque un écran de défilement
+const INTRO = .08, ROT = .9, STEP = 2, N = 4;   // tour du téléphone sur presque un écran de défilement
 const START = i => INTRO + (i - 1) * STEP;            // début de la rotation de l'étape i
 const TOTAL = INTRO + N * STEP + .5;
 
@@ -43,9 +43,10 @@ const CW = 860, CH = Math.round(CW * SH / SW);
 const scr = document.createElement('canvas'); scr.width = CW; scr.height = CH;
 const g = scr.getContext('2d');
 
-const C = { bg: '#F3EEE5', ink: '#2E2823', sauge: '#7F8F6E', beige: '#DDD0BB', mute: '#8A8178', wire: '#C9C7C3', note: '#5470F0' };
-const SERIF = '"Instrument Serif", Georgia, serif', SANS = '"Inter Tight", Arial, sans-serif', MONO = '"Inter Tight", Arial, sans-serif';
-const SITE_H = 3420, MAXS = SITE_H - CH;
+// le site d'exemple : « Brume », un refuge de montagne. Thème sombre, grands titres condensés, accent feu.
+const C = { bg: '#0E0E0C', ink: '#F2EEE6', fire: '#FF6B2C', mute: '#8F8A80', card: '#1B1A17', line: 'rgba(242,238,230,.14)', wire: '#C9C7C3', note: '#5470F0', beige: '#2A2925' };
+const SERIF = '"Instrument Serif", Georgia, serif', SANS = '"Inter Tight", Arial, sans-serif', MONO = '"Inter Tight", Arial, sans-serif', BIG = '"Anton", Impact, "Arial Narrow", sans-serif';
+const SITE_H = 3840, MAXS = SITE_H - CH;
 
 const imgs = {};
 for (const n of ['chalet', 'brume', 'lac', 'canopee']) { const im = new Image(); im.src = `images/telephone/${n}.jpg`; im.onload = () => { imgs[n] = im; dirty = true; }; }
@@ -59,56 +60,62 @@ function cover(c, im, x, y, w, h, zoom = 1, dy = 0) {
 }
 // apparition d'un élément selon sa hauteur dans la page (les éléments du haut d'abord)
 const E = (p, y) => { const k = clamp(y / CH, 0, 1.15) * .42; return eo(seg(p, k, k + .5)); };
+const A = (a, x) => { g.globalAlpha = clamp(a); x(); g.globalAlpha = 1; };
 
-// --- briques de la maquette : chacune sait se dessiner en fil de fer, en identité, en contenu
-function bars(x, y, ws, h, gap, P, real, font, color) {
-  const ew = E(P.w, y), ed = E(P.d, y), ec = E(P.c, y);
-  ws.forEach((bw, i) => {
-    const yy = y + i * (h + gap);
-    if (ec < 1) {
-      g.globalAlpha = 1 - ec;
-      g.fillStyle = mix(C.wire, '#D5C9B6', ed);
-      rr(g, x, yy, bw * ew, h, h / 2); g.fill();
-    }
-    if (real && ec > 0) {
-      g.globalAlpha = ec; g.fillStyle = color || C.mute; g.font = font; ls(g, 0);
-      g.fillText(real[i], x, yy + h * .86 + (1 - ec) * 8);
-    }
-  });
-  g.globalAlpha = 1;
+// --- briques : chacune se dessine en fil de fer (w), en identité (d), en contenu (c)
+function wire(x, y, w, h, r, P, cross) {          // cadre gris du wireframe, qui s'efface quand l'identité arrive
+  const ew = E(P.w, y), ed = E(P.d, y);
+  if (ew <= 0 || ed >= 1) return;
+  g.save(); g.globalAlpha = 1 - ed; g.strokeStyle = C.wire; g.lineWidth = 3;
+  rr(g, x, y, w * ew, h, r); g.stroke();
+  if (cross) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + w * ew, y + h * ew); g.moveTo(x + w, y); g.lineTo(x + w - w * ew, y + h * ew); g.stroke(); }
+  g.restore();
 }
-function note(txt, x, y, P) {   // annotations de wireframe (bleu plan)
+function bar(x, y, w, h, P) {                      // barre de texte factice : grise, puis teintée, puis remplacée par le vrai texte
+  const ew = E(P.w, y), ed = E(P.d, y), ec = E(P.c, y);
+  if (ew <= 0 || ec >= 1) return;
+  g.globalAlpha = 1 - ec; g.fillStyle = mix('#DAD8D4', '#34322E', ed); rr(g, x, y, w * ew, h, h / 2); g.fill(); g.globalAlpha = 1;
+}
+function note(txt, x, y, P) {                      // annotations bleues du wireframe
   const a = E(P.w, y) * (1 - eo(seg(P.d, 0, .3)));
   if (a <= 0) return;
-  g.globalAlpha = a * .9; g.fillStyle = C.note; g.font = `500 17px ${MONO}`; ls(g, 2);
-  g.fillText(txt, x, y); g.globalAlpha = 1; ls(g, 0);
+  g.globalAlpha = a * .9; g.fillStyle = C.note; g.font = `600 17px ${MONO}`; ls(g, 2); g.fillText(txt, x, y); g.globalAlpha = 1; ls(g, 0);
 }
-function textReveal(txt, x, y, font, color, e) {
+function rise(txt, x, y, font, color, e, size) {   // texte qui monte depuis un masque
   if (e <= 0) return;
-  g.font = font; const w = g.measureText(txt).width;
-  g.save(); g.beginPath(); g.rect(x - 10, y - 200, (w + 20) * e, 260); g.clip();
-  g.fillStyle = color; g.fillText(txt, x, y + (1 - e) * 14); g.restore();
+  g.save(); g.beginPath(); g.rect(x - 20, y - size * 1.05, CW, size * 1.3); g.clip();
+  g.font = font; g.fillStyle = color; g.fillText(txt, x, y + (1 - e) * size * 1.1); g.restore();
 }
-function image(name, x, y, w, h, r, P, label, parallax = 0) {
-  const ew = E(P.w, y), ed = E(P.d, y), ec = E(P.c, y + h * .3);
-  if (ew <= 0) return;
-  g.save(); rr(g, x, y, w, h, r);
-  // fil de fer : cadre + croix
-  if (ed < 1) {
-    g.globalAlpha = 1 - ed; g.strokeStyle = C.wire; g.lineWidth = 3; g.stroke();
-    g.beginPath(); g.moveTo(x, y); g.lineTo(x + w * ew, y + h * ew); g.moveTo(x + w, y); g.lineTo(x + w - w * ew, y + h * ew); g.stroke();
-    g.globalAlpha = 1;
-  }
-  g.clip();
-  if (ed > 0) { g.globalAlpha = ed; g.fillStyle = C.beige; g.fillRect(x, y, w, h); g.globalAlpha = 1; }
-  if (ec > 0) {   // la photo monte depuis le bas et se pose
+function label(txt, x, y, col, a = 1) { if (a <= 0) return; g.globalAlpha = a; g.font = `600 18px ${MONO}`; ls(g, 4); g.fillStyle = col; g.fillText(txt, x, y); ls(g, 0); g.globalAlpha = 1; }
+function photo(name, x, y, w, h, r, P, zoomExtra = 0, dy = 0) {
+  const ed = E(P.d, y), ec = E(P.c, y + h * .25);
+  if (ed <= 0) return;
+  g.save(); rr(g, x, y, w, h, r); g.clip();
+  g.globalAlpha = ed; g.fillStyle = C.card; g.fillRect(x, y, w, h); g.globalAlpha = 1;
+  if (ec > 0) {
     const hh = h * eio(ec);
     g.beginPath(); g.rect(x, y + h - hh, w, hh); g.clip();
-    cover(g, imgs[name], x, y, w, h, 1.18 - .18 * eo(ec), parallax);
+    cover(g, imgs[name], x, y, w, h, 1.2 - .2 * eo(ec) + zoomExtra, dy);
   }
   g.restore();
-  if (label) note(label, x + 18, y + 34, P);
 }
+function shade(x, y, w, h, r, a) {                 // dégradé sombre en bas d'une photo, pour lire le texte
+  if (a <= 0) return;
+  g.save(); rr(g, x, y, w, h, r); g.clip();
+  const gr = g.createLinearGradient(0, y + h * .35, 0, y + h); gr.addColorStop(0, 'rgba(14,14,12,0)'); gr.addColorStop(1, 'rgba(14,14,12,.85)');
+  g.globalAlpha = a; g.fillStyle = gr; g.fillRect(x, y, w, h); g.restore(); g.globalAlpha = 1;
+}
+function badge(cx, cy, r, rot, a) {                // pastille ronde au texte circulaire
+  if (a <= 0) return;
+  g.save(); g.globalAlpha = a; g.translate(cx, cy); g.scale(.6 + .4 * eoBack(a), .6 + .4 * eoBack(a));
+  g.fillStyle = C.fire; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill();
+  g.rotate(rot); g.fillStyle = '#0E0E0C'; g.font = `700 17px ${SANS}`; ls(g, 0); g.textAlign = 'center';
+  const t = 'RÉSERVEZ · ÉTÉ 2027 · RÉSERVEZ · ÉTÉ 2027 · ', n = t.length;
+  for (let i = 0; i < n; i++) { g.save(); g.rotate(i / n * Math.PI * 2); g.fillText(t[i], 0, -r + 26); g.restore(); }
+  g.rotate(-rot); g.font = `400 46px ${BIG}`; g.fillText('↓', 0, 16);
+  g.restore(); g.textAlign = 'left';
+}
+function fitBig(txt, w) { g.font = `400 100px ${BIG}`; ls(g, 0); return 100 * w / g.measureText(txt).width; }
 
 function drawStatus(col) {
   g.fillStyle = col; g.font = `600 36px ${SANS}`; ls(g, 0); g.fillText('9:41', 96, 82);
@@ -125,131 +132,168 @@ function drawLogo(a, w) {
   const s = 1 - .25 * eo(seg(w, 0, .25)), cy = CH * .46 - (1 - a) * 60;
   g.translate(CW / 2, cy); g.scale(s, s);
   const L = 190; g.save(); g.translate(-L / 2, -L / 2 - 70); g.scale(L / 64, L / 64); g.fillStyle = '#111'; g.fill(LOGO); g.restore();
-  g.fillStyle = '#111'; g.textAlign = 'center';
-  g.font = `400 92px "Anton", Impact, sans-serif`; ls(g, 1);
-  const t1 = 'OBTURA'; g.font = `400 92px "Anton", Impact, sans-serif`; const w1 = g.measureText(t1).width;
+  g.fillStyle = '#111';
+  g.font = `400 92px ${BIG}`; ls(g, 1); const w1 = g.measureText('OBTURA').width;
   g.font = `300 70px ${SANS}`; ls(g, -1); const w2 = g.measureText('Studio').width;
   const x0 = -(w1 + 18 + w2) / 2;
-  g.textAlign = 'left'; g.font = `400 92px "Anton", Impact, sans-serif`; ls(g, 1); g.fillText(t1, x0, 150);
+  g.font = `400 92px ${BIG}`; ls(g, 1); g.fillText('OBTURA', x0, 150);
   g.font = `300 70px ${SANS}`; ls(g, -1); g.fillText('Studio', x0 + w1 + 18, 150);
   ls(g, 4); g.font = `500 19px ${MONO}`; g.fillStyle = '#8b8b8b'; g.textAlign = 'center';
   g.fillText('CRÉATION DE SITES WEB', 0, 228);
   g.restore(); g.textAlign = 'left'; ls(g, 0);
 }
 
+// barre de navigation en pilule (reste en haut quand on défile dans le site)
+function drawNav(P, y) {
+  const { w, d, c } = P;
+  wire(32, y, 796, 80, 40, P);
+  bar(70, y + 28, 130, 24, { ...P, c: d }); bar(320, y + 30, 230, 18, { ...P, c: d });
+  note('NAV', 690, y + 50, P);
+  const ed = E(d, 140);
+  if (ed > 0) {
+    A(ed, () => { g.fillStyle = 'rgba(30,29,26,.86)'; rr(g, 32, y, 796, 80, 40); g.fill(); g.strokeStyle = C.line; g.lineWidth = 2; g.stroke(); });
+    g.globalAlpha = ed; g.font = `400 40px ${BIG}`; ls(g, 1); g.fillStyle = C.ink; g.fillText('BRUME', 70, y + 56); ls(g, 0);
+    g.font = `600 16px ${SANS}`; g.fillText('®', 70 + 116, y + 34);
+    g.font = `500 24px ${SANS}`; g.fillStyle = 'rgba(242,238,230,.7)'; g.fillText('Séjours', 330, y + 49); g.fillText('Refuge', 448, y + 49); g.fillText('Journal', 560, y + 49);
+    g.fillStyle = C.fire; g.beginPath(); g.arc(780, y + 40, 28, 0, 7); g.fill();
+    g.fillStyle = '#0E0E0C'; g.font = `600 30px ${SANS}`; g.textAlign = 'center'; g.fillText('↗', 780, y + 51); g.textAlign = 'left';
+    g.globalAlpha = 1;
+  }
+}
+
 function drawSite(P) {
   const { w, d, c, a, t } = P;
-  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.textAlign = 'left';
-  g.fillStyle = mix('#FFFFFF', C.bg, eo(seg(d, 0, .3))); g.fillRect(0, 0, CW, CH);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.textAlign = 'left'; ls(g, 0);
+  const dark = eo(seg(d, 0, .3));
+  g.fillStyle = mix('#FFFFFF', C.bg, dark); g.fillRect(0, 0, CW, CH);
 
   const la = 1 - eo(seg(w, 0, .2));
   if (la > 0) drawLogo(la, w);
   if (w <= 0) { g.fillStyle = '#111'; drawStatus('#111'); return; }
 
-  const sy = eio(seg(a, .1, .9)) * MAXS;
+  const sy = eio(seg(a, .1, .9)) * MAXS, live = eo(seg(a, 0, .2)), spin = t * .6 * live;
   g.save(); g.translate(0, -sy);
-  const ink = mix(C.wire, C.ink, eo(seg(d, 0, .5)));
 
-  // barre de navigation
-  bars(56, 150, [170], 40, 0, { w, d: 0, c: 0 });
-  if (d > 0) { const e = E(d, 120); g.save(); g.globalAlpha = 1; g.fillStyle = C.bg; g.fillRect(50, 130, 200, 80); g.restore(); textReveal('Brume', 56, 192, `italic 400 62px ${SERIF}`, C.ink, e); g.fillStyle = C.sauge; g.globalAlpha = e; g.font = `italic 400 62px ${SERIF}`; g.beginPath(); g.arc(56 + g.measureText('Brume').width + 14, 186, 7, 0, 7); g.fill(); g.globalAlpha = 1; }
-  { const e = E(w, 150); g.fillStyle = ink; rr(g, CW - 116, 156, 60 * e, 5, 3); g.fill(); rr(g, CW - 96, 176, 40 * e, 5, 3); g.fill(); }
-  note('NAV', 240, 178, P);
-
-  // étiquette
-  bars(56, 286, [330], 18, 0, { w, d: 0, c: 0 });
-  if (d > 0) { const e = E(d, 290); g.fillStyle = C.bg; g.globalAlpha = e; g.fillRect(50, 280, 350, 30); g.globalAlpha = 1; g.font = `500 21px ${MONO}`; ls(g, 4); textReveal('CHAMBRES D\'HÔTES · ALPES', 56, 304, `500 21px ${MONO}`, C.sauge, e); ls(g, 0); }
-
-  // grand titre
-  if (d < 1) bars(56, 345, [470, 420], 88, 26, { w, d, c: 0 });
-  if (d > 0) {
-    const e1 = E(d, 360), e2 = E(d, 470);
-    g.fillStyle = C.bg; g.globalAlpha = eo(e1); g.fillRect(50, 335, 520, 230); g.globalAlpha = 1;
-    textReveal('Respirer', 52, 440, `italic 400 138px ${SERIF}`, C.ink, e1);
-    textReveal('là-haut.', 52, 552, `italic 400 138px ${SERIF}`, C.ink, e2);
-  }
-  note('H1 — TITRE', 560, 400, P);
-
-  // paragraphe
-  bars(56, 600, [640, 520], 26, 22, P, ['Trois chambres en bois clair, face aux', 'sommets, à 1 600 mètres d\'altitude.'], `400 31px ${SANS}`, '#6B625A');
-
-  // bouton
+  // --- grande image d'accueil, avec le nom en très grand
+  const HX = 24, HY = 222, HW = 812, HH = 1010;
+  wire(HX, HY, HW, HH, 48, P, true); note('HERO — IMAGE PLEINE LARGEUR', HX + 30, HY + 50, P);
+  photo('chalet', HX, HY, HW, HH, 48, P, .06 * live - sy * .00004, sy * .18);
+  shade(HX, HY, HW, HH, 48, E(c, HY + 300));
+  label('REFUGE ALPIN — ALT. 1 600 M', HX + 40, HY + 70, C.ink, E(c, HY) * .9);
+  badge(704, HY + 140, 92, spin + .3, E(d, HY + 100));
+  bar(HX + 40, HY + HH - 250, 720, 190, { ...P, c: d });
   {
-    const ew = E(w, 720), ed = E(d, 720), bw = 340;
-    if (ew > 0) {
-      rr(g, 56, 712, bw * ew, 90, 45);
-      g.globalAlpha = 1 - ed; g.strokeStyle = C.wire; g.lineWidth = 3; g.stroke(); g.globalAlpha = 1;
-      if (ed > 0) { g.fillStyle = C.ink; g.globalAlpha = ed; rr(g, 56, 712, bw * Math.max(ew, ed), 90, 45); g.fill(); g.globalAlpha = 1; }
-      const ec = E(Math.max(d, 0), 740);
-      if (ec > 0) { g.globalAlpha = ec; g.fillStyle = C.bg; g.font = `500 30px ${SANS}`; g.fillText('Réserver un séjour', 96, 768); g.fillText('→', 56 + bw - 62, 768); g.globalAlpha = 1; }
+    const fs = fitBig('BRUME', HW - 70), e = E(d, HY + HH - 200);
+    g.save(); rr(g, HX, HY, HW, HH, 48); g.clip();
+    'BRUME'.split('').reduce((x, ch, i) => {
+      g.font = `400 ${fs}px ${BIG}`; const cw = g.measureText(ch).width;
+      rise(ch, x, HY + HH - 36, `400 ${fs}px ${BIG}`, C.ink, seg(e, i * .1, .6 + i * .1), fs * .86);
+      return x + cw;
+    }, HX + 34);
+    g.restore();
+  }
+
+  // --- accroche
+  bar(40, 1300, 520, 46, { ...P, c: d }); bar(40, 1366, 360, 46, { ...P, c: d }); bar(40, 1450, 600, 22, P);
+  note('H2 + ACCROCHE', 600, 1340, P);
+  rise('Dormir au-dessus', 40, 1346, `600 66px ${SANS}`, C.ink, E(d, 1300), 66);
+  rise('des nuages.', 40, 1424, `italic 400 82px ${SERIF}`, C.fire, E(d, 1366), 82);
+  A(E(c, 1450), () => { g.font = `400 28px ${SANS}`; g.fillStyle = C.mute; g.fillText('Trois chambres, un sauna, et le silence.', 40, 1476); });
+
+  // --- bandeau qui défile
+  {
+    const y = 1530, ew = E(w, y), ed = E(d, y);
+    g.save(); g.translate(CW / 2, y + 60); g.rotate(-.035); g.translate(-CW / 2, -(y + 60));
+    if (ed < 1 && ew > 0) { g.globalAlpha = 1 - ed; g.strokeStyle = C.wire; g.lineWidth = 3; g.strokeRect(-20, y, (CW + 40) * ew, 120); g.globalAlpha = 1; }
+    if (ed > 0) {
+      g.fillStyle = C.fire; g.fillRect(-20, y, (CW + 40) * ed, 120);
+      const ec = E(c, y); g.save(); g.beginPath(); g.rect(-20, y, CW + 40, 120); g.clip();
+      g.globalAlpha = ec; g.font = `400 66px ${BIG}`; ls(g, 1); g.fillStyle = '#0E0E0C';
+      const txt = 'SAUNA  ✦  RANDONNÉE  ✦  FEU DE BOIS  ✦  CIEL ÉTOILÉ  ✦  ', tw = g.measureText(txt).width;
+      const off = -((t * 90 * live + a * 900) % tw);
+      for (let x = off - 20; x < CW + 20; x += tw) g.fillText(txt, x, y + 86);
+      ls(g, 0); g.restore(); g.globalAlpha = 1;
     }
-    note('CTA', 56 + bw + 24, 766, P);
+    note('BANDEAU', 40, y - 14, P);
+    g.restore();
   }
 
-  // photo principale
-  const live = eo(seg(a, 0, .2));
-  image('chalet', 56, 860, CW - 112, 560, 30, P, 'IMG 4:3 — HERO', sy * .12);
+  // --- deux cartes chambres
+  [['brume', 'LA BRUME', '120 €', 24], ['lac', 'LE LAC', '140 €', 438]].forEach(([n, name, price, x], i) => {
+    const y = 1720, cw = 398, chh = 560;
+    wire(x, y, cw, chh, 36, P, true);
+    photo(n, x, y, cw, chh, 36, P, 0, -sy * .05);
+    const ec = E(c, y + 100);
+    shade(x, y, cw, chh, 36, ec);
+    A(ec, () => {
+      g.fillStyle = 'rgba(14,14,12,.55)'; rr(g, x + 24, y + 24, 76, 44, 22); g.fill();
+      g.fillStyle = C.ink; g.font = `600 22px ${SANS}`; g.fillText(`0${i + 1}`, x + 46, y + 54);
+      g.font = `400 58px ${BIG}`; ls(g, 1); g.fillText(name, x + 28, y + chh - 40); ls(g, 0);
+      g.fillStyle = C.fire; rr(g, x + cw - 132, y + chh - 88, 108, 52, 26); g.fill();
+      g.fillStyle = '#0E0E0C'; g.font = `600 22px ${SANS}`; g.fillText(price, x + cw - 112, y + chh - 54);
+    });
+  });
+  note('CARTES', 40, 1700, P);
 
-  // rubrique chambres
-  bars(56, 1490, [260], 18, 0, P, ['(01) — LES CHAMBRES'], `500 21px ${MONO}`, C.sauge);
-  if (E(d, 1490) > 0) { g.globalAlpha = E(c, 1490); g.font = `500 24px ${SANS}`; g.fillStyle = C.ink; g.textAlign = 'right'; g.fillText('Tout voir →', CW - 56, 1508); g.textAlign = 'left'; g.globalAlpha = 1; }
-  image('brume', 56, 1540, 360, 300, 24, P, 'CARTE');
-  image('lac', 444, 1540, 360, 300, 24, P, 'CARTE');
-  bars(56, 1866, [220, 150], 30, 16, P, ['La Brume', 'DÈS 120 € / NUIT'], `italic 400 40px ${SERIF}`, C.ink);
-  bars(444, 1866, [200, 150], 30, 16, P, ['Le Lac', 'DÈS 140 € / NUIT'], `italic 400 40px ${SERIF}`, C.ink);
-
-  // citation
+  // --- chiffres clés
   {
-    const y = 2000, ew = E(w, y), ed = E(d, y), ec = E(c, y);
-    if (ew > 0) {
-      rr(g, 56, y, CW - 112, 380, 30);
-      g.globalAlpha = 1 - ed; g.strokeStyle = C.wire; g.lineWidth = 3; g.stroke();
-      g.globalAlpha = ed; g.fillStyle = C.beige; g.fill(); g.globalAlpha = 1;
-      if (ec > 0) {
-        textReveal('« Un lieu suspendu,', 100, y + 140, `italic 400 64px ${SERIF}`, C.ink, ec);
-        textReveal('où le temps ralentit. »', 100, y + 214, `italic 400 64px ${SERIF}`, C.ink, ec);
-        g.globalAlpha = ec; g.font = `500 20px ${MONO}`; ls(g, 4); g.fillStyle = '#6E7E5F'; g.fillText('— CAMILLE, AVRIL 2026', 100, y + 300); ls(g, 0); g.globalAlpha = 1;
-      }
+    const y = 2380;
+    bar(40, y, 200, 18, P);
+    label('EN CHIFFRES', 40, y + 18, C.mute, E(c, y));
+    [['3', 'CHAMBRES'], ['1600', 'MÈTRES'], ['4,9', 'AVIS ★']].forEach(([v, l], i) => {
+      const x = 40 + i * 270;
+      bar(x, y + 70, 200, 120, P);
+      const e = E(d, y + 60 + i * 40);
+      if (e > 0) { g.globalAlpha = e; g.fillStyle = C.line; g.fillRect(x, y + 56, 240 * e, 2); g.globalAlpha = 1; }
+      rise(v, x, y + 196, `400 140px ${BIG}`, i === 2 ? C.fire : C.ink, E(c, y + 40 + i * 50), 140);
+      label(l, x, y + 246, C.mute, E(c, y + 100));
+    });
+  }
+
+  // --- grande photo et bouton rond
+  wire(24, 2720, 812, 640, 48, P, true);
+  photo('canopee', 24, 2720, 812, 640, 48, P, 0, -sy * .06);
+  {
+    const e = E(d, 3000), pulse = 1 + .04 * Math.sin(t * 3) * live;
+    if (e > 0) {
+      g.save(); g.translate(690, 3330); g.scale(e * pulse, e * pulse); g.fillStyle = C.fire; g.beginPath(); g.arc(0, 0, 120, 0, 7); g.fill();
+      g.fillStyle = '#0E0E0C'; g.font = `400 38px ${BIG}`; ls(g, 1); g.textAlign = 'center'; g.fillText('RÉSERVER', 0, 14); ls(g, 0); g.restore(); g.textAlign = 'left';
     }
   }
-  image('canopee', 56, 2440, CW - 112, 500, 30, P, 'IMG — GALERIE');
 
-  // pied de page
+  // --- pied de page plein
   {
-    const y = 3010, ew = E(w, y), ed = E(d, y), ec = E(c, y);
+    const y = 3440, ew = E(w, y), ed = E(d, y), ec = E(c, y);
     if (ew > 0) {
       g.globalAlpha = 1 - ed; g.strokeStyle = C.wire; g.lineWidth = 3; g.strokeRect(0, y, CW, SITE_H - y);
-      g.globalAlpha = ed; g.fillStyle = C.ink; g.fillRect(0, y, CW, SITE_H - y); g.globalAlpha = 1;
-      if (ec > 0) {
-        textReveal('Brume', 56, y + 200, `italic 400 180px ${SERIF}`, C.bg, ec);
-        g.globalAlpha = ec; g.font = `500 20px ${MONO}`; ls(g, 4); g.fillStyle = C.beige;
-        g.fillText('BONJOUR@BRUME.FR', 60, y + 290); g.fillText('+33 4 00 00 00 00', 60, y + 330); ls(g, 0); g.globalAlpha = 1;
-      }
+      g.globalAlpha = ed; g.fillStyle = C.fire; g.fillRect(0, y, CW, SITE_H - y); g.globalAlpha = 1;
+      label('BONJOUR@BRUME.FR', 40, y + 80, '#0E0E0C', ec); label('INSTAGRAM ↗', 560, y + 80, '#0E0E0C', ec);
+      const fs = fitBig('BRUME', CW - 80);
+      rise('BRUME', 40, SITE_H - 50, `400 ${fs}px ${BIG}`, '#0E0E0C', ec, fs * .86);
     }
   }
   g.restore();
 
-  // barre d'état (fond qui suit quand on défile dans le site)
-  if (sy > 4) { g.fillStyle = C.bg; g.globalAlpha = .94 * clamp(sy / 60); g.fillRect(0, 0, CW, 118); g.globalAlpha = 1; }
-  g.fillStyle = mix('#111111', C.ink, eo(d)); drawStatus(mix('#111111', C.ink, eo(d)));
+  // --- couches fixes : fond de la barre d'état, menu, pastille « en ligne », doigt
+  if (dark > 0) { g.fillStyle = C.bg; g.globalAlpha = dark * clamp(sy / 40); g.fillRect(0, 0, CW, 116); g.globalAlpha = 1; }
+  drawNav(P, 118 - Math.min(sy, 0));
+  drawStatus(mix('#111111', '#F2EEE6', dark));
 
-  // phase « en vie » : doigt qui fait défiler + pastille « en ligne »
   if (a > 0) {
     const sw = Math.sin(Math.PI * seg(a, .1, .9));
     if (sw > .01) {
-      const fy = CH * .62 - ((a * 9) % 1) * 260;
-      g.globalAlpha = sw * .28 * (1 - ((a * 9) % 1)); g.fillStyle = '#000';
+      const k = (a * 9) % 1, fy = CH * .62 - k * 260;
+      g.globalAlpha = sw * .3 * (1 - k); g.fillStyle = '#fff';
       g.beginPath(); g.arc(CW * .7, fy, 46, 0, 7); g.fill(); g.globalAlpha = 1;
     }
-    const pa = live;
-    if (pa > 0) {
-      const pw = 410, ph = 84, px = (CW - pw) / 2, py = CH - 160 + (1 - pa) * 40;
-      g.globalAlpha = pa; g.shadowColor = 'rgba(0,0,0,.25)'; g.shadowBlur = 30; g.shadowOffsetY = 10;
+    if (live > 0) {
+      const pw = 410, ph = 84, px = (CW - pw) / 2, py = CH - 160 + (1 - live) * 40;
+      g.globalAlpha = live; g.shadowColor = 'rgba(0,0,0,.4)'; g.shadowBlur = 30; g.shadowOffsetY = 10;
       g.fillStyle = C.ink; rr(g, px, py, pw, ph, ph / 2); g.fill(); g.shadowColor = 'transparent';
       const pulse = .5 + .5 * Math.sin(t * 4);
-      g.fillStyle = '#7BD389'; g.globalAlpha = pa * (.25 + .25 * pulse); g.beginPath(); g.arc(px + 50, py + ph / 2, 13 + pulse * 7, 0, 7); g.fill();
-      g.globalAlpha = pa; g.beginPath(); g.arc(px + 50, py + ph / 2, 9, 0, 7); g.fill();
-      g.fillStyle = C.bg; g.font = `500 29px ${SANS}`; g.fillText('En ligne · brume.fr', px + 82, py + ph / 2 + 10);
+      g.fillStyle = '#3FB85F'; g.globalAlpha = live * (.25 + .25 * pulse); g.beginPath(); g.arc(px + 50, py + ph / 2, 13 + pulse * 7, 0, 7); g.fill();
+      g.globalAlpha = live; g.beginPath(); g.arc(px + 50, py + ph / 2, 9, 0, 7); g.fill();
+      g.fillStyle = '#0E0E0C'; g.font = `500 29px ${SANS}`; g.fillText('En ligne · brume.fr', px + 82, py + ph / 2 + 10);
       g.globalAlpha = 1;
     }
   }
@@ -287,22 +331,24 @@ const CARDS = [
   ],
   [ // 02 Identité
     card((x, X, Y) => { cardLabel(x, 'COULEURS', X + 34, Y + 52);
-      [['#F3EEE5', 'CRÈME'], ['#DDD0BB', 'LIN'], ['#7F8F6E', 'SAUGE'], ['#2E2823', 'BRUN']].forEach(([c, n], i) => {
-        x.beginPath(); x.arc(X + 92 + i * 124, Y + 160, 50, 0, 7); x.fillStyle = c; x.fill(); x.strokeStyle = 'rgba(0,0,0,.08)'; x.lineWidth = 2; x.stroke();
-        x.font = `500 15px ${MONO}`; ls(x, 2); x.fillStyle = '#777'; x.textAlign = 'center'; x.fillText(n, X + 92 + i * 124, Y + 248); x.fillText(c, X + 92 + i * 124, Y + 272); x.textAlign = 'left'; ls(x, 0); }); }),
+      [['#0E0E0C', 'NUIT'], ['#F2EEE6', 'NEIGE'], ['#FF6B2C', 'FEU'], ['#8F8A80', 'ROCHE']].forEach(([c, n], i) => {
+        x.beginPath(); x.arc(X + 92 + i * 124, Y + 160, 50, 0, 7); x.fillStyle = c; x.fill(); x.strokeStyle = 'rgba(0,0,0,.1)'; x.lineWidth = 2; x.stroke();
+        x.font = `600 15px ${MONO}`; ls(x, 2); x.fillStyle = '#777'; x.textAlign = 'center'; x.fillText(n, X + 92 + i * 124, Y + 248); x.fillText(c, X + 92 + i * 124, Y + 272); x.textAlign = 'left'; ls(x, 0); }); }),
     card((x, X, Y) => { cardLabel(x, 'TYPOGRAPHIE', X + 34, Y + 52);
-      x.fillStyle = '#2E2823'; x.font = `italic 400 170px ${SERIF}`; x.fillText('Aa', X + 30, Y + 248);
-      x.font = `italic 400 30px ${SERIF}`; x.fillText('Instrument Serif', X + 250, Y + 160); x.font = `500 26px ${SANS}`; x.fillText('Inter Tight', X + 250, Y + 206);
-      x.font = `400 20px ${SANS}`; x.fillStyle = '#888'; x.fillText('Titres / texte courant', X + 250, Y + 244); }),
+      x.fillStyle = '#0E0E0C'; x.font = `400 168px ${BIG}`; x.fillText('Aa', X + 30, Y + 252);
+      x.font = `400 40px ${BIG}`; x.fillText('ANTON', X + 250, Y + 150); x.font = `italic 400 38px ${SERIF}`; x.fillStyle = '#FF6B2C'; x.fillText('Instrument Serif', X + 250, Y + 200);
+      x.font = `500 24px ${SANS}`; x.fillStyle = '#777'; x.fillText('Inter Tight', X + 250, Y + 244); }),
     card((x, X, Y) => { cardLabel(x, 'COMPOSANTS', X + 34, Y + 52);
-      rr(x, X + 36, Y + 92, 300, 70, 35); x.fillStyle = '#2E2823'; x.fill(); x.fillStyle = '#F3EEE5'; x.font = `500 24px ${SANS}`; x.fillText('Réserver un séjour  →', X + 66, Y + 135);
-      rr(x, X + 36, Y + 186, 230, 64, 32); x.strokeStyle = '#2E2823'; x.lineWidth = 2.5; x.stroke(); x.fillStyle = '#2E2823'; x.fillText('Découvrir', X + 92, Y + 226);
-      x.beginPath(); x.arc(X + 440, Y + 170, 52, 0, 7); x.fillStyle = '#7F8F6E'; x.fill(); }),
+      rr(x, X + 36, Y + 92, 330, 74, 37); x.fillStyle = '#1E1D1A'; x.fill(); x.fillStyle = '#F2EEE6'; x.font = `400 30px ${BIG}`; ls(x, 1); x.fillText('BRUME', X + 66, Y + 141); ls(x, 0);
+      x.fillStyle = '#FF6B2C'; x.beginPath(); x.arc(X + 330, Y + 129, 24, 0, 7); x.fill(); x.fillStyle = '#0E0E0C'; x.font = `600 26px ${SANS}`; x.fillText('↗', X + 319, Y + 139);
+      x.fillStyle = '#FF6B2C'; rr(x, X + 36, Y + 196, 130, 56, 28); x.fill(); x.fillStyle = '#0E0E0C'; x.font = `600 24px ${SANS}`; x.fillText('120 €', X + 66, Y + 233);
+      x.beginPath(); x.arc(X + 446, Y + 172, 70, 0, 7); x.fillStyle = '#FF6B2C'; x.fill(); x.fillStyle = '#0E0E0C'; x.font = `400 26px ${BIG}`; x.textAlign = 'center'; x.fillText('RÉSERVER', X + 446, Y + 182); x.textAlign = 'left'; }),
   ],
   [ // 03 Contenu
-    card((x, X, Y, W, H) => { if (imgs.brume) cover(x, imgs.brume, X, Y, W, H); x.fillStyle = 'rgba(0,0,0,.28)'; x.fillRect(X, Y + H - 90, W, 90); x.fillStyle = '#fff'; x.font = `italic 400 40px ${SERIF}`; x.fillText('La Brume', X + 30, Y + H - 34); }),
-    card((x, X, Y, W, H) => { if (imgs.lac) cover(x, imgs.lac, X, Y, W, H); x.fillStyle = 'rgba(0,0,0,.28)'; x.fillRect(X, Y + H - 90, W, 90); x.fillStyle = '#fff'; x.font = `italic 400 40px ${SERIF}`; x.fillText('Le Lac', X + 30, Y + H - 34); }),
-    card((x, X, Y) => { cardLabel(x, 'TEXTES', X + 34, Y + 52); x.fillStyle = '#2E2823'; x.font = `italic 400 46px ${SERIF}`; x.fillText('« Un lieu suspendu,', X + 34, Y + 140); x.fillText('où le temps ralentit. »', X + 34, Y + 196);
+    card((x, X, Y, W, H) => { if (imgs.brume) cover(x, imgs.brume, X, Y, W, H); x.fillStyle = 'rgba(0,0,0,.3)'; x.fillRect(X, Y + H - 96, W, 96); x.fillStyle = '#fff'; x.font = `400 46px ${BIG}`; ls(x, 1); x.fillText('LA BRUME', X + 30, Y + H - 32); ls(x, 0); }),
+    card((x, X, Y, W, H) => { if (imgs.lac) cover(x, imgs.lac, X, Y, W, H); x.fillStyle = 'rgba(0,0,0,.3)'; x.fillRect(X, Y + H - 96, W, 96); x.fillStyle = '#fff'; x.font = `400 46px ${BIG}`; ls(x, 1); x.fillText('LE LAC', X + 30, Y + H - 32); ls(x, 0); }),
+    card((x, X, Y) => { cardLabel(x, 'TEXTES', X + 34, Y + 52); x.fillStyle = '#0E0E0C'; x.font = `600 48px ${SANS}`; ls(x, -1); x.fillText('Dormir au-dessus', X + 34, Y + 140); ls(x, 0);
+      x.font = `italic 400 56px ${SERIF}`; x.fillStyle = '#FF6B2C'; x.fillText('des nuages.', X + 34, Y + 200);
       x.font = `400 22px ${SANS}`; x.fillStyle = '#888'; x.fillText('Rédaction, traduction, référencement', X + 34, Y + 262); }),
   ],
   [ // 04 Mouvement

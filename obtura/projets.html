@@ -602,7 +602,6 @@ h1 em, h2 em, .nf .big.a, #t-404 {
     </div>
   </div>
   <script>window.OBTURA_PROJ = [{"name": "La boutique Obtura", "cat": "Intro en 3D", "st": "En ligne", "img": "images/hd/projets/boutique.webp", "link": "https://gabyaillet.github.io/port/magasin/index.html", "text": "On pousse la porte d'une petite boutique dessinée en 3D, on passe derrière le comptoir et on entre dans l'écran de l'ordinateur."}, {"name": "La ville en 2CV", "cat": "Scène 3D", "st": "En ligne", "img": "images/hd/projets/ville-2cv.webp", "link": "https://gabyaillet.github.io/port/vitrine/", "text": "Une petite ville en 3D qu'on visite au volant d'une 2CV, devant les lettres « Bienvenue »."}, {"name": "Le Cellier", "cat": "Boutique de vins", "st": "Projet d'IUT", "img": "images/hd/projets/vins.webp", "link": "https://gabyaillet.github.io/port/projets.html", "text": "La maquette d'une boutique de vins en ligne, faite pendant l'IUT."}, {"name": "Générateur de particules", "cat": "Programmation", "st": "Projet d'IUT", "img": "images/hd/projets/particules.webp", "link": "https://gabyaillet.github.io/port/projets.html", "text": "Un moteur de particules : position, vitesse, accélération et durée de vie de chaque point."}, {"name": "Maison Brioche", "cat": "Boulangerie", "st": "Concept fictif", "img": "images/hd/projets/concept-1.webp", "link": "", "text": "La carte du jour, les horaires et la commande à emporter, lisibles d'un coup d'œil sur téléphone."}, {"name": "Atelier Ligne", "cat": "Cabinet d'architecte", "st": "Concept fictif", "img": "images/hd/projets/concept-2.webp", "link": "", "text": "Un site sobre où les projets du cabinet prennent toute la place."}, {"name": "Le Petit Comptoir", "cat": "Bistrot", "st": "Concept fictif", "img": "images/hd/projets/concept-3.webp", "link": "", "text": "La carte, la réservation et l'ambiance du bistrot sur une seule page."}, {"name": "Pétale", "cat": "Fleuriste", "st": "Concept fictif", "img": "images/hd/projets/concept-4.webp", "link": "", "text": "Les bouquets de la semaine et la livraison, pour une fleuriste de quartier."}, {"name": "Garage du Pont", "cat": "Garage", "st": "Concept fictif", "img": "images/hd/projets/concept-5.webp", "link": "", "text": "Les services, les tarifs affichés et la prise de rendez-vous pour un garage."}, {"name": "Élan", "cat": "Coach sportif", "st": "Concept fictif", "img": "images/hd/projets/concept-6.webp", "link": "", "text": "Les séances, les formules et le contact direct pour un coach sportif."}]; window.OBTURA_PHOTOS = ["images/hd/canopee.webp", "images/hd/nuages.webp", "images/hd/ponton.webp", "images/hd/cretes.webp", "images/hd/neige.webp", "images/hd/lac.webp", "images/hd/collines.webp", "images/hd/ocean.webp", "images/hd/brume.webp", "images/hd/sentier.webp"];</script>
-  <script src="vendor/lenis.min.js"></script>
   <script>
 /* Page Projets : la chorégraphie au défilement, séquence par séquence (voir proj.css). */
 (() => {
@@ -619,12 +618,7 @@ h1 em, h2 em, .nf .big.a, #t-404 {
   const prog = el => { const r = el.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight)); };
   const words = el => { el.innerHTML = el.textContent.trim().split(/\s+/).map(w => `<span class="w${/^\*/.test(w) ? ' pk' : ''}${/^_/.test(w) ? ' it' : ''}">${w.replace(/^[*_]/, '')}</span>`).join(' '); return [...el.querySelectorAll('.w')]; };
 
-  /* défilement adouci (Lenis), seulement à la souris : sur téléphone le défilement reste natif */
-  if (!reduce && window.Lenis && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    const lenis = new Lenis({ lerp: .09, wheelMultiplier: 1 });
-    (function raf(t) { lenis.raf(t); requestAnimationFrame(raf); })(performance.now());
-    window.__lenis = lenis;
-  }
+  /* défilement adouci : js/defilement.js (commun à toutes les pages, vitesse maximale), qui fournit aussi window.__lenis */
 
   /* ================= la scène du haut : un chemin de cartes posées au sol, comme des dalles japonaises ================= */
   const flow = $('#flow'), deck = $('.deck'), dkw = $('.dkw'), cue = $('.cue'), tend = $('.tend'), work = $('.work');
@@ -1058,5 +1052,6 @@ h1 em, h2 em, .nf .big.a, #t-404 {
 })();
 /*END-NAV-JS*/
 </script>
+<script src="js/defilement.js"></script>
 </body>
 </html>
