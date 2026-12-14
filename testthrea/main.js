@@ -590,8 +590,8 @@ function commonLoop(frame) {
   let lenis = null;
   if (!TOUCH && !REDUCED && window.Lenis) lenis = new window.Lenis({ duration: 1.25, smoothWheel: true });
 
-  // 0,4 unité / s hors des tours, 0,2 pendant un tour : un tour complet dure au moins ~4 s
-  const MAX_SPEED = .4, MAX_TURN = .2;
+  // 0,5 unité / s hors des tours, 0,26 pendant un tour : un tour complet dure au moins ~3,3 s
+  const MAX_SPEED = .5, MAX_TURN = .26;
   let uS = null, uV = 0;
   let cur = -1, last = performance.now() / 1000, introDone = REDUCED;
   const t0 = last;
