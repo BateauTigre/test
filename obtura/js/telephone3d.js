@@ -48,7 +48,7 @@ const g = scr.getContext('2d');
 // cinq écrans plein cadre (I à V) ; montres, rouages et lumières dessinés ici, aucune image extérieure.
 const C = { night: '#0A0907', gold: '#C9A45C', goldL: '#E9CF8F', ivory: '#EFE9DC', text: '#EDE6D6', dark: '#221D16', mute: '#8E8778', wire: '#C9C7C3', note: '#5470F0' };
 const SERIF = '"Instrument Serif", Georgia, serif', SANS = '"Inter Tight", Arial, sans-serif', MONO = '"Inter Tight", Arial, sans-serif', BIG = '"Anton", Impact, "Arial Narrow", sans-serif';
-const imgs = {};   // plus d'images extérieures : tout est dessiné
+const imgs = {};   // photos de montres (Unsplash), chargées plus bas
 
 function rr(c, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 function ls(c, px) { if ('letterSpacing' in c) c.letterSpacing = px + 'px'; }
@@ -252,8 +252,68 @@ function flakes(c, cx, cy, R, t, a) {       // éclats d'or qui explosent autour
   c.restore();
 }
 
+/* ------------------------------------------------------------------ photos (Unsplash, voir images/chrone/CREDITS.txt) */
+const PHOTOS = { hero: 'heritage-or.jpg', mvt: 'mouvement.jpg', ivoire: 'ivoire.jpg', sign: 'signature.jpg', t0: 'trio-or.jpg', t1: 'trio-acier.jpg', t2: 'trio-plongee.jpg' };
+Object.entries(PHOTOS).forEach(([k, f]) => {
+  const im = new Image(); im.decoding = 'async';
+  im.onload = () => { imgs[k] = im; dirty = true; };
+  im.src = new URL('../images/chrone/' + f, import.meta.url).href;
+});
+// point de mise au point de chaque photo (en fraction de l'image) : le cadran
+const FOC = { hero: [.465, .385], mvt: [.5, .42], ivoire: [.47, .5], sign: [.4, .45] };
+const HS = 1.15, HR = 150;                    // écran I : échelle de la photo et rayon des aiguilles posées sur le cadran
+// photo plein écran : son point (fx, fy) arrive en (cx, cy) ; s = 1 → la photo couvre juste l'écran
+function shot(c, k, s, a = 1, cx = CW / 2, cy = WY, f = FOC[k]) {
+  const im = imgs[k]; if (!im || a <= 0) return;
+  const w = CW * s, h = CH * s;
+  let x = cx - f[0] * w, y = cy - f[1] * h;
+  if (s >= 1) { x = clamp(x, CW - w, 0); y = clamp(y, CH - h, 0); }
+  c.save(); c.globalAlpha *= a; c.drawImage(im, x, y, w, h); c.restore();
+}
+function zoomBlur(c, k, s, amt, a = 1) {     // flou de zoom radial : la même photo, plusieurs fois, de plus en plus grande
+  shot(c, k, s, a);
+  if (amt <= .01) return;
+  for (let j = 1; j <= 6; j++) shot(c, k, s * (1 + amt * j * .045), a * .2);
+}
+function flare(c, x, y, a) {                  // éclat de lumière dorée (sur la couronne)
+  if (a <= 0) return;
+  c.save(); c.globalCompositeOperation = 'lighter';
+  let r = c.createRadialGradient(x, y, 0, x, y, 300);
+  r.addColorStop(0, `rgba(255,244,214,${a})`); r.addColorStop(.12, `rgba(255,214,140,${a * .7})`); r.addColorStop(1, 'rgba(255,170,60,0)');
+  c.fillStyle = r; c.fillRect(x - 300, y - 300, 600, 600);
+  r = c.createLinearGradient(x - CW, 0, x + CW, 0);
+  r.addColorStop(0, 'rgba(255,200,120,0)'); r.addColorStop(.5, `rgba(255,226,170,${a * .8})`); r.addColorStop(1, 'rgba(255,200,120,0)');
+  c.fillStyle = r; c.fillRect(x - CW, y - 3, CW * 2, 6);
+  c.restore();
+}
+function waves(c, p, t) {                     // ondes de lumière dorée (passage II → III)
+  const a = Math.sin(Math.PI * p); if (a <= .01) return;
+  c.save(); c.globalAlpha = a;
+  for (let k = 0; k < 8; k++) {
+    c.beginPath();
+    for (let x = -20; x <= CW + 20; x += 10) {
+      const y = WY + (k - 3.5) * 52 + Math.sin(x * .011 + t * 1.3 + k * .8 + p * 5) * (40 + k * 10) * (.4 + a * .6);
+      x === -20 ? c.moveTo(x, y) : c.lineTo(x, y);
+    }
+    glowStroke(c, 2 + (k % 3) * .8, `rgba(255,${206 - k * 7},${130 - k * 8},.85)`, 22);
+  }
+  c.restore();
+}
+function silk(c, t, a, sweep) {               // ruban de soie dorée qui traverse l'écran (écran IV)
+  if (a <= 0) return;
+  c.save(); c.globalAlpha = a; c.globalCompositeOperation = 'lighter';
+  c.beginPath(); c.rect(-10, 0, (CW + 20) * sweep, CH); c.clip();
+  for (let k = 0; k < 34; k++) {
+    const q = k / 33, ph = t * .7;
+    c.beginPath(); c.moveTo(-80, WY + 330 + q * 90);
+    c.bezierCurveTo(CW * .28, WY - 300 + Math.sin(ph + q * 1.4) * 90 + q * 60, CW * .66, WY + 330 + Math.cos(ph * .8 + q) * 90 - q * 40, CW + 80, WY - 150 + q * 70);
+    c.lineWidth = 2.2; c.strokeStyle = `rgba(255,${190 + Math.round(q * 50)},${110 + Math.round(q * 60)},${.07 + .14 * Math.sin(Math.PI * q)})`; c.stroke();
+  }
+  c.restore();
+}
+
 /* ------------------------------------------------------------------ mise en page de l'écran */
-const WY = CH * .44;                         // hauteur du centre des montres
+const WY = CH * .44;                         // hauteur du cadran
 const TEXTS = [['TIMELESS', 'BY DESIGN.'], ['ENGINEERED TO', 'PERFECTION.'], ['A MASTERPIECE', 'IN EVERY DETAIL.'], ['FIND YOUR', 'SIGNATURE.'], ['MAKE EVERY', 'SECOND COUNT.']];
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 
@@ -297,44 +357,57 @@ function nav(c, a, ivory) {
 function scene(c, kf, t, live) {
   const i = Math.min(3, Math.floor(kf)), p = kf - i, cx = CW / 2;
   let ivory = 0;
-  if (kf > 1.5 && kf < 3) ivory = kf < 2 ? ss((kf - 1.5) * 2) : 1 - ss((kf - 2) * 1.3);
-  if (kf >= 2.77) ivory = 0;
-  bg(c, ivory);
+  if (kf > 1.5 && kf < 2) ivory = ss((kf - 1.5) / .4);
+  else if (kf >= 2 && kf < 3) ivory = 1 - ss((p - .2) / .45);
+  bg(c, 0);
+  const breathe = Math.sin(t * .35) * .015;
 
-  // I : la montre dorée ; I → II : on plonge dans le cadran, les rouages s'écartent
+  // I : la montre dorée ; I → II : la caméra plonge dans le cadran, éclat sur la couronne, le mouvement apparaît
   if (kf < 1) {
-    const z = 1 + ei(p) * 7, a = 1 - ss((p - .55) / .45);
-    watch(c, 'gold', cx, WY + p * 160, 250 * z, 0, a, t);
-    gears(c, cx, WY, .15 + .85 * eo(seg(p, .35, 1)), ss((p - .3) / .5), t);
+    const z = HS * (1 + ei(p) * 4.5) + breathe, am = ss((p - .42) / .45);
+    shot(c, 'hero', z, 1 - ss((p - .6) / .35));
+    flare(c, cx + .17 * CW * z, WY - .01 * CH * z, Math.sin(Math.PI * seg(p, .08, .7)) * .9);
+    if (am > 0) { zoomBlur(c, 'mvt', 1.05 + (1 - eo(seg(p, .42, 1))) * .9, (1 - am) * 2, am); gears(c, cx, WY, .5 + .9 * eo(seg(p, .5, 1)), am * .35, t); }
   }
-  // II : rouages éclatés ; II → III : tourbillon de lumière puis fond ivoire
+  // II : le mouvement, rouages qui dérivent ; II → III : zoom radial, ondes dorées, fond qui devient crème
   else if (kf < 2) {
-    gears(c, cx, WY, 1 + p * .5, 1 - ss((p - .3) / .4), t);
-    swirl(c, cx, WY, p, t);
-    watch(c, 'gold', cx, WY, 330 * (.7 + .3 * eo(seg(p, .5, 1))), -.22, ss((p - .55) / .45), t);
+    const zb = Math.sin(Math.PI * seg(p, 0, .55));
+    zoomBlur(c, 'mvt', 1.05 + breathe + ei(seg(p, 0, .6)) * .6, zb, 1);
+    gears(c, cx, WY, 1.4 + p * .8, .35 * (1 - ss(p / .35)), t);
+    if (ivory > 0) { c.globalAlpha = ivory; bg(c, 1); c.globalAlpha = 1; }
+    waves(c, seg(p, .15, .95), t);
+    const ai = ss((p - .6) / .4);
+    if (ai > 0) shot(c, 'ivoire', 1.06 + (1 - eo(seg(p, .6, 1))) * .25 + breathe, ai);
   }
-  // III : grande montre inclinée sur fond ivoire ; III → IV : onde qui révèle les trois montres
+  // III : la montre sur fond crème, lent travelling avant ; III → IV : des ondes comme sur l'eau révèlent les trois montres
   else if (kf < 3) {
-    const R = Math.max(1, p * CH * 1.1);
-    watch(c, 'gold', cx, WY, 330, -.22, 1, t);
+    const s3 = 1.06 + breathe + eo(p) * .05;
+    bg(c, 1); shot(c, 'ivoire', s3);
     if (p > 0) {
-      c.save(); c.beginPath(); c.arc(cx, WY, R, 0, 7); c.clip(); bg(c, 0); trio(c, t, 1); c.restore();
+      const R = Math.max(1, eio(p) * CH * 1.05);
+      // anneaux de réfraction : la photo crème est légèrement grossie dans chaque anneau
+      for (let k = 0; k < 4; k++) {
+        const r0 = R + k * 46, r1 = r0 + 30;
+        c.save(); c.beginPath(); c.arc(cx, WY, r1, 0, 7); c.arc(cx, WY, r0, 0, 7, true); c.clip();
+        shot(c, 'ivoire', s3 * (1 + .05 * (4 - k) * (1 - p))); c.restore();
+      }
+      c.save(); c.beginPath(); c.arc(cx, WY, R, 0, 7); c.clip(); bg(c, 0); trio(c, t, 1, 0, 1.12 - .12 * eo(p)); c.restore();
       c.save(); c.globalCompositeOperation = 'lighter';
-      for (let k = 0; k < 5; k++) { c.beginPath(); c.arc(cx, WY, Math.max(1, R - k * 34), 0, 7); c.strokeStyle = `rgba(233,207,143,${.35 * (1 - k / 5) * (1 - p)})`; c.lineWidth = 6 - k; c.stroke(); }
+      for (let k = 0; k < 5; k++) { c.beginPath(); c.arc(cx, WY, Math.max(1, R + k * 46), 0, 7); c.strokeStyle = `rgba(255,236,196,${.5 * (1 - k / 5) * Math.sin(Math.PI * p)})`; c.lineWidth = 4 - k * .6; c.stroke(); }
       c.restore();
     }
   }
-  // IV : trois montres + ruban ; IV → V : la montre dorée revient, les éclats explosent
+  // IV : trois montres en colonnes + ruban de soie ; IV → V : les montres se rejoignent en une seule, éclats d'or
   else {
-    trio(c, t, 1 - ss((p - .2) / .5));
-    ribbon(c, t, 1 - ss((p - .4) / .5), WY);
-    watch(c, 'gold', cx, WY, 270, 0, ss((p - .35) / .5), t);
-    flakes(c, cx, WY, 270, t, ss((p - .45) / .4));
+    const m = ss(seg(p, .05, .6));
+    trio(c, t, 1, m, 1);
+    silk(c, t, 1 - ss((p - .3) / .5), kf >= 4 ? 1 : eo(clamp(.35 + (kf - 3) * 2.5)));
+    const as = ss((p - .35) / .5);
+    if (as > 0) shot(c, 'sign', 1.05 + (1 - eo(seg(p, .35, 1))) * .35 + breathe, as);
+    flakes(c, cx, WY, 230, t, ss((p - .5) / .4));
   }
 
-  // le haut et le bas de l'image fondent dans le fond, pour que le logo et le titre restent lisibles
   edges(c, ivory);
-  // textes : sortant / entrant
   const col = mix('#EDE6D6', '#221D16', ivory);
   if (p < .001 || kf >= 4) tagline(c, Math.round(kf), 1, 0, col);
   else { tagline(c, i, 1, seg(p, 0, .5), col); tagline(c, i + 1, seg(p, .5, 1), 0, col); }
@@ -343,21 +416,46 @@ function scene(c, kf, t, live) {
 }
 function edges(c, ivory) {
   const [r, gg, b] = hex(mix('#070605', '#E2D9C6', ivory).replace(/rgb\((\d+),(\d+),(\d+)\)/, (_, x, y, z) => '#' + [x, y, z].map(v => (+v).toString(16).padStart(2, '0')).join(''))), col = k => `rgba(${r},${gg},${b},${k})`;
-  let gr = c.createLinearGradient(0, CH - 600, 0, CH - 250); gr.addColorStop(0, col(0)); gr.addColorStop(1, col(.94)); c.fillStyle = gr; c.fillRect(0, CH - 600, CW, 350);
+  let gr = c.createLinearGradient(0, CH - 620, 0, CH - 250); gr.addColorStop(0, col(0)); gr.addColorStop(1, col(.94)); c.fillStyle = gr; c.fillRect(0, CH - 620, CW, 370);
   c.fillStyle = col(.94); c.fillRect(0, CH - 250, CW, 250);
-  gr = c.createLinearGradient(0, 120, 0, 330); gr.addColorStop(0, col(.9)); gr.addColorStop(1, col(0)); c.fillStyle = gr; c.fillRect(0, 120, CW, 210);
-  c.fillStyle = col(.9); c.fillRect(0, 0, CW, 120);
+  gr = c.createLinearGradient(0, 110, 0, 340); gr.addColorStop(0, col(.9)); gr.addColorStop(1, col(0)); c.fillStyle = gr; c.fillRect(0, 110, CW, 230);
+  c.fillStyle = col(.9); c.fillRect(0, 0, CW, 110);
 }
-function trio(c, t, a) {
-  if (a <= 0) return;
-  const xs = [CW * .18, CW * .5, CW * .82], types = ['gold', 'steel', 'diver'], names = ['HERITAGE OR', 'CHRONO ACIER', 'PLONGÉE NOIRE'];
-  c.save(); c.globalAlpha *= a;
-  c.strokeStyle = 'rgba(237,230,214,.12)'; c.lineWidth = 2;
-  for (const x of [CW / 3, CW * 2 / 3]) { c.beginPath(); c.moveTo(x, WY - 360); c.lineTo(x, WY + 360); c.stroke(); }
-  types.forEach((ty, k) => {
-    watch(c, ty, xs[k], WY - 40, 112, 0, 1, t);
-    c.font = `600 15px ${SANS}`; ls(c, 3); c.fillStyle = 'rgba(237,230,214,.75)'; c.textAlign = 'center'; c.fillText(names[k], xs[k], WY + 330); c.textAlign = 'left'; ls(c, 0);
+const softCache = {};
+function soft(k) {                            // copie de la photo dont les quatre bords deviennent transparents
+  if (softCache[k]) return softCache[k];
+  const im = imgs[k], o = off(im.width, im.height), x = o.getContext('2d');
+  x.drawImage(im, 0, 0); x.globalCompositeOperation = 'destination-in';
+  [[0, 0, 0, o.height], [0, 0, o.width, 0]].forEach(([a, b, c2, d]) => {
+    const gr = x.createLinearGradient(a, b, c2, d);
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(.2, '#000'); gr.addColorStop(.8, '#000'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = gr; x.fillRect(0, 0, o.width, o.height);
   });
+  return (softCache[k] = o);
+}
+// trois photos en colonnes séparées par de fins filets ; m = 0 → 1 : les colonnes glissent vers le centre et s'effacent
+function trio(c, t, a, m = 0, z = 1) {
+  if (a <= 0) return;
+  const cw = CW / 3, names = ['HÉRITAGE OR', 'CHRONO ACIER', 'PLONGÉE NOIRE'], prices = ['8 400 €', '12 900 €', '9 600 €'];
+  const ph = 690, pw = ph * .4, top = WY - ph * .52;
+  c.save(); c.globalAlpha *= a;
+  c.strokeStyle = `rgba(237,230,214,${.14 * (1 - m)})`; c.lineWidth = 2;
+  for (const x of [cw, cw * 2]) { c.beginPath(); c.moveTo(x, top - 40); c.lineTo(x, top + ph + 190); c.stroke(); }
+  for (let k = 0; k < 3; k++) {
+    const im = imgs['t' + k]; if (!im) continue;
+    const x0 = cw * (k + .5), x = lerp(x0, CW / 2, m * (k === 1 ? 0 : .8));
+    const turn = Math.cos(t * .5 + k * 2.1) * .06;            // les montres tournent doucement sur elles-mêmes
+    const sx = (1 - Math.abs(turn)) * z, fy = Math.sin(t * .8 + k * 1.7) * 8;
+    c.save(); c.globalAlpha *= 1 - ss((m - (k === 1 ? .55 : .1)) / .4);
+    c.translate(x, top + ph / 2 + fy); c.transform(sx, turn * .4, 0, z, 0, 0);
+    c.drawImage(soft('t' + k), -pw / 2, -ph / 2, pw, ph);     // bords fondus dans le fond
+    c.restore();
+    c.globalAlpha = a * (1 - ss(m / .35));
+    c.textAlign = 'center';
+    c.font = `600 15px ${SANS}`; ls(c, 3); c.fillStyle = 'rgba(237,230,214,.8)'; c.fillText(names[k], x0, top + ph + 56); ls(c, 0);
+    c.font = `400 26px ${SERIF}`; c.fillStyle = C.gold; c.fillText(prices[k], x0, top + ph + 96);
+    c.textAlign = 'left'; c.globalAlpha = a;
+  }
   c.restore();
 }
 
@@ -439,20 +537,22 @@ function drawSite(P) {
   if (d > 0) {
     nav(g, E(d, 180), 0);
     const eg = E(d, 500) * (1 - eo(seg(c, .1, .5)));
-    if (eg > 0) { g.globalAlpha = eg; g.strokeStyle = C.gold; g.lineWidth = 2; g.beginPath(); g.arc(CW / 2, WY, 250, 0, 7); g.stroke(); g.beginPath(); g.arc(CW / 2, WY, 210, 0, 7); g.stroke(); g.globalAlpha = 1; }
+    if (eg > 0) { g.globalAlpha = eg; g.strokeStyle = C.gold; g.lineWidth = 2; g.beginPath(); g.arc(CW / 2, WY, HR * 1.12, 0, 7); g.stroke(); g.beginPath(); g.arc(CW / 2, WY, HR * .95, 0, 7); g.stroke(); g.globalAlpha = 1; }
     tagline(g, 0, E(d, CH - 300), 0, C.text);
   }
   // contenu : d'abord les aiguilles, puis la montre entière qui se révèle
   if (c > 0) {
-    watch(g, 'gold', CW / 2, WY, 250, 0, eo(seg(c, 0, .25)), 0, true);
-    const eb = eo(seg(c, .2, .8));
-    if (eb > 0) { g.save(); g.beginPath(); g.arc(CW / 2, WY, 80 + eb * 1400, 0, 7); g.clip(); watch(g, 'gold', CW / 2, WY + (1 - eb) * 30, 250 * (1.12 - .12 * eb), 0, eb, 0); g.restore(); }
+    const eb = eo(seg(c, .25, .85));
+    if (eb > 0) { g.save(); g.beginPath(); g.arc(CW / 2, WY, 60 + eb * 1500, 0, 7); g.clip(); shot(g, 'hero', HS * (1.1 - .1 * eb), eb); g.restore(); edges(g, 0); nav(g, 1, 0); tagline(g, 0, 1, 0, C.text); }
+    watch(g, 'gold', CW / 2, WY, HR, 0, eo(seg(c, 0, .2)) * (1 - ss((c - .55) / .3)), c * 20, true);
   }
   drawStatus(mix('#111111', '#EDE6D6', dark));
 }
 
 /* ====================================================== cartes flottantes (2D) */
 const CARD_W = 600, CARD_H = 380;
+// photo de montre aux bords fondus sur une carte ; tant qu'elle n'est pas chargée, la montre dessinée la remplace
+function photoOr(x, k, cx, cy, h, fallback) { if (!imgs[k]) return fallback(); x.drawImage(soft(k), cx - h * .2, cy - h / 2, h * .4, h); }
 function card(draw) {
   const c = document.createElement('canvas'); c.width = CARD_W; c.height = CARD_H;
   const x = c.getContext('2d');
@@ -498,9 +598,11 @@ const CARDS = [
   ],
   [ // 03 Contenu
     card((x, X, Y, W, H) => { const gr = x.createRadialGradient(X + W / 2, Y + H / 2, 10, X + W / 2, Y + H / 2, W * .6); gr.addColorStop(0, '#2a2218'); gr.addColorStop(1, '#0A0907'); x.fillStyle = gr; x.fillRect(X, Y, W, H);
-      watch(x, 'gold', X + W * .32, Y + H / 2, 100, -.15, 1, 0); x.fillStyle = '#EDE6D6'; x.font = `400 30px ${SERIF}`; ls(x, 3); x.fillText('HERITAGE', X + W * .58, Y + H / 2 - 6); ls(x, 0);
+      photoOr(x, 't0', X + W * .32, Y + H / 2, H, () => watch(x, 'gold', X + W * .32, Y + H / 2, 100, -.15, 1, 0)); x.fillStyle = '#EDE6D6'; x.font = `400 30px ${SERIF}`; ls(x, 3); x.fillText('HERITAGE', X + W * .58, Y + H / 2 - 6); ls(x, 0);
       x.font = `500 18px ${SANS}`; x.fillStyle = '#C9A45C'; x.fillText('Or jaune · 39 mm', X + W * .58, Y + H / 2 + 30); }),
-    card((x, X, Y, W, H) => { x.fillStyle = '#EFE9DC'; x.fillRect(X, Y, W, H); watch(x, 'steel', X + W * .3, Y + H / 2, 96, .1, 1, 0); watch(x, 'diver', X + W * .72, Y + H / 2, 96, -.1, 1, 0); }),
+    card((x, X, Y, W, H) => { x.fillStyle = '#0A0907'; x.fillRect(X, Y, W, H);
+      photoOr(x, 't1', X + W * .3, Y + H / 2, H, () => watch(x, 'steel', X + W * .3, Y + H / 2, 96, .1, 1, 0));
+      photoOr(x, 't2', X + W * .72, Y + H / 2, H, () => watch(x, 'diver', X + W * .72, Y + H / 2, 96, -.1, 1, 0)); }),
     card((x, X, Y, W, H) => { x.fillStyle = '#0A0907'; x.fillRect(X, Y, W, H); cardLabel(x, 'TEXTES', X + 34, Y + 52, '#8E8778');
       x.fillStyle = '#EDE6D6'; x.font = `400 42px ${SERIF}`; ls(x, 2); x.fillText('A MASTERPIECE', X + 34, Y + 140); x.fillText('IN EVERY DETAIL.', X + 34, Y + 190); ls(x, 0);
       x.font = `400 20px ${SANS}`; x.fillStyle = '#8E8778'; x.fillText('Cinq écrans, cinq phrases', X + 34, Y + 256); }),
@@ -845,4 +947,4 @@ export function start(sec) {
 }
 
 // pour vérifier les états de l'écran (captures de contrôle) : n'est utilisé par aucune page
-export const _apercu = { drawSite, canvas: scr };
+export const _apercu = { drawSite, canvas: scr, imgs, kf: (k, t) => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; scene(g, k, t, true); } };

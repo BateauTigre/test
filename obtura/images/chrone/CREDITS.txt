@@ -1,0 +1,10 @@
+Photos de montres utilisées dans l'animation du téléphone (services.html).
+Toutes viennent d'Unsplash, sous licence Unsplash (usage libre, crédit apprécié).
+Elles ont été recadrées pour l'écran du téléphone.
+
+heritage-or.jpg, trio-or.jpg   Nordgreen        https://images.unsplash.com/photo-1579172662347-112acaae38b2
+mouvement.jpg                  Michael Tyndall  https://images.unsplash.com/photo-1793247804636-4f57bdb02abe
+ivoire.jpg                     Saif71.com       https://images.unsplash.com/photo-1623998021450-85c29c644e0d
+signature.jpg                  Suhas Hanjar     https://images.unsplash.com/photo-1772949400424-c64bfb7bdbd2
+trio-acier.jpg                 Tim Kuhn         https://images.unsplash.com/photo-1749831754129-3a84b9fdeb87
+trio-plongee.jpg               Puneet Kaul      https://images.unsplash.com/photo-1772638904164-eed7c6b1e57e
