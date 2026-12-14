@@ -526,11 +526,14 @@ export function start(sec, canvas) {
   if (window.__filmExport) window.__film = { THREE, scene, cam, sets, frame, L1, L2, L3, L4, pano, ciel, glow2, ROCHE, cyclo, tab1, tab2, draw, films, cards, traits, feu, cloud, sol, hemi, drawC, drawLogo, key, back, PEOPLE, DUR, renderer, composer, dof, reflU, bloom };   // export Blender (outil interne)
   return {
     set(p) { tgt = p; },
+    get busy() { return Math.abs(tgt - cur) > .004; },
     get ink() { return ink; },
     tick(now) {
       resize();
       const dt = last ? Math.min(.1, (now - last) / 1000) : .016; last = now;
-      cur += (tgt - cur) * (1 - Math.exp(-dt * 4.2)); if (Math.abs(tgt - cur) < .00005 || window.__filmSnap) cur = tgt;   // même douceur quel que soit le nombre d'images par seconde
+      // vitesse plafonnée : la caméra avance au plus d'une seconde de film par seconde, même si on défile très vite
+      const VMAX = 1 / DUR, mv = Math.max(-VMAX * dt, Math.min(VMAX * dt, (tgt - cur) * (1 - Math.exp(-dt * 4.2))));
+      cur += mv; if (Math.abs(tgt - cur) < .00005 || window.__filmSnap) cur = tgt;
       frame(Math.min(.9999, Math.max(0, cur)), (now - t0) / 1000);
     }
   };
