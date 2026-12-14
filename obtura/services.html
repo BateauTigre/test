@@ -484,7 +484,7 @@ h1 em, h2 em, .nf .big.a, #t-404 {
       <canvas class="ph-gl" aria-hidden="true"></canvas>
       <div class="ph-fb" aria-hidden="true"><div class="ph-fb-phone"><div class="ph-fb-island"></div></div></div>
       <div class="ph-copy">
-        <div class="ph-step"><h2 class="ph-ttl" id="ph-t0">Votre site, <em>construit sous vos yeux.</em></h2><p class="ph-txt">Quatre étapes, un seul studio&nbsp;: regardez le site prendre forme sur l'écran.</p></div>
+        <div class="ph-step"><h1 class="ph-ttl" id="ph-t0">Votre site, <em>construit sous vos yeux.</em></h1><p class="ph-txt">Quatre étapes, un seul studio&nbsp;: regardez le site prendre forme sur l'écran.</p></div>
         <div class="ph-step"><span class="ph-n">Étape 1 · Structure</span><h2 class="ph-ttl">On pose <em>les fondations.</em></h2><p class="ph-txt">Arborescence, wireframes, parcours&nbsp;: chaque page trouve sa place avant la moindre couleur.</p></div>
         <div class="ph-step"><span class="ph-n">Étape 2 · Identité</span><h2 class="ph-ttl">On lui donne <em>une âme.</em></h2><p class="ph-txt">Typographies, couleurs, rythme&nbsp;: votre univers devient une interface.</p></div>
         <div class="ph-step"><span class="ph-n">Étape 3 · Contenu</span><h2 class="ph-ttl">On raconte <em>votre histoire.</em></h2><p class="ph-txt">Photos, textes, réservations&nbsp;: le site se remplit de ce qui vous ressemble.</p></div>
@@ -496,21 +496,6 @@ h1 em, h2 em, .nf .big.a, #t-404 {
   <script>
   /* le téléphone en 3D (js/telephone3d.js) ; sans WebGL, l'écran est dessiné dans un téléphone en CSS ; sans JS, le premier titre reste seul */
   (() => { const sec = document.getElementById('ph'); import('./js/telephone3d.js').then(m => m.start(sec)).catch(() => {}); })();
-  </script>
-
-  <section class="duo-hero appart gut" aria-labelledby="t-serv">
-    <div class="ap-3d" id="ap-3d"></div>
-    <div class="dh-text">
-      <h1 id="t-serv">On s'occupe <em>de tout.</em></h1>
-      <p>Création, design, développement et maintenance : votre site de A à Z, par les deux mêmes personnes du premier appel aux mises à jour.</p>
-    </div>
-  </section>
-  <script>
-  /* notre appart en 3D (js/appart3d.js), chargé dès que la page est prête ; sans WebGL, le titre reste seul */
-  (() => {
-    const host = document.getElementById('ap-3d'), go = () => import('./js/appart3d.js').then(m => m.start(host)).catch(() => {});
-    if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
-  })();
   </script>
 
   <section class="film" id="film" aria-labelledby="t-meth">
