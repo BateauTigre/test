@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grenat — Joaillerie, atelier à Nantes</title>
+<meta name="description" content="Grenat, joaillerie et atelier : bagues, alliances et pièces sur mesure en or 18 carats, dessinées et serties à la main.">
+<meta name="theme-color" content="#4A1513">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234A1513'/%3E%3Ccircle cx='32' cy='34' r='15' fill='none' stroke='%23E2B877' stroke-width='5'/%3E%3Cpath d='M26 13h12l4 6-10 6-10-6z' fill='%23F3E6DA'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="cursor" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="top">
+  <a class="brand" href="#" aria-label="Grenat, retour en haut">Grenat<span>Est. 2026</span></a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#creations">Créations</a>
+    <a href="#atelier">Atelier</a>
+    <a href="#mesure">Sur mesure</a>
+  </nav>
+  <a class="btn btn-ghost btn-head" href="#rdv" data-magnet>Rendez-vous</a>
+</header>
+
+<main>
+  <!-- 1. Accueil -->
+  <section class="hero" aria-label="Accueil">
+    <h1 class="sr-only">Grenat, joaillerie et atelier</h1>
+    <p class="word word-1" aria-hidden="true"><span data-letters>grenat</span></p>
+    <p class="word word-2" aria-hidden="true"><span data-letters>atelier</span></p>
+
+    <div class="ring-stage" aria-hidden="true">
+      <canvas class="ring-canvas"></canvas>
+      <span class="ring-shadow"></span>
+    </div>
+
+    <p class="hero-tag reveal">Des bijoux qui deviennent<br>une part de votre histoire</p>
+
+    <div class="hero-spec reveal" aria-hidden="true">
+      <span>Or 18 carats · Diamants taille émeraude</span>
+      <i></i>
+    </div>
+
+    <p class="hero-text reveal">Dessinée avec précision. Faite pour traverser le temps et les modes. Chaque pièce porte <b>l'élégance tranquille</b> d'un savoir-faire <b>exigeant</b>.</p>
+
+    <div class="hero-foot reveal">
+      <span class="mono">grenat / 01</span>
+      <a class="link" href="#creations">Découvrir la collection</a>
+    </div>
+  </section>
+
+  <!-- 2. Bandeau -->
+  <section class="band" aria-hidden="true">
+    <div class="band-track">
+      <span>Or 18 carats <b>✦</b> Diamants <b>✦</b> Sur mesure <b>✦</b> Gravure offerte <b>✦</b> Serti à la main <b>✦</b>&nbsp;</span>
+      <span>Or 18 carats <b>✦</b> Diamants <b>✦</b> Sur mesure <b>✦</b> Gravure offerte <b>✦</b> Serti à la main <b>✦</b>&nbsp;</span>
+    </div>
+  </section>
+
+  <!-- 3. Manifeste -->
+  <section class="manifest" aria-label="La maison">
+    <p class="label">(01) — La maison</p>
+    <p class="manifest-text" data-words>Une bague ne se choisit pas, elle se reconnaît. Chez Grenat, chaque pièce est dessinée, fondue et sertie dans notre atelier, <em>pour durer plus longtemps que nous.</em></p>
+  </section>
+
+  <!-- 4. Créations -->
+  <section class="creations" id="creations" aria-label="Nos créations">
+    <div class="creations-head">
+      <h2 class="h2">Nos dernières<br><em>créations</em></h2>
+      <p class="side">Un nouveau regard sur nos pièces : des lignes franches, de l'or chaud, et ce qu'il faut d'audace pour vous ressembler.</p>
+    </div>
+    <div class="frame">
+      <div class="frame-top">
+        <p class="frame-note">Entre l'affirmé et l'épuré, des pièces aussi uniques que vous.</p>
+        <p class="frame-title" aria-hidden="true">LA&nbsp;COLLECTION</p>
+      </div>
+      <div class="deck" tabindex="0" aria-roledescription="carrousel" aria-label="Créations, utilisez les flèches">
+        <article class="card"><img src="img/bracelet.webp" alt="Bracelet maille or et bagues fines portés au poignet" width="480" height="755" loading="lazy" draggable="false"><span class="tag">Bracelets</span><h3>Bracelet Ondine</h3></article>
+        <article class="card"><img src="img/chaine.webp" alt="Pendant d'oreille géométrique en or et chaîne épaisse" width="480" height="740" loading="lazy" draggable="false"><span class="tag">Boucles</span><h3>Pendants Arceau</h3></article>
+        <article class="card"><img src="img/mains.webp" alt="Mains croisées portant plusieurs bagues en or" width="480" height="529" loading="lazy" draggable="false"><span class="tag">Bagues</span><h3>Bagues Pivoine II</h3></article>
+        <article class="card"><img src="img/creoles.webp" alt="Grande créole en or massif portée à l'oreille" width="480" height="733" loading="lazy" draggable="false"><span class="tag">Créoles</span><h3>Créoles Lune</h3></article>
+        <article class="card"><img src="img/collier.webp" alt="Collier maille gourmette et petite créole en or" width="480" height="706" loading="lazy" draggable="false"><span class="tag">Colliers</span><h3>Collier Maillon</h3></article>
+      </div>
+      <div class="deck-nav">
+        <button class="arrow prev" type="button" aria-label="Création précédente" data-magnet>←</button>
+        <p class="deck-count mono"><span class="cur">03</span> / 05</p>
+        <button class="arrow next" type="button" aria-label="Création suivante" data-magnet>→</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Savoir-faire -->
+  <section class="atelier" id="atelier" aria-label="Le savoir-faire">
+    <div class="atelier-pin">
+      <div class="dial-wrap"><svg class="dial" viewBox="0 -170 740 1340" role="img" aria-label="Cadran des étapes de fabrication : polissage, sertissage, contrôle, écrin"></svg></div>
+      <div class="atelier-text">
+        <p class="label">(02) — L'atelier</p>
+        <h2 class="h2">Le temps<br><em>d'une pièce</em></h2>
+        <div class="steps">
+          <div class="step is-on"><p class="mono">Étape 01</p><h3>Polissage</h3><p>Chaque surface est reprise à la main, jusqu'à ce que le métal renvoie la lumière sans un défaut.</p></div>
+          <div class="step"><p class="mono">Étape 02</p><h3>Sertissage</h3><p>La pierre est posée griffe par griffe, sous la loupe, au dixième de millimètre.</p></div>
+          <div class="step"><p class="mono">Étape 03</p><h3>Contrôle</h3><p>Éclat, tenue, chaque angle : tout est vérifié à la loupe avant que la pièce soit poinçonnée.</p></div>
+          <div class="step"><p class="mono">Étape 04</p><h3>Écrin</h3><p>La pièce rejoint son écrin de velours grenat, prête à commencer son histoire.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Sur mesure -->
+  <section class="mesure" id="mesure" aria-label="Sur mesure">
+    <div class="mesure-bg" aria-hidden="true"></div>
+    <div class="mesure-card">
+      <img class="mesure-img" src="img/dune.webp" alt="Alliance en or blanc posée sur une dune de sable" width="1600" height="459" loading="lazy">
+      <div class="mesure-copy">
+        <h2 class="mesure-title"><sup>©</sup> Forme, sens<br>et métal — <em>réunis</em></h2>
+        <p>Nous dessinons des bagues sur mesure, avec une géométrie à vous et une histoire derrière chaque pièce. Pas de modèle tout fait : votre idée, notre savoir-faire.</p>
+      </div>
+      <div class="mini">
+        <img src="img/sertissage.webp" alt="" width="820" height="800" loading="lazy">
+        <div>
+          <p class="mono">Sur mesure</p>
+          <p class="mini-t">Votre pièce, dessinée avec vous</p>
+          <a class="btn btn-dark" href="#rdv" data-magnet>Commencer</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Rendez-vous -->
+  <section class="rdv" id="rdv" aria-label="Prendre rendez-vous">
+    <div class="rdv-l">
+      <p class="label">(03) — Le salon</p>
+      <h2 class="h2 big">Venez nous<br><em>rencontrer.</em></h2>
+      <ul class="facts">
+        <li><span class="mono">Lieu</span>Atelier &amp; salon privé, Nantes</li>
+        <li><span class="mono">Horaires</span>Sur rendez-vous, du mardi au samedi, 10h — 19h</li>
+        <li><span class="mono">Toujours</span>Gravure offerte · Retouches à vie · Certificat</li>
+      </ul>
+    </div>
+    <form class="rdv-form" novalidate>
+      <label><span class="mono">Votre nom</span><input name="nom" autocomplete="name" required></label>
+      <label><span class="mono">Votre e-mail</span><input name="mail" type="email" autocomplete="email" required></label>
+      <fieldset>
+        <legend class="mono">Votre projet</legend>
+        <div class="chips">
+          <label><input type="radio" name="projet" value="fiancailles" checked><span>Bague de fiançailles</span></label>
+          <label><input type="radio" name="projet" value="alliance"><span>Alliances</span></label>
+          <label><input type="radio" name="projet" value="mesure"><span>Sur mesure</span></label>
+          <label><input type="radio" name="projet" value="retouche"><span>Retouche</span></label>
+        </div>
+      </fieldset>
+      <button class="btn btn-gold" type="submit" data-magnet>Demander un rendez-vous</button>
+      <p class="form-msg" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+</main>
+
+<footer class="foot">
+  <p class="foot-word" aria-hidden="true" data-letters>grenat</p>
+  <div class="foot-line">
+    <span>Joaillerie · Atelier · Nantes</span>
+    <span>Site de démonstration réalisé par Obtura Studio</span>
+    <span>© 2026</span>
+  </div>
+</footer>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/ScrollTrigger.min.js"></script>
+<script src="vendor/lenis.min.js"></script>
+<script src="main.js"></script>
+<script type="module" src="ring.js"></script>
+</body>
+</html>

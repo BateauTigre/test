@@ -1,0 +1,10 @@
+Grenat — site vitrine de démonstration d'une joaillerie (fictive), fait par Obtura Studio.
+
+Photos (img/) : recadrées dans les quatre images de référence envoyées par Gabriel,
+agrandies (lanczos + léger renforcement) et compressées en WebP.
+Ces images viennent de maquettes trouvées en ligne : leurs droits appartiennent à leurs
+auteurs. Elles conviennent pour une démo, pas pour un vrai client (il faudra ses propres photos).
+
+Bague 3D du premier écran : modélisée en code (ring.js), aucune image.
+Three.js (MIT, vendor/three/LICENSE-three.txt), GSAP + ScrollTrigger, Lenis (MIT).
+Polices hébergées sur le site, licence SIL OFL : Inter Tight, Instrument Serif, JetBrains Mono.
