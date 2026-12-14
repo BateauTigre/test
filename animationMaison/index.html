@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maison témoin — une visite, pièce par pièce</title>
+<meta name="description" content="Visite d'une maison en 3D : on ouvre la porte, on traverse l'entrée, le salon, la cuisine et la chambre. Chaque objet se découvre d'un clic.">
+<meta name="theme-color" content="#F4EFE6">
+<link rel="preload" href="assets/fonts/cormorant-garamond-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl" aria-label="Visite 3D de la maison"></canvas>
+<svg id="lines" aria-hidden="true"></svg>
+<div id="tags"></div>
+
+<header class="top">
+  <a class="brand" href="./">Maison <em>témoin</em></a>
+  <button id="selection" class="sel" type="button">Sélection <span id="sel-count">0</span></button>
+</header>
+<div id="sel-panel" class="sel-panel">
+  <p class="label">Votre sélection</p>
+  <ul id="sel-list"></ul>
+</div>
+
+<section class="room-info" aria-live="polite">
+  <p class="label" id="ri-idx">01 — 04</p>
+  <h2 id="ri-name">L’entrée</h2>
+  <p id="ri-line"></p>
+</section>
+
+<nav id="rail" class="rail" aria-label="Pièces"></nav>
+<button id="next" class="next" type="button"><span>Le salon</span><i aria-hidden="true"></i></button>
+<p class="hint-tip">Touchez un point pour découvrir l’objet</p>
+
+<!-- fiche d'un objet : elle n'apparaît qu'au clic, reliée à l'objet par un trait -->
+<article id="card" class="card" aria-hidden="true" aria-labelledby="p-name">
+  <button id="p-close" class="close" type="button" aria-label="Fermer"></button>
+  <p class="label" id="p-cat"></p>
+  <h3 id="p-name"></h3>
+  <p class="price" id="p-price"></p>
+  <p class="desc" id="p-desc"></p>
+  <dl id="p-specs"></dl>
+  <button id="p-add" class="add" type="button">Ajouter à la sélection</button>
+</article>
+
+<!-- chargement -->
+<div id="intro" class="intro">
+  <div class="load">
+    <p class="brand-big">Maison <em>témoin</em></p>
+    <div class="bar"><i id="load-bar"></i></div>
+    <p class="label"><span id="load-pct">00</span> %</p>
+    <p class="label err" id="load-msg"></p>
+  </div>
+</div>
+
+<section class="door-ui">
+  <p class="label">Visite privée — quatre pièces</p>
+  <h1>Entrez,<br><em>tout est à vendre.</em></h1>
+  <button id="enter" class="link" type="button"><span>Ouvrir la porte</span><i aria-hidden="true"></i></button>
+</section>
+
+<section class="end" aria-live="polite">
+  <p class="label">Fin de la visite</p>
+  <h2>Merci <em>d’être passé.</em></h2>
+  <p class="end-sum"><span id="end-count">0</span> objet(s) retenu(s) — <span id="end-total">0 €</span></p>
+  <button id="restart" class="link" type="button"><span>Recommencer</span><i aria-hidden="true"></i></button>
+</section>
+
+<details class="credits">
+  <summary class="label">Crédits</summary>
+  <p>Modèles 3D : Khronos glTF Sample Assets — GlamVelvetSofa, ChairDamaskPurplegold, GlassHurricaneCandleHolder, IridescentDishWithOlives, AnisotropyBarnLamp © Wayfair LLC (CC BY 4.0) ; DiffuseTransmissionPlant © Darmstadt Graphics Group (CC BY 4.0) ; SheenChair, GlassVaseFlowers (CC0). Panorama « Spruit Sunrise », Poly Haven (CC0). Parquet et herbe : exemples three.js (MIT). Marque, produits et prix fictifs.</p>
+</details>
+
+<noscript><p class="nojs">Cette visite a besoin de JavaScript et de WebGL.</p></noscript>
+<script type="module" src="app.js"></script>
+</body>
+</html>
