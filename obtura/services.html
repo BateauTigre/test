@@ -173,7 +173,7 @@ body.inverted .dark .big, body.inverted .dark .sec-head h2 { color: var(--creme)
 
 /* ---------- le film : une scène 3D plein écran avance avec le défilement, un titre serif centré par chapitre (12/2026) ---------- */
 .film { position: relative; background: #0B0B0D; color: #FFFFFF; }
-.film.live { height: 760vh; }
+.film.live { height: 520vh; }
 .film-stick { position: relative; display: grid; }
 .film.live .film-stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .film-vid { position: relative; aspect-ratio: 16 / 9; }
@@ -465,55 +465,125 @@ h1 em, h2 em, .nf .big.a, #t-404 {
           <li class="fs" data-ink="n"><span class="fs-n">Étape 3</span><h3>On construit</h3><p>On développe le site, rapide et lisible sur tous les écrans, puis on le met en ligne.</p></li>
           <li class="fs" data-ink="w"><span class="fs-n">Étape 4</span><h3>On l'entretient</h3><p>On reste là après la mise en ligne : mises à jour, corrections et évolutions.</p></li>
           <li class="fs" data-ink="w"><span class="fs-n">Ce qu'on a fait</span><h3>Nos projets</h3><p>Des sites dessinés puis construits par nous deux, du premier trait à la mise en ligne.</p></li>
-          <li class="fs" data-ink="n"><span class="fs-n">À vous</span><h3>Construisons le vôtre</h3><p><a class="film-go" href="contact.html#devis">Demander un devis →</a></p></li>
         </ol>
       </div>
       <div class="film-cue" aria-hidden="true"><span>Défiler pour explorer</span><i></i></div>
-      <div class="film-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="film-bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
     </div>
   </section>
   <script>
-  /* le film calculé dans Blender avance avec le défilement, image par image ; chaque chapitre a son titre, qui arrive quand la caméra entre dans son décor.
+  /* le film calculé dans Blender, image par image. Un geste (molette, glissé, flèche) = on passe d'une partie à la suivante, la caméra fait le trajet toute seule, comme dans la vidéo.
+     Les images sont décodées à la taille de l'écran autour de la position courante, et deux images voisines sont fondues pour un mouvement fluide.
      Si les images ne chargent pas, la scène 3D en direct (js/film3d.js) prend le relais. */
   (() => {
     const sec = document.getElementById('film'), cv = document.getElementById('film-c'), steps = [...sec.querySelectorAll('.fs')], bars = [...sec.querySelectorAll('.film-bar i')];
-    const CUT = [0, .126, .245, .347, .462, .572, .69];   // début de chaque chapitre le long du trajet de la caméra
+    const CUT = [0, 1.454, 2.827, 4.004, 5.331, 6.601].map(t => t / 7.55);   // début de chaque chapitre le long du trajet de la caméra
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // sans animation : l'image fixe et les étapes en liste
     sec.classList.add('live');
-    const N = 346, PER = 346.2, mobile = matchMedia('(max-width: 760px)').matches, step = mobile ? 2 : 1;
-    const inkOf = i => (i >= 126 && i < 162) || (i >= 240 && i < 313) ? 'n' : 'w';   // titre foncé sur les salles claires
-    const imgs = new Array(N), order = [], seen = new Set();
+    const DUR = 7.55, STOP = [0, 2.25, 3.45, 4.8, 6.3, 7.55].map(t => t / DUR);   // les arrêts : la caméra posée dans chaque décor
+    const N = 227, PER = 226.5, mobile = matchMedia('(max-width: 760px)').matches, step = mobile ? 2 : 1, KEEP = mobile ? 30 : 26;
+    const inkOf = i => i >= 126 && i < 162 ? 'n' : 'w';   // titre foncé sur les salles claires
+    const cl = x => Math.min(1, Math.max(0, x));
+    const blobs = new Array(N), bms = new Map(), pend = new Set(), order = [], seen = new Set();
+    for (const i of STOP.map(s => Math.min(N - 1, Math.round(s * PER / step) * step))) if (!seen.has(i)) { seen.add(i); order.push(i); }
     for (const s of [32, 16, 8, 4, 2, 1]) for (let i = 0; i < N; i += s) if (i % step === 0 && !seen.has(i)) { seen.add(i); order.push(i); }
-    const sv = document.createElement('canvas'); sv.className = 'film-seq'; sv.setAttribute('aria-hidden', 'true'); cv.after(sv); cv.style.display = 'none'; const ctx = sv.getContext('2d');
-    let on = 0, near = false, film = null, asked = false, started = false, failed = 0, okN = 0, cur = 0, tgt = 0, last = 0, shown = -1, W = 0, H = 0;
-    const prog = () => { const r = sec.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight))); };
+    const sv = document.createElement('canvas'); sv.className = 'film-seq'; sv.setAttribute('aria-hidden', 'true'); cv.after(sv); cv.style.display = 'none'; const ctx = sv.getContext('2d', { alpha: false });
+    let on = 0, near = false, film = null, asked = false, failed = 0, okN = 0, cur = 0, last = 0, shown = '', W = 0, H = 0, crop = null, nat = null, gen = 0, useImg = !window.createImageBitmap;
+    let anim = null, lastWheel = -1e4, lastScroll = -1e4, touchY = null, touchDir = 0, touchFree = false, fired = false;
+    const span = () => Math.max(1, sec.offsetHeight - innerHeight);
+    const prog = () => cl(-sec.getBoundingClientRect().top / span());
+    const pinned = () => { const r = sec.getBoundingClientRect(); return r.top <= 2 && r.bottom >= innerHeight - 2; };
     const live3d = () => { if (asked) return; asked = true; sv.remove(); cv.style.display = ''; const g = document.createElement('canvas'); if (!(g.getContext('webgl2') || g.getContext('webgl'))) return;
       import('./js/film3d.js').then(m => { film = m.start(sec, cv); if (film) sec.classList.add('ready'); }).catch(() => {}); };
-    const load = () => { const i = order.shift(); if (i === undefined) return; const im = new Image(); im.decoding = 'async';
-      im.onload = () => { imgs[i] = im; okN++; if (!started) { started = true; sec.classList.add('ready'); } shown = -1; load(); };
-      im.onerror = () => { if (++failed > 3 && !okN) live3d(); load(); };
-      im.src = `images/film/seq/f${String(i).padStart(3, '0')}.webp`; };
-    const draw = i => {
-      const r = sv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1.5);
-      if (Math.round(r.width * d) !== W || Math.round(r.height * d) !== H) { W = sv.width = Math.round(r.width * d); H = sv.height = Math.round(r.height * d); shown = -1; }
-      let k = -1; for (let o = 0; o < N; o++) { if (imgs[i - o]) { k = i - o; break; } if (imgs[i + o]) { k = i + o; break; } }
-      if (k < 0 || k === shown) return; shown = k; const im = imgs[k], s = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s;
-      ctx.drawImage(im, (W - w) / 2, (H - h) / 2, w, h); };
+    if (window.__filmExport) { live3d(); order.length = 0; }
+
+    // téléchargement (fichiers compressés gardés en mémoire) puis décodage à la demande, découpé à la partie visible
+    const load = () => { const i = order.shift(); if (i === undefined) return;
+      fetch(`images/film/seq/f${String(i).padStart(3, '0')}.webp`).then(r => { if (!r.ok) throw 0; return r.blob(); })
+        .then(b => { blobs[i] = b; okN++; if (!nat) natOf(b); load(); }, () => { if (++failed > 3 && !okN) live3d(); load(); }); };
+    const asImg = b => new Promise((ok, no) => { const im = new Image(), u = URL.createObjectURL(b); im.onload = () => (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => ok(im)); im.onerror = no; im.src = u; im.u = u; });
+    const natOf = b => { nat = 1; (useImg ? asImg(b) : createImageBitmap(b)).then(x => { nat = [x.width || x.naturalWidth, x.height || x.naturalHeight]; x.close ? x.close() : URL.revokeObjectURL(x.u); }, () => { nat = null; }); };
+    const free = e => { if (!e) return; e.x.close ? e.x.close() : URL.revokeObjectURL(e.x.u); };
+    const size = () => {
+      const vw = sv.clientWidth || innerWidth, vh = sv.clientHeight || innerHeight, a = vw / vh, [SW, SH] = nat;
+      let cw = SW, ch = SH; if (a > SW / SH) ch = SW / a; else cw = SH * a;
+      const k = Math.min(1, vw * Math.min(devicePixelRatio || 1, 2) / cw), w = Math.round(cw * k), h = Math.round(ch * k);
+      if (w !== W || h !== H) { W = sv.width = w; H = sv.height = h; crop = [(SW - cw) / 2, (SH - ch) / 2, cw, ch].map(Math.round); bms.forEach(free); bms.clear(); pend.clear(); gen++; shown = ''; }
+    };
+    const decode = i => { const g = gen; pend.add(i);
+      const p = useImg ? asImg(blobs[i]).then(x => ({ x, r: crop }))
+        : createImageBitmap(blobs[i], crop[0], crop[1], crop[2], crop[3], { resizeWidth: W, resizeHeight: H, resizeQuality: 'high' }).then(x => ({ x, r: [0, 0, x.width, x.height] }));
+      p.then(e => { if (g !== gen) return free(e); pend.delete(i); bms.set(i, e); shown = ''; }, () => { pend.delete(i); if (!useImg) useImg = true; }); };
+    const keep = (f, goal) => {   // garde décodées les images entre ici et l'arrêt visé, libère les autres
+      let lo = f - KEEP, hi = f + KEEP; if (goal !== null) { if (goal > f) hi = Math.min(goal + 6, f + 2 * KEEP); else lo = Math.max(goal - 6, f - 2 * KEEP); }
+      bms.forEach((e, i) => { if (i < lo - 4 || i > hi + 4) { free(e); bms.delete(i); } });
+      const dir = goal === null ? 1 : Math.sign(goal - f) || 1;
+      for (let o = 0; o <= Math.max(hi - f, f - lo) && pend.size < 6; o += step) for (const i of [f + dir * o, f - dir * o])
+        if (i >= lo && i <= hi && i >= 0 && i < N && blobs[i] && !bms.has(i) && !pend.has(i) && pend.size < 6) decode(i);
+    };
+    const paint = fr => {
+      const a = Math.min(N - 1, Math.floor(fr / step) * step), b = Math.min(N - 1, a + step), t = cl((fr - a) / step);
+      let A = bms.get(a), B = bms.get(b), key;
+      if (A && B && a !== b) key = a + ':' + Math.round(t * 24);
+      else { let k = -1, r = Math.round(fr); for (let o = 0; o < N; o++) { if (bms.has(r - o)) { k = r - o; break; } if (bms.has(r + o)) { k = r + o; break; } } if (k < 0) return; A = bms.get(k); B = null; key = '' + k; }
+      if (key === shown) return; shown = key;
+      ctx.globalAlpha = 1; ctx.drawImage(A.x, ...A.r, 0, 0, W, H);
+      if (B && t > .02) { ctx.globalAlpha = t; ctx.drawImage(B.x, ...B.r, 0, 0, W, H); ctx.globalAlpha = 1; }
+      sec.classList.add('ready');
+    };
+
+    // un geste = une partie
+    const ease = x => .35 * x + .65 * (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+    const goTo = k => { const p0 = anim ? cur : prog(), p1 = STOP[k]; if (Math.abs(p1 - p0) < .0005) return false;
+      anim = { p0, p1, t0: performance.now(), d: 1000 * Math.min(2.2, Math.max(.9, Math.abs(p1 - p0) * DUR * .92)) }; return true; };
+    const next = dir => { const p = prog(); let k = -1;
+      if (dir > 0) k = STOP.findIndex(s => s > p + .004); else STOP.forEach((s, i) => { if (s < p - .004) k = i; });
+      return k >= 0 && goTo(k); };
+    addEventListener('wheel', e => {
+      const now = performance.now(), gap = now - lastWheel; lastWheel = now;
+      if (!pinned() || Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      if (anim || gap < 170) { if (anim || prog() > .002 && prog() < .998) e.preventDefault(); return; }   // la fin d'un même geste (inertie) ne relance rien
+      if (next(Math.sign(e.deltaY))) e.preventDefault();
+    }, { passive: false });
+    addEventListener('touchstart', e => { touchY = e.touches[0].clientY; touchDir = 0; fired = false; }, { passive: true });
+    addEventListener('touchmove', e => {
+      if (touchY === null || !pinned()) return;
+      const dy = touchY - e.touches[0].clientY;
+      if (!touchDir && dy) { touchDir = Math.sign(dy); const p = prog(); touchFree = touchDir > 0 ? p >= STOP[STOP.length - 1] - .004 : p <= STOP[0] + .004; }
+      if (touchFree && !anim) return;   // au premier ou au dernier arrêt, on laisse la page défiler
+      if (e.cancelable) e.preventDefault();
+      if (!fired && !anim && Math.abs(dy) > 26) fired = next(touchDir);
+    }, { passive: false });
+    addEventListener('touchend', () => { touchY = null; }, { passive: true });
+    addEventListener('keydown', e => {
+      if (!pinned() || e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName)) return;
+      const d = e.key === ' ' ? (e.shiftKey ? -1 : 1) : ['ArrowDown', 'PageDown'].includes(e.key) ? 1 : ['ArrowUp', 'PageUp'].includes(e.key) ? -1 : 0;
+      if (!d) return; if (anim || next(d)) e.preventDefault();
+    });
+    addEventListener('scroll', () => { if (!anim) lastScroll = performance.now(); }, { passive: true });
+
     new IntersectionObserver(e => {
       near = e[0].isIntersecting;
       if (near && !order.started) { order.started = true; for (let j = 0; j < 6; j++) load(); }
     }, { rootMargin: '80% 0px' }).observe(sec);
     const tick = now => {
       requestAnimationFrame(tick); if (!near) return;
-      const p = prog(), dt = last ? Math.min(.1, (now - last) / 1000) : .016; last = now;
-      let k = 0; CUT.forEach((c, i) => { if (p >= c - .002) k = i; });
+      const dt = last ? Math.min(.1, (now - last) / 1000) : .016; last = now;
+      let p;
+      if (anim) { const x = cl((now - anim.t0) / anim.d); p = anim.p0 + (anim.p1 - anim.p0) * ease(x);
+        scrollTo({ top: sec.getBoundingClientRect().top + scrollY + p * span(), behavior: 'instant' }); cur = p; if (x >= 1) { anim = null; lastScroll = now; } }
+      else { p = prog(); cur += (p - cur) * (1 - Math.exp(-dt * 9)); if (Math.abs(p - cur) < .00005) cur = p;
+        // la page s'est arrêtée entre deux arrêts (barre de défilement, inertie à l'entrée) : on rejoint le plus proche
+        if (pinned() && touchY === null && now - lastWheel > 260 && now - lastScroll > 260) { let k = 0; STOP.forEach((s, i) => { if (Math.abs(s - p) < Math.abs(STOP[k] - p)) k = i; }); if (Math.abs(STOP[k] - p) > .002) goTo(k); } }
+      let k = 0; CUT.forEach((c, i) => { if (cur >= c - .002) k = i; });
       if (k !== on) { steps[on].classList.remove('on'); steps[k].classList.add('on'); on = k; }
-      tgt = p; cur += (tgt - cur) * (1 - Math.exp(-dt * 4.2)); if (Math.abs(tgt - cur) < .00005) cur = tgt;   // même douceur que la caméra du site
-      const f = Math.min(N - 1, Math.round(Math.min(.9999, cur) * PER));
+      const fr = Math.min(N - 1, cl(cur) * PER), f = Math.round(fr);
       sec.classList.toggle('ink-n', (film ? film.ink : inkOf(f)) === 'n');
-      sec.classList.toggle('moved', p > .025);
-      bars.forEach((b, i) => b.style.setProperty('--p', `${Math.min(1, Math.max(0, (p - CUT[i + 1]) / ((CUT[i + 2] || 1) - CUT[i + 1])))}`));
-      if (film) { film.set(p); film.tick(now); } else draw(f);
+      sec.classList.toggle('moved', cur > .025);
+      bars.forEach((b, i) => b.style.setProperty('--p', `${cl((cur - CUT[i + 1]) / ((CUT[i + 2] || 1) - CUT[i + 1]))}`));
+      if (film) { film.set(cur * DUR / 11.54); film.tick(now); return; }
+      if (!Array.isArray(nat)) return;
+      size(); keep(f, anim ? Math.round(anim.p1 * PER) : null); paint(fr);
     };
     requestAnimationFrame(tick);
   })();

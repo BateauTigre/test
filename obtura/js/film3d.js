@@ -342,17 +342,25 @@ export function start(sec, canvas) {
 
   // ================================================================ 5 · nos projets : grand écran, on y dessine le logo puis nos sites défilent
   const S5 = mkSet(125);
-  const drawC = document.createElement('canvas'); drawC.width = 1024; drawC.height = 512; const dg = drawC.getContext('2d'); const drawT = new THREE.CanvasTexture(drawC); drawT.colorSpace = THREE.SRGBColorSpace;
+  // l'écran incurvé : seul notre logo y apparaît, tracé puis rempli, en encre sombre sur une lumière chaude (comme l'écran de la vidéo)
+  const drawC = document.createElement('canvas'); drawC.width = 2048; drawC.height = 1024; const dg = drawC.getContext('2d'); const drawT = new THREE.CanvasTexture(drawC); drawT.colorSpace = THREE.SRGBColorSpace; drawT.anisotropy = 8;
   let drawn = -1, pathLen = 0;
-  function drawLogo(q) { if (Math.abs(q - drawn) < .004) return; drawn = q;
-    const gr = dg.createLinearGradient(0, 0, 1024, 0); gr.addColorStop(0, '#F6E3CF'); gr.addColorStop(1, '#FFF4E6'); dg.fillStyle = gr; dg.fillRect(0, 0, 1024, 512);
+  function drawLogo(q, s = 0) { const key = q * 1000 + Math.round(s * 60); if (Math.abs(key - drawn) < 2) return; drawn = key;
+    const cx = 960 + s * 160, gr = dg.createRadialGradient(cx, 430, 40, cx, 470, 1250);
+    gr.addColorStop(0, '#FFF0D8'); gr.addColorStop(.28, '#FBC98A'); gr.addColorStop(.58, '#D27A36'); gr.addColorStop(.85, '#6E3214'); gr.addColorStop(1, '#2C1309');
+    dg.fillStyle = gr; dg.fillRect(0, 0, 2048, 1024);
+    const ls = dg.createLinearGradient(0, 0, 0, 1024); ls.addColorStop(0, 'rgba(40,16,6,.35)'); ls.addColorStop(.3, 'rgba(40,16,6,0)'); ls.addColorStop(.8, 'rgba(40,16,6,0)'); ls.addColorStop(1, 'rgba(40,16,6,.4)'); dg.fillStyle = ls; dg.fillRect(0, 0, 2048, 1024);
     if (logoD) { const p = new Path2D(logoD); if (!pathLen) { try { const el = document.createElementNS('http://www.w3.org/2000/svg', 'path'); el.setAttribute('d', logoD); pathLen = el.getTotalLength() || 420; } catch (e) { pathLen = 420; } }
-      dg.save(); dg.translate(380, 110); dg.scale(4.6, 4.6); dg.lineWidth = .9; dg.lineCap = 'round'; dg.strokeStyle = '#3B2A20'; dg.setLineDash([pathLen, pathLen]); dg.lineDashOffset = pathLen * (1 - q); dg.stroke(p); dg.restore(); }
+      const sc = 8.6 + q * .25; dg.save(); dg.translate(1024 - 32 * sc, 470 - 32 * sc); dg.scale(sc, sc);
+      const a = Math.min(1, q / .62), b = Math.max(0, Math.min(1, (q - .45) / .55));
+      dg.lineJoin = dg.lineCap = 'round'; dg.strokeStyle = '#2A1309'; dg.lineWidth = 1.25; dg.setLineDash([pathLen, pathLen]); dg.lineDashOffset = pathLen * (1 - a); dg.stroke(p); dg.setLineDash([]);
+      if (b > 0) { dg.globalAlpha = b * b * (3 - 2 * b); dg.fillStyle = '#2A1309'; dg.fill(p); }
+      dg.restore(); }
     drawT.needsUpdate = true; }
-  const ecran = new THREE.Group(); ecran.position.set(1.2, 2.8, -4.2); S5.add(ecran);
-  const draw = add(new THREE.PlaneGeometry(10.5, 5.25), new THREE.MeshBasicMaterial({ map: drawT, color: new THREE.Color(1.2, 1.15, 1.1), toneMapped: false, transparent: true }), 0, 0, 0, ecran);
-  const films = ['boutique', 'vins', 'ville-2cv', 'particules'].map((n, i) => { const t = tex(`images/hd/projets/${n}.webp`);
-    return add(new THREE.PlaneGeometry(10.5, 5.9), new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(1.1, 1.1, 1.1), toneMapped: false, transparent: true, opacity: 0 }), 0, 0, .01 + i * .005, ecran); });
+  const ecran = new THREE.Group(); ecran.position.set(1.2, 3.25, -4.2); S5.add(ecran);
+  const ecranG = new THREE.PlaneGeometry(13, 6.5, 96, 1), R5 = 8.5; { const ps = ecranG.attributes.position; for (let k = 0; k < ps.count; k++) { const a = ps.getX(k) / R5; ps.setXYZ(k, R5 * Math.sin(a), ps.getY(k), R5 * (1 - Math.cos(a))); } ecranG.computeVertexNormals(); }
+  const draw = add(ecranG, new THREE.MeshBasicMaterial({ map: drawT, color: new THREE.Color(1.2, 1.15, 1.1), toneMapped: false, transparent: true, side: THREE.DoubleSide }), 0, 0, 0, ecran);
+  const films = [];
   glow(S5, 1.2, .05, -2.5, 12, 2, '#FFB070', .4);
   { deskHigh(S5, -.2, .4, 0, 1.6, 1.05, NOIRM); person(S5, -.8, .55, Math.PI * .85, 'lean', { f: true, hair: 'capuche', dh: 1.05 }); stool(S5, -.15, .9); person(S5, -.15, .9, Math.PI, 'sit', { dh: 1.05 });
     person(S5, .6, 1.0, Math.PI - .2, 'table', { dh: 1.05 }); person(S5, 4.6, .9, Math.PI - .4, 'stand', { head: true }); person(S5, 3.2, -.4, Math.PI + .2, 'stand', { pockets: true, f: true, hair: 'long', s: .97 }); }
@@ -386,11 +394,11 @@ export function start(sec, canvas) {
   // [seconde, décor, position de la caméra, point regardé] (coordonnées du décor)
   const KEYS = [
     [0, S0, [0, 1.55, 5], [0, 2.4, -10]], [1.0, S0, [0, 1.55, 3.6], [0, 2.4, -10]], [1.3, S0, [.6, 1.55, 2.2], [4.5, 2.3, -8]], [1.42, S0, [2.6, 1.5, .6], [26, 2.4, -17.5]], [1.52, S0, [7, 1.45, -1], [26, 2.4, -17.5]],
-    [1.62, S1, [-8.5, 1.4, 6], [2, 2.2, -3]], [1.8, S1, [-5, 1.3, 8.8], [1, 2.2, -2]], [2.1, S1, [0, 1.35, 9.6], [0, 2.3, -1.5]], [2.42, S1, [.6, 1.4, 9.2], [.2, 2.3, -1.5]], [2.6, S1, [5, 1.5, 6.4], [16, 2.5, -3]],
-    [2.72, S2, [-7.2, 2.0, -.9], [-.1, 2.8, -1.4]], [2.92, S2, [-5, 1.75, 5.8], [-.1, 2.75, -1.4]], [3.25, S2, [-.3, 1.3, 8.8], [0, 2.6, -1.5]], [3.7, S2, [.3, 1.3, 8.0], [0, 2.6, -1.5]], [3.96, S2, [4.2, 1.6, 6.8], [-.3, 2.6, -1.4]],
-    [4.08, S3, [-6.5, 1.5, 5.5], [.35, 3.0, -1.1]], [4.3, S3, [-2.6, 1.45, 9.4], [0, 2.7, -1]], [4.8, S3, [.5, 1.5, 8.3], [.2, 2.7, -1]], [5.2, S3, [3, 1.55, 6.6], [1, 2.7, -1]], [5.36, S3, [6.5, 1.6, 4.6], [14, 2.5, -3]],
-    [5.48, S4, [-6.5, 1.45, 5.5], [-.5, 2.5, -4]], [5.8, S4, [-2.5, 1.4, 8.4], [0, 2.5, -3.5]], [6.2, S4, [0, 1.4, 8.8], [.1, 2.5, -3.5]], [6.45, S4, [.4, 1.42, 8.6], [0, 2.5, -3.5]], [6.62, S4, [4.5, 1.5, 7.5], [9, 2.2, -4]],
-    [6.78, S5, [-6.5, 1.5, 6.5], [-2.5, 1.6, -2]], [6.98, S5, [-1.8, 1.5, 8.2], [1.2, 2.9, -4.2]], [7.3, S5, [.8, 1.5, 8.2], [1.2, 3.05, -4.2]], [7.55, S5, [1.8, 1.5, 7.8], [1.8, 3.0, -4.2]], [7.86, S5, [7.5, 1.6, 7], [16, 2.6, -3]],
+    [1.62, S1, [-8.5, 1.4, 6], [2, 2.2, -3]], [1.8, S1, [-4, 1.15, 7.2], [1, 2.1, -2]], [2.1, S1, [0, 1.15, 7.4], [0, 2.15, -1.5]], [2.42, S1, [.5, 1.2, 7.0], [.2, 2.15, -1.5]], [2.6, S1, [5, 1.5, 6.4], [16, 2.5, -3]],
+    [2.72, S2, [-7.2, 2.0, -.9], [-.1, 2.8, -1.4]], [2.92, S2, [-4.2, 1.5, 5.2], [-.1, 2.6, -1.4]], [3.25, S2, [-.3, 1.15, 7.2], [0, 2.5, -1.5]], [3.7, S2, [.3, 1.15, 6.6], [0, 2.5, -1.5]], [3.96, S2, [4.2, 1.6, 6.8], [-.3, 2.6, -1.4]],
+    [4.08, S3, [-6.5, 1.5, 5.5], [.35, 3.0, -1.1]], [4.3, S3, [-2.2, 1.25, 7.6], [0, 2.6, -1]], [4.8, S3, [.4, 1.25, 6.6], [.2, 2.6, -1]], [5.2, S3, [2.4, 1.3, 5.4], [1, 2.6, -1]], [5.36, S3, [6.5, 1.6, 4.6], [14, 2.5, -3]],
+    [5.48, S4, [-6.5, 1.45, 5.5], [-.5, 2.5, -4]], [5.8, S4, [-2.2, 1.2, 6.8], [0, 2.4, -3.5]], [6.2, S4, [0, 1.2, 7.0], [.1, 2.4, -3.5]], [6.45, S4, [.4, 1.22, 6.8], [0, 2.4, -3.5]], [6.62, S4, [4.5, 1.5, 7.5], [9, 2.2, -4]],
+    [6.78, S5, [-6.5, 1.5, 6.5], [-2.5, 1.6, -2]], [6.98, S5, [-2.4, 1.5, 7.0], [1.0, 2.8, -4.2]], [7.3, S5, [.2, 1.45, 6.0], [1.1, 2.9, -4.2]], [7.55, S5, [1.6, 1.45, 5.6], [1.9, 2.9, -4.2]], [7.86, S5, [7.5, 1.6, 7], [16, 2.6, -3]],
     [8.0, S6, [-6, 1.7, 23], [2.5, 2.5, 0]], [8.3, S6, [0, 1.75, 10.5], [0, 2.7, -5]], [9.6, S6, [0, 1.75, 7.8], [0, 2.8, -5]], [11.54, S6, [.3, 1.8, 7.2], [.2, 2.8, -5]]];
   const KT = KEYS.map(k => k[0]);
   const w3 = (S, a) => V(a[0] + S.position.x, a[1], a[2] + S.position.z);
@@ -412,7 +420,7 @@ export function start(sec, canvas) {
   dressPeople();
   let cur = 0, tgt = 0, w = 0, h = 0, t0 = performance.now(), last = 0, ink = 'w';
   const resize = () => { const r = canvas.getBoundingClientRect(); if (r.width === w && r.height === h) return; w = r.width; h = r.height;
-    renderer.setSize(w, h, false); composer.setSize(w, h); cam.aspect = w / h; cam.fov = h > w * 1.05 ? 62 : 40; cam.updateProjectionMatrix(); };
+    renderer.setSize(w, h, false); composer.setSize(w, h); cam.aspect = w / h; cam.fov = h > w * 1.05 ? 64 : 44; cam.updateProjectionMatrix(); };
   function frame(p, time) {
     const t = p * DUR, tall = h > w * 1.05;
     let i = 0; while (i < KT.length - 2 && t >= KT[i + 1]) i++;
@@ -439,7 +447,7 @@ export function start(sec, canvas) {
     u = span(t, 4.0, 5.4); L3.rotation.y = Math.PI / 2 * (1 - ease(u / .5)) + (u > .5 ? -(u - .5) * 1.2 : 0); L3.position.y = L3.userData.y + bob;
     traits.forEach(m => { const q = ease((u * 1.8 - m.userData.at * .6)); m.geometry.setDrawRange(0, Math.floor(m.userData.n * q / 3) * 3); });
     u = span(t, 5.4, 6.7); L4.rotation.y = -1.1 + u * 1.5; L4.position.y = L4.userData.y + bob;
-    u = span(t, 6.8, 7.9); drawLogo(ease(u / .28)); draw.material.opacity = 1; draw.material.color.setScalar(1.15 * ease(span(t, 6.74, 6.92)));
+    u = span(t, 6.8, 7.9); drawLogo(ease(u / .42), u); draw.material.opacity = 1; draw.material.color.setScalar(1.15 * ease(span(t, 6.74, 6.92)));
     cyclo.material.color.set('#2A1A10').lerp(fb.set('#F1E2D0'), ease(span(t, 4.1, 4.3)));
     // chaque décor s'allume quand la caméra arrive, comme dans la vidéo
     pano.material.color.setRGB(1.22, 1.15, 1.06).multiplyScalar(.04 + .96 * ease(span(t, 1.55, 1.75)));
