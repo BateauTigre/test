@@ -1,10 +1,23 @@
-Grenat — site vitrine de démonstration d'une joaillerie (fictive), fait par Obtura Studio.
+Grenat — site vitrine de démonstration d'une joaillerie fictive, fait par Obtura Studio.
+Les noms de pièces, prix et services sont des exemples.
 
-Photos (img/) : recadrées dans les quatre images de référence envoyées par Gabriel,
-agrandies (lanczos + léger renforcement) et compressées en WebP.
-Ces images viennent de maquettes trouvées en ligne : leurs droits appartiennent à leurs
-auteurs. Elles conviennent pour une démo, pas pour un vrai client (il faudra ses propres photos).
+Photos : Unsplash, licence Unsplash (usage libre, crédit apprécié). Redimensionnées en WebP.
+hero               Sabrianna              https://images.unsplash.com/photo-1613945407943-59cd755fd69e
+solitaire          Sabrianna              https://images.unsplash.com/photo-1598560917807-1bae44bd2be8
+gouttes            Diego Castañeda        https://images.unsplash.com/photo-1727990865600-91f8cb8b0168
+ovale              Paul Lora              https://images.unsplash.com/photo-1783541507490-edb026e2a961
+alliances          McFollis               https://images.unsplash.com/photo-1784822041171-13e87aebc1bf
+onde               César O'neill          https://images.unsplash.com/photo-1786052351985-0c1168cb9e94
+constellation      Gary Yost              https://images.unsplash.com/photo-1611955167811-4711904bb9f8
+torsade            Nataliya Melnychuk     https://images.unsplash.com/photo-1617038260897-41a1f14a8ca0
+cercle             Andrey Ilkevich        https://images.unsplash.com/photo-1773929345739-94db8a4ccd0c
+jumelles           Mariano Rivas          https://images.unsplash.com/photo-1622398925373-3f91b1e275f5
+portrait-tailleur  Ben Iwara              https://images.unsplash.com/photo-1760320483882-9aaa762c0726
+portrait-oreille   Ruan Richard Rodrigues https://images.unsplash.com/photo-1671644730555-916aa8d8157f
+portrait-collier   Cat Han                https://images.unsplash.com/photo-1616837874254-8d5aaa63e273
+atelier            Spencer Liao           https://images.unsplash.com/photo-1786840320410-a7bec09c393c
+atelier-mains      Hasan Mrad             https://images.unsplash.com/photo-1778077128762-594e292467a2
+main-soleil        Creed Ferguson         https://images.unsplash.com/photo-1786228578869-71ecde3dc43e
 
-Bague 3D du premier écran : modélisée en code (ring.js), aucune image.
-Three.js (MIT, vendor/three/LICENSE-three.txt), GSAP + ScrollTrigger, Lenis (MIT).
-Polices hébergées sur le site, licence SIL OFL : Inter Tight, Instrument Serif, JetBrains Mono.
+Polices hébergées sur le site, licence SIL OFL : Bodoni Moda, Hanken Grotesk (fonts/LICENSE-*).
+Scripts : GSAP + ScrollTrigger, Lenis (MIT).
