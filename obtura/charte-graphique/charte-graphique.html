@@ -4,20 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Charte Obtura Studio</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@300;400;500;600&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <style>
-/* VOICE occasion calme : la charte d'un studio de deux personnes, claire et sûre d'elle
-   IDEA une page de marque : le symbole d'abord, puis chaque règle montrée sur un vrai exemple
-   PICTURE le symbole, un O tracé d'un seul coup de pinceau, en très grand sur la bande bleue
-   COLOUR lin #D9D1CA (fond), bleu galerie #07155F (encre, grands aplats), ocre #AD7B25 (accent)
-   TYPE Anton + Inter Tight, et rien d'autre
-   LAYOUT bande bleue en tête (titre à gauche, symbole à droite) ; chaque partie : règle à gauche, exemples à droite ; une colonne sous 760px */
-:root{color-scheme:light;--lin:#D9D1CA;--lin2:#E5DFD9;--bleu:#07155F;--nuit:#040B33;--terre:#AD7B25;--terre2:#6E4B14;--gris:#3F4560;--trait:rgba(7,21,95,.16);
-  --big:Anton,Impact,"Arial Narrow",sans-serif;--sans:"Inter Tight","Helvetica Neue",Arial,sans-serif}
+/* Charte d'Obtura Studio, mise à jour le 14/12/2026 d'après le site tel qu'il est en ligne :
+   noir et blanc partout, un seul accent (le dégradé « éventail »), Anton + Inter Tight + Instrument Serif italique.
+   Polices hébergées à côté de la page (dossier fonts/), plus rien chez Google. */
+@font-face{font-family:"Anton";font-weight:400;font-display:swap;src:url(fonts/anton-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:300;font-display:swap;src:url(fonts/inter-tight-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:400;font-display:swap;src:url(fonts/inter-tight-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:500;font-display:swap;src:url(fonts/inter-tight-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:600;font-display:swap;src:url(fonts/inter-tight-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-latin-400-italic.woff2) format("woff2")}
+@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-latin-400-normal.woff2) format("woff2")}
+:root{color-scheme:light;--blanc:#FFFFFF;--casse:#F4F3F2;--clair:#E6E4E2;--noir:#212121;--fonce:#434343;--gris:#9C9C9C;--trait:rgba(33,33,33,.15);
+  --fan:linear-gradient(115deg,#2F45FF 0%,#7A3CFF 38%,#FF4F8B 72%,#FF8A3D 100%);--fan-doux:linear-gradient(100deg,#7FA0FF 0%,#B48CFF 35%,#FF8DB4 70%,#FFB27A 100%);
+  --cl-bleu:#1E4FE6;--cl-doux:#E9EFFF;--cl-fond:#F5F5F4;--cl-encre:#111111;
+  --big:"Anton",Impact,"Arial Narrow",sans-serif;--sans:"Inter Tight","Helvetica Neue",Arial,sans-serif;--serif:"Instrument Serif",Georgia,serif;--out:cubic-bezier(.16,1,.3,1)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--lin);color:var(--bleu);font:16px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--blanc);color:var(--noir);font:16px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,p,figure{margin:0}
 .band{padding-block:clamp(44px,6vw,88px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1200px;margin:0 auto}
@@ -25,112 +28,134 @@ h1,h2,h3,p,figure{margin:0}
 .lock{display:inline-flex;align-items:center;gap:.36em;font:400 1.22em/1 var(--big);text-transform:uppercase;letter-spacing:.01em;white-space:nowrap}
 .lock .sym{width:1.2em;height:1.2em}
 .lock span{font:300 .78em/1 var(--sans);text-transform:none;letter-spacing:-.02em;margin-left:.3em}
+em.f{font:italic 400 1.04em/1 var(--serif);text-transform:none;letter-spacing:-.015em;background:var(--fan);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding-right:.06em}
+.dark em.f{background:var(--fan-doux);-webkit-background-clip:text;background-clip:text}
 
-.hero{background:var(--bleu);color:var(--lin);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 26px)}
+.hero{background:var(--noir);color:var(--blanc);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 26px)}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap;font-size:.95rem}
 .bar nav{display:flex;gap:4px;flex-wrap:wrap}
 .bar a{color:inherit;text-decoration:none;padding:.4rem .8rem;border-radius:99px}
-.bar a:hover,.bar a:focus-visible{box-shadow:inset 0 0 0 1px rgba(217,209,202,.45);outline:none}
+.bar a:hover,.bar a:focus-visible{box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);outline:none}
 .hgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px;align-items:center;margin-top:clamp(28px,5vw,64px)}
 .hero h1{font:400 clamp(3.6rem,9.5vw,8.6rem)/.88 var(--big);text-transform:uppercase}
-.hero p{margin-top:22px;max-width:30rem;color:rgba(217,209,202,.86);font-size:1.05rem}
-.hero .big{width:min(100%,380px);height:auto;justify-self:end;color:var(--lin)}
+.hero p{margin-top:22px;max-width:30rem;color:rgba(255,255,255,.78);font-size:1.05rem}
+.hero .big{width:min(100%,360px);height:auto;justify-self:end;color:var(--blanc)}
 
 section.band{border-top:1px solid var(--trait)}
 .sec{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.5fr);gap:clamp(24px,5vw,72px)}
 .sec h2{font:400 clamp(2.4rem,5vw,4.2rem)/.92 var(--big);text-transform:uppercase}
-.intro{margin-top:16px;color:var(--gris);max-width:28rem}
-.rules{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:8px;color:var(--gris)}
+.intro{margin-top:16px;color:var(--fonce);max-width:28rem}
+.rules{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:8px;color:var(--fonce)}
 .rules li{display:grid;grid-template-columns:1.3rem minmax(0,1fr)}
-.rules li::before{content:"✓";color:var(--bleu);font-weight:600}
-.rules li.no::before{content:"✕";color:var(--terre)}
+.rules li::before{content:"✓";color:var(--noir);font-weight:600}
+.rules li.no::before{content:"✕";color:var(--gris)}
 .stack{display:grid;gap:12px}
-.card{border-radius:14px;background:var(--lin2)}
-.cap{font-size:.85rem;color:var(--gris)}
+.card{border-radius:14px;background:var(--casse)}
+.cap{font-size:.85rem;color:var(--fonce)}
 
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .tile{border-radius:14px;min-height:132px;display:grid;place-items:center;padding:18px}
 .tile .lock{font-size:clamp(1.05rem,1.7vw,1.3rem)}
 .tile .sym.solo{width:64px;height:64px}
-.on-lin{background:var(--lin2);color:var(--bleu)}
-.on-bleu{background:var(--bleu);color:var(--lin)}
-.on-terre{background:var(--terre);color:var(--nuit)}
-.on-nuit{background:var(--nuit);color:var(--lin)}
+.on-blanc{background:var(--blanc);color:var(--noir);box-shadow:inset 0 0 0 1px var(--trait)}
+.on-casse{background:var(--casse);color:var(--noir)}
+.on-noir{background:var(--noir);color:var(--blanc)}
+.on-clair{background:var(--clair);color:var(--noir)}
 .duo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
 .zone{display:grid;place-items:center;padding:28px 16px;position:relative}
-.zone .box{padding:.72em;outline:1.5px dashed var(--terre);font-size:clamp(1.3rem,2.4vw,1.8rem);position:relative}
-.zone .box::before,.zone .box::after{content:"";position:absolute;background:color-mix(in srgb,var(--terre) 22%,transparent)}
+.zone .box{padding:.72em;outline:1.5px dashed var(--gris);font-size:clamp(1.3rem,2.4vw,1.8rem);position:relative}
+.zone .box::before,.zone .box::after{content:"";position:absolute;background:rgba(156,156,156,.22)}
 .zone .box::before{left:0;top:0;bottom:0;width:.72em}
 .zone .box::after{right:0;top:0;bottom:0;width:.72em}
 .zone .cap{margin-top:14px;text-align:center}
 .sizes{display:grid;align-content:center;gap:16px;padding:22px}
-.sizes div{display:flex;align-items:center;justify-content:flex-start;column-gap:20px;gap:12px;flex-wrap:wrap}
+.sizes div{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap}
 .dont{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.dont figure{border-radius:14px;background:var(--lin2);overflow:hidden}
+.dont figure{border-radius:14px;background:var(--casse);overflow:hidden}
 .dont .demo{height:104px;display:grid;place-items:center;overflow:hidden;font-size:1.1rem}
-.dont figcaption{display:flex;gap:8px;padding:10px 12px;font-size:.85rem;color:var(--gris);border-top:1px solid var(--trait)}
-.dont figcaption b{color:var(--terre)}
+.dont figcaption{display:flex;gap:8px;padding:10px 12px;font-size:.85rem;color:var(--fonce);border-top:1px solid var(--trait)}
+.dont figcaption b{color:var(--gris)}
 
-.ratio{display:flex;height:52px;border-radius:12px;overflow:hidden;font-size:.82rem;font-weight:500}
+.ratio{display:flex;height:52px;border-radius:12px;overflow:hidden;font-size:.82rem;font-weight:500;box-shadow:inset 0 0 0 1px var(--trait)}
 .ratio div{display:flex;align-items:flex-end;padding:8px 12px;white-space:nowrap}
 .sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.chip{border-radius:14px;overflow:hidden;background:var(--lin2)}
-.chip .c{height:112px;padding:14px;display:flex;align-items:flex-end;font:400 1.5rem/1 var(--big);text-transform:uppercase}
-.chip .i{padding:12px 14px 14px;display:grid;gap:2px;font-size:.88rem;color:var(--gris)}
-.chip .i b{color:var(--bleu);font-weight:600}
-.copy{justify-self:start;margin-top:8px;font:500 .8rem var(--sans);color:var(--bleu);background:none;border:1px solid var(--trait);border-radius:99px;padding:6px 12px;cursor:pointer;min-height:32px}
-.copy:hover,.copy:focus-visible{border-color:var(--bleu);outline:none}
-.sw2{grid-template-columns:repeat(2,minmax(0,1fr))}
-.sw2 .c{height:64px;font-size:1.2rem}
+.chip{border-radius:14px;overflow:hidden;background:var(--casse)}
+.chip .c{height:104px;padding:14px;display:flex;align-items:flex-end;font:400 1.4rem/1 var(--big);text-transform:uppercase}
+.chip .i{padding:12px 14px 14px;display:grid;gap:2px;font-size:.88rem;color:var(--fonce)}
+.chip .i b{color:var(--noir);font-weight:600}
+.copy{justify-self:start;margin-top:8px;font:500 .8rem var(--sans);color:var(--noir);background:none;border:1px solid var(--trait);border-radius:99px;padding:6px 12px;cursor:pointer;min-height:32px}
+.copy:hover,.copy:focus-visible{border-color:var(--noir);outline:none}
+.fanbar{border-radius:14px;overflow:hidden;background:var(--casse)}
+.fanbar .c{height:104px;background:var(--fan);padding:14px;display:flex;align-items:flex-end;color:#fff;font:400 1.4rem/1 var(--big);text-transform:uppercase}
+.fanbar .i{padding:12px 14px 14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:.85rem;color:var(--fonce)}
+.fanbar .i b{display:flex;align-items:center;gap:6px;color:var(--noir);font-weight:600}
+.fanbar .i b i{width:12px;height:12px;border-radius:50%;flex:none}
 .pairs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .pair{border-radius:14px;padding:16px;min-height:112px;display:grid;align-content:space-between;gap:10px}
 .pair p{font-size:1.1rem;font-weight:600;letter-spacing:-.01em}
 .pair small{font-size:.8rem;font-weight:500}
 
 .fonts{padding:clamp(18px,3vw,30px)}
-.font{display:grid;grid-template-columns:minmax(0,1fr) 10.5rem;gap:16px;align-items:end;padding:18px 0;border-bottom:1px solid var(--trait)}
+.font{display:grid;grid-template-columns:minmax(0,1fr) 11rem;gap:16px;align-items:end;padding:18px 0;border-bottom:1px solid var(--trait)}
 .font:first-child{padding-top:0}
 .font:last-child{border-bottom:0;padding-bottom:0}
-.meta{font-size:.85rem;color:var(--gris);display:grid;gap:2px}
-.meta b{color:var(--bleu);font-weight:600}
+.meta{font-size:.85rem;color:var(--fonce);display:grid;gap:2px}
+.meta b{color:var(--noir);font-weight:600}
 
 .voice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .say{padding:18px}
-.say h3{font-size:.85rem;font-weight:500;color:var(--gris);margin-bottom:8px}
+.say h3{font-size:.85rem;font-weight:500;color:var(--fonce);margin-bottom:8px}
 .say .yes{font:500 1.35rem/1.2 var(--sans);letter-spacing:-.02em}
-.say .no{margin-top:10px;color:var(--gris);text-decoration:line-through;text-decoration-color:var(--terre)}
+.say .no{margin-top:10px;color:var(--gris);text-decoration:line-through}
 
 .els{display:grid;gap:22px;padding:clamp(18px,3vw,30px)}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.btn{display:inline-flex;align-items:center;min-height:40px;padding:.6rem 1.15rem;border-radius:99px;font:500 .92rem var(--sans);text-decoration:none;white-space:nowrap}
-.b1{background:var(--bleu);color:var(--lin)}
-.b2{background:var(--terre);color:var(--nuit)}
-.b3{color:var(--bleu);box-shadow:inset 0 0 0 1px var(--bleu)}
+.btn{display:inline-flex;align-items:center;min-height:42px;padding:.6rem 1.2rem;border-radius:99px;font:500 .92rem var(--sans);text-decoration:none;white-space:nowrap;border:0}
+.b1{background:var(--fan);background-size:160% 100%;background-position:0 0;color:#fff;transition:background-position .6s var(--out)}
+.b1:hover{background-position:100% 0}
+.b2{background:var(--noir);color:var(--blanc)}
+.b3{color:var(--noir);box-shadow:inset 0 0 0 1px var(--noir)}
 .menu{display:flex;gap:2px;flex-wrap:wrap;font-size:.92rem}
-.menu span{padding:.45rem .85rem;border-radius:99px}
-.menu .here{background:rgba(7,21,95,.08);box-shadow:inset 0 0 0 1px rgba(7,21,95,.28)}
-.lab{font-size:.75rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
-.lab::after{content:"";display:block;width:1.3rem;height:2px;margin-top:.45rem;background:var(--terre)}
-.foot{background:var(--nuit);color:var(--lin);font-size:.9rem;padding-block:26px}
+.menu span{padding:.45rem .85rem;position:relative}
+.menu .here::after{content:"";position:absolute;left:.85rem;right:.85rem;bottom:.3rem;height:2px;background:var(--fan)}
+.lab{font-size:.75rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--fonce)}
+.mail{color:var(--noir);text-decoration:none;background:var(--fan) no-repeat 0 100%/0 2px;padding-bottom:2px;transition:background-size .6s var(--out)}
+.mail:hover,.mail:focus-visible{background-size:100% 2px}
+.title-demo{font:400 clamp(2.2rem,4.6vw,3.6rem)/.95 var(--big);text-transform:uppercase}
+
+/* espace client */
+.cl{padding:clamp(18px,3vw,28px);background:var(--cl-fond);border-radius:14px;display:grid;gap:14px}
+.cl .brand{display:inline-flex;align-items:center;gap:.4em;font:600 1.5rem/1 var(--sans);letter-spacing:-.03em;color:var(--cl-encre)}
+.cl .brand .sym{width:1.05em;height:1.05em}
+.cl .brand em{font:italic 400 1.1em/1 var(--serif);color:var(--cl-bleu);letter-spacing:-.01em}
+.cl .row2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cl .k{background:#fff;border-radius:22px;padding:18px;border:1px solid rgba(17,17,17,.06);display:grid;gap:6px}
+.cl .k span{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:#6B6B6B}
+.cl .k b{font:600 1.8rem/1 var(--sans);letter-spacing:-.04em;color:var(--cl-bleu)}
+.cl .hello{font:600 clamp(1.8rem,3.6vw,2.6rem)/1 var(--sans);letter-spacing:-.045em;color:var(--cl-encre)}
+.cl .hello em{font:italic 400 1.08em/1 var(--serif);color:var(--cl-bleu);letter-spacing:-.01em}
+.cl .cbtn{justify-self:start;background:var(--cl-encre);color:#fff;border-radius:14px;padding:.75rem 1.3rem;font:500 .95rem var(--sans)}
+
+.foot{background:var(--noir);color:var(--blanc);font-size:.9rem;padding-block:26px}
 .foot .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap}
-:focus-visible{outline:2px solid var(--terre);outline-offset:3px}
+:focus-visible{outline:2px solid var(--noir);outline-offset:3px}
 
 @media(max-width:960px){.dont{grid-template-columns:repeat(2,minmax(0,1fr))}.pairs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.sec,.duo,.voice,.hgrid{grid-template-columns:minmax(0,1fr)}.hero .big{justify-self:start;width:180px}.font{grid-template-columns:minmax(0,1fr)}.sw{grid-template-columns:minmax(0,1fr)}.bar nav{display:none}}
+@media(max-width:760px){.sec,.duo,.voice,.hgrid{grid-template-columns:minmax(0,1fr)}.hero .big{justify-self:start;width:170px}.font{grid-template-columns:minmax(0,1fr)}.sw{grid-template-columns:minmax(0,1fr)}.bar nav{display:none}.fanbar .i{grid-template-columns:repeat(2,minmax(0,1fr))}.cl .row2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.trio{grid-template-columns:minmax(0,1fr)}.pairs{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="obt" viewBox="0 0 64 64"><path fill="currentColor" d="M44.05,60.02C45.91,59.69 48.38,58.56 51.04,56.82C56.51,53.24 59.91,49.03 61.37,44.05C62.34,40.72 62.28,37.30 61.20,34.38C59.76,30.49 56.86,27.94 52.92,27.11C52.43,27.01 51.94,26.98 50.80,26.98C49.51,26.98 49.20,27.00 48.53,27.15C45.71,27.78 42.74,29.64 40.41,32.24C39.41,33.36 38.41,34.71 36.57,37.47C33.80,41.62 32.93,42.77 31.30,44.40C30.72,44.98 29.95,45.67 29.59,45.94C27.92,47.18 25.94,48.04 23.85,48.44C22.80,48.63 20.15,48.61 19.17,48.39C17.00,47.91 15.41,47.05 14.04,45.63C12.81,44.36 12.07,42.98 11.66,41.23C11.53,40.65 11.50,40.30 11.50,39.26C11.50,37.31 11.80,36.11 12.76,34.20C13.31,33.09 13.87,32.24 14.67,31.27C15.22,30.61 16.62,29.24 17.37,28.62C21.22,25.43 26.52,23.44 32.17,23.06C34.43,22.91 36.33,23.10 39.30,23.77C40.09,23.95 41.01,24.14 41.34,24.19C42.13,24.31 43.68,24.31 44.28,24.19C46.64,23.75 48.40,22.31 49.39,20.03C49.79,19.10 49.95,18.39 49.99,17.26C50.08,15.09 49.52,13.26 48.17,11.23C47.51,10.24 46.06,8.73 45.03,7.95C42.30,5.90 38.86,4.57 34.94,4.04C33.58,3.85 30.19,3.85 28.87,4.04C25.86,4.46 23.29,5.24 20.80,6.51C13.66,10.12 7.60,17.46 4.12,26.70C2.22,31.74 1.57,36.83 2.29,41.05C2.95,44.85 4.64,48.53 7.24,51.80C7.85,52.57 9.79,54.49 10.56,55.09C12.55,56.63 14.51,57.58 16.67,58.07C17.36,58.22 17.63,58.24 19.12,58.24C20.94,58.23 21.48,58.16 22.85,57.76C25.76,56.90 28.25,55.21 30.58,52.51C31.69,51.22 32.58,49.92 34.24,47.19C35.17,45.66 36.54,43.55 37.12,42.77C37.76,41.90 38.86,40.72 39.52,40.18C41.67,38.43 44.18,38.23 45.73,39.68C47.12,40.97 47.31,43.13 46.23,45.36C45.60,46.64 45.10,47.26 42.83,49.53C40.74,51.63 39.93,52.56 39.31,53.64C38.48,55.07 38.21,56.45 38.54,57.62C39.10,59.65 41.14,60.53 44.05,60.02Z"/></symbol></defs></svg>
 
-<header class="hero band">
+<header class="hero band dark">
   <div class="wrap">
     <div class="bar"><span class="lock"><svg class="sym" viewBox="0 0 64 64" aria-hidden="true"><use href="#obt"/></svg>Obtura<span>Studio</span></span>
-      <nav aria-label="Parties"><a href="#logo">Logo</a><a href="#couleurs">Couleurs</a><a href="#typo">Typographie</a><a href="#ton">Ton</a><a href="#elements">Éléments</a></nav></div>
+      <nav aria-label="Parties"><a href="#logo">Logo</a><a href="#couleurs">Couleurs</a><a href="#typo">Typographie</a><a href="#ton">Ton</a><a href="#elements">Éléments</a><a href="#clientele">Clientèle</a></nav></div>
     <div class="hgrid">
-      <div><h1>Charte graphique</h1>
-        <p>Les règles qui font qu'Obtura se reconnaît partout : le site, un devis, une publication, une carte de visite. Version de décembre 2026, palette mise à jour.</p></div>
+      <div><h1>Charte <em class="f">graphique</em></h1>
+        <p>Les règles qui font qu'Obtura se reconnaît partout : le site, un devis, une publication, une carte de visite. Mise à jour le 14 décembre 2026 : noir et blanc, et un seul accent de couleur, le dégradé.</p></div>
       <svg class="sym big" viewBox="0 0 64 64" role="img" aria-label="Symbole Obtura"><use href="#obt"/></svg>
     </div>
   </div>
@@ -139,15 +164,15 @@ section.band{border-top:1px solid var(--trait)}
 <section class="band" id="logo"><div class="wrap sec">
   <div><h2>Le logo</h2>
     <p class="intro">Le symbole est une forme pleine et souple, d'un seul tenant : une boucle qui part d'en haut, s'arrondit à gauche, puis repart en vague vers la droite et se termine en goutte. Avec le nom pour les en-têtes et les documents ; seul pour les petits formats.</p>
-    <ul class="rules"><li>Sur le lin, le bleu, le bleu nuit ou l'ocre.</li><li>Autour, une marge au moins égale à la moitié du symbole.</li><li class="no">Ni étiré, ni penché, ni recoloré, ni posé sur une photo chargée.</li></ul></div>
+    <ul class="rules"><li>En noir sur le blanc ou le gris clair, en blanc sur le noir.</li><li>Autour, une marge au moins égale à la moitié du symbole.</li><li class="no">Ni étiré, ni penché, ni recoloré (pas de dégradé sur le logo), ni posé sur une photo chargée.</li></ul></div>
   <div class="stack">
     <div class="trio">
-      <div class="tile on-lin"><span class="lock"><svg class="sym" viewBox="0 0 64 64" aria-hidden="true"><use href="#obt"/></svg>Obtura<span>Studio</span></span></div>
-      <div class="tile on-bleu"><span class="lock"><svg class="sym" viewBox="0 0 64 64" aria-hidden="true"><use href="#obt"/></svg>Obtura<span>Studio</span></span></div>
-      <div class="tile on-terre"><span class="lock"><svg class="sym" viewBox="0 0 64 64" aria-hidden="true"><use href="#obt"/></svg>Obtura<span>Studio</span></span></div>
-      <div class="tile on-lin"><svg class="sym solo" viewBox="0 0 64 64" aria-hidden="true"><use href="#obt"/></svg></div>
-      <div class="tile on-nuit"><svg class="sym solo" viewBox="0 0 64 64" aria-hidden="true"><use href="#obt"/></svg></div>
-      <div class="tile on-terre"><svg class="sym solo" viewBox="0 0 64 64" aria-hidden="true"><use href="#obt"/></svg></div>
+      <div class="tile on-blanc"><span class="lock"><svg class="sym" viewBox="0 0 64 64" aria-hidden="true"><use href="#obt"/></svg>Obtura<span>Studio</span></span></div>
+      <div class="tile on-noir"><span class="lock"><svg class="sym" viewBox="0 0 64 64" aria-hidden="true"><use href="#obt"/></svg>Obtura<span>Studio</span></span></div>
+      <div class="tile on-clair"><span class="lock"><svg class="sym" viewBox="0 0 64 64" aria-hidden="true"><use href="#obt"/></svg>Obtura<span>Studio</span></span></div>
+      <div class="tile on-casse"><svg class="sym solo" viewBox="0 0 64 64" aria-hidden="true"><use href="#obt"/></svg></div>
+      <div class="tile on-noir"><svg class="sym solo" viewBox="0 0 64 64" aria-hidden="true"><use href="#obt"/></svg></div>
+      <div class="tile on-blanc"><svg class="sym solo" viewBox="0 0 64 64" aria-hidden="true"><use href="#obt"/></svg></div>
     </div>
     <div class="duo">
       <div class="card zone"><div class="box"><span class="lock"><svg class="sym" viewBox="0 0 64 64" aria-hidden="true"><use href="#obt"/></svg>Obtura<span>Studio</span></span></div><p class="cap">Zone protégée : la moitié du symbole de chaque côté.</p></div>
@@ -158,43 +183,46 @@ section.band{border-top:1px solid var(--trait)}
     </div>
     <div class="dont">
       <figure><div class="demo"><span class="lock" style="transform:scaleX(1.35);font-size:.8rem"><svg class="sym" viewBox="0 0 64 64" aria-hidden="true"><use href="#obt"/></svg>Obtura<span>Studio</span></span></div><figcaption><b>✕</b>Ne pas étirer</figcaption></figure>
-      <figure><div class="demo"><span class="lock" style="color:#2f8f5b"><svg class="sym" viewBox="0 0 64 64" aria-hidden="true"><use href="#obt"/></svg>Obtura<span>Studio</span></span></div><figcaption><b>✕</b>Ne pas recolorer</figcaption></figure>
+      <figure><div class="demo"><span class="lock" style="background:var(--fan);-webkit-background-clip:text;background-clip:text;color:transparent"><svg class="sym" viewBox="0 0 64 64" aria-hidden="true" style="color:#7A3CFF"><use href="#obt"/></svg>Obtura<span>Studio</span></span></div><figcaption><b>✕</b>Ne pas recolorer</figcaption></figure>
       <figure><div class="demo"><span class="lock" style="transform:rotate(-12deg)"><svg class="sym" viewBox="0 0 64 64" aria-hidden="true"><use href="#obt"/></svg>Obtura<span>Studio</span></span></div><figcaption><b>✕</b>Ne pas pencher</figcaption></figure>
-      <figure><div class="demo" style="background:repeating-linear-gradient(45deg,#c9b8a8 0 10px,#8aa0c8 10px 20px,#e7d3a4 20px 30px);color:#fff"><span class="lock"><svg class="sym" viewBox="0 0 64 64" aria-hidden="true"><use href="#obt"/></svg>Obtura<span>Studio</span></span></div><figcaption><b>✕</b>Pas sur un fond chargé</figcaption></figure>
+      <figure><div class="demo" style="background:repeating-linear-gradient(45deg,#bdbdbd 0 10px,#6d6d6d 10px 20px,#e8e8e8 20px 30px);color:#fff"><span class="lock"><svg class="sym" viewBox="0 0 64 64" aria-hidden="true"><use href="#obt"/></svg>Obtura<span>Studio</span></span></div><figcaption><b>✕</b>Pas sur un fond chargé</figcaption></figure>
     </div>
   </div>
 </div></section>
 
 <section class="band" id="couleurs"><div class="wrap sec">
   <div><h2>Les couleurs</h2>
-    <p class="intro">Trois couleurs, toujours dans les mêmes proportions : 60 % de lin pour respirer, 30 % de bleu pour les titres et les grandes bandes, 10 % d'ocre pour ce qui doit attirer l'œil.</p>
-    <ul class="rules"><li>Un seul accent ocre par écran : un bouton, un mot, un trait.</li><li>Pour du texte en ocre sur le lin, la version foncée.</li><li class="no">Pas de texte blanc sur le lin.</li></ul></div>
+    <p class="intro">Noir et blanc, avec des gris pour nuancer : 60 % de blanc pour respirer, 30 % de noir et de gris pour le texte et les grandes bandes, 10 % de dégradé pour ce qui doit attirer l'œil.</p>
+    <ul class="rules"><li>Le dégradé seulement sur l'essentiel : les boutons importants, les mots mis en avant dans les grands titres, le trait sous la page en cours, le « + » des projets, le soulignement de l'e-mail.</li><li>Sur un fond noir, la version douce du dégradé.</li><li>Derrière les captures de projets, un anthracite #2A2A2A plutôt qu'un noir pur.</li><li class="no">Pas de dégradé sur du texte courant, sur le logo ou sur un grand fond.</li><li class="no">Pas de texte gris clair #9C9C9C pour lire : il sert aux détails.</li></ul></div>
   <div class="stack">
-    <div class="ratio" role="img" aria-label="60 % lin, 30 % bleu, 10 % ocre"><div style="flex:60;background:var(--lin2)">60 % lin</div><div style="flex:30;background:var(--bleu);color:var(--lin)">30 % bleu</div><div style="flex:10;background:var(--terre);color:var(--nuit)">10 %</div></div>
+    <div class="ratio" role="img" aria-label="60 % blanc, 30 % noir et gris, 10 % dégradé"><div style="flex:60;background:var(--blanc)">60 % blanc</div><div style="flex:30;background:var(--noir);color:var(--blanc)">30 % noir</div><div style="flex:10;background:var(--fan);color:#fff">10 %</div></div>
     <div class="sw" id="sw"></div>
-    <div class="sw sw2" id="sw2"></div>
+    <div class="sw" id="sw2"></div>
+    <div class="fanbar"><div class="c">Le dégradé</div><div class="i" id="fan"></div></div>
+    <p class="cap">Dégradé à 115° : #2F45FF → #7A3CFF (38 %) → #FF4F8B (72 %) → #FF8A3D. Version douce sur fond noir : #7FA0FF → #B48CFF → #FF8DB4 → #FFB27A.</p>
     <div class="pairs" id="pairs"></div>
-    <p class="cap">Contraste calculé selon les WCAG : 4,5 pour le texte courant, 3 pour les grands titres et les éléments graphiques.</p>
+    <p class="cap">Contraste calculé selon les WCAG : 4,5 pour le texte courant, 3 pour les grands titres et les éléments graphiques. Le blanc reste lisible sur le côté bleu et violet du dégradé, moins sur le côté orange : sur un bouton, le texte se place au début.</p>
   </div>
 </div></section>
 
 <section class="band" id="typo"><div class="wrap sec">
   <div><h2>La typo&shy;graphie</h2>
-    <p class="intro">Deux polices. Anton donne la voix forte : les grands titres et le nom « Obtura » du logo. Inter Tight porte tout le reste, de « Studio » aux plus petites étiquettes. Les nuances viennent des graisses, pas d'une troisième police. Une seule exception : le mot « Obtura » de l'ouverture de l'accueil.</p>
-    <ul class="rules"><li>Titres en Anton, en capitales, interlignage serré.</li><li>Texte courant en Inter Tight, 16 px au moins.</li><li class="no">Pas d'écriture manuscrite, pas de troisième police ailleurs que sur l'accueil.</li></ul></div>
+    <p class="intro">Trois polices, chacune avec son rôle. Anton donne la voix forte : les grands titres et « Obtura » du logo. Inter Tight porte tout le reste. Instrument Serif en italique fait ressortir un mot dans un titre.</p>
+    <ul class="rules"><li>Titres en Anton, en capitales, interlignage serré.</li><li>Un mot mis en avant dans un grand titre : Instrument Serif italique, en dégradé.</li><li>Texte courant en Inter Tight, 16 px au moins.</li><li>Les polices sont hébergées sur le site (fichiers .woff2), jamais chargées chez Google.</li><li class="no">Pas d'écriture manuscrite, pas de quatrième police.</li></ul></div>
   <div class="card fonts">
-    <div class="font"><p style="font:400 clamp(2.6rem,6vw,4.6rem)/.9 var(--big);text-transform:uppercase">Parlons ensemble</p><p class="meta"><b>Anton</b>Grands titres, « Obtura » du logo</p></div>
-    <div class="font"><p style="font:300 clamp(1.7rem,3.2vw,2.5rem)/1.1 var(--sans);letter-spacing:-.03em">Pensé pour votre métier.</p><p class="meta"><b>Inter Tight 300</b>Accroches, « Studio » du logo</p></div>
+    <div class="font"><p style="font:400 clamp(2.6rem,6vw,4.6rem)/.9 var(--big);text-transform:uppercase">Parlons ensemble</p><p class="meta"><b>Anton</b>Grands titres, « Obtura » du logo</p></div>
+    <div class="font"><p class="title-demo">On s'occupe <em class="f">de tout</em></p><p class="meta"><b>Anton + Instrument Serif italique</b>Le mot mis en avant, en dégradé</p></div>
+    <div class="font"><p style="font:italic 400 clamp(2.4rem,5vw,3.8rem)/1 var(--serif);letter-spacing:-.015em">Obtura</p><p class="meta"><b>Instrument Serif italique</b>« Obtura » de l'ouverture de l'accueil, titres des présentations de la page Équipe</p></div>
+    <div class="font"><p style="font:300 clamp(1.7rem,3.2vw,2.5rem)/1.1 var(--sans);letter-spacing:-.03em">Pensé pour votre métier.</p><p class="meta"><b>Inter Tight 300</b>Accroches, « Studio » du logo</p></div>
     <div class="font"><p style="font:400 1.12rem/1.5 var(--sans)">Création, design, développement et maintenance : votre site de A à Z, par les deux mêmes personnes du premier appel aux mises à jour.</p><p class="meta"><b>Inter Tight 400</b>Texte courant</p></div>
     <div class="font"><p style="font:600 clamp(1.25rem,2.2vw,1.55rem)/1.2 var(--sans);letter-spacing:-.025em">Un seul interlocuteur.</p><p class="meta"><b>Inter Tight 600</b>Mots forts</p></div>
-    <div class="font"><p style="font:italic 400 clamp(2.4rem,5vw,3.8rem)/1 'Instrument Serif',Georgia,serif;letter-spacing:-.015em">Obtura</p><p class="meta"><b>Instrument Serif italique · exception</b>Seulement le « Obtura » de l'animation d'ouverture et du titre au-dessus du carrousel, sur l'accueil. Jamais ailleurs.</p></div>
-    <div class="font"><p class="lab">Étape 1</p><p class="meta"><b>Inter Tight 500</b>Petites étiquettes</p></div>
+    <div class="font"><p class="lab">Étape 1</p><p class="meta"><b>Inter Tight 500</b>Petites étiquettes, en capitales espacées</p></div>
   </div>
 </div></section>
 
 <section class="band" id="ton"><div class="wrap sec">
   <div><h2>Le ton</h2>
-    <p class="intro">On écrit comme on parle à un client en face de nous : « on » pour le studio, « vous » pour le client, des phrases courtes et des mots simples.</p></div>
+    <p class="intro">On écrit comme on parle à un client en face de nous : « on » pour le studio, « vous » pour le client, des phrases courtes et des mots simples.</p></div>
   <div class="voice">
     <div class="card say"><h3>Direct</h3><p class="yes">Parlons de votre site.</p><p class="no">N'hésitez pas à nous contacter pour toute demande.</p></div>
     <div class="card say"><h3>À deux</h3><p class="yes">On fait tout à deux.</p><p class="no">Notre équipe pluridisciplinaire vous accompagne.</p></div>
@@ -205,11 +233,29 @@ section.band{border-top:1px solid var(--trait)}
 
 <section class="band" id="elements"><div class="wrap sec">
   <div><h2>Les éléments</h2>
-    <p class="intro">Les mêmes pièces partout : boutons en pilule, menu avec la page en cours entourée, petites étiquettes soulignées d'ocre.</p></div>
+    <p class="intro">Les mêmes pièces partout : boutons en pilule (le dégradé glisse au survol), menu avec un trait en dégradé sous la page en cours, liens soulignés qui se dessinent au survol, petites étiquettes en capitales.</p>
+    <ul class="rules"><li>Mouvements doux : courbe cubic-bezier(.16, 1, .3, 1), et une version sans animation pour ceux qui le demandent.</li></ul></div>
   <div class="card els">
     <div class="row"><a class="btn b1" href="#elements">Démarrer un projet</a><a class="btn b2" href="#elements">Nous écrire</a><a class="btn b3" href="#elements">Voir les projets</a></div>
     <div class="menu" aria-hidden="true"><span>Projets</span><span class="here">Services</span><span>Équipe</span><span>Contact</span></div>
+    <p><a class="mail" href="#elements">contact@obturastudio.fr</a></p>
     <p class="lab">Écrivez-nous</p>
+  </div>
+</div></section>
+
+<section class="band" id="clientele"><div class="wrap sec">
+  <div><h2>Obtura clientèle</h2>
+    <p class="intro">L'espace où nos clients voient les statistiques de leur site. Il a sa propre déclinaison, plus calme : blanc, noir et un bleu franc pour les informations importantes.</p>
+    <ul class="rules"><li>Bleu #1E4FE6 pour les chiffres clés, les graphiques, les liens et le nom du client.</li><li>Tout dans des cartes blanches aux coins arrondis (22 px) sur un fond #F5F5F4.</li><li>Inter Tight pour tout ; Instrument Serif italique en bleu pour « clientèle » et le nom après « Bienvenue ».</li><li class="no">Pas de dégradé ni d'Anton dans l'espace client.</li></ul></div>
+  <div class="stack">
+    <div class="cl">
+      <span class="brand"><svg class="sym" viewBox="0 0 64 64" aria-hidden="true"><use href="#obt"/></svg>Obtura <em>clientèle</em></span>
+      <p class="hello">Bienvenue <em>Camille Exemple</em></p>
+      <div class="row2"><div class="k"><span>Visiteurs</span><b>3 596</b></div><div class="k"><span>Pages vues</span><b>8 867</b></div><div class="k"><span>Durée moyenne</span><b>2 min 04 s</b></div></div>
+      <span class="cbtn">Se connecter</span>
+    </div>
+    <div class="sw" id="sw3"></div>
+    <p class="cap">Exemple fictif : le nom et les chiffres ne sont pas ceux d'un vrai client.</p>
   </div>
 </div></section>
 
@@ -217,17 +263,21 @@ section.band{border-top:1px solid var(--trait)}
 
 <script>
 {
-const C=[{n:'Lin',h:'#D9D1CA',r:'Fond, 60 %',t:'#07155F'},{n:'Bleu profond',h:'#07155F',r:'Titres et grandes bandes, 30 %',t:'#D9D1CA'},{n:'Ocre',h:'#AD7B25',r:'Accent, 10 %',t:'#040B33'}];
-const C2=[{n:'Bleu nuit',h:'#040B33',r:'Fonds très sombres',t:'#D9D1CA'},{n:'Ocre foncé',h:'#6E4B14',r:'Texte en ocre sur le lin',t:'#fff'}];
+const C=[{n:'Blanc',h:'#FFFFFF',r:'Fond, 60 %',t:'#212121'},{n:'Noir',h:'#212121',r:'Texte, titres, grandes bandes',t:'#FFFFFF'},{n:'Gris foncé',h:'#434343',r:'Texte secondaire',t:'#FFFFFF'}];
+const C2=[{n:'Blanc cassé',h:'#F4F3F2',r:'Cartes et encadrés',t:'#212121'},{n:'Gris clair',h:'#E6E4E2',r:'Surfaces, séparations',t:'#212121'},{n:'Gris',h:'#9C9C9C',r:'Détails, jamais pour lire',t:'#212121'}];
+const C3=[{n:'Bleu',h:'#1E4FE6',r:'Infos importantes',t:'#FFFFFF'},{n:'Bleu doux',h:'#E9EFFF',r:'Fond des zones en bleu',t:'#1E4FE6'},{n:'Encre',h:'#111111',r:'Texte, bouton principal',t:'#FFFFFF'}];
+const F=[['#2F45FF','Bleu, début'],['#7A3CFF','Violet, 38 %'],['#FF4F8B','Rose, 72 %'],['#FF8A3D','Orange, fin']];
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const lum=h=>{const [r,g,b]=rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
 const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
-const chip=c=>`<div class="chip"><div class="c" style="background:${c.h};color:${c.t}">${c.n}</div><div class="i"><b>${c.h}</b><span>RGB ${rgb(c.h).join(' ')}</span><span>${c.r}</span><button class="copy" type="button" data-h="${c.h}">Copier ${c.h}</button></div></div>`;
+const chip=c=>`<div class="chip"><div class="c" style="background:${c.h};color:${c.t}${c.h==='#FFFFFF'?';box-shadow:inset 0 0 0 1px rgba(33,33,33,.15)':''}">${c.n}</div><div class="i"><b>${c.h}</b><span>RGB ${rgb(c.h).join(' ')}</span><span>${c.r}</span><button class="copy" type="button" data-h="${c.h}">Copier ${c.h}</button></div></div>`;
 document.getElementById('sw').innerHTML=C.map(chip).join('');
 document.getElementById('sw2').innerHTML=C2.map(chip).join('');
-const P=[['#D9D1CA','#07155F','Bleu sur lin'],['#07155F','#D9D1CA','Lin sur bleu'],['#AD7B25','#040B33','Bleu nuit sur ocre'],['#AD7B25','#07155F','Bleu profond sur ocre'],['#D9D1CA','#6E4B14','Ocre foncé sur lin'],['#040B33','#D9D1CA','Lin sur bleu nuit'],['#D9D1CA','#AD7B25','Ocre sur lin']];
+document.getElementById('sw3').innerHTML=C3.map(chip).join('');
+document.getElementById('fan').innerHTML=F.map(([h,n])=>`<span><b><i style="background:${h}"></i>${h}</b>${n}</span>`).join('');
+const P=[['#FFFFFF','#212121','Noir sur blanc'],['#212121','#FFFFFF','Blanc sur noir'],['#FFFFFF','#434343','Gris foncé sur blanc'],['#FFFFFF','#9C9C9C','Gris sur blanc'],['#2F45FF','#FFFFFF','Blanc sur le début du dégradé'],['#FF8A3D','#FFFFFF','Blanc sur la fin du dégradé'],['#FFFFFF','#1E4FE6','Bleu clientèle sur blanc'],['#E9EFFF','#1E4FE6','Bleu sur bleu doux'],['#F4F3F2','#212121','Noir sur blanc cassé']];
 document.getElementById('pairs').innerHTML=P.map(([bg,fg,n])=>{const k=ratio(bg,fg),v=k>=4.5?'texte courant et titres':k>=3?'grands titres seulement':'à éviter pour du texte';
-  return `<div class="pair" style="background:${bg};color:${fg}${bg==='#D9D1CA'?';box-shadow:inset 0 0 0 1px rgba(7,21,95,.16)':''}"><p>${n}</p><small>${k.toFixed(1).replace('.',',')} : 1, ${v}</small></div>`}).join('');
+  return `<div class="pair" style="background:${bg};color:${fg}${bg==='#FFFFFF'?';box-shadow:inset 0 0 0 1px rgba(33,33,33,.15)':''}"><p>${n}</p><small>${k.toFixed(1).replace('.',',')} : 1, ${v}</small></div>`}).join('');
 document.addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;const h=b.dataset.h;
   try{await navigator.clipboard.writeText(h);b.textContent='Copié'}catch(_){b.textContent=h}setTimeout(()=>{b.textContent='Copier '+h},1600)});
 }
