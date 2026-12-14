@@ -166,3 +166,14 @@ body.on-ink .cursor{background:var(--papier)}
   .commande{grid-template-columns:1fr}
   .foot-line{flex-direction:column;gap:.3rem}
 }
+
+/* coulisses : tout tient dans la hauteur de l'écran sur ordinateur */
+@media (min-width:701px){
+  .cou-pin{height:100svh;min-height:0;justify-content:flex-start;gap:clamp(18px,4svh,48px);padding:clamp(70px,11svh,120px) 0 0}
+  .cou-title{font-size:min(clamp(3.4rem,9vw,10rem),13svh)}
+  .cou-title br{display:none}
+  .cou-pin{--ih:clamp(150px,calc(66svh - 140px),520px)}
+  .ph{width:calc(var(--ih) * .8 + 24px)}
+  .ph img{width:100%;height:var(--ih)}
+  .ph:nth-child(even){margin-top:clamp(16px,5svh,70px)}
+}
