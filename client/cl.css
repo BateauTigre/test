@@ -107,6 +107,10 @@ details.tbl summary { cursor: pointer; width: max-content; }
 details.tbl[open] summary { margin-bottom: 8px; }
 .rise { opacity: 0; transform: translateY(14px); animation: rise .9s var(--ease) forwards; }
 @keyframes rise { to { opacity: 1; transform: none; } }
-@media (max-width: 1020px) { .s3 { grid-column: span 6; } .s4, .s5, .s7, .s8 { grid-column: span 12; } .s6 { grid-column: span 12; } }
-@media (max-width: 560px) { .s3 { grid-column: span 12; } .row2 { grid-template-columns: 1fr; } .auth .card { padding: 26px 20px 22px; } .hello { align-items: start; } .range { width: 100%; justify-content: space-between; } .chip { flex: 1; padding: 8px 6px; } }
+/* carte contact en une ligne */
+.help { display: flex; justify-content: space-between; align-items: center; gap: 18px 28px; flex-wrap: wrap; }
+.help h2 { margin: 0 0 6px; } .help p { margin: 0; color: var(--ink-2); }
+.help .btn { width: auto; padding-inline: 26px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+@media (max-width: 1020px) { .kpi.s4 { grid-column: span 4; } .s3 { grid-column: span 6; } .s4, .s5, .s7, .s8 { grid-column: span 12; } .s6 { grid-column: span 12; } }
+@media (max-width: 560px) { .s3, .kpi.s4 { grid-column: span 12; } .help .btn { width: 100%; } .row2 { grid-template-columns: 1fr; } .auth .card { padding: 26px 20px 22px; } .hello { align-items: start; } .range { width: 100%; justify-content: space-between; } .chip { flex: 1; padding: 8px 6px; } }
 @media (prefers-reduced-motion: reduce) { .rise { animation: none; opacity: 1; transform: none; } .bars .b i { transition: none; } * { scroll-behavior: auto !important; } }

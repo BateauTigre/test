@@ -17,7 +17,7 @@
   <div class="hello">
     <div>
       <h1>Bienvenue <em id="who">Client démo</em></h1>
-      <p><span id="site">Adresse du site : À COMPLÉTER</span> · <span class="demo">Données d'exemple, pas encore reliées à votre site</span></p>
+      <p><span class="demo">Données d'exemple, pas encore reliées à votre site</span></p>
     </div>
     <div class="range" role="group" aria-label="Période">
       <button class="chip" type="button" data-d="7" aria-pressed="false">7 jours</button>
@@ -27,57 +27,28 @@
   </div>
 
   <div class="grid">
-    <section class="card s3 rise kpi"><span class="lab">Visiteurs</span><span class="v" id="k-vis">–</span><span class="d" id="d-vis"></span></section>
-    <section class="card s3 rise kpi" style="animation-delay:.05s"><span class="lab">Pages vues</span><span class="v" id="k-pv">–</span><span class="d" id="d-pv"></span></section>
-    <section class="card s3 rise kpi" style="animation-delay:.1s"><span class="lab">Durée moyenne d'une visite</span><span class="v" id="k-dur">–</span><span class="d" id="d-dur"></span></section>
-    <section class="card s3 rise kpi" style="animation-delay:.15s"><span class="lab">Visiteurs qui repartent tout de suite</span><span class="v" id="k-reb">–</span><span class="d" id="d-reb"></span></section>
+    <section class="card s4 rise kpi"><span class="lab">Visiteurs</span><span class="v" id="k-vis">–</span><span class="d" id="d-vis"></span></section>
+    <section class="card s4 rise kpi" style="animation-delay:.05s"><span class="lab">Pages vues</span><span class="v" id="k-pv">–</span><span class="d" id="d-pv"></span></section>
+    <section class="card s4 rise kpi" style="animation-delay:.1s"><span class="lab">Durée moyenne d'une visite</span><span class="v" id="k-dur">–</span><span class="d" id="d-dur"></span></section>
 
-    <section class="card s8 rise" style="animation-delay:.2s" aria-labelledby="t-vis">
+    <section class="card s12 rise" style="animation-delay:.15s" aria-labelledby="t-vis">
       <div class="hd"><h2 id="t-vis">Visiteurs par jour</h2><span id="p-vis"></span></div>
       <div class="chart" id="c-vis"></div>
       <details class="tbl"><summary>Voir en tableau</summary><div id="tb-vis"></div></details>
     </section>
-    <section class="card s4 rise" style="animation-delay:.25s" aria-labelledby="t-info">
-      <div class="hd"><h2 id="t-info">Votre site</h2></div>
-      <ul class="info">
-        <li><span>État</span><span class="ok">En ligne</span></li>
-        <li><span>Adresse</span><span id="i-site" class="todo">À COMPLÉTER</span></li>
-        <li><span>Mise en ligne</span><span class="todo">À COMPLÉTER</span></li>
-        <li><span>Dernière mise à jour</span><span class="todo">À COMPLÉTER</span></li>
-        <li><span>Nom de domaine renouvelé le</span><span class="todo">À COMPLÉTER</span></li>
-        <li><span>Formule de maintenance</span><span class="todo">À COMPLÉTER</span></li>
-        <li><span>Sauvegarde</span><span class="todo">À COMPLÉTER</span></li>
-      </ul>
-    </section>
 
-    <section class="card s6 rise" aria-labelledby="t-dur">
-      <div class="hd"><h2 id="t-dur">Durée moyenne des visites</h2><span>par jour</span></div>
+    <section class="card s7 rise" style="animation-delay:.2s" aria-labelledby="t-dur">
+      <div class="hd"><h2 id="t-dur">Durée moyenne des visites</h2><span id="p-dur">par jour</span></div>
       <div class="chart" id="c-dur"></div>
       <details class="tbl"><summary>Voir en tableau</summary><div id="tb-dur"></div></details>
     </section>
-    <section class="card s6 rise" aria-labelledby="t-h">
-      <div class="hd"><h2 id="t-h">À quelle heure on vous visite</h2><span>moyenne sur la période</span></div>
-      <div class="chart" id="c-h"></div>
-      <details class="tbl"><summary>Voir en tableau</summary><div id="tb-h"></div></details>
-    </section>
+    <section class="card s5 rise" style="animation-delay:.25s" aria-labelledby="t-pg"><div class="hd"><h2 id="t-pg">Pages les plus vues</h2><span>vues</span></div><ul class="bars" id="b-pg"></ul></section>
 
-    <section class="card s4 rise" aria-labelledby="t-pg"><div class="hd"><h2 id="t-pg">Pages les plus vues</h2><span>vues</span></div><ul class="bars" id="b-pg"></ul></section>
-    <section class="card s4 rise" aria-labelledby="t-src"><div class="hd"><h2 id="t-src">D'où viennent vos visiteurs</h2><span>visiteurs</span></div><ul class="bars" id="b-src"></ul></section>
-    <section class="card s4 rise" aria-labelledby="t-dev"><div class="hd"><h2 id="t-dev">Appareils</h2><span>part des visites</span></div><ul class="bars" id="b-dev"></ul></section>
-
-    <section class="card s4 rise" aria-labelledby="t-city"><div class="hd"><h2 id="t-city">Villes</h2><span>visiteurs</span></div><ul class="bars" id="b-city"></ul></section>
-    <section class="card s4 rise" aria-labelledby="t-act"><div class="hd"><h2 id="t-act">Ce que font vos visiteurs</h2><span>sur la période</span></div><ul class="info" id="i-act"></ul></section>
-    <section class="card s4 rise" aria-labelledby="t-team">
-      <div class="hd"><h2 id="t-team">Votre équipe Obtura</h2></div>
-      <ul class="info">
-        <li><span>Vos contacts</span><span>Gabriel et Arthur</span></li>
-        <li><span>E-mail</span><span><a class="lnk" href="mailto:contact@obturastudio.fr">contact@obturastudio.fr</a></span></li>
-        <li><span>Prochain point</span><span class="todo">À COMPLÉTER</span></li>
-      </ul>
-      <p style="margin:18px 0 0"><a class="btn" style="display:block;text-align:center;text-decoration:none" href="mailto:contact@obturastudio.fr?subject=Demande%20de%20modification%20de%20mon%20site">Demander une modification</a></p>
+    <section class="card s12 rise help" aria-labelledby="t-team">
+      <div><h2 id="t-team">Une question sur votre site ?</h2><p>Gabriel et Arthur vous répondent à <a class="lnk" href="mailto:contact@obturastudio.fr">contact@obturastudio.fr</a></p></div>
+      <a class="btn" href="mailto:contact@obturastudio.fr?subject=Demande%20de%20modification%20de%20mon%20site">Demander une modification</a>
     </section>
   </div>
-  <p class="note"><span class="demo">Les chiffres de cette page sont des exemples. Ils seront remplacés par les vraies statistiques de votre site.</span></p>
 </main>
 <script>
 (() => {
@@ -86,9 +57,8 @@
   let store = true; try { localStorage.setItem('obtura-cl-t', '1'); localStorage.removeItem('obtura-cl-t'); } catch (e) { store = false; }
   if (store && !S.get('session')) { location.replace('./'); return; }
   const me = S.get('compte') || {};
-  const name = [me.prenom, me.nom].filter(Boolean).join(' ') || me.ent || 'Client démo';
-  document.getElementById('who').textContent = name;
-  if (me.site) { document.getElementById('site').textContent = me.site; const i = document.getElementById('i-site'); i.textContent = me.site; i.className = ''; }
+  const fromMail = m => (m || '').split('@')[0].split(/[._-]+/).filter(w => w && !/\d/.test(w)).map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+  document.getElementById('who').textContent = fromMail(me.mail) || 'Client démo';
   document.getElementById('out').onclick = () => { S.del('session'); location.href = './'; };
 
   // ---------- données d'exemple (toujours les mêmes, calculées ici) ----------
@@ -158,11 +128,11 @@
   let D = 30;
   function render() {
     const cur = days.slice(-D), prev = days.slice(-2 * D, -D);
-    const vis = sum(cur, 'vis'), pv = sum(cur, 'pv'), dur = cur.reduce((s, x) => s + x.dur * x.vis, 0) / vis, reb = cur.reduce((s, x) => s + x.reb * x.vis, 0) / vis;
-    const pvis = sum(prev, 'vis'), ppv = sum(prev, 'pv'), pdur = prev.reduce((s, x) => s + x.dur * x.vis, 0) / pvis, preb = prev.reduce((s, x) => s + x.reb * x.vis, 0) / pvis;
+    const vis = sum(cur, 'vis'), pv = sum(cur, 'pv'), dur = cur.reduce((s, x) => s + x.dur * x.vis, 0) / vis;
+    const pvis = sum(prev, 'vis'), ppv = sum(prev, 'pv'), pdur = prev.reduce((s, x) => s + x.dur * x.vis, 0) / pvis;
     const set = (id, v) => { document.getElementById(id).innerHTML = v; };
     set('k-vis', fmtN(vis)); set('d-vis', delta(vis, pvis)); set('k-pv', fmtN(pv)); set('d-pv', delta(pv, ppv));
-    set('k-dur', fmtD(dur)); set('d-dur', delta(dur, pdur)); set('k-reb', Math.round(reb) + ' %'); set('d-reb', delta(reb, preb));
+    set('k-dur', fmtD(dur)); set('d-dur', delta(dur, pdur));
     set('p-vis', `${fmtDay(cur[0].d)} – ${fmtDay(cur[cur.length - 1].d)}`);
     lineChart(document.getElementById('c-vis'), cur, 'vis', fmtN, 'visiteurs');
     table('tb-vis', ['Jour', 'Visiteurs', 'Pages vues'], cur.map(x => [fmtDay(x.d), fmtN(x.vis), fmtN(x.pv)]));
@@ -170,18 +140,9 @@
     let dr = cur.map(x => ({ l: fmtDay(x.d), v: x.dur, d: x.d }));
     if (D === 90) { dr = []; for (let i = 0; i < cur.length; i += 7) { const w = cur.slice(i, i + 7); dr.push({ l: fmtDay(w[0].d), v: Math.round(w.reduce((s, x) => s + x.dur, 0) / w.length), d: w[0].d, wk: 1 }); } }
     barChart(document.getElementById('c-dur'), dr, v => v ? Math.round(v / 60 * 10) / 10 + ' min' : '0', r => `${r.wk ? 'Semaine du ' : ''}${r.wk ? fmtDay(r.d) : fmtLong(r.d)}<br><b>${fmtD(r.v)}</b> en moyenne`, Math.ceil(dr.length / 6));
-    table('tb-dur', ['Jour', 'Durée moyenne'], dr.map(r => [r.l, fmtD(r.v)]));
-    const hw = h => .15 + Math.exp(-((h - 12.5) ** 2) / 9) + .85 * Math.exp(-((h - 20.5) ** 2) / 5) + .4 * Math.exp(-((h - 9) ** 2) / 3);
-    const hs = Array.from({ length: 24 }, (_, h) => hw(h)), ht = hs.reduce((a, b) => a + b, 0), hr = hs.map((w, h) => ({ l: h + ' h', v: Math.round(vis * w / ht), h }));
-    barChart(document.getElementById('c-h'), hr, v => fmtN(Math.round(v)), r => `Entre ${r.h} h et ${r.h + 1} h<br><b>${fmtN(r.v)}</b> visiteurs`, 3);
-    table('tb-h', ['Heure', 'Visiteurs'], hr.map(r => [r.l, fmtN(r.v)]));
-    bars('b-pg', split(pv, [['Accueil', 46], ['Nos services', 17], ['Contact', 12], ['À propos', 9], ['Galerie', 8], ['Mentions légales', 2]]), fmtN);
-    bars('b-src', split(vis, [['Google', 48], ['Accès direct', 24], ['Instagram', 13], ['Facebook', 7], ['Google Maps', 5], ['Autres sites', 3]]), fmtN);
-    bars('b-dev', [['Téléphone', 68], ['Ordinateur', 27], ['Tablette', 5]], v => v + ' %');
-    bars('b-city', split(vis, [['Nantes', 44], ['Saint-Herblain', 11], ['Rezé', 9], ['Paris', 8], ['Rennes', 5], ['Autres villes', 23]]), fmtN);
-    const k = vis / 2400;
-    document.getElementById('i-act').innerHTML = [['Clics sur le numéro de téléphone', Math.round(58 * k)], ['Clics sur l\'adresse e-mail', Math.round(21 * k)], ['Formulaires de contact envoyés', Math.round(14 * k)], ['Clics vers l\'itinéraire', Math.round(33 * k)], ['Pages vues par visite', (pv / vis).toFixed(1).replace('.', ',')]]
-      .map(([a, b]) => `<li><span>${a}</span><span class="blue">${typeof b === 'number' ? fmtN(b) : b}</span></li>`).join('');
+    set('p-dur', D === 90 ? 'par semaine' : 'par jour');
+    table('tb-dur', [D === 90 ? 'Semaine du' : 'Jour', 'Durée moyenne'], dr.map(r => [r.l, fmtD(r.v)]));
+    bars('b-pg', split(pv, [['Accueil', 46], ['Nos services', 17], ['Contact', 12], ['À propos', 9], ['Galerie', 8]]), fmtN);
   }
   document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === b)); D = +b.dataset.d; render(); }));
   render();
