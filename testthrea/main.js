@@ -9,6 +9,7 @@ const seg = (p, a, b) => clamp((p - a) / (b - a));
 const eo = t => 1 - Math.pow(1 - t, 3);                       // ease out
 const ei = t => t * t * t;                                     // ease in
 const eio = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const esin = t => .5 - .5 * Math.cos(Math.PI * t);           // courbe douce, sans pic de vitesse
 const eoBack = t => { const c = 1.5; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const mix = (a, b, t) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; };
@@ -20,7 +21,7 @@ const LOGO = new Path2D('M44.05,60.02C45.91,59.69 48.38,58.56 51.04,56.82C56.51,
 
 /* ------------------------------------------------------- chronologie (défilement) */
 // unités de défilement : 1 unité = 1 hauteur d'écran
-const INTRO = .6, ROT = .5, STEP = 1.5, N = 4;
+const INTRO = .6, ROT = .9, STEP = 2, N = 4;   // tour du téléphone sur presque un écran de défilement
 const START = i => INTRO + (i - 1) * STEP;            // début de la rotation de l'étape i
 const TOTAL = INTRO + N * STEP + .5;
 document.querySelector('.scroller').style.height = `${(TOTAL + 1) * 100}vh`;
@@ -499,12 +500,12 @@ function start3D() {
 
   commonLoop((u, t, dt) => {
     // intro au chargement
-    const k = REDUCED ? 1 : eo(seg(t - T0, .15, 2.1));
+    const k = REDUCED ? 1 : esin(seg(t - T0, .15, 3.2));
     mouse.sx += (mouse.x - mouse.sx) * Math.min(1, dt * 3); mouse.sy += (mouse.y - mouse.sy) * Math.min(1, dt * 3);
 
     let ry = .2 + mouse.sx * .14, rx = -.04 + mouse.sy * .08, rz = 0, px = 0, py = 0, pz = 0;
     for (let i = 1; i <= N; i++) {
-      const f = eio(seg(u, START(i), START(i) + ROT)), b = Math.sin(Math.PI * f), T = turns[i - 1];
+      const f = esin(seg(u, START(i), START(i) + ROT)), b = Math.sin(Math.PI * f), T = turns[i - 1];
       ry += T.y * Math.PI * 2 * f + (T.ty || 0) * b;
       rx += T.x * Math.PI * 2 * f + T.tx * b;
       rz += T.tz * b; px += T.dx * b; pz -= .55 * b; py += .04 * b;
@@ -515,7 +516,7 @@ function start3D() {
     const idle = REDUCED ? 0 : 1;
     py += Math.sin(t * .9) * .012 * idle; rz += Math.sin(t * .6) * .01 * idle;
 
-    phone.rotation.set(rx + (1 - k) * .6, ry - (1 - k) * 2.6, rz + (1 - k) * -.25);
+    phone.rotation.set(rx + (1 - k) * .6, ry - (1 - k) * 1.6, rz + (1 - k) * -.25);
     phone.position.set(px, py - (1 - k) * 2.4, pz - (1 - k) * .8);
     shadow.position.set(.06 + px * .8, -.1 + py, -.9);
     shadow.scale.set(.35 + .65 * Math.abs(Math.cos(ry)) * Math.abs(Math.cos(rx)) + .1, 1, 1);
@@ -525,7 +526,7 @@ function start3D() {
     for (let i = 1; i <= N; i++) {
       const L = u - START(i);
       cardMeshes[i - 1].forEach((m, j) => {
-        const A = seg(L, .12 + j * .06, .5 + j * .06), F = seg(L, .62 + j * .14, 1.02 + j * .14);
+        const A = seg(L, .15 + j * .08, .65 + j * .08), F = seg(L, .95 + j * .16, 1.4 + j * .16);
         const vis = A > 0 && F < 1;
         m.visible = vis; if (!vis) return;
         const [fx, fy, fz, fr] = CARD_FROM[j], fl = ei(F);
@@ -589,8 +590,8 @@ function commonLoop(frame) {
   let lenis = null;
   if (!TOUCH && !REDUCED && window.Lenis) lenis = new window.Lenis({ duration: 1.25, smoothWheel: true });
 
-  // 0,4 unité / s : un tour de téléphone dure au moins ~1,3 s, une étape complète au moins ~3,7 s
-  const MAX_SPEED = .4;
+  // 0,4 unité / s hors des tours, 0,2 pendant un tour : un tour complet dure au moins ~4 s
+  const MAX_SPEED = .4, MAX_TURN = .2;
   let uS = null, uV = 0;
   let cur = -1, last = performance.now() / 1000, introDone = REDUCED;
   const t0 = last;
@@ -604,7 +605,11 @@ function commonLoop(frame) {
     // même si on fait défiler d'un coup (elle rattrape tranquillement)
     const target = clamp(scrollY / max) * TOTAL;
     if (uS === null) uS = target;
-    const want = clamp((target - uS) * 2.2, -MAX_SPEED, MAX_SPEED);
+    // pendant un tour du téléphone, la vitesse maximale baisse encore (tour complet ≥ ~4 s)
+    let turning = 0;
+    for (let i = 1; i <= N; i++) turning = Math.max(turning, Math.sin(Math.PI * seg(uS, START(i) - .1, START(i) + ROT + .1)));
+    const cap = lerp(MAX_SPEED, MAX_TURN, turning);
+    const want = clamp((target - uS) * 2.2, -cap, cap);
     uV += (want - uV) * Math.min(1, dt * 3.5);                 // accélère et freine en douceur
     uS += uV * dt;
     if (Math.abs(target - uS) < 1e-4 && Math.abs(uV) < 1e-3) { uS = target; uV = 0; }
