@@ -589,6 +589,9 @@ function commonLoop(frame) {
   let lenis = null;
   if (!TOUCH && !REDUCED && window.Lenis) lenis = new window.Lenis({ duration: 1.25, smoothWheel: true });
 
+  // 0,4 unité / s : un tour de téléphone dure au moins ~1,3 s, une étape complète au moins ~3,7 s
+  const MAX_SPEED = .4;
+  let uS = null, uV = 0;
   let cur = -1, last = performance.now() / 1000, introDone = REDUCED;
   const t0 = last;
   const loop = now => {
@@ -597,7 +600,15 @@ function commonLoop(frame) {
     if (lenis) lenis.raf(now);
     const t = now / 1000, dt = Math.min(.1, t - last); last = t;
     const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
-    const u = clamp(scrollY / max) * TOTAL;
+    // vitesse plafonnée : l'animation suit le défilement sans jamais s'emballer,
+    // même si on fait défiler d'un coup (elle rattrape tranquillement)
+    const target = clamp(scrollY / max) * TOTAL;
+    if (uS === null) uS = target;
+    const want = clamp((target - uS) * 2.2, -MAX_SPEED, MAX_SPEED);
+    uV += (want - uV) * Math.min(1, dt * 3.5);                 // accélère et freine en douceur
+    uS += uV * dt;
+    if (Math.abs(target - uS) < 1e-4 && Math.abs(uV) < 1e-3) { uS = target; uV = 0; }
+    const u = uS;
 
     if (!introDone && t - t0 > .55) introDone = true;
     const s = introDone ? stepAt(u) : -1;
