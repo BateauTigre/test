@@ -753,30 +753,6 @@ function start3D() {
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(PW * 1.9, PH * 1.38), new THREE.MeshBasicMaterial({ map: shTex, transparent: true, opacity: .2, depthWrite: false, toneMapped: false }));
   shadow.position.z = -.9; stage.add(shadow);
 
-  // --- anneau de lumière derrière le téléphone (aux couleurs du site), qui se déroule à chaque étape
-  const RING_R = .86, RING_SEG = 360;
-  const ringCurve = new THREE.Curve(); ringCurve.getPoint = (t, v = new THREE.Vector3()) => v.set(Math.cos(t * Math.PI * 2) * RING_R, Math.sin(t * Math.PI * 2) * RING_R, 0);
-  const ringGeo = (tube) => {
-    const geo = new THREE.TubeGeometry(ringCurve, RING_SEG, tube, 10, false);
-    const stops = ['#2F45FF', '#7A3CFF', '#FF4F8B', '#FF8A3D'].map(h => new THREE.Color(h));
-    const col = [], n = geo.attributes.position.count, uv = geo.attributes.uv;
-    for (let k = 0; k < n; k++) {
-      const x = uv.getX(k) * (stops.length - 1), i0 = Math.min(stops.length - 2, Math.floor(x));
-      const c = stops[i0].clone().lerp(stops[i0 + 1], x - i0); col.push(c.r, c.g, c.b);
-    }
-    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-    return geo;
-  };
-  const ring = new THREE.Group(); ring.position.set(.05, .06, -.5); stage.add(ring);
-  const ringCore = new THREE.Mesh(ringGeo(.011), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, transparent: true }));
-  const ringHalo = new THREE.Mesh(ringGeo(.05), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, transparent: true, opacity: .1, depthWrite: false }));
-  ring.add(ringHalo, ringCore);
-  const ringIdx = ringCore.geometry.index.count;          // les indices suivent le tube : drawRange le déroule
-  const setArc = (from, len) => {
-    const a = Math.floor(clamp(from) * RING_SEG) * 60, b = Math.floor(clamp(len, 0, 1 - clamp(from)) * RING_SEG) * 60;
-    [ringCore, ringHalo].forEach(m => m.geometry.setDrawRange(a, Math.min(b, ringIdx - a)));
-  };
-
   // --- cartes flottantes
   const cardMeshes = CARDS.map(row => row.map(cd => {
     const tex = new THREE.CanvasTexture(cd.canvas); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
@@ -816,15 +792,12 @@ function start3D() {
   renderScreen(0, 0); renderer.compile(scene, camera);
 
   const T0 = performance.now() / 1000;
-  // une « prise de vue » par étape : le téléphone glisse d'une pose à l'autre, comme une caméra qui se déplace
-  const POSES = [ // ry, rx, rz, px, py, pz
-    [.2, -.04, 0, 0, 0, 0],
-    [-.38, .06, .035, .04, .01, .08],
-    [.42, -.07, -.045, -.03, 0, .04],
-    [-.22, .13, .06, .05, .02, .1],
-    [.24, -.03, -.02, 0, 0, 0],
+  const turns = [ // sens de chaque tour : toujours sur le côté (axe vertical), jamais par le haut ou le bas
+    { y: 1, x: 0, tx: .12, tz: -.1, dx: .25 },
+    { y: -1, x: 0, tx: -.1, tz: .12, dx: -.2 },
+    { y: 1, x: 0, tx: .08, tz: .1, dx: .18 },
+    { y: -1, x: 0, tx: .1, tz: .14, dx: -.15 },
   ];
-  const DIR = [0, -1, 1, -1, 1];        // sens du glissement de chaque transition
   let imagesSeen = 0;
 
   commonLoop((u, t, dt) => {
@@ -832,19 +805,13 @@ function start3D() {
     const k = REDUCED ? 1 : esin(seg(t - T0, .15, 3.2));
     mouse.sx += (mouse.x - mouse.sx) * Math.min(1, dt * 3); mouse.sy += (mouse.y - mouse.sy) * Math.min(1, dt * 3);
 
-    let pose = POSES[0].slice(), push = 0, ringTurn = 0, ringLen = .74, ringTilt = 0;
+    let ry = .2 + mouse.sx * .14, rx = -.04 + mouse.sy * .08, rz = 0, px = 0, py = 0, pz = 0;
     for (let i = 1; i <= N; i++) {
-      const f = esin(seg(u, START(i), START(i) + ROT)); if (f <= 0) break;
-      const b = Math.sin(Math.PI * f), d = DIR[i];
-      pose = pose.map((v, j) => lerp(v, POSES[i][j], f));
-      // au milieu du passage : la caméra s'approche et le téléphone file sur le côté, un peu tourné
-      pose[0] += d * .55 * b; pose[2] += d * .05 * b; pose[3] += d * .3 * b; pose[5] += .5 * b; pose[1] += .06 * b;
-      push = Math.max(push, b);
-      ringTurn += f * Math.PI * .9 * (i % 2 ? 1 : -1);
-      ringLen = lerp(ringLen, .12, b) ; ringTilt += .5 * b * d;
+      const f = esin(seg(u, START(i), START(i) + ROT)), b = Math.sin(Math.PI * f), T = turns[i - 1];
+      ry += T.y * Math.PI * 2 * f + (T.ty || 0) * b;
+      rx += T.x * Math.PI * 2 * f + T.tx * b;
+      rz += T.tz * b; px += T.dx * b; pz -= .55 * b; py += .04 * b;
     }
-    let [ry, rx, rz, px, py, pz] = pose;
-    ry += mouse.sx * .14; rx += mouse.sy * .08;
     // fin : le téléphone se tourne un peu vers le texte
     const endT = eo(seg(u, START(N) + ROT + 1.1, TOTAL));
     ry += -.12 * endT; rz += .02 * endT;
@@ -854,16 +821,8 @@ function start3D() {
     phone.rotation.set(rx + (1 - k) * .6, ry - (1 - k) * 1.6, rz + (1 - k) * -.25);
     phone.position.set(px, py - (1 - k) * 2.4, pz - (1 - k) * .8);
     shadow.position.set(.06 + px * .8, -.1 + py, -.9);
-    shadow.scale.set(.75 + .25 * Math.abs(Math.cos(ry)), 1, 1);
-    shadow.material.opacity = .2 * k * (1 - push * .5);
-
-    // anneau : apparaît après l'intro, tourne doucement, se replie et se redéploie pendant chaque transition
-    const kr = REDUCED ? 1 : esin(seg(t - T0, 1.1, 3.4));
-    ring.rotation.set(ringTilt * .4 + mouse.sy * .05, ringTilt + mouse.sx * .08, Math.PI * .62 + ringTurn + t * .04 * idle);
-    ring.position.x = .05 - px * .35; ring.position.y = .06 + py * .5;
-    ring.scale.setScalar(1 + push * .12);
-    setArc(0, ringLen * kr);
-    ringCore.material.opacity = kr; ringHalo.material.opacity = .1 * kr;
+    shadow.scale.set(.35 + .65 * Math.abs(Math.cos(ry)) * Math.abs(Math.cos(rx)) + .1, 1, 1);
+    shadow.material.opacity = .2 * k * (1 + pz * .5);
 
     // cartes : arrivent pendant la rotation, flottent, puis plongent dans l'écran
     for (let i = 1; i <= N; i++) {
@@ -903,43 +862,33 @@ renderScreen = (u, t) => {
 
 /* ====================================== défilement de la section + textes + boucle */
 function commonLoop(frame) {
-  // découpe des textes : les titres lettre par lettre, le paragraphe mot par mot
-  const gradEms = [];
+  // découpe des textes en mots (révélation par masque)
   SEC.querySelectorAll('.ph-step').forEach(s => {
     let i = 0;
-    const split = (el, letters, cls = '') => {
-      [...el.childNodes].forEach(ch => {
-        if (ch.nodeType === 1) {
-          if (ch.tagName === 'EM') { split(ch, letters, 'g'); gradEms.push(ch); }
-          else if (ch.tagName !== 'BR') split(ch, letters, cls);
-          return;
-        }
-        if (ch.nodeType !== 3) return;
-        const frag = document.createDocumentFragment();
-        ch.textContent.split(/(\s+)/).forEach(p => {
-          if (!p) return;
-          if (/^\s+$/.test(p)) { frag.append(document.createTextNode(' ')); return; }
-          const w = document.createElement('span'); w.className = 'w';
-          (letters ? [...p] : [p]).forEach(x => {
-            const l = document.createElement('span'); l.className = 'l' + (cls ? ' ' + cls : '');
-            l.textContent = x; l.style.setProperty('--i', i++); w.append(l);
-          });
-          frag.append(w);
+    s.querySelectorAll('.ph-ttl, .ph-txt').forEach(el => {
+      const walk = node => {
+        [...node.childNodes].forEach(ch => {
+          if (ch.nodeType === 3) {
+            const frag = document.createDocumentFragment();
+            ch.textContent.split(/(\s+)/).forEach(p => {
+              if (!p) return;
+              if (/^\s+$/.test(p)) { frag.append(document.createTextNode(p)); return; }
+              const w = document.createElement('span'); w.className = 'w';
+              const inner = document.createElement('span'); inner.textContent = p; inner.style.setProperty('--i', i++);
+              w.append(inner); frag.append(w);
+            });
+            ch.replaceWith(frag);
+          } else if (ch.nodeType === 1 && ch.tagName === 'EM') {
+            // le mot en dégradé est révélé d'un bloc, pour que le dégradé reste continu
+            const w = document.createElement('span'); w.className = 'w';
+            const inner = document.createElement('span'); inner.className = 'g'; inner.textContent = ch.textContent; inner.style.setProperty('--i', i++);
+            w.append(inner); ch.textContent = ''; ch.append(w);
+          } else if (ch.nodeType === 1 && ch.tagName !== 'BR') walk(ch);
         });
-        ch.replaceWith(frag);
-      });
-    };
-    s.querySelectorAll('.ph-ttl').forEach(el => split(el, true));
-    i = Math.max(i, 8);
-    s.querySelectorAll('.ph-txt').forEach(el => split(el, false));
+      };
+      walk(el);
+    });
   });
-  // dégradé continu malgré les lettres séparées : chaque lettre montre sa part du dégradé
-  const placeGrad = () => gradEms.forEach(em => {
-    const W = em.offsetWidth, L = [...em.querySelectorAll('.l')];
-    const x0 = Math.min(...L.map(l => l.offsetLeft)), x1 = Math.max(...L.map(l => l.offsetLeft + l.offsetWidth));
-    L.forEach(l => { l.style.setProperty('--gw', (x1 - x0 || W) + 'px'); l.style.setProperty('--gx', (x0 - l.offsetLeft) + 'px'); });
-  });
-  placeGrad(); document.fonts.ready.then(placeGrad); addEventListener('resize', placeGrad);
 
   const steps = [...SEC.querySelectorAll('.ph-step')];
   const bar = SEC.querySelector('.ph-bar i');
