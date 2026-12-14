@@ -177,3 +177,13 @@ body.on-ink .cursor{background:var(--papier)}
   .ph img{width:100%;height:var(--ih)}
   .ph:nth-child(even){margin-top:clamp(16px,5svh,70px)}
 }
+
+/* chiffres : les trois tiennent sur un seul écran, en escalier */
+@media (min-width:701px){
+  .chiffres{--F:min(15vw,30svh);min-height:100svh;display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:2vw;padding-block:clamp(90px,14svh,150px) clamp(60px,10svh,120px)}
+  .chiffres{align-content:center}
+  .c-big{font-size:var(--F)}
+  .c .note{font-size:clamp(1.4rem,min(2.3vw,4.4svh),2.6rem)}
+  .c2{margin-top:calc(var(--F) * .45);text-align:left}
+  .c3{margin-top:calc(var(--F) * .9)}
+}

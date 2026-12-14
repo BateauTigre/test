@@ -125,9 +125,8 @@
   }
 
   // ───── 3. Chiffres : ils glissent depuis les bords, les notes s'écrivent
-  gsap.fromTo('.c1 .c-big', { xPercent: -30 }, { xPercent: 0, ease: 'none', scrollTrigger: { trigger: '.c1', start: 'top bottom', end: 'top 35%', scrub: true } });
-  gsap.fromTo('.c2 .c-big', { xPercent: 30 }, { xPercent: 0, ease: 'none', scrollTrigger: { trigger: '.c2', start: 'top bottom', end: 'top 35%', scrub: true } });
-  gsap.fromTo('.c3 .c-big', { xPercent: -20 }, { xPercent: 0, ease: 'none', scrollTrigger: { trigger: '.c3', start: 'top bottom', end: 'top 40%', scrub: true } });
+  gsap.from('.c-big', { yPercent: 60, opacity: 0, duration: 1.1, stagger: .15, ease: 'power3.out', scrollTrigger: { trigger: '.chiffres', start: 'top 70%' } });
+  gsap.to('.chiffres .c', { y: (i) => -30 * (i + 1), ease: 'none', scrollTrigger: { trigger: '.chiffres', start: 'top top', end: 'bottom top', scrub: true } });
   $$('.c .note').forEach(n => gsap.fromTo(n, { clipPath: 'inset(-20% 100% -20% 0)' }, { clipPath: 'inset(-20% 0% -20% 0)', duration: 1.1, ease: 'power1.inOut', scrollTrigger: { trigger: n, start: 'top 85%' } }));
 
   // ───── 4. Coulisses : sur ordinateur, la bande de photos défile à l'horizontale
