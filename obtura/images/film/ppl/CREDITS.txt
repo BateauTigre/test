@@ -1,0 +1,6 @@
+Personnages de la scène « Comment ça se passe » (page Services)
+
+Corps, vêtements, chaussures et coiffures : MakeHuman (maillage hm08, squelette « game engine », proxys .mhclo),
+licence CC0 1.0 (domaine public), Data Collection AB, Joel Palmius, Jonas Hauquier.
+Exportés avec persona3d (https://github.com/EmmanuelZerb/persona3d, licence MIT, Emmanuel Zerbib),
+puis réduits (textures 256-512 px) et posés dans js/film3d.js.
