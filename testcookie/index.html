@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SWIRL — Cinnamon rolls</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#cfb997;--cream:#f3eadb;--ink:#1c1612;--brown:#7a4a22}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Inter,sans-serif;background:var(--cream);color:var(--ink)}
+.D{font-family:Anton,sans-serif;text-transform:uppercase;line-height:.86;letter-spacing:-.01em}
+nav{position:fixed;inset:0 0 auto;z-index:9;display:flex;align-items:center;justify-content:space-between;padding:18px 4vw;font-size:13px;font-weight:500}
+nav .logo{font-size:28px}nav ul{display:flex;gap:28px;list-style:none}nav a{color:inherit;text-decoration:none}
+.pill{border:1px solid currentColor;border-radius:99px;padding:8px 18px}
+.btn{display:inline-block;background:var(--ink);color:var(--cream);border-radius:99px;padding:14px 26px;font-weight:600;font-size:14px;text-decoration:none}
+#hero{height:400vh;background:var(--bg)}
+.stick{position:sticky;top:0;height:100vh;overflow:hidden}
+.stick video{position:absolute;right:-5vw;top:50%;transform:translateY(-50%);height:100vh;width:auto;min-width:65vw;object-fit:cover;-webkit-mask:linear-gradient(90deg,transparent,#000 22%)}
+.slide{position:absolute;left:4vw;bottom:9vh;max-width:80vw;opacity:0;transform:translateY(40px);transition:.6s cubic-bezier(.2,.7,.2,1)}
+.slide.on{opacity:1;transform:none}
+.slide small{display:block;font-size:12px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:18px}
+.slide h1{font-size:min(13vw,21vh)}
+.slide p{max-width:340px;margin:22px 0;line-height:1.5}
+.bar{position:absolute;left:4vw;right:4vw;bottom:4vh;height:2px;background:#0002}.bar i{display:block;height:100%;width:0;background:var(--ink)}
+.marq{background:var(--ink);color:var(--bg);overflow:hidden;white-space:nowrap;padding:22px 0}
+.marq div{display:inline-block;font-size:9vw;animation:m 18s linear infinite}@keyframes m{to{transform:translateX(-50%)}}
+#layers{background:var(--ink);color:var(--cream);padding:14vh 4vw;display:grid;gap:8vh}
+.layer{display:grid;grid-template-columns:120px 1fr;gap:4vw;border-top:1px solid #fff3;padding-top:4vh}
+.layer span{font-size:13px;opacity:.6}.layer h2{font-size:clamp(60px,10vw,170px);color:var(--bg)}.layer p{max-width:420px;margin-top:16px;opacity:.75;line-height:1.5}
+#menu{padding:14vh 4vw}#menu>h2{font-size:clamp(70px,12vw,200px);margin-bottom:6vh}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
+.card{background:var(--bg);border-radius:22px;padding:28px;aspect-ratio:3/4;display:flex;flex-direction:column;justify-content:space-between;transition:transform .4s}
+.card:hover{transform:translateY(-8px) rotate(-1deg)}.card h3{font-size:56px}.card b{font-size:20px}
+footer{background:var(--bg);padding:8vh 4vw 2vh;overflow:hidden}
+footer .big{font-size:38vw;line-height:.75;text-align:center;color:var(--ink)}
+footer .row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6vh}
+@media(max-width:700px){nav ul{display:none}.stick video{min-width:140vw;right:-40vw;opacity:.9}.slide{max-width:92vw}.layer{grid-template-columns:1fr}}
+</style></head><body>
+<nav><a class="logo D" href="#">Swirl</a><ul><li>Collection</li><li>Craft</li><li>Ingrédients</li><li>Stores</li></ul><a class="pill" href="#menu">Commander (0)</a></nav>
+
+<section id="hero"><div class="stick">
+<video id="v" muted playsinline preload="auto"></video>
+<div class="slide on"><small>Premium at Swirl</small><h1 class="D">The perfect<br>swirl.</h1><p>Des rolls à la cannelle cuits chaque matin, roulés à la main, fondants à cœur.</p><a class="btn" href="#menu">Shop now</a></div>
+<div class="slide"><small>Layer 2 — Glaze</small><h1 class="D">Let it<br>flow.</h1><p>Un glaçage au cream cheese vanillé, coulé encore tiède.</p><a class="btn" href="#menu">Shop now</a></div>
+<div class="slide"><small>Layer 3 — Topping</small><h1 class="D">Drizzled to<br>perfection.</h1><p>Caramel salé et noix de pécan torréfiées, puis direct dans la boîte.</p><a class="btn" href="#menu">Shop now</a></div>
+<div class="bar"><i id="b"></i></div>
+</div></section>
+
+<div class="marq"><div class="D">Fresh daily ✦ Hand rolled ✦ Warm glaze ✦ Fresh daily ✦ Hand rolled ✦ Warm glaze ✦&nbsp;</div></div>
+
+<section id="layers">
+<div class="layer"><span>01 / Pâte</span><div><h2 class="D">Brioche dough</h2><p>Beurre AOP, levée lente de 18 h pour une mie filante.</p></div></div>
+<div class="layer"><span>02 / Glaçage</span><div><h2 class="D">Cream cheese</h2><p>Généreux, lisse, posé à la cuillère sur le roll encore chaud.</p></div></div>
+<div class="layer"><span>03 / Topping</span><div><h2 class="D">Pecan caramel</h2><p>Caramel au beurre salé et pécans croquantes.</p></div></div>
+</section>
+
+<section id="menu"><h2 class="D">The box.</h2><div class="grid">
+<div class="card"><h3 class="D">Classic</h3><b>4,50 €</b></div>
+<div class="card"><h3 class="D">Pecan</h3><b>5,50 €</b></div>
+<div class="card"><h3 class="D">Box ×6</h3><b>28 €</b></div>
+</div></section>
+
+<footer><div class="row"><span>© 2026 Swirl Bakery</span><span>Instagram — TikTok</span></div><div class="big D">Swirl</div></footer>
+
+<script>
+const v=document.getElementById('v'),h=document.getElementById('hero'),s=[...document.querySelectorAll('.slide')],b=document.getElementById('b');
+let t=0,c=0;fetch("roll.mp4").then(r=>r.blob()).then(x=>v.src=URL.createObjectURL(x));
+function f(){const r=h.getBoundingClientRect(),p=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)));t=p;
+b.style.width=p*100+'%';const i=Math.min(2,Math.floor(p*3));s.forEach((e,k)=>e.classList.toggle('on',k===i))}
+(function loop(){c+=(t-c)*.12;if(v.duration&&Math.abs(v.currentTime-c*v.duration)>.01)v.currentTime=c*v.duration;requestAnimationFrame(loop)})();
+addEventListener('scroll',f,{passive:true});f();
+</script>
+</body></html>
