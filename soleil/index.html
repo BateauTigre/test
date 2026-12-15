@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Midi — Lunettes de soleil</title>
+<meta name="description" content="Midi, lunettes de soleil dessinées à Nantes. Concept de site vitrine réalisé par Obtura Studio.">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="preload" href="fonts/figtree-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Crect width=%2240%22 height=%2240%22 rx=%229%22 fill=%22%230b0b0b%22/%3E%3Cpath d=%22M9 25a11 11 0 0 1 22 0%22 fill=%22none%22 stroke=%22%23f3f0ea%22 stroke-width=%223.4%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M6 28.5h28%22 stroke=%22%23f3f0ea%22 stroke-width=%222.6%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="saut" href="#contenu">Aller au contenu</a>
+
+<header class="tete">
+  <a class="logo" href="#haut" data-u="0" aria-label="Midi, retour en haut">
+    <svg viewBox="0 0 40 24" aria-hidden="true"><path d="M6 19a14 14 0 0 1 28 0" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M2 21.5h36" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    <span>Midi</span>
+  </a>
+  <nav class="menu" aria-label="Navigation">
+    <a href="#collection" data-u="2.7">Collection</a>
+    <a href="#verres" data-u="7.0">Verres</a>
+    <a href="#atelier" data-u="8.95">Atelier</a>
+  </nav>
+  <a class="pilule petite" href="#fin" data-u="10.6">Lancement</a>
+</header>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<nav class="points" aria-label="Parties de la page">
+  <button data-u="0" aria-label="Accueil"></button>
+  <button data-u="2.7" aria-label="Collection"></button>
+  <button data-u="7.0" aria-label="Verres"></button>
+  <button data-u="8.95" aria-label="Atelier"></button>
+  <button data-u="10.6" aria-label="Lancement"></button>
+</nav>
+
+<main id="contenu">
+  <!-- 1. Ouverture -->
+  <section class="calque" id="haut" data-r="-1,-1,1.45,1.9">
+    <h1 class="lecteur">Plein soleil.<span class="lecteur"> Lunettes de soleil Midi.</span></h1>
+    <figure class="fixe-img"><img src="img/lunettes-ecaille.webp" alt="Lunettes Midi en acétate écaille" width="1600" height="700"></figure>
+    <p class="bas-g">Lunettes de soleil<br>dessinées à Nantes.</p>
+    <div class="bas-c"><a class="pilule" href="#collection" data-u="2.7">Voir la collection</a><span class="trait"></span></div>
+    <p class="heure" aria-hidden="true">12:00</p>
+  </section>
+
+  <!-- 2. Collection -->
+  <section class="calque" id="collection" data-r="2.05,2.45,5.85,6.2">
+    <h2 class="lecteur">La collection</h2>
+    <div class="fiche">
+      <p class="num"><span id="c-num">01</span>/04</p>
+      <p class="nom" id="c-nom">Minuit</p>
+      <p class="desc" id="c-desc">Acétate noir, verres gris-vert.</p>
+      <p class="prix">Prix : à venir</p>
+    </div>
+    <ul class="liste-fixe">
+      <li><b>Minuit</b> Acétate noir, verres gris-vert.</li>
+      <li><b>Cristal</b> Acétate translucide, verres rosés.</li>
+      <li><b>Olive</b> Acétate vert, verres ambre.</li>
+      <li><b>Écaille miel</b> Acétate écaille, verres dégradés brun.</li>
+    </ul>
+    <div class="fleches">
+      <button id="c-prec" aria-label="Monture précédente"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button id="c-suiv" aria-label="Monture suivante"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <p class="mesure" aria-hidden="true">52<span>□</span>20</p>
+  </section>
+
+  <!-- 3. Verres -->
+  <section class="calque sombre-img" id="verres" data-r="6.55,6.95,8.05,8.35">
+    <h2 class="lecteur">Verres polarisés catégorie 3 : le reflet s'efface, la couleur reste.</h2>
+    <figure class="fixe-img"><img src="img/crique.webp" alt="Crique aux eaux claires entre les rochers" width="2400" height="1600" loading="lazy"></figure>
+    <p class="bas-g">Verres <span id="v-num">01</span>/02</p>
+    <p class="bas-d">Polarisés · catégorie 3 · UV400</p>
+  </section>
+
+  <!-- 4. Atelier -->
+  <section class="calque clair" id="atelier" data-r="8.55,8.9,9.5,9.85">
+    <h2 class="titre-atelier">Fait main, à Nantes.</h2>
+    <ol class="etapes">
+      <li><span>01</span><b>Acétate de cellulose</b>Taillé dans la plaque, poli à la main pendant trois jours.</li>
+      <li><span>02</span><b>Charnières à cinq barils</b>Rivetées dans la face, pour des branches qui ne bougent pas.</li>
+      <li><span>03</span><b>Verres minéraux</b>Montés à la main, contrôlés un par un.</li>
+    </ol>
+  </section>
+
+  <!-- 5. Fin -->
+  <section class="calque sombre-img" id="fin" data-r="10.05,10.45,99,99">
+    <h2 class="lecteur">Le soleil, en clair.</h2>
+    <figure class="fixe-img"><img src="img/couchant.webp" alt="Coucher de soleil sur une plage" width="2400" height="1602" loading="lazy"></figure>
+    <div class="cta">
+      <p>Première collection<br>au printemps.</p>
+      <a class="pilule" href="../obtura/">Un concept Obtura Studio ↗</a>
+    </div>
+    <footer class="pied">
+      <p>Midi est une marque imaginaire : site de démonstration.</p>
+      <p>Photos : Poly Haven (CC0) · Lunettes en 3D dessinées en code.</p>
+    </footer>
+  </section>
+</main>
+
+<div id="piste" aria-hidden="true"></div>
+
+<script src="vendor/lenis.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
