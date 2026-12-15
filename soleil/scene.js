@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
-import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
 
 /* ------------------------------------------------------------------
    Midi : site vitrine (concept). Une paire de lunettes en 3D, dessinée
@@ -54,70 +54,8 @@ scene.add(key);
 
 /* ---------------- Géométrie des lunettes (en millimètres) ---------------- */
 const A = 27, B = 22, CX = 37, RIM = 4.9, N = 2.7, TOP = .08;
-const FF = .075;                                        // galbe : chaque moitié penche de ~4°
-const bend = x => -Math.abs(x) * FF;
+const bend = x => -.0016 * x * x;                       // galbe de la face (même courbe que le modèle Blender)
 
-function lensField(x, y, cx, g) {                        // super-ellipse, élargie en haut
-  const a = A + g, b = B + g;
-  const px = (x - cx) / (a * (1 + TOP * clamp(y / B, -1.2, 1.2)));
-  const py = y / b;
-  return (Math.pow(Math.pow(Math.abs(px), N) + Math.pow(Math.abs(py), N), 1 / N) - 1) * b;
-}
-function box(x, y, cx, cy, hx, hy) {
-  const dx = Math.abs(x - cx) - hx, dy = Math.abs(y - cy) - hy;
-  return Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0);
-}
-function smin(a, b, k) { const h = clamp(.5 + .5 * (b - a) / k, 0, 1); return lerp(b, a, h) - k * h * (1 - h); }
-function frontField(x, y) {
-  let d = smin(lensField(x, y, -CX, RIM), lensField(x, y, CX, RIM), 3);
-  d = smin(d, box(x, y, 0, 12.5, CX - A + 2, 3.6), 4);              // pont
-  const ex = CX + A + RIM - 1;
-  d = smin(d, box(x, y, ex, 12, 4, 4.2), 2.5);                       // tenons
-  d = smin(d, box(x, y, -ex, 12, 4, 4.2), 2.5);
-  return d;
-}
-function contour(f, x0, x1, y0, y1, h) {                // marching squares → plus grand contour
-  const nx = Math.ceil((x1 - x0) / h), ny = Math.ceil((y1 - y0) / h);
-  const v = new Float32Array((nx + 1) * (ny + 1));
-  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) v[j * (nx + 1) + i] = f(x0 + i * h, y0 + j * h);
-  const V = (i, j) => v[j * (nx + 1) + i];
-  const pts = new Map(), adj = new Map();
-  const ept = (k, ax, ay, bx, by, fa, fb) => {
-    if (!pts.has(k)) { const t = fa / (fa - fb); pts.set(k, [lerp(ax, bx, t), lerp(ay, by, t)]); }
-    return k;
-  };
-  const link = (a, b) => { (adj.get(a) || adj.set(a, []).get(a)).push(b); (adj.get(b) || adj.set(b, []).get(b)).push(a); };
-  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
-    const f0 = V(i, j), f1 = V(i + 1, j), f2 = V(i + 1, j + 1), f3 = V(i, j + 1);
-    const X = x0 + i * h, Y = y0 + j * h;
-    const ins = [f0 < 0, f1 < 0, f2 < 0, f3 < 0];
-    const e = [];
-    if (ins[0] !== ins[1]) e[0] = ept(`h${i},${j}`, X, Y, X + h, Y, f0, f1);
-    if (ins[1] !== ins[2]) e[1] = ept(`v${i + 1},${j}`, X + h, Y, X + h, Y + h, f1, f2);
-    if (ins[3] !== ins[2]) e[2] = ept(`h${i},${j + 1}`, X, Y + h, X + h, Y + h, f3, f2);
-    if (ins[0] !== ins[3]) e[3] = ept(`v${i},${j}`, X, Y, X, Y + h, f0, f3);
-    const k = e.filter(Boolean);
-    if (k.length === 2) link(k[0], k[1]);
-    else if (k.length === 4) {
-      const c = (f0 + f1 + f2 + f3) / 4 < 0;
-      const iso = ins.map(s => s !== c);                       // coins isolés
-      const around = [[3, 0], [0, 1], [1, 2], [2, 3]];
-      around.forEach((p, n) => { if (iso[n]) link(e[p[0]], e[p[1]]); });
-    }
-  }
-  const seen = new Set(); let best = [];
-  for (const start of adj.keys()) {
-    if (seen.has(start)) continue;
-    const loop = []; let prev = null, cur = start;
-    while (cur && !seen.has(cur)) {
-      seen.add(cur); loop.push(pts.get(cur));
-      const nb = adj.get(cur); const nxt = nb[0] !== prev ? nb[0] : nb[1];
-      prev = cur; cur = nxt;
-    }
-    if (loop.length > best.length) best = loop;
-  }
-  return best;
-}
 function lensPath(cx, g, n = 140) {
   const out = [];
   for (let k = 0; k < n; k++) {
@@ -128,71 +66,7 @@ function lensPath(cx, g, n = 140) {
   }
   return out;
 }
-function bendGeo(g, extra) {
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i);
-    p.setZ(i, p.getZ(i) + bend(x) + (extra ? extra(x, y) : 0));
-  }
-  g.computeVertexNormals();
-  return g;
-}
-// normales lissées sauf sur les arêtes vives (> angle) : reflets continus sur l'acétate poli
-function creased(g, angle = 50) {
-  const p = g.attributes.position.array, n = p.length / 3, cosA = Math.cos(angle * Math.PI / 180);
-  const T = n / 3, U = new Float32Array(T * 3), Fw = new Float32Array(T * 3);
-  for (let t = 0; t < T; t++) {
-    const i = t * 9;
-    const ux = p[i] - p[i + 3], uy = p[i + 1] - p[i + 4], uz = p[i + 2] - p[i + 5];
-    const vx = p[i + 6] - p[i + 3], vy = p[i + 7] - p[i + 4], vz = p[i + 8] - p[i + 5];
-    const cx = vy * uz - vz * uy, cy = vz * ux - vx * uz, cz = vx * uy - vy * ux;
-    const l = Math.hypot(cx, cy, cz) || 1;
-    Fw[t * 3] = cx; Fw[t * 3 + 1] = cy; Fw[t * 3 + 2] = cz;
-    U[t * 3] = cx / l; U[t * 3 + 1] = cy / l; U[t * 3 + 2] = cz / l;
-  }
-  const keys = new Array(n), map = new Map();
-  for (let v = 0; v < n; v++) {
-    const k = Math.round(p[v * 3] * 100) + ',' + Math.round(p[v * 3 + 1] * 100) + ',' + Math.round(p[v * 3 + 2] * 100);
-    keys[v] = k;
-    const l = map.get(k); if (l) l.push(v / 3 | 0); else map.set(k, [v / 3 | 0]);
-  }
-  const N = new Float32Array(n * 3);
-  for (let v = 0; v < n; v++) {
-    const o = (v / 3 | 0) * 3;
-    let sx = 0, sy = 0, sz = 0;
-    for (const f of map.get(keys[v])) {
-      const q = f * 3;
-      if (U[q] * U[o] + U[q + 1] * U[o + 1] + U[q + 2] * U[o + 2] > cosA) { sx += Fw[q]; sy += Fw[q + 1]; sz += Fw[q + 2]; }
-    }
-    const l = Math.hypot(sx, sy, sz) || 1;
-    N[v * 3] = sx / l; N[v * 3 + 1] = sy / l; N[v * 3 + 2] = sz / l;
-  }
-  g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
-  return g;
-}
-
 const DEPTH = 6;
-function buildFront(side) {                             // une moitié (side = ±1), recouvrement au pont
-  const f = (x, y) => Math.max(frontField(x, y), -side * x - 2.2);
-  const loop = contour(f, -82, 82, -36, 36, .45).filter((_, i) => i % 2 === 0);
-  const shape = new THREE.Shape(loop.map(p => new THREE.Vector2(p[0], p[1])));
-  shape.holes.push(new THREE.Path(lensPath(side * CX, 0)));
-  const g = new THREE.ExtrudeGeometry(shape, { depth: DEPTH, bevelEnabled: true, bevelThickness: 1.9, bevelSize: 1.5, bevelSegments: 7, curveSegments: 4 });
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) - side * p.getX(i) * FF);   // plan incliné
-  g.computeVertexNormals();
-  creased(g, 38);
-  // galbe « optique » : on courbe les normales de la face (champ linéaire, donc lisse sur les grands triangles)
-  const P = g.attributes.position, Nn = g.attributes.normal;
-  for (let i = 0; i < P.count; i++) {
-    const nz = Nn.getZ(i);
-    if (Math.abs(nz) < .6) continue;
-    const sg = Math.sign(nz), x = P.getX(i), y = P.getY(i);
-    const v = new THREE.Vector3(Nn.getX(i) + sg * x * .0042, Nn.getY(i) + sg * (y - 4) * .0075, nz).normalize();
-    Nn.setXYZ(i, v.x, v.y, v.z);
-  }
-  return g;
-}
 function buildLens(cx) {                                 // verre en anneaux : surface lisse
   const path = lensPath(cx, 1.2, 128), R = 24, n = path.length;
   const pos = [], idx = [];
@@ -213,21 +87,6 @@ function buildLens(cx) {                                 // verre en anneaux : s
   g.computeVertexNormals();
   return g;
 }
-function buildTemple() {
-  const s = new THREE.Shape();
-  s.moveTo(0, 15.5);
-  s.bezierCurveTo(40, 15, 80, 13.5, 112, 12.2);
-  s.bezierCurveTo(128, 11.4, 138, 4, 141, -8);
-  s.bezierCurveTo(142, -12, 138, -13, 136.5, -9.5);
-  s.bezierCurveTo(133, 0, 125, 5.4, 110, 6.6);
-  s.bezierCurveTo(80, 7.6, 40, 8.2, 0, 8.4);
-  s.lineTo(0, 15.5);
-  const g = new THREE.ExtrudeGeometry(s, { depth: 3.2, bevelEnabled: true, bevelThickness: .7, bevelSize: .6, bevelSegments: 3, curveSegments: 28 });
-  g.rotateY(Math.PI / 2);
-  g.translate(-1.6, 0, 0);
-  return creased(g, 38);
-}
-
 /* ---------------- Matières ---------------- */
 function tortoise() {                                   // écaille : bruit étiré, palette miel → brun
   const W = 768, c = document.createElement('canvas'); c.width = c.height = W;
@@ -250,7 +109,7 @@ function tortoise() {                                   // écaille : bruit éti
     F[y * W + x] = w; lo = Math.min(lo, w); hi = Math.max(hi, w);
   }
   for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
-    const t = Math.pow(clamp(((F[y * W + x] - lo) / (hi - lo) - .12) / .8, 0, 1), 1.25);
+    const t = Math.pow(clamp(((F[y * W + x] - lo) / (hi - lo) - .06) / .8, 0, 1), 1.05);
     let k = 0; while (k < ramp.length - 2 && t > ramp[k + 1][0]) k++;
     const [t0, c0] = ramp[k], [t1, c1] = ramp[k + 1], m = clamp((t - t0) / (t1 - t0), 0, 1);
     const o = (y * W + x) * 4;
@@ -272,7 +131,7 @@ const COLORIS = [
   { nom: 'Olive', mot: 'Olive', desc: 'Acétate vert, verres ambre.', tint: [.86, .72, .42],
     mat: () => new THREE.MeshPhysicalMaterial({ color: 0x334026, roughness: .14, clearcoat: 1, clearcoatRoughness: .02 }) },
   { nom: 'Écaille miel', mot: 'Écaille', desc: 'Acétate écaille, verres dégradés brun.', tint: [.86, .62, .40],
-    mat: () => new THREE.MeshPhysicalMaterial({ map: tortoise(), roughness: .12, clearcoat: 1, clearcoatRoughness: .02, specularIntensity: 1, ior: 1.5 }) },
+    mat: () => { const t = tortoise(); return new THREE.MeshPhysicalMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: .16, roughness: .12, clearcoat: 1, clearcoatRoughness: .02, ior: 1.5 }); } },
 ];
 COLORIS.forEach(c => { c.m = c.mat(); c.mb = c.m.clone(); c.mb.envMapIntensity = .5; });   // branches : reflets rasants adoucis
 
@@ -419,7 +278,7 @@ const lensMat = new THREE.ShaderMaterial({
       c = mix(vec3(l), c, 1.28);                                  // polarisé : couleurs plus franches
       c = clamp((c - .5) * 1.06 + .5, 0., 1.);
       float grad = mix(.62, 1., smoothstep(20., -16., vY));       // verre dégradé
-      c *= mix(uTint * grad, vec3(1.), .3);
+      c *= mix(uTint * grad, vec3(1.), .45);
       // bord du verre : ombre de la rainure puis liseré poli
       float lx = vL.x / (${A}. * (1. + ${TOP} * clamp(vL.y / ${B}., -1.2, 1.2))), ly = vL.y / ${B}.;
       float rr = pow(pow(abs(lx), ${N}) + pow(abs(ly), ${N}), 1. / ${N});
@@ -444,12 +303,12 @@ const tilt = new THREE.Group();             // rotation
 glasses.add(tilt);
 scene.add(glasses);
 const front = new THREE.Group();
-const fronts = [-1, 1].map(sd => new THREE.Mesh(buildFront(sd), COLORIS[3].m));
+const fronts = [new THREE.Mesh(new THREE.BufferGeometry(), COLORIS[3].m)];   // modèle chargé plus bas
 front.add(...fronts);
 tilt.add(front);
 const lensL = new THREE.Mesh(buildLens(-CX), lensMat), lensR = new THREE.Mesh(buildLens(CX), lensMat);
 tilt.add(lensL, lensR);
-const tGeo = buildTemple();
+let tGeo = new THREE.BufferGeometry();
 const metalH = new THREE.MeshStandardMaterial({ color: 0xcfcac2, metalness: 1, roughness: .3 });
 const HX = CX + A + RIM + 1.2;
 const hinges = [-1, 1].map(sd => {
@@ -468,7 +327,7 @@ for (const sd of [-1, 1]) for (const dy of [-2.2, 2.2]) {
   const r = new THREE.Mesh(new THREE.CylinderGeometry(.62, .62, 1, 20), metal);
   r.rotation.x = Math.PI / 2;
   const x = sd * (CX + A + 1.5);
-  r.position.set(x, 13.2 + dy, bend(x) + DEPTH + 1.1);
+  r.position.set(x, 13.2 + dy, bend(x) + 7.75);
   tilt.add(r);
 }
 /* ---------------- Étui ---------------- */
@@ -594,7 +453,7 @@ function poseAt(u) {
   if (mobile()) { if (a.m) a = { ...a, ...a.m }; if (b.m) b = { ...b, ...b.m }; }
   const t = ub > ua ? ease(ramp(u, ua, ub)) : 0;
   const S = v => (v === 'D' ? SD : v === 'F' ? SF() : v * S0);
-  const Y = v => (v === 'IN' ? CY + 4 * SF() * .01 / VH : v);
+  const Y = v => (v === 'IN' ? CY + 9 * SF() * .01 / VH : v);
   const out = {};
   for (const k of ['x', 'rx', 'ry', 'rz', 'fold']) out[k] = lerp(a[k], b[k], t);
   out.y = lerp(Y(a.y), Y(b.y), t);
@@ -719,6 +578,7 @@ function frame(now) {
     h.position.y = sd > 0 ? p.fold * 1.6 : 0;           // une branche passe au-dessus de l'autre
   });
 
+  glasses.visible = u < 13.42;                          // rangées : l'étui fermé les cache
   // étui : monte, attend ouvert, se referme
   etui.visible = u > 11.5;
   if (etui.visible) {
@@ -751,6 +611,21 @@ function frame(now) {
   [IMG.crique, IMG.plage] = await Promise.all([loadImg('img/crique.webp'), loadImg('img/plage.webp')]);
   etui.userData.draw(); etui.userData.tex.needsUpdate = true;
   scene.environmentIntensity = 1.6;
+  // monture modélisée dans Blender (une pièce, arêtes polies, plaquettes de nez)
+  const glb = await new GLTFLoader().loadAsync('modeles/monture.glb');
+  const planarUV = g => {
+    const p = g.attributes.position, uv = new Float32Array(p.count * 2);
+    for (let i = 0; i < p.count; i++) { uv[i * 2] = p.getX(i); uv[i * 2 + 1] = p.getY(i); }
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    return g;
+  };
+  glb.scene.traverse(o => {
+    if (!o.isMesh) return;
+    const g = o.geometry.clone();
+    g.applyMatrix4(o.matrixWorld);
+    if (/face/i.test(o.name)) fronts[0].geometry = planarUV(g);
+    else if (/branche/i.test(o.name)) { planarUV(g); g.rotateY(Math.PI / 2); tGeo = g; hinges.forEach(h => (h.userData.arm.geometry = g)); }
+  });
   layout();
   renderer.compile(scene, camera);
   let rt;
