@@ -7,133 +7,156 @@
 <meta name="description" content="Grenat, joaillerie nantaise : bagues, boucles d'oreilles, colliers et alliances en or 18 carats recyclé, dessinés et sertis dans notre atelier.">
 <meta name="theme-color" content="#5E1224">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%235E1224'/%3E%3Ctext x='32' y='45' font-family='Georgia,serif' font-size='38' text-anchor='middle' fill='%23fff'%3EG%3C/text%3E%3C/svg%3E">
-<link rel="preload" href="fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/bodoni-moda-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/hero.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="style.css">
+<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("fx")</script>
 </head>
-<body>
+<body class="is-loading">
 <a class="skip" href="#contenu">Aller au contenu</a>
 
-<p class="notice">Gravure offerte sur toutes les alliances commandées avant le 31 décembre</p>
-
-<header class="head">
+<header class="head on-dark">
   <nav class="head-l" aria-label="Collections">
-    <a href="#bagues">Bagues</a>
-    <a href="#bagues">Boucles d'oreilles</a>
-    <a href="#bagues">Colliers</a>
-    <a href="#bagues">Alliances</a>
+    <a href="#collections">Collections</a>
+    <a href="#onde">Pièce signature</a>
+    <a href="#maison">La maison</a>
   </nav>
   <a class="logo" href="#" aria-label="Grenat, accueil">Grenat</a>
-  <nav class="head-r" aria-label="La maison">
-    <a href="#maison">La maison</a>
+  <nav class="head-r" aria-label="Rendez-vous">
     <a href="#rdv" class="head-cta">Prendre rendez-vous</a>
   </nav>
   <button class="burger" type="button" aria-expanded="false" aria-controls="menu"><span></span><span></span><span class="sr">Menu</span></button>
 </header>
 
 <div class="menu" id="menu" hidden>
-  <a href="#bagues">Bagues</a>
-  <a href="#bagues">Boucles d'oreilles</a>
-  <a href="#bagues">Colliers</a>
-  <a href="#bagues">Alliances</a>
+  <a href="#collections">Collections</a>
+  <a href="#onde">Pièce signature</a>
+  <a href="#pieces">Pièces de la saison</a>
   <a href="#maison">La maison</a>
   <a href="#rdv">Prendre rendez-vous</a>
 </div>
 
 <main id="contenu">
 
-  <!-- Ouverture : une photo, un titre -->
-  <section class="hero">
-    <div class="hero-media">
-      <img src="img/hero.webp" srcset="img/hero-s.webp 800w, img/hero.webp 2400w" sizes="100vw" alt="Solitaire serti d'un diamant rond posé sur un satin bordeaux" width="2400" height="1600" fetchpriority="high">
-    </div>
-    <div class="hero-text">
-      <p class="kicker">Collection Satin — Hiver 2026</p>
-      <h1 class="hero-title"><span class="line"><span>Le solitaire,</span></span><span class="line"><span>simplement.</span></span></h1>
-      <a class="arrow-link" href="#pieces">Voir la collection</a>
-    </div>
-  </section>
-
-  <!-- Les quatre familles -->
-  <section class="cats" id="bagues" aria-labelledby="cats-t">
-    <div class="sec-head">
-      <h2 id="cats-t" class="h2">Nos créations</h2>
-      <p class="sec-sub">Toutes nos pièces sont en or 18 carats recyclé, poinçonnées en France.</p>
-    </div>
-    <ul class="cats-grid">
-      <li><a href="#pieces"><figure class="ph"><img src="img/solitaire-s.webp" srcset="img/solitaire-s.webp 800w, img/solitaire.webp 1500w" sizes="(max-width:700px) 50vw, 25vw" alt="Solitaire en or jaune, diamant taille émeraude" width="800" height="800" loading="lazy"></figure><span>Bagues</span></a></li>
-      <li><a href="#pieces"><figure class="ph"><img src="img/gouttes-s.webp" srcset="img/gouttes-s.webp 800w, img/gouttes.webp 1500w" sizes="(max-width:700px) 50vw, 25vw" alt="Paire de boucles d'oreilles en forme de goutte, or jaune poli" width="800" height="1200" loading="lazy"></figure><span>Boucles d'oreilles</span></a></li>
-      <li><a href="#pieces"><figure class="ph"><img src="img/ovale-s.webp" srcset="img/ovale-s.webp 800w, img/ovale.webp 1500w" sizes="(max-width:700px) 50vw, 25vw" alt="Collier maille serpent et pendentif ovale en or posé sur du sable" width="800" height="1200" loading="lazy"></figure><span>Colliers</span></a></li>
-      <li><a href="#pieces"><figure class="ph"><img src="img/alliances-s.webp" srcset="img/alliances-s.webp 800w, img/alliances.webp 1500w" sizes="(max-width:700px) 50vw, 25vw" alt="Deux alliances fines en or sur un fond sombre" width="800" height="1000" loading="lazy"></figure><span>Alliances</span></a></li>
-    </ul>
-  </section>
-
-  <!-- Une pièce mise en avant -->
-  <section class="feature" aria-labelledby="onde-t">
-    <figure class="feature-media ph"><img src="img/onde.webp" srcset="img/onde-s.webp 800w, img/onde.webp 1500w" sizes="(max-width:900px) 100vw, 55vw" alt="Bague Onde : large anneau d'or ondulé, reflété dans un miroir" width="1500" height="1967" loading="lazy"></figure>
-    <div class="feature-text">
-      <p class="kicker">Pièce signature</p>
-      <h2 id="onde-t" class="h2">La bague Onde</h2>
-      <p>Un anneau large en or jaune, martelé à la main jusqu'à ce que sa surface suive le mouvement de l'eau. Il faut deux jours de travail pour la former ; aucune n'a exactement les mêmes reliefs.</p>
-      <dl class="specs">
-        <div><dt>Métal</dt><dd>Or jaune 18 carats recyclé</dd></div>
-        <div><dt>Largeur</dt><dd>9 mm</dd></div>
-        <div><dt>Délai</dt><dd>3 semaines, à votre taille</dd></div>
-        <div><dt>Prix</dt><dd>1&nbsp;450&nbsp;€</dd></div>
-      </dl>
-      <a class="btn" href="#rdv">L'essayer en boutique</a>
+  <!-- 1. Ouverture : on traverse la bague -->
+  <section class="intro" aria-label="Grenat, joaillerie">
+    <div class="intro-pin">
+      <p class="intro-word" aria-hidden="true"><span>G</span><span>R</span><span>E</span><span>N</span><span>A</span><span>T</span></p>
+      <div class="intro-photo"><img src="img/hero.webp" srcset="img/hero-s.webp 800w, img/hero.webp 2400w" sizes="100vw" alt="Solitaire serti d'un diamant rond posé sur un satin bordeaux" width="2400" height="1600" fetchpriority="high"></div>
+      <span class="intro-ring" aria-hidden="true"></span>
+      <div class="intro-title">
+        <p class="kicker"><span>Collection Satin — Hiver 2026</span></p>
+        <h1><span class="line"><span>Le solitaire,</span></span><span class="line"><span>simplement.</span></span></h1>
+      </div>
+      <div class="intro-foot" aria-hidden="true">
+        <span>Joaillerie · Nantes</span>
+        <span class="scroll-hint">Faites défiler <i></i></span>
+        <span>Or 18 carats recyclé</span>
+      </div>
     </div>
   </section>
 
-  <!-- Pièces de la saison -->
+  <!-- 2. Une phrase-bijou -->
+  <section class="phrase" aria-label="La maison Grenat">
+    <p class="phrase-text">Une bague <span class="inl" aria-hidden="true"><img src="img/solitaire-s.webp" alt=""></span> ne se choisit pas. Elle se reconnaît, un jour, <span class="inl" aria-hidden="true"><img src="img/portrait-oreille-s.webp" alt=""></span> au premier regard, et ne vous quitte <span class="inl" aria-hidden="true"><img src="img/onde-s.webp" alt=""></span> plus.</p>
+  </section>
+
+  <!-- 3. Collections : défilement horizontal -->
+  <section class="hz" id="collections" aria-label="Collections">
+    <div class="hz-pin">
+      <div class="hz-head">
+        <h2 class="h2">Les collections</h2>
+        <p class="hz-count"><span class="hz-cur">01</span> / 04</p>
+      </div>
+      <div class="hz-track">
+        <a class="panel" href="#pieces"><figure><img src="img/solitaire.webp" alt="Solitaire en or jaune, diamant taille émeraude" loading="lazy"></figure><div class="panel-cap"><span>01</span><h3>Bagues</h3><p>Solitaires, pavages, chevalières</p></div></a>
+        <a class="panel" href="#pieces"><figure><img src="img/gouttes.webp" alt="Boucles d'oreilles en goutte, or jaune poli" loading="lazy"></figure><div class="panel-cap"><span>02</span><h3>Boucles d'oreilles</h3><p>Créoles, gouttes, puces</p></div></a>
+        <a class="panel" href="#pieces"><figure><img src="img/ovale.webp" alt="Collier maille serpent et pendentif ovale en or sur du sable" loading="lazy"></figure><div class="panel-cap"><span>03</span><h3>Colliers</h3><p>Chaînes, pendentifs, rubans</p></div></a>
+        <a class="panel" href="#pieces"><figure><img src="img/alliances.webp" alt="Deux alliances fines en or sur fond sombre" loading="lazy"></figure><div class="panel-cap"><span>04</span><h3>Alliances</h3><p>Gravure offerte</p></div></a>
+      </div>
+      <div class="hz-bar" aria-hidden="true"><i></i></div>
+    </div>
+  </section>
+
+  <!-- 4. Pièce signature : révélée par une vague -->
+  <section class="onde" id="onde" aria-labelledby="onde-t">
+    <div class="onde-pin">
+      <figure class="onde-media"><img src="img/onde.webp" srcset="img/onde-s.webp 800w, img/onde.webp 1500w" sizes="(max-width:900px) 100vw, 55vw" alt="Bague Onde : large anneau d'or ondulé, reflété dans un miroir" loading="lazy"></figure>
+      <div class="onde-text">
+        <p class="kicker">Pièce signature</p>
+        <h2 id="onde-t" class="h2 big">La bague<br>Onde</h2>
+        <p class="onde-p">Un anneau large en or jaune, martelé à la main jusqu'à ce que sa surface suive le mouvement de l'eau. Deux jours de travail ; aucune n'a les mêmes reliefs.</p>
+        <dl class="specs">
+          <div><dt>Métal</dt><dd>Or jaune 18 carats recyclé</dd></div>
+          <div><dt>Largeur</dt><dd>9 mm</dd></div>
+          <div><dt>Délai</dt><dd>3 semaines, à votre taille</dd></div>
+          <div><dt>Prix</dt><dd>1&nbsp;450&nbsp;€</dd></div>
+        </dl>
+        <a class="btn" href="#rdv">L'essayer en boutique</a>
+      </div>
+    </div>
+    <svg class="defs" width="0" height="0" aria-hidden="true"><defs><clipPath id="wave" clipPathUnits="objectBoundingBox"><path d="M0,1 L1,1 L1,1 L0,1Z"/></clipPath></defs></svg>
+  </section>
+
+  <!-- 5. Pièces de la saison, avec la loupe -->
   <section class="pieces" id="pieces" aria-labelledby="pieces-t">
     <div class="sec-head">
       <h2 id="pieces-t" class="h2">Pièces de la saison</h2>
-      <div class="pieces-nav" aria-hidden="true"><button class="pn prev" type="button" tabindex="-1">←</button><button class="pn next" type="button" tabindex="-1">→</button></div>
+      <p class="sec-sub loupe-hint">Passez la loupe sur une pièce pour voir le serti.</p>
     </div>
     <ul class="pieces-row">
-      <li class="piece"><figure class="ph"><img src="img/constellation-s.webp" srcset="img/constellation-s.webp 800w, img/constellation.webp 1500w" sizes="(max-width:700px) 78vw, 25vw" alt="Bague Constellation, pavage de diamants sur or" width="800" height="533" loading="lazy"></figure><h3>Bague Constellation</h3><p>Or jaune, diamants 0,42 ct</p><p class="price">2&nbsp;900&nbsp;€</p></li>
-      <li class="piece"><figure class="ph"><img src="img/torsade-s.webp" srcset="img/torsade-s.webp 800w, img/torsade.webp 1500w" sizes="(max-width:700px) 78vw, 25vw" alt="Créoles torsadées en or jaune" width="800" height="1200" loading="lazy"></figure><h3>Créoles Torsade</h3><p>Or jaune, 18 mm</p><p class="price">980&nbsp;€</p></li>
-      <li class="piece"><figure class="ph"><img src="img/cercle-s.webp" srcset="img/cercle-s.webp 800w, img/cercle.webp 1500w" sizes="(max-width:700px) 78vw, 25vw" alt="Collier chaîne fine avec un cercle en or sur fond noir" width="800" height="1200" loading="lazy"></figure><h3>Collier Cercle</h3><p>Or jaune, 42 cm</p><p class="price">640&nbsp;€</p></li>
-      <li class="piece"><figure class="ph"><img src="img/jumelles-s.webp" srcset="img/jumelles-s.webp 800w, img/jumelles.webp 1500w" sizes="(max-width:700px) 78vw, 25vw" alt="Deux alliances en or entrelacées sur un tissu clair" width="800" height="531" loading="lazy"></figure><h3>Alliances Jumelles</h3><p>Or jaune, la paire</p><p class="price">1&nbsp;200&nbsp;€</p></li>
+      <li class="piece"><figure class="ph" data-hd="img/constellation.webp"><img src="img/constellation-s.webp" srcset="img/constellation-s.webp 800w, img/constellation.webp 1500w" sizes="(max-width:700px) 78vw, 25vw" alt="Bague Constellation, pavage de diamants sur or" loading="lazy"></figure><h3>Bague Constellation</h3><p>Or jaune, diamants 0,42 ct</p><p class="price">2&nbsp;900&nbsp;€</p></li>
+      <li class="piece"><figure class="ph" data-hd="img/torsade.webp"><img src="img/torsade-s.webp" srcset="img/torsade-s.webp 800w, img/torsade.webp 1500w" sizes="(max-width:700px) 78vw, 25vw" alt="Créoles torsadées en or jaune" loading="lazy"></figure><h3>Créoles Torsade</h3><p>Or jaune, 18 mm</p><p class="price">980&nbsp;€</p></li>
+      <li class="piece"><figure class="ph" data-hd="img/cercle.webp"><img src="img/cercle-s.webp" srcset="img/cercle-s.webp 800w, img/cercle.webp 1500w" sizes="(max-width:700px) 78vw, 25vw" alt="Collier chaîne fine avec un cercle en or sur fond noir" loading="lazy"></figure><h3>Collier Cercle</h3><p>Or jaune, 42 cm</p><p class="price">640&nbsp;€</p></li>
+      <li class="piece"><figure class="ph" data-hd="img/jumelles.webp"><img src="img/jumelles-s.webp" srcset="img/jumelles-s.webp 800w, img/jumelles.webp 1500w" sizes="(max-width:700px) 78vw, 25vw" alt="Deux alliances en or entrelacées sur un tissu clair" loading="lazy"></figure><h3>Alliances Jumelles</h3><p>Or jaune, la paire</p><p class="price">1&nbsp;200&nbsp;€</p></li>
     </ul>
+    <div class="lens" aria-hidden="true"></div>
   </section>
 
-  <!-- La maison -->
+  <!-- 6. La maison : le bordeaux envahit la page -->
   <section class="maison" id="maison" aria-labelledby="maison-t">
-    <div class="maison-top">
+    <div class="maison-in">
       <h2 id="maison-t" class="maison-title">Chaque pièce Grenat est dessinée, fondue et sertie à Nantes, par quatre artisans, dans le même atelier.</h2>
-    </div>
-    <div class="maison-grid">
-      <figure class="ph m1"><img src="img/atelier.webp" srcset="img/atelier-s.webp 800w, img/atelier.webp 1500w" sizes="(max-width:900px) 100vw, 58vw" alt="Artisan joaillier travaillant une bague à l'établi" width="1500" height="1000" loading="lazy"></figure>
-      <div class="m-facts">
-        <p><strong>Or recyclé</strong>Tout notre or est affiné à partir de métal récupéré, certifié RJC.</p>
-        <p><strong>Sertissage à la main</strong>Chaque pierre est posée sous la loupe, griffe par griffe.</p>
-        <p><strong>Garantie à vie</strong>Nettoyage, polissage et resserrage des griffes offerts, sans limite de temps.</p>
+      <div class="maison-grid">
+        <div class="fan">
+          <figure class="f1"><img src="img/atelier.webp" srcset="img/atelier-s.webp 800w, img/atelier.webp 1500w" sizes="(max-width:900px) 90vw, 45vw" alt="Artisan joaillier travaillant une bague à l'établi" loading="lazy"></figure>
+          <figure class="f2"><img src="img/atelier-mains.webp" srcset="img/atelier-mains-s.webp 800w, img/atelier-mains.webp 1500w" sizes="(max-width:900px) 90vw, 45vw" alt="Mains d'un artisan qui façonne une pièce sur l'établi" loading="lazy"></figure>
+        </div>
+        <div class="m-facts">
+          <p><b>01</b><strong>Or recyclé</strong>Tout notre or est affiné à partir de métal récupéré, certifié RJC.</p>
+          <p><b>02</b><strong>Sertissage à la main</strong>Chaque pierre est posée sous la loupe, griffe par griffe.</p>
+          <p><b>03</b><strong>Garantie à vie</strong>Nettoyage, polissage et resserrage des griffes offerts, sans limite de temps.</p>
+        </div>
       </div>
-      <figure class="ph m2"><img src="img/atelier-mains.webp" srcset="img/atelier-mains-s.webp 800w, img/atelier-mains.webp 1500w" sizes="(max-width:900px) 100vw, 36vw" alt="Mains d'un artisan qui façonne une pièce sur l'établi" width="1500" height="1000" loading="lazy"></figure>
     </div>
   </section>
 
-  <!-- Portées -->
+  <!-- 7. Portées : le portrait recule et devient une mosaïque -->
   <section class="worn" aria-labelledby="worn-t">
-    <div class="sec-head">
-      <h2 id="worn-t" class="h2">Portées</h2>
-      <p class="sec-sub">Nos pièces, au quotidien.</p>
-    </div>
-    <div class="worn-grid">
-      <figure class="ph w1"><img src="img/portrait-tailleur-s.webp" srcset="img/portrait-tailleur-s.webp 800w, img/portrait-tailleur.webp 1500w" sizes="(max-width:700px) 100vw, 40vw" alt="Portrait en noir et blanc d'une femme en tailleur portant plusieurs bagues" width="800" height="1200" loading="lazy"></figure>
-      <figure class="ph w2"><img src="img/portrait-oreille-s.webp" srcset="img/portrait-oreille-s.webp 800w, img/portrait-oreille.webp 1500w" sizes="(max-width:700px) 50vw, 28vw" alt="Créole goutte en or portée à l'oreille" width="800" height="1200" loading="lazy"><figcaption>Créoles Goutte — 760&nbsp;€</figcaption></figure>
-      <figure class="ph w3"><img src="img/portrait-collier-s.webp" srcset="img/portrait-collier-s.webp 800w, img/portrait-collier.webp 1500w" sizes="(max-width:700px) 50vw, 28vw" alt="Collier plat en or porté avec une veste noire" width="800" height="835" loading="lazy"><figcaption>Collier Ruban — 1&nbsp;150&nbsp;€</figcaption></figure>
+    <div class="worn-pin">
+      <div class="worn-grid">
+        <figure class="t"><img src="img/gouttes-s.webp" alt="" loading="lazy"></figure>
+        <figure class="t"><img src="img/portrait-oreille-s.webp" alt="Créole goutte en or portée à l'oreille" loading="lazy"></figure>
+        <figure class="t"><img src="img/cercle-s.webp" alt="" loading="lazy"></figure>
+        <figure class="t"><img src="img/portrait-collier-s.webp" alt="Collier plat en or porté avec une veste noire" loading="lazy"></figure>
+        <figure class="t t-main"><img src="img/portrait-tailleur.webp" srcset="img/portrait-tailleur-s.webp 800w, img/portrait-tailleur.webp 1500w" sizes="100vw" alt="Portrait en noir et blanc d'une femme en tailleur portant plusieurs bagues" loading="lazy"></figure>
+        <figure class="t"><img src="img/main-soleil-s.webp" alt="Main portant une bague à diamant taille émeraude au soleil" loading="lazy"></figure>
+        <figure class="t"><img src="img/torsade-s.webp" alt="" loading="lazy"></figure>
+        <figure class="t"><img src="img/onde-s.webp" alt="" loading="lazy"></figure>
+        <figure class="t"><img src="img/alliances-s.webp" alt="" loading="lazy"></figure>
+      </div>
+      <div class="worn-cap">
+        <h2 id="worn-t" class="worn-title">Portées</h2>
+        <p>Nos pièces, au quotidien.</p>
+      </div>
     </div>
   </section>
 
-  <!-- Services -->
+  <!-- 8. Services -->
   <section class="services" aria-labelledby="serv-t">
-    <figure class="ph services-media"><img src="img/main-soleil-s.webp" srcset="img/main-soleil-s.webp 800w, img/main-soleil.webp 1500w" sizes="(max-width:900px) 100vw, 40vw" alt="Main portant une bague à diamant taille émeraude au soleil" width="800" height="1200" loading="lazy"></figure>
+    <h2 id="serv-t" class="h2">À votre service</h2>
     <div class="services-list">
-      <h2 id="serv-t" class="h2">À votre service</h2>
       <details open><summary>Rendez-vous privé</summary><p>Une heure en salon avec un joaillier, pour essayer, comparer ou parler d'un projet. Sans engagement.</p></details>
       <details><summary>Création sur mesure</summary><p>À partir d'un croquis, d'une photo ou d'un bijou de famille. Dessin et maquette en cire avant la fabrication, comptez six à huit semaines.</p></details>
       <details><summary>Gravure</summary><p>Initiales, date ou quelques mots, à l'intérieur de l'anneau. Offerte sur les alliances.</p></details>
@@ -141,10 +164,10 @@
     </div>
   </section>
 
-  <!-- Rendez-vous -->
+  <!-- 9. Rendez-vous -->
   <section class="rdv" id="rdv" aria-labelledby="rdv-t">
     <div class="rdv-info">
-      <h2 id="rdv-t" class="h2">Venir nous voir</h2>
+      <h2 id="rdv-t" class="h2 big">Venir<br>nous voir</h2>
       <p>Boutique et atelier, Nantes<br>Du mardi au samedi, 10 h – 19 h<br>Le lundi sur rendez-vous</p>
     </div>
     <form class="rdv-form" novalidate>
@@ -161,25 +184,16 @@
 
 <footer class="foot">
   <div class="foot-cols">
-    <div>
-      <p class="foot-h">Collections</p>
-      <a href="#bagues">Bagues</a><a href="#bagues">Boucles d'oreilles</a><a href="#bagues">Colliers</a><a href="#bagues">Alliances</a>
-    </div>
-    <div>
-      <p class="foot-h">Services</p>
-      <a href="#rdv">Rendez-vous</a><a href="#rdv">Sur mesure</a><a href="#rdv">Entretien</a>
-    </div>
-    <div>
-      <p class="foot-h">Maison</p>
-      <a href="#maison">L'atelier</a><a href="#maison">Or recyclé</a><a href="#rdv">Boutique</a>
-    </div>
+    <div><p class="foot-h">Collections</p><a href="#collections">Bagues</a><a href="#collections">Boucles d'oreilles</a><a href="#collections">Colliers</a><a href="#collections">Alliances</a></div>
+    <div><p class="foot-h">Services</p><a href="#rdv">Rendez-vous</a><a href="#rdv">Sur mesure</a><a href="#rdv">Entretien</a></div>
+    <div><p class="foot-h">Maison</p><a href="#maison">L'atelier</a><a href="#maison">Or recyclé</a><a href="#rdv">Boutique</a></div>
     <form class="news" novalidate>
       <label class="foot-h" for="f-news">Lettre de la maison</label>
       <p>Les nouvelles pièces, quatre fois par an.</p>
       <div class="news-row"><input id="f-news" type="email" placeholder="Votre e-mail" autocomplete="email"><button type="submit" aria-label="S'inscrire">→</button></div>
     </form>
   </div>
-  <p class="foot-logo" aria-hidden="true">Grenat</p>
+  <p class="foot-logo" aria-hidden="true"><span>G</span><span>R</span><span>E</span><span>N</span><span>A</span><span>T</span></p>
   <div class="foot-base">
     <span>© 2026 Grenat. Site de démonstration réalisé par Obtura Studio.</span>
     <span>Photos : Unsplash (voir CREDITS.txt)</span>
