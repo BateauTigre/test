@@ -1,5 +1,5 @@
-/* Miette, pâtisserie : le cookie qui roule, les nouveautés qui arrivent une à une,
-   la carte où chaque pâtisserie remplace la précédente, les miettes qui tombent pour de vrai. */
+/* Miette : préchauffage, cookie qui roule, cookie qui éclate, comptoir qui change de couleur,
+   photos jetées sur la table, ticket qui s'imprime, miettes qui tombent pour de vrai. */
 (() => {
   const html = document.documentElement;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -10,25 +10,41 @@
   if (typeof gsap === 'undefined') html.classList.replace('fx', 'calme');
   const reduce = html.classList.contains('calme');
 
+  // Le grand mot occupe toute la largeur
+  const word = $('.word-in');
+  const fit = () => {
+    word.style.fontSize = '100px';
+    word.style.fontSize = (100 * word.parentElement.clientWidth / word.scrollWidth) + 'px';
+  };
+  fit();
+  document.fonts && document.fonts.ready.then(() => { fit(); window.ScrollTrigger && ScrollTrigger.refresh(); });
+  addEventListener('resize', fit);
+
   // Ouvert ou fermé, selon l'heure réelle à Lyon
   (() => {
     const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/Paris' }));
     const d = now.getDay(), h = now.getHours() + now.getMinutes() / 60;
-    const hours = { 0: [8, 13], 2: [8, 19], 3: [8, 19], 4: [8, 19], 5: [8, 19], 6: [8, 19] };
+    const hours = { 0: [9, 13], 2: [8, 19], 3: [8, 19], 4: [8, 19], 5: [8, 19], 6: [8, 20] };
     const o = hours[d], txt = $('.open-txt');
-    txt.textContent = o && h >= o[0] && h < o[1] ? `Ouvert jusqu'à ${o[1]}h` : d === 1 ? 'Fermé le lundi' : 'Fermé, à demain 8h';
+    if (o && h >= o[0] && h < o[1]) txt.textContent = `Ouvert jusqu'à ${o[1]}h`;
+    else { $('.top').classList.add('closed'); txt.textContent = d === 1 ? 'Fermé le lundi' : 'Fermé, à demain 8h'; }
+    const s = now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+    $('.js-date').textContent = s.charAt(0).toUpperCase() + s.slice(1);
   })();
 
-  // En-tête : transparent sur l'accueil, blanc ensuite ; il se cache en descendant
-  const top = $('.top'), hero = $('.hero');
+  // En-tête : sa couleur suit le fond qui passe dessous ; il se cache en descendant
+  const top = $('.top');
   let lastY = scrollY;
-  const headerState = () => {
-    const y = scrollY;
-    top.classList.toggle('solid', y > hero.offsetHeight - 80);
-    if (Math.abs(y - lastY) > 4) { top.classList.toggle('hide', y > lastY && y > 160); lastY = y; }
+  const toneAt = (x, y) => {
+    const el = document.elementsFromPoint(x, y).find(e => !top.contains(e) && !e.classList.contains('cursor') && !e.classList.contains('four'));
+    const s = el && el.closest('[data-tone]');
+    return s ? s.dataset.tone : 'light';
   };
-  addEventListener('scroll', headerState, { passive: true });
-  headerState();
+  const headerTone = () => {
+    top.classList.toggle('ink', toneAt(innerWidth / 2, 34) === 'dark');
+    const y = scrollY;
+    if (Math.abs(y - lastY) > 4) { top.classList.toggle('hide', y > lastY && y > 120); lastY = y; }
+  };
 
   /* ───── Les miettes du bas : une petite physique maison (toile 2D) ───── */
   const crumbs = (() => {
@@ -107,6 +123,7 @@
   })();
 
   if (reduce) {
+    addEventListener('scroll', headerTone, { passive: true });
     addEventListener('load', () => setTimeout(crumbs.still, 100));
     return;
   }
@@ -124,46 +141,51 @@
       const t = $(id); if (t) lenis.scrollTo(t, { duration: 1.6 });
     }));
   }
+  gsap.ticker.add(headerTone);
 
-  // Découpe un texte en mots puis en lettres (les mots ne se coupent jamais)
-  const split = el => {
-    const words = el.textContent.trim().split(/\s+/); el.textContent = ''; const out = [];
-    words.forEach((w, i) => {
-      const ws = document.createElement('span'); ws.className = 'w';
-      [...w].forEach(c => { const s = document.createElement('span'); s.className = 'l'; s.textContent = c; ws.append(s); out.push(s); });
-      el.append(ws); if (i < words.length - 1) el.append(' ');
-    });
-    return out;
-  };
-
-  /* ───── 1. Accueil : le cookie géant arrive en roulant, rebondit, et se pose ───── */
-  const cookie = $('.hero-cookie'), shadow = $('.ck-shadow'), stage = $('.stage');
-  const radius = () => cookie.offsetWidth / 2;
-  const roll = { x: 0, y: 0 };
-  const placeCookie = () => {
-    gsap.set(cookie, { x: roll.x, y: roll.y, rotation: roll.x / radius() * 180 / Math.PI });
-    const lift = Math.max(0, -roll.y) / radius();
-    gsap.set(shadow, { x: roll.x, scaleX: 1 - lift * .4, opacity: 1 - lift * .8 });
-  };
-  roll.x = innerWidth - stage.getBoundingClientRect().left + 40; placeCookie();
-  gsap.timeline({ delay: .1 })
-    .from('.top > *', { y: -20, opacity: 0, duration: .8, stagger: .06, ease: 'power3.out' }, 0)
-    .from('.hero .kicker', { y: 16, opacity: 0, duration: .7, ease: 'power3.out' }, .15)
-    .from('.h1 .ln > *', { yPercent: 110, duration: 1.1, stagger: .12, ease: 'power4.out' }, .2)
-    .from('.hero-p, .hero-txt .btn', { y: 24, opacity: 0, duration: .9, stagger: .08, ease: 'power3.out' }, .55)
-    // il arrive de la droite en roulant, dépasse un peu, revient, puis se pose
-    .to(roll, { x: -radius() * .35, duration: 1.9, ease: 'power3.out', onUpdate: placeCookie }, .35)
-    .to(roll, { x: 0, duration: 1.1, ease: 'power2.inOut', onUpdate: placeCookie }, 2.25)
-    // en se posant, des miettes s'échappent sur le sol
-    .from('.scatter img', { y: -160, x: () => rnd(-80, 80), opacity: 0, rotation: '+=220', duration: 1, stagger: .06, ease: 'bounce.out' }, 1.1)
-    .from('.ck-note', { opacity: 0, y: 10, duration: .6, ease: 'power2.out' }, 2.9);
-
-  // au repos, il respire un peu (petit bercement) et suit la souris
+  // Curseur : un point qui grossit au-dessus du cookie
   if (fine) {
-    const rx = gsap.quickTo(cookie.firstElementChild, 'rotationY', { duration: .8, ease: 'power3' }), ry = gsap.quickTo(cookie.firstElementChild, 'rotationX', { duration: .8, ease: 'power3' });
-    gsap.set(stage, { perspective: 900 });
-    hero.addEventListener('pointermove', e => { rx((e.clientX / innerWidth - .5) * 18); ry(-(e.clientY / innerHeight - .5) * 14); });
+    const cur = $('.cursor');
+    const xTo = gsap.quickTo(cur, 'x', { duration: .2, ease: 'power3' }), yTo = gsap.quickTo(cur, 'y', { duration: .2, ease: 'power3' });
+    addEventListener('pointermove', e => {
+      document.body.classList.add('has-cursor'); xTo(e.clientX); yTo(e.clientY);
+      document.body.classList.toggle('on-ink', toneAt(e.clientX, e.clientY) === 'dark');
+      document.body.classList.toggle('on-cookie', !!(e.target.closest && e.target.closest('.hero-cookie')));
+    }, { passive: true });
   }
+
+  // Les traits dessinés à la main sont prêts à être tracés
+  $$('.draw').forEach(p => { const l = p.getTotalLength(); gsap.set(p, { strokeDasharray: l, strokeDashoffset: l }); });
+
+  // Découpe un texte en lettres
+  const split = el => { const t = el.textContent; el.textContent = ''; return [...t].map(c => { const s = document.createElement('span'); s.className = 'l'; s.textContent = c === ' ' ? ' ' : c; el.append(s); return s; }); };
+
+  /* ───── 0. Préchauffage : 0 → 180°, puis le rideau se lève avec un bord arrondi ───── */
+  const four = $('.four'), heat = { t: 0 };
+  if (lenis) lenis.stop(); else document.body.style.overflow = 'hidden';
+  const intro = gsap.timeline({ paused: true });
+  gsap.timeline()
+    .to(heat, { t: 180, duration: 1.25, ease: 'power2.inOut', onUpdate: () => { $('.four-n').textContent = Math.round(heat.t); } })
+    .to('.four-bar i', { scaleX: 1, duration: 1.25, ease: 'power2.inOut' }, 0)
+    .to('.four > *', { y: -40, opacity: 0, duration: .4, stagger: .05, ease: 'power2.in' }, '+=.1')
+    .fromTo(four, { clipPath: 'ellipse(150% 150% at 50% 0%)' }, { clipPath: 'ellipse(150% 0% at 50% 0%)', duration: 1, ease: 'power3.inOut',
+      onStart: () => intro.play() }, '-=.15')
+    .add(() => { four.remove(); if (lenis) lenis.start(); else document.body.style.overflow = ''; });
+
+  /* ───── 1. Accueil : les lettres tombent, le cookie roule jusqu'à sa place ───── */
+  const letters = split(word); fit();
+  const cookie = $('.hero-cookie');
+  const radius = () => cookie.offsetWidth / 2;
+  const roll = { x: innerWidth * .75 };
+  const placeCookie = (x, y = 0) => gsap.set(cookie, { x, y, rotation: x / radius() * 180 / Math.PI });
+  placeCookie(roll.x);
+  intro.from(letters, { yPercent: -130, rotate: () => rnd(-14, 14), opacity: 0, duration: 1.1, stagger: .07, ease: 'bounce.out' }, .15)
+    .to(roll, { x: 0, duration: 1.7, ease: 'power3.out', onUpdate: () => placeCookie(roll.x) }, .4)
+    .from('.sticker', { scale: 1.8, rotate: -30, opacity: 0, duration: .5, ease: 'back.out(2.2)' }, 1.65)
+    .from('.hero-line, .hero-down, .top > *', { y: 20, opacity: 0, duration: .8, stagger: .05, ease: 'power4.out' }, 1.2)
+    .from('.note-hero', { opacity: 0, duration: .3 }, 1.95)
+    .to('.note-hero .draw', { strokeDashoffset: 0, duration: .6, stagger: .25, ease: 'power2.inOut' }, 2)
+    .to('.u .draw', { strokeDashoffset: 0, duration: .6, stagger: .2, ease: 'power2.inOut' }, 2.15);
 
   // Un clic sur le cookie : il croque, les miettes giclent
   const sprites = [1, 2, 3, 4, 5, 6].map(i => `img/miette${i}.webp`);
@@ -182,73 +204,163 @@
     }
   });
 
-  // Au défilement : le cookie repart en roulant vers la droite et descend la pente
+  // Au défilement : le cookie repart en roulant vers la droite, la gommette s'envole
   const out = { p: 0 };
-  gsap.to(out, { p: 1, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: .6 },
-    onUpdate: () => { roll.x = out.p * innerWidth * .8; roll.y = out.p * out.p * innerHeight * .3; placeCookie(); } });
-  gsap.to('.ck-note', { opacity: 0, ease: 'none', scrollTrigger: { trigger: hero, start: '2% top', end: '15% top', scrub: true } });
-  gsap.to('.hero-txt', { y: -60, opacity: .2, ease: 'none', scrollTrigger: { trigger: hero, start: '20% top', end: 'bottom top', scrub: true } });
+  gsap.to(out, { p: 1, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: .6 },
+    onUpdate: () => { if (roll.x === 0 || out.p > 0) placeCookie(out.p * innerWidth * .6, out.p * out.p * innerHeight * .45); } });
+  gsap.to('.sticker', { y: -140, rotate: 50, opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '45% top', scrub: true } });
+  gsap.to('.note-hero', { opacity: 0, ease: 'none', scrollTrigger: { trigger: '.hero', start: '5% top', end: '25% top', scrub: true } });
+  gsap.to(letters, { yPercent: i => 18 + i * 14, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
 
-  /* ───── 2. Nouveautés : les cartes arrivent l'une après l'autre ───── */
-  gsap.from('.news-intro > *', { y: 30, opacity: 0, duration: .9, stagger: .08, ease: 'power3.out', scrollTrigger: { trigger: '.news', start: 'top 72%' } });
-  const cards = $$('.card');
-  const cardTl = gsap.timeline({ scrollTrigger: { trigger: '.news-cards', start: 'top 78%' } });
-  cards.forEach((c, i) => {
-    cardTl.fromTo($('.card-im', c), { clipPath: 'inset(100% 0 0 0)', y: 60 }, { clipPath: 'inset(0% 0 0 0)', y: 0, duration: 1.1, ease: 'power4.out' }, i * .28)
-      .from($('img', c), { scale: 1.3, duration: 1.4, ease: 'power3.out' }, i * .28)
-      .from($('figcaption', c), { y: 14, opacity: 0, duration: .7, ease: 'power3.out' }, i * .28 + .5);
+  // La vitesse du défilement étire les grands mots, comme une pâte
+  const stretch = gsap.quickTo(word, 'scaleY', { duration: .5, ease: 'power3' });
+  const skews = $$('.dd-bg, .cou-title, .foot-big').map(el => gsap.quickTo(el, 'skewX', { duration: .6, ease: 'power3' }));
+  let vel = 0;
+  ScrollTrigger.create({ onUpdate: s => { vel = gsap.utils.clamp(-3000, 3000, s.getVelocity()); } });
+  gsap.ticker.add(() => {
+    vel *= .9;   // revient au repos quand on s'arrête
+    stretch(1 + Math.abs(vel) / 3000 * .28); skews.forEach(f => f(-vel / 3000 * 9));
   });
 
-  /* ───── 3. La carte : une pâtisserie par écran, la couleur s'ouvre en cercle ───── */
+  /* ───── 2. Le cookie éclaté : il arrive en roulant, se brise, montre ce qu'il contient ───── */
+  const dd = $('.dedans'), ddPin = $('.dd-pin'), ddCookie = $('.dd-cookie');
+  const labels = $$('.dd-labels li'), N = labels.length;
+  const cx = 49, cy = 51, base = rnd(0, Math.PI * 2);
+  const angles = Array.from({ length: N }, (_, i) => base + i * Math.PI * 2 / N + rnd(-.2, .2));
+  // chaque fissure part du centre en zigzag ; deux morceaux voisins partagent la même fissure
+  const cracks = angles.map(a => {
+    const pts = [[cx, cy]];
+    for (let k = 1; k <= 4; k++) { const rr = k * 13, j = rnd(-.22, .22); pts.push([cx + Math.cos(a + j) * rr, cy + Math.sin(a + j) * rr]); }
+    pts.push([cx + Math.cos(a) * 95, cy + Math.sin(a) * 95]);
+    return pts;
+  });
+  const shards = angles.map((a, i) => {
+    const b = i === N - 1 ? angles[0] + Math.PI * 2 : angles[i + 1];
+    const arc = []; for (let t = 0; t <= 6; t++) { const u = a + (b - a) * t / 6; arc.push([cx + Math.cos(u) * 95, cy + Math.sin(u) * 95]); }
+    const poly = [...cracks[i], ...arc, ...cracks[(i + 1) % N].slice().reverse()];
+    const el = document.createElement('div'); el.className = 'sh';
+    el.style.clipPath = `polygon(${poly.map(p => p[0].toFixed(1) + '% ' + p[1].toFixed(1) + '%').join(',')})`;
+    ddCookie.append(el);
+    return { el, mid: (a + b) / 2 };
+  });
+  const bits = Array.from({ length: 14 }, (_, i) => { const im = document.createElement('img'); im.className = 'ck'; im.src = sprites[i % 6]; im.alt = ''; ddCookie.append(im); return im; });
+
+  // place les étiquettes autour du cookie, dans la direction de leur morceau
+  const placeLabels = () => {
+    const W = ddPin.clientWidth, H = ddPin.clientHeight, m = mobile();
+    const rx = m ? W * .3 : Math.min(W * .34, ddCookie.offsetWidth * 1.08), ry = m ? H * .32 : H * .37;
+    if (m) {   // téléphone : le cookie en haut, les étiquettes rangées en deux colonnes dessous
+      const rowH = Math.max(...labels.map(l => l.offsetHeight)) + 10, y0 = Math.min(H * .6, H - 3 * rowH - 50);
+      labels.forEach((li, i) => gsap.set(li, { x: i % 2 ? W * .52 : 16, y: y0 + Math.floor(i / 2) * rowH }));
+      return;
+    }
+    labels.forEach((li, i) => {
+      const a = shards[i].mid, c = Math.cos(a), s = Math.sin(a);
+      let x = W / 2 + c * rx, y = H / 2 + s * ry;
+      const w = li.offsetWidth, h = li.offsetHeight;
+      x = c < -.2 ? x - w : c > .2 ? x : x - w / 2;
+      y = s < -.2 ? y - h : s > .2 ? y : y - h / 2;
+      const pad = m ? 14 : 30;
+      gsap.set(li, { x: gsap.utils.clamp(pad, W - w - pad, x), y: gsap.utils.clamp(m ? 70 : 90, H - h - (m ? 70 : 40), y) });
+    });
+  };
+  placeLabels();
+  addEventListener('resize', placeLabels);
+
+  const ddR = () => ddCookie.offsetWidth / 2;
+  const ddRoll = { x: -1 };
+  const placeDd = () => gsap.set(ddCookie, { x: ddRoll.x * innerWidth * .7, rotation: ddRoll.x * innerWidth * .7 / ddR() * 180 / Math.PI });
+  placeDd();
+  const disc = $('.dd-disc');
+  const ddTl = gsap.timeline({ defaults: { ease: 'none' },
+    scrollTrigger: { trigger: dd, start: 'top top', end: () => '+=' + innerHeight * 2.8, pin: ddPin, scrub: .8, invalidateOnRefresh: true, anticipatePin: 1,
+      onUpdate: s => { dd.dataset.tone = s.progress > .93 ? 'dark' : 'light'; } } });
+  // il arrive en roulant pendant que la section monte (pas d'écran vide)
+  gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: dd, start: 'top 85%', end: 'top top', scrub: .8 } })
+    .to(ddRoll, { x: 0, duration: 1, ease: 'power2.out', onUpdate: placeDd }, 0)
+    .from('.dd-bg span', { xPercent: i => i ? 40 : -40, opacity: 0, duration: 1, ease: 'power2.out' }, 0);
+  ddTl.to({}, { duration: .25 })
+    // il se brise
+    .to(shards.map(s => s.el), { x: i => Math.cos(shards[i].mid) * ddR() * (mobile() ? .45 : .7), y: i => Math.sin(shards[i].mid) * ddR() * (mobile() ? .45 : .7),
+      rotation: () => rnd(-28, 28), scale: .92, duration: 1.4, ease: 'power3.out' }, .25)
+    .fromTo(bits, { x: 0, y: 0, scale: .4, opacity: 0 }, { x: () => rnd(-1, 1) * ddR() * 1.6, y: () => rnd(-1, 1) * ddR() * 1.4, rotation: () => rnd(-360, 360), scale: () => rnd(.7, 1.6), opacity: 1, duration: 1.4, ease: 'power3.out' }, .25)
+    .to('.dd-bg', { opacity: .3, duration: .6 }, .25)
+    .from(labels, { opacity: 0, y: '+=30', duration: .6, stagger: .12, ease: 'power2.out' }, .6)
+    // il se recolle
+    .to(labels, { opacity: 0, duration: .4, stagger: .04 }, 2.6)
+    .to(shards.map(s => s.el), { x: 0, y: 0, rotation: 0, scale: 1, duration: 1, ease: 'power3.inOut' }, 2.7)
+    .to(bits, { x: 0, y: 0, scale: .3, opacity: 0, duration: .9, ease: 'power3.in' }, 2.7)
+    .to('.dd-bg', { opacity: 0, duration: .6 }, 2.9)
+    .from('.dd-end', { opacity: 0, y: 30, duration: .5 }, 3.4)
+    // un disque bleu sort du cookie et avale l'écran
+    .to('.dd-end', { opacity: 0, duration: .3 }, 4.2)
+    .to(ddCookie, { scale: .2, opacity: 0, duration: .7, ease: 'power2.in' }, 4.2)
+    .to(disc, { scale: () => Math.hypot(innerWidth, innerHeight) / 10 * 1.08, duration: 1, ease: 'power2.in' }, 4.35);
+
+  /* ───── 3. Le comptoir : un cookie par écran, toute la page change de couleur ───── */
   const menu = $('.menu'), items = $$('.mn-it'), dots = $$('.mn-dots i'), mnI = $('.mn-i');
   const parts = items.map(it => ({ it, name: split($('.mn-name', it)), img: $('.mn-img', it), txt: [$('.mn-d', it), $('.mn-p', it)],
-    bg: it.style.getPropertyValue('--bg').trim(), fg: it.style.getPropertyValue('--fg').trim() }));
+    bg: it.style.getPropertyValue('--bg').trim(), fg: it.style.getPropertyValue('--fg').trim(), tone: it.dataset.tone }));
   gsap.set(menu, { backgroundColor: parts[0].bg, color: parts[0].fg });
+  // chaque couleur arrive en cercle qui s'ouvre depuis le cookie (pas de mélange grisâtre entre deux couleurs)
   const mnPin = $('.mn-pin');
   const wipes = parts.map((p, i) => { if (!i) return null; const w = document.createElement('i'); w.className = 'mn-wipe'; w.style.background = p.bg; mnPin.insertBefore(w, $('.mn-list', mnPin)); return w; });
   gsap.set(items, { visibility: 'visible' });
-  parts.forEach((p, i) => { if (i) { gsap.set(p.name, { yPercent: 120 }); gsap.set(p.img, { y: innerHeight, rotation: -40, scale: .7 }); gsap.set(p.txt, { opacity: 0, y: 30 }); } });
+  parts.forEach((p, i) => { if (i) { gsap.set(p.name, { yPercent: 140 }); gsap.set(p.img, { y: innerHeight, rotation: -120, scale: .7 }); gsap.set(p.txt, { opacity: 0, y: 30 }); } });
   const STEP = 1.6;
   let cur = -1;
-  const setCur = i => { if (i === cur) return; cur = i; mnI.textContent = String(i + 1).padStart(2, '0'); dots.forEach((d, k) => d.classList.toggle('on', k === i)); };
+  const setCur = i => { if (i === cur) return; cur = i; mnI.textContent = String(i + 1).padStart(2, '0'); dots.forEach((d, k) => d.classList.toggle('on', k === i)); menu.dataset.tone = parts[i].tone; };
   setCur(0);
   const mnTl = gsap.timeline({ defaults: { ease: 'none' },
-    scrollTrigger: { trigger: menu, start: 'top top', end: () => '+=' + innerHeight * (parts.length - .2), pin: mnPin, scrub: .7, invalidateOnRefresh: true, anticipatePin: 1 },
+    scrollTrigger: { trigger: menu, start: 'top top', end: () => '+=' + innerHeight * (parts.length - .2), pin: '.mn-pin', scrub: .7, invalidateOnRefresh: true, anticipatePin: 1 },
     onUpdate: () => setCur(Math.max(0, Math.min(parts.length - 1, Math.floor((mnTl.time() - .4 + STEP * .55) / STEP)))) });
   mnTl.to({}, { duration: .4 });
-  // la première arrive pendant que la section monte (pas d'écran vide)
-  gsap.from(parts[0].img, { y: 160, rotation: -20, scale: .8, ease: 'none', scrollTrigger: { trigger: menu, start: 'top bottom', end: 'top top', scrub: .7 } });
-  gsap.from(parts[0].name, { yPercent: 110, stagger: .03, ease: 'power3.out', scrollTrigger: { trigger: menu, start: 'top 80%', end: 'top 20%', scrub: .7 } });
+  // le premier cookie entre en tournant pendant que le disque bleu l'amène
+  gsap.from(parts[0].img, { rotation: -60, scale: .6, ease: 'none', scrollTrigger: { trigger: menu, start: 'top bottom', end: 'top top', scrub: .7 } });
+  gsap.from(parts[0].name, { yPercent: 110, stagger: .04, ease: 'power3.out', scrollTrigger: { trigger: menu, start: 'top bottom', end: 'top 35%', scrub: .7 } });
   for (let i = 1; i < parts.length; i++) {
     const a = parts[i - 1], b = parts[i], at = (i - 1) * STEP + .4;
-    mnTl.to(a.name, { yPercent: -120, duration: .6, stagger: .02, ease: 'power2.in' }, at)
-      .to(a.img, { y: () => -innerHeight * 1.25, rotation: 40, scale: .7, duration: .8, ease: 'power2.in' }, at)
+    mnTl.to(a.name, { yPercent: -140, duration: .6, stagger: .03, ease: 'power2.in' }, at)
+      .to(a.img, { y: () => -innerHeight, rotation: 140, scale: .7, duration: .8, ease: 'power2.in' }, at)
       .to(a.txt, { opacity: 0, y: -20, duration: .3 }, at)
       .fromTo(wipes[i], { clipPath: 'circle(0% at 50% 55%)' }, { clipPath: 'circle(75% at 50% 55%)', duration: .8, ease: 'power2.inOut' }, at + .2)
       .to(menu, { color: b.fg, duration: .4 }, at + .45)
-      .to(b.name, { yPercent: 0, duration: .7, stagger: .025, ease: 'power3.out' }, at + .55)
+      .to(b.name, { yPercent: 0, duration: .7, stagger: .035, ease: 'power3.out' }, at + .55)
       .to(b.img, { y: 0, rotation: 0, scale: 1, duration: .9, ease: 'back.out(1.3)' }, at + .45)
       .to(b.txt, { opacity: 1, y: 0, duration: .5, ease: 'power2.out' }, at + .9)
       .to({}, { duration: .3 }, at + 1.3);
   }
 
-  /* ───── 4. Nos rayons : les photos se dévoilent l'une après l'autre ───── */
-  $$('.tile').forEach((t, i) => {
-    const im = $('.tile-im', t);
-    gsap.timeline({ scrollTrigger: { trigger: t, start: 'top 85%' }, delay: (i % 3) * .15 })
-      .fromTo(im, { clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0% 0)', duration: 1.2, ease: 'power4.inOut' })
-      .from($('img', im), { scale: 1.25, duration: 1.6, ease: 'power3.out' }, .1)
-      .from($('span', t), { y: 12, opacity: 0, duration: .6, ease: 'power3.out' }, .7);
-    gsap.to($('img', im), { yPercent: -6, ease: 'none', scrollTrigger: { trigger: t, start: 'top bottom', end: 'bottom top', scrub: true } });
+  /* ───── 4. Chiffres : ils montent en escalier et comptent ───── */
+  gsap.from('.c-big', { yPercent: 60, opacity: 0, duration: 1.1, stagger: .15, ease: 'power3.out', scrollTrigger: { trigger: '.chiffres', start: 'top 70%' } });
+  $$('.cnt').forEach((n, i) => { const to = +n.textContent, o = { v: 0 }; n.textContent = '0';
+    gsap.to(o, { v: to, duration: 1.8, delay: i * .15, ease: 'power3.out', onUpdate: () => { n.textContent = Math.round(o.v); }, scrollTrigger: { trigger: '.chiffres', start: 'top 65%' } }); });
+  $$('.c .note').forEach(n => gsap.fromTo(n, { clipPath: 'inset(-20% 100% -20% 0)' }, { clipPath: 'inset(-20% 0% -20% 0)', duration: 1.1, ease: 'power1.inOut', scrollTrigger: { trigger: n, start: 'top 85%' } }));
+  gsap.to('.chiffres .c', { y: i => -30 * (i + 1), ease: 'none', scrollTrigger: { trigger: '.chiffres', start: 'top top', end: 'bottom top', scrub: true } });
+
+  /* ───── 5. Coulisses : les photos sont jetées une à une sur la table ───── */
+  const phs = $$('.ph');
+  const couTl = gsap.timeline({ defaults: { ease: 'none' },
+    scrollTrigger: { trigger: '.coulisses', start: 'top top', end: () => '+=' + innerHeight * 2, pin: '.cou-pin', scrub: .7, invalidateOnRefresh: true, anticipatePin: 1 } });
+  gsap.from('.cou-title', { scale: 1.6, opacity: 0, ease: 'power2.out', scrollTrigger: { trigger: '.coulisses', start: 'top 85%', end: 'top top', scrub: .7 } });
+  phs.forEach((p, i) => {
+    const r = parseFloat(p.style.getPropertyValue('--r')) || 0, side = i % 2 ? 1 : -1, fx = rnd(.6, .9), fy = rnd(.3, .8), spin = rnd(70, 140);
+    couTl.fromTo(p, { x: () => side * innerWidth * fx, y: () => innerHeight * fy, rotation: r + side * spin, scale: 1.35 },
+      { x: 0, y: 0, rotation: r, scale: 1, duration: .7, ease: 'power3.out' }, .05 + i * .45);
   });
+  couTl.to({}, { duration: .4 });
+
+  /* ───── 6. Commander : le titre monte, le ticket s'imprime ───── */
+  gsap.from('.cmd-title', { yPercent: 30, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '.commande', start: 'top 70%' } });
+  gsap.from('.commande .btn', { y: 30, opacity: 0, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: '.commande', start: 'top 55%' } });
+  gsap.fromTo('.ticket', { clipPath: 'inset(0 0 100% 0)', y: -60 }, { clipPath: 'inset(0 0 0% 0)', y: 0, ease: 'none',
+    scrollTrigger: { trigger: '.commande', start: 'top 70%', end: 'center 55%', scrub: .5 } });
 
   /* ───── Fin : le texte monte, les miettes tombent et s'entassent ───── */
-  gsap.from('.foot-big', { yPercent: 30, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '.foot', start: 'top 75%' } });
-  gsap.from('.foot-info p', { y: 20, opacity: 0, duration: .8, stagger: .08, ease: 'power3.out', scrollTrigger: { trigger: '.foot', start: 'top 65%' } });
+  gsap.from('.foot-big', { yPercent: 30, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '.foot', start: 'top 80%' } });
   gsap.from('.foot-note', { opacity: 0, duration: .6, delay: 1.4, scrollTrigger: { trigger: '.foot', start: 'top 50%' } });
   ScrollTrigger.create({ trigger: '.foot', start: 'top 55%', end: 'bottom top', onEnter: crumbs.start, onEnterBack: crumbs.start, onLeaveBack: crumbs.stop });
 
   document.addEventListener('visibilitychange', () => document.hidden ? gsap.ticker.sleep() : gsap.ticker.wake());
-  addEventListener('load', () => ScrollTrigger.refresh());
-  document.fonts && document.fonts.ready.then(() => ScrollTrigger.refresh());
+  addEventListener('load', () => { fit(); placeLabels(); ScrollTrigger.refresh(); });
 })();
