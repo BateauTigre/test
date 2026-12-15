@@ -13,11 +13,11 @@ nav .logo{font-size:28px}nav ul{display:flex;gap:28px;list-style:none}nav a{colo
 .btn{display:inline-block;background:var(--ink);color:var(--cream);border-radius:99px;padding:14px 26px;font-weight:600;font-size:14px;text-decoration:none}
 #hero{height:400vh;background:var(--bg)}
 .stick{position:sticky;top:0;height:100vh;overflow:hidden}
-.stick video{position:absolute;right:-5vw;top:50%;transform:translateY(-50%);height:100vh;width:auto;min-width:65vw;object-fit:cover;-webkit-mask:linear-gradient(90deg,transparent,#000 22%)}
-.slide{position:absolute;left:4vw;bottom:9vh;max-width:80vw;opacity:0;transform:translateY(40px);transition:.6s cubic-bezier(.2,.7,.2,1)}
+.stick video{position:absolute;right:4vw;top:54%;transform:translateY(-50%);width:46vw;aspect-ratio:16/9;object-fit:cover;border-radius:24px;box-shadow:0 30px 60px -30px #0006}
+.slide{position:absolute;left:4vw;top:54%;translate:0 -50%;width:44vw;opacity:0;transform:translateY(40px);transition:.6s cubic-bezier(.2,.7,.2,1)}
 .slide.on{opacity:1;transform:none}
 .slide small{display:block;font-size:12px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:18px}
-.slide h1{font-size:min(13vw,21vh)}
+.slide h1{font-size:min(9.5vw,18vh)}
 .slide p{max-width:340px;margin:22px 0;line-height:1.5}
 .bar{position:absolute;left:4vw;right:4vw;bottom:4vh;height:2px;background:#0002}.bar i{display:block;height:100%;width:0;background:var(--ink)}
 .marq{background:var(--ink);color:var(--bg);overflow:hidden;white-space:nowrap;padding:22px 0}
@@ -32,7 +32,7 @@ nav .logo{font-size:28px}nav ul{display:flex;gap:28px;list-style:none}nav a{colo
 footer{background:var(--bg);padding:8vh 4vw 2vh;overflow:hidden}
 footer .big{font-size:38vw;line-height:.75;text-align:center;color:var(--ink)}
 footer .row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6vh}
-@media(max-width:700px){nav ul{display:none}.stick video{min-width:140vw;right:-40vw;opacity:.9}.slide{max-width:92vw}.layer{grid-template-columns:1fr}}
+@media(max-width:700px){nav ul{display:none}.stick video{width:92vw;top:14vh;transform:none}.slide{width:92vw;top:auto;bottom:8vh;translate:none}.slide h1{font-size:19vw}.layer{grid-template-columns:1fr}}
 </style></head><body>
 <nav><a class="logo D" href="#">Swirl</a><ul><li>Collection</li><li>Craft</li><li>Ingrédients</li><li>Stores</li></ul><a class="pill" href="#menu">Commander (0)</a></nav>
 
