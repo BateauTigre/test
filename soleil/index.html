@@ -21,9 +21,10 @@
   <nav class="menu" aria-label="Navigation">
     <a href="#collection" data-u="2.7">Collection</a>
     <a href="#verres" data-u="7.0">Verres</a>
-    <a href="#atelier" data-u="8.95">Atelier</a>
+    <a href="#plage" data-u="9.3">À votre vue</a>
+    <a href="#atelier" data-u="11.0">Atelier</a>
   </nav>
-  <a class="pilule petite" href="#fin" data-u="10.6">Lancement</a>
+  <a class="pilule petite" href="#fin" data-u="13.6">Lancement</a>
 </header>
 
 <canvas id="gl" aria-hidden="true"></canvas>
@@ -32,8 +33,9 @@
   <button data-u="0" aria-label="Accueil"></button>
   <button data-u="2.7" aria-label="Collection"></button>
   <button data-u="7.0" aria-label="Verres"></button>
-  <button data-u="8.95" aria-label="Atelier"></button>
-  <button data-u="10.6" aria-label="Lancement"></button>
+  <button data-u="9.3" aria-label="À votre vue"></button>
+  <button data-u="11.0" aria-label="Atelier"></button>
+  <button data-u="13.6" aria-label="Lancement"></button>
 </nav>
 
 <main id="contenu">
@@ -76,8 +78,16 @@
     <p class="bas-d">Polarisés · catégorie 3 · UV400</p>
   </section>
 
-  <!-- 4. Atelier -->
-  <section class="calque clair" id="atelier" data-r="8.55,8.9,9.5,9.85">
+  <!-- 4. À votre vue -->
+  <section class="calque clair" id="plage" data-r="8.6,8.95,9.85,10.15">
+    <h2 class="lecteur">Aussi à votre vue.</h2>
+    <figure class="fixe-img"><img src="img/plage.webp" alt="Plage de sable au bord de l'eau claire" width="2400" height="1600" loading="lazy"></figure>
+    <p class="bas-g">Aussi à<br>votre vue.</p>
+    <p class="bas-d">Verres solaires correcteurs, sur ordonnance.</p>
+  </section>
+
+  <!-- 5. Atelier -->
+  <section class="calque clair" id="atelier" data-r="10.35,10.7,11.3,11.6">
     <h2 class="titre-atelier">Fait main, à Nantes.</h2>
     <ol class="etapes">
       <li><span>01</span><b>Acétate de cellulose</b>Taillé dans la plaque, poli à la main pendant trois jours.</li>
@@ -86,10 +96,9 @@
     </ol>
   </section>
 
-  <!-- 5. Fin -->
-  <section class="calque sombre-img" id="fin" data-r="10.05,10.45,99,99">
+  <!-- 6. Fin : l'étui -->
+  <section class="calque" id="fin" data-r="13.15,13.45,99,99">
     <h2 class="lecteur">Le soleil, en clair.</h2>
-    <figure class="fixe-img"><img src="img/couchant.webp" alt="Coucher de soleil sur une plage" width="2400" height="1602" loading="lazy"></figure>
     <div class="cta">
       <p>Première collection<br>au printemps.</p>
       <a class="pilule" href="../obtura/">Un concept Obtura Studio ↗</a>

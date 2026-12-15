@@ -90,6 +90,7 @@ body.clair .pilule:hover{color:var(--sable)}
   .mesure{top:calc(var(--g)*4.6)}
   .bas-d{right:auto;left:var(--g);bottom:calc(var(--g)*1.4 + 26px)}
   #verres .bas-g{bottom:calc(var(--g)*1.4)}
+  #plage .bas-d{bottom:calc(var(--g)*1.4 + 50px)}
   .etapes{grid-template-columns:1fr;gap:12px;right:calc(var(--g) + 18px)}
   .etapes li{padding-top:10px;display:grid;grid-template-columns:28px 1fr;column-gap:8px}
   .etapes span{grid-row:span 2;margin:3px 0 0}
@@ -112,6 +113,8 @@ body.pose .liste-fixe{display:grid;list-style:none;grid-template-columns:repeat(
 body.pose .liste-fixe b{display:block;font-size:22px;letter-spacing:-.02em}
 body.pose .liste-fixe li{color:var(--gris);border-top:1px solid rgba(243,240,234,.2);padding-top:14px}
 body.pose .liste-fixe li b{color:var(--blanc)}
+body.pose #plage{color:var(--encre)}
+body.pose #plage .bas-g{font-size:clamp(28px,4vw,56px);font-weight:700;letter-spacing:-.02em;line-height:1}
 body.pose #atelier{background:var(--sable);color:var(--encre);--fg:var(--encre);--gris:rgba(21,21,21,.55)}
 body.pose .titre-atelier{position:absolute;width:auto;height:auto;clip:auto;overflow:visible;left:var(--g);top:22%;font:italic 400 clamp(56px,10vw,170px)/.95 "Instrument Serif",serif}
 body.pose #verres .bas-g,body.pose #verres .bas-d,body.pose #fin .cta,body.pose #fin .pied{color:var(--blanc);text-shadow:0 1px 18px rgba(0,0,0,.45)}
