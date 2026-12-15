@@ -16,8 +16,9 @@ portrait-tailleur  Ben Iwara              https://images.unsplash.com/photo-1760
 portrait-oreille   Ruan Richard Rodrigues https://images.unsplash.com/photo-1671644730555-916aa8d8157f
 portrait-collier   Cat Han                https://images.unsplash.com/photo-1616837874254-8d5aaa63e273
 atelier            Spencer Liao           https://images.unsplash.com/photo-1786840320410-a7bec09c393c
-atelier-mains      Hasan Mrad             https://images.unsplash.com/photo-1778077128762-594e292467a2
 main-soleil        Creed Ferguson         https://images.unsplash.com/photo-1786228578869-71ecde3dc43e
+portrait-chemise   Saeed Anahid           https://images.unsplash.com/photo-1585960622850-ed33c41d6418
+main-satin         Kateryna Hliznitsova   https://images.unsplash.com/photo-1599458349289-18f0ee82e6ed
 
 Polices hébergées sur le site, licence SIL OFL : Bodoni Moda, Hanken Grotesk (fonts/LICENSE-*).
-Scripts : GSAP + ScrollTrigger, Lenis (MIT).
+Script : Lenis (MIT).
