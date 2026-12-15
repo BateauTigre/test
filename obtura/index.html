@@ -621,6 +621,7 @@ body.inverted .top nav a.here { background: rgba(255, 255, 255, .1) !important; 
       <a class="cta" href="#contact" data-label="Contact">Démarrer un projet</a>
     </div>
     <ul class="sr">
+      <li><a href="https://gabyaillet.github.io/port/voyage/">Ndoto, site vitrine d'une agence de safari</a></li>
       <li><a href="https://gabyaillet.github.io/port/bijouterie/">Grenat, site vitrine d'une joaillerie</a></li>
       <li><a href="https://gabyaillet.github.io/port/cookies/">Miette, site vitrine d'une biscuiterie</a></li>
       <li><a href="https://gabyaillet.github.io/port/magasin/index.html">La boutique Obtura, intro en 3D</a></li>
@@ -777,6 +778,7 @@ window.ObturaScreens = (() => {
   const SANS = '"Inter Tight", "Helvetica Neue", Arial, sans-serif', SERIF = 'Anton, Impact, "Arial Narrow", sans-serif', MONO = '"Inter Tight", "Helvetica Neue", Arial, sans-serif';
 
   const PROJECTS = [
+    ['Ndoto', 'Safari, site vitrine', 'En ligne', 'ndoto'],
     ['Grenat', 'Joaillerie, site vitrine', 'En ligne', 'grenat'],
     ['Miette', 'Cookies, site vitrine', 'En ligne', 'miette'],
     ['La boutique Obtura', 'Intro en 3D', 'En ligne', 'boutique'],
@@ -792,6 +794,7 @@ window.ObturaScreens = (() => {
   ];
 
   const IMAGES = {
+    ndoto: 'images/hd/projets/ndoto.webp', 'ndoto-ecran': 'images/hd/projets/ndoto-ecran.webp',
     miette: 'images/hd/projets/miette.webp',
     grenat: 'images/hd/projets/grenat.webp', 'grenat-ecran': 'images/hd/projets/grenat-ecran.webp',
     boutique: 'images/hd/projets/boutique.webp', 'ville-2cv': 'images/hd/projets/ville-2cv.webp', vins: 'images/hd/projets/vins.webp', particules: 'images/hd/projets/particules.webp',
@@ -835,9 +838,9 @@ window.ObturaScreens = (() => {
   const views = [
     { name: 'Projets', sub: 'La grille', link: '#studio', draw(g, im) {
       bg(g, INK); chrome(g, true, 'Projets');
-      text(g, 'INDEX — PROJETS (12)', M, 108, `400 13px ${MONO}`, GREY);
+      text(g, 'INDEX — PROJETS (13)', M, 108, `400 13px ${MONO}`, GREY);
       text(g, 'Grille', W - M, 108, `500 15px ${SANS}`, WHITE, 'right');
-      const keys = [0, 1, 2, 3, 4, 5, 6, 11], cw = (W - 2 * M - 3 * 16) / 4, ch = 300;
+      const keys = [0, 1, 2, 3, 4, 5, 7, 12], cw = (W - 2 * M - 3 * 16) / 4, ch = 300;
       keys.forEach((k, i) => {
         const x = M + (i % 4) * (cw + 16), y = 132 + Math.floor(i / 4) * (ch + 18);
         cover(g, im[PROJECTS[k][3]], x, y, cw, ch - 66);
@@ -845,7 +848,10 @@ window.ObturaScreens = (() => {
         text(g, PROJECTS[k][1].toUpperCase(), x, y + ch - 14, `400 11px ${MONO}`, GREY);
         text(g, PROJECTS[k][2], x + cw, y + ch - 36, `400 14px ${SANS}`, GREY, 'right');
       });
-      foot(g, 'OBTURA STUDIO · NANTES', '01 / 10');
+      foot(g, 'OBTURA STUDIO · NANTES', '01 / 11');
+    } },
+    { name: 'Ndoto', sub: 'Site vitrine, safari', link: 'https://gabyaillet.github.io/port/voyage/', draw(g, im) {
+      cover(g, im['ndoto-ecran'], 0, 0, W, H);
     } },
     { name: 'Grenat', sub: 'Site vitrine, joaillerie', link: 'https://gabyaillet.github.io/port/bijouterie/', draw(g, im) {
       cover(g, im['grenat-ecran'], 0, 0, W, H);
@@ -856,13 +862,13 @@ window.ObturaScreens = (() => {
     { name: 'Index', sub: 'Tous nos projets', link: '#studio', draw(g, im) {
       bg(g, INK); chrome(g, true, 'Projets');
       text(g, 'INDEX', M, 108, `400 13px ${MONO}`, GREY);
-      const on = 6;
-      PROJECTS.forEach((p, i) => text(g, p[0], M, 164 + i * 48, `500 40px ${SANS}`, i === on ? BEIGE : DIM));
+      const on = 7;
+      PROJECTS.forEach((p, i) => text(g, p[0], M, 160 + i * 45, `500 37px ${SANS}`, i === on ? BEIGE : DIM));
       const rx = W - M - 520; cover(g, im['concept-1'], rx, 132, 520, 326);
-      text(g, '07 / 12', rx, 500, `400 13px ${MONO}`, GREY);
+      text(g, '08 / 13', rx, 500, `400 13px ${MONO}`, GREY);
       wrap(g, 'Concept de site pour une boulangerie de quartier : la carte du jour, les horaires et la commande à emporter.', rx, 538, 480, 28, `400 19px ${SANS}`, '#D8D8D8');
       text(g, 'CONCEPT FICTIF', rx, 672, `400 12px ${MONO}`, GREY);
-      foot(g, 'SURVOLEZ UN NOM', '04 / 10');
+      foot(g, 'SURVOLEZ UN NOM', '05 / 11');
     } },
     { name: '404', sub: 'Page introuvable', link: '#accueil', draw(g) {
       bg(g, INK); chrome(g, true);
@@ -870,7 +876,7 @@ window.ObturaScreens = (() => {
       text(g, 'Page introuvable', M, H - 92, `500 22px ${SANS}`, WHITE);
       text(g, "La page demandée n'existe pas, ou plus.", M, H - 64, `400 16px ${SANS}`, GREY);
       text(g, "RETOUR À L'ACCUEIL →", W - M, H - 64, `400 12px ${MONO}`, WHITE, 'right');
-      foot(g, '', '05 / 10');
+      foot(g, '', '06 / 11');
     } },
     { name: 'Bonjour', sub: 'Accueil', link: '#services', draw(g, im) {
       bg(g, INK); cover(g, im.sentier, 0, 0, W, H);
@@ -901,15 +907,15 @@ window.ObturaScreens = (() => {
       ['PROJET', 'CATÉGORIE', 'STATUT'].forEach((h, i) => text(g, h, cols[i], 120, `400 12px ${MONO}`, GREY));
       text(g, 'LIEN', cols[3], 120, `400 12px ${MONO}`, GREY, 'right');
       line(g, M, 136, W - M, 136, 'rgba(255,255,255,.22)');
-      [600, 1020].forEach(x => line(g, x - 24, 136, x - 24, 136 + PROJECTS.length * 50, LINE));
+      [600, 1020].forEach(x => line(g, x - 24, 136, x - 24, 136 + PROJECTS.length * 46, LINE));
       PROJECTS.forEach((p, i) => {
-        const y = 136 + i * 50;
-        text(g, p[0], cols[0], y + 33, `500 20px ${SANS}`, WHITE); text(g, p[1], cols[1], y + 33, `400 18px ${SANS}`, '#D8D8D8');
-        text(g, p[2], cols[2], y + 33, `400 18px ${SANS}`, p[2] === 'En ligne' ? WHITE : GREY);
-        text(g, p[2] === 'Concept fictif' ? '—' : '↗', cols[3], y + 33, `400 18px ${SANS}`, WHITE, 'right');
-        line(g, M, y + 50, W - M, y + 50);
+        const y = 136 + i * 46;
+        text(g, p[0], cols[0], y + 31, `500 20px ${SANS}`, WHITE); text(g, p[1], cols[1], y + 31, `400 18px ${SANS}`, '#D8D8D8');
+        text(g, p[2], cols[2], y + 31, `400 18px ${SANS}`, p[2] === 'En ligne' ? WHITE : GREY);
+        text(g, p[2] === 'Concept fictif' ? '—' : '↗', cols[3], y + 31, `400 18px ${SANS}`, WHITE, 'right');
+        line(g, M, y + 46, W - M, y + 46);
       });
-      foot(g, 'ARCHIVE · 12 PROJETS', '08 / 10');
+      foot(g, 'ARCHIVE · 13 PROJETS', '09 / 11');
     } },
     { name: 'Le studio', sub: 'Gabriel et Arthur', link: 'equipe.html', draw(g, im) {
       bg(g, INK); chrome(g, true, 'Équipe');
@@ -923,7 +929,7 @@ window.ObturaScreens = (() => {
       });
       cover(g, im.gabriel, 820, 96, W - M - 820, H - 96 - M);
       text(g, 'GABRIEL AILLET', 836, H - M - 18, `400 12px ${MONO}`, WHITE);
-      foot(g, 'NANTES', '09 / 10');
+      foot(g, 'NANTES', '10 / 11');
     } },
     { name: 'Contact', sub: 'Parlons de votre site', link: '#contact', draw(g) {
       bg(g, INK); chrome(g, true, 'Contact');
@@ -935,7 +941,7 @@ window.ObturaScreens = (() => {
         const x = W - M - 520; const y = 500 + i * 62; line(g, x, y, W - M, y, 'rgba(255,255,255,.22)');
         text(g, r[0].toUpperCase(), x, y + 34, `400 12px ${MONO}`, GREY); text(g, r[1], x + 130, y + 34, `400 18px ${SANS}`, WHITE);
       });
-      foot(g, '© 2026 OBTURA STUDIO', '10 / 10');
+      foot(g, '© 2026 OBTURA STUDIO', '11 / 11');
     } }
   ];
 
