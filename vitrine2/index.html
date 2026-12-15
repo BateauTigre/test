@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Boîte Noire, studio web à Lyon</title>
+<meta name="description" content="Boîte Noire dessine et code des sites pour des entreprises qui vendent quelque chose de précis. Studio fictif, site de démonstration.">
+<meta name="theme-color" content="#000000">
+<link rel="preload" href="fonts/anton-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/hankengrotesk-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/ondine.webp" as="image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<a class="skip" href="#projets">Aller aux projets</a>
+
+<header class="hd" id="hd">
+  <a class="hd-logo" href="#haut" aria-label="Boîte Noire, retour en haut">Boîte Noire</a>
+  <nav class="hd-nav" aria-label="Navigation principale">
+    <a href="#projets">Projets</a>
+    <a href="#savoir-faire">Savoir-faire</a>
+    <a href="#studio">Studio</a>
+    <a href="#journal">Journal</a>
+  </nav>
+  <a class="btn hd-contact" href="#contact">Contact</a>
+  <button class="hd-burger" id="burger" aria-expanded="false" aria-controls="menu">Menu</button>
+</header>
+
+<div class="menu" id="menu" aria-hidden="true">
+  <nav class="menu-nav" aria-label="Menu">
+    <a href="#projets">Projets</a>
+    <a href="#savoir-faire">Savoir-faire</a>
+    <a href="#studio">Studio</a>
+    <a href="#journal">Journal</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="menu-bas">
+    <a href="#contact" class="lien">Un projet ? Écrivez-nous</a>
+    <div class="menu-reseaux"><a href="#" class="lien">Instagram</a><a href="#" class="lien">LinkedIn</a></div>
+  </div>
+</div>
+
+<main>
+
+<!-- 1. Ouverture : une pile d'affiches qui suit la souris -->
+<section class="hero" id="haut" data-theme="dark" aria-label="Boîte Noire">
+  <canvas class="hero-fond" id="fond" aria-hidden="true"></canvas>
+  <div class="hero-voile" aria-hidden="true"></div>
+  <h1 class="sr-only">Boîte Noire, studio web à Lyon</h1>
+  <a class="hero-lien" href="#projets" aria-label="Voir les projets"></a>
+  <div class="pile" id="pile" aria-hidden="true">
+    <div class="pile-dos pile-dos-a"></div>
+    <div class="pile-dos pile-dos-b"></div>
+    <img class="pile-img" id="pile-img" src="img/ondine.webp" alt="" width="720" height="1080">
+  </div>
+  <div class="hero-bas">
+    <dl class="hero-chiffres">
+      <div><dt class="num c-tart">12</dt><dd>ans à Lyon</dd></div>
+      <div><dt class="num c-lav">340</dt><dd>sites livrés</dd></div>
+      <div><dt class="num c-rose">3</dt><dd>jours sans bug</dd></div>
+      <div><dt class="num c-lag">0</dt><dd>modèle tout fait</dd></div>
+    </dl>
+    <p class="hero-phrase">Boîte Noire dessine et code des sites pour des entreprises qui vendent quelque chose de précis, et qui veulent que ça se voie dès la première page.</p>
+  </div>
+</section>
+
+<!-- 2. Derniers projets : une rangée de tranches, celle qu'on survole s'ouvre -->
+<section class="projets" id="projets" data-theme="dark">
+  <div class="tete">
+    <h2 class="titre-m">Derniers projets</h2>
+    <p class="sous">Dix sites livrés ces deux dernières années.</p>
+  </div>
+  <div class="tranches" id="tranches"></div>
+  <div class="legende" id="legende" aria-live="polite">
+    <span class="legende-nom" id="leg-nom"></span>
+    <span class="legende-txt" id="leg-txt"></span>
+  </div>
+</section>
+
+<!-- 3. Savoir-faire : section tenue à l'écran, l'affiche change à chaque étape -->
+<section class="sf" id="savoir-faire" data-theme="dark">
+  <div class="tete">
+    <h2 class="titre-m">Que fait-on, exactement ?</h2>
+    <p class="sous">Trois métiers, une seule équipe dans le même atelier.</p>
+  </div>
+  <div class="sf-piste" id="sf-piste">
+    <div class="sf-scene">
+      <div class="sf-compteur num" aria-hidden="true"><span class="pt"></span><span id="sf-n">01</span> / 03</div>
+      <div class="sf-affiches" aria-hidden="true">
+        <img src="img/exp-design.webp" alt="" class="sf-aff" width="800" height="1200" loading="lazy">
+        <img src="img/exp-dev.webp" alt="" class="sf-aff" width="800" height="1200" loading="lazy">
+        <img src="img/exp-strat.webp" alt="" class="sf-aff" width="800" height="1200" loading="lazy">
+      </div>
+      <div class="sf-textes">
+        <article class="sf-txt">
+          <h3 class="titre-l">Design</h3>
+          <p class="sf-chapeau">On dessine des systèmes que votre équipe pourra prolonger seule.</p>
+          <p class="sf-corps">Direction artistique, maquettes pour chaque taille d'écran, images et animations. Chaque composant est rangé et nommé, pour qu'une nouvelle page se monte en une matinée sans nous appeler. On montre les écrans tôt, en vrai, sur votre téléphone, plutôt qu'en PDF.</p>
+        </article>
+        <article class="sf-txt">
+          <h3 class="titre-l">Développement</h3>
+          <p class="sf-chapeau">Des sites que vous mettez à jour vous-même, sans casser la mise en page.</p>
+          <p class="sf-corps">On code à la main, on branche un CMS simple et on règle la vitesse jusqu'à ce que la page s'affiche en moins d'une seconde sur un téléphone moyen. Les migrations depuis WordPress se font page par page, avec les redirections, pour ne rien perdre sur Google.</p>
+        </article>
+        <article class="sf-txt">
+          <h3 class="titre-l">Stratégie</h3>
+          <p class="sf-chapeau">Une semaine pour savoir quoi dire, à qui, et dans quel ordre.</p>
+          <p class="sf-corps">On lit vos concurrents, vos chiffres et ce que vos clients tapent vraiment dans les moteurs de recherche. Il en sort un plan de site, une liste de mots-clés et trois choses à mesurer après la mise en ligne. Pas de dossier de quatre-vingts pages.</p>
+        </article>
+      </div>
+      <ol class="sf-onglets" id="sf-onglets">
+        <li><button data-i="0"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1 9 9H1z"/></svg>Design</button></li>
+        <li><button data-i="1"><svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4"/></svg>Développement</button></li>
+        <li><button data-i="2"><svg viewBox="0 0 10 10" aria-hidden="true"><rect x="1" y="1" width="8" height="8"/></svg>Stratégie</button></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Journal : fond blanc, trois cartes -->
+<section class="journal" id="journal" data-theme="light">
+  <div class="journal-tete">
+    <h2 class="titre-l">Journal</h2>
+    <a class="btn btn-noir" href="#journal">Tout le journal <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="cartes">
+    <a class="carte" href="#journal">
+      <div class="carte-img"><img src="img/news-1.webp" alt="Affiche d'Ondine posée sur un fond turquoise" width="1000" height="667" loading="lazy"></div>
+      <div class="carte-meta"><span>Lancement</span><time class="num" datetime="2026-11-24">24.11.2026</time></div>
+      <h3 class="carte-titre">Ondine ouvre ses réservations en ligne avant l'hiver</h3>
+    </a>
+    <a class="carte" href="#journal">
+      <div class="carte-img"><img src="img/news-2.webp" alt="Affiches de Mule et de Ferraille côte à côte" width="1000" height="667" loading="lazy"></div>
+      <div class="carte-meta"><span>Lancement</span><time class="num" datetime="2026-10-09">09.10.2026</time></div>
+      <h3 class="carte-titre">Deux sites livrés à Grenoble et Lyon la même semaine</h3>
+    </a>
+    <a class="carte" href="#journal">
+      <div class="carte-img"><img src="img/news-3.webp" alt="Le mot Avant, le mot Après et l'affiche de Sillage" width="1000" height="667" loading="lazy"></div>
+      <div class="carte-meta"><span>Réflexion</span><time class="num" datetime="2026-09-15">15.09.2026</time></div>
+      <h3 class="carte-titre">Refaire son logo : ce que vos clients remarquent vraiment</h3>
+    </a>
+  </div>
+</section>
+
+<!-- 5. Mur de chiffres : lignes géantes qui glissent avec le défilement -->
+<section class="mur" id="studio" data-theme="light" aria-label="Le studio en chiffres">
+  <div class="mur-ligne" data-v="-1"></div>
+  <div class="mur-ligne" data-v="1"></div>
+  <div class="mur-ligne" data-v="-1"></div>
+  <div class="mur-ligne" data-v="1"></div>
+  <div class="mur-ligne" data-v="-1"></div>
+</section>
+
+<!-- 6. Ce qu'en disent les clients : panneau rouge -->
+<section class="avis" data-theme="dark" aria-label="Avis de clients">
+  <div class="avis-panneau">
+    <div class="avis-marques" id="avis-marques" role="tablist" aria-label="Choisir un client">
+      <button role="tab" class="m-ondine">ondine</button>
+      <button role="tab" class="m-mule">MULE</button>
+      <button role="tab" class="m-gravier">Gravier</button>
+      <button role="tab" class="m-basalte">BASALTE</button>
+    </div>
+    <div class="avis-corps" id="avis-corps">
+      <blockquote class="avis-un">
+        <p>On voulait un site qui donne envie de se baigner dehors en janvier. Les réservations en ligne ont doublé le premier mois, et l'équipe d'accueil met les horaires à jour elle-même.</p>
+        <footer><strong>Claire Morand</strong><span>Directrice, Ondine</span></footer>
+      </blockquote>
+      <blockquote class="avis-un">
+        <p>Ils sont venus à l'atelier, ont démonté un vélo avec nous et ont tout photographié. Le configurateur qu'ils ont codé répond aux questions que nos clients posaient au téléphone.</p>
+        <footer><strong>Yanis Belkacem</strong><span>Cofondateur, Mule</span></footer>
+      </blockquote>
+      <blockquote class="avis-un">
+        <p>Mon père avait peur qu'on perde le côté famille. Le site parle de nos parcelles une par une, et les cavistes nous écrivent maintenant directement.</p>
+        <footer><strong>Inès Gravier</strong><span>Vigneronne, Domaine Gravier</span></footer>
+      </blockquote>
+      <blockquote class="avis-un">
+        <p>Un fonds, ça a vite fait de ressembler à tous les autres. Boîte Noire nous a donné une voix calme et une identité qu'on reconnaît sans lire le nom.</p>
+        <footer><strong>Paul Esteve</strong><span>Associé, Basalte</span></footer>
+      </blockquote>
+    </div>
+    <div class="avis-barre" aria-hidden="true"><span id="avis-barre"></span></div>
+  </div>
+</section>
+
+</main>
+
+<!-- 7. Pied de page : le nom en très grand -->
+<footer class="pied" id="contact" data-theme="dark">
+  <div class="pied-nom" id="pied-nom" aria-hidden="true"><span>Boîte Noire</span><sup>©</sup></div>
+  <div class="pied-milieu">
+    <nav class="pied-nav" aria-label="Pied de page">
+      <a href="#projets">Projets</a><a href="#savoir-faire">Savoir-faire</a><a href="#studio">Studio</a><a href="#journal">Journal</a>
+    </nav>
+    <a class="lien" href="mailto:bonjour@boitenoire.example">Un projet ? bonjour@boitenoire.example</a>
+  </div>
+  <div class="pied-bas">
+    <div class="pied-liens"><a href="#">Mentions légales</a><a href="#">LinkedIn</a><a href="#">Instagram</a></div>
+    <p>© 2026 Boîte Noire, 14 rue Burdeau, Lyon 1<sup>er</sup>. Studio fictif, site de démonstration.</p>
+  </div>
+</footer>
+
+<script src="vendor/lenis.min.js" defer></script>
+<script src="main.js" defer></script>
+</body>
+</html>

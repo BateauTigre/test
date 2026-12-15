@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8">
+<!-- Planche des affiches de Boîte Noire : chaque .p est rendue en image par rendu.js, puis froissée par froisser.py -->
+<style>
+@font-face{font-family:A;src:url(../fonts/anton-400.woff2)}
+@font-face{font-family:H;src:url(../fonts/hankengrotesk-400.woff2);font-weight:100 900}
+@font-face{font-family:N;src:url(../fonts/newsreader-500i.woff2);font-style:italic}
+@font-face{font-family:M;src:url(../fonts/dmmono-400.woff2)}
+body{margin:0;background:#222;display:flex;flex-wrap:wrap;gap:20px;padding:20px}
+.p{width:800px;height:1200px;position:relative;overflow:hidden;flex:none;font-family:H}
+.p.l{width:1200px;height:800px}
+.m{font-family:M;font-size:15px;letter-spacing:.04em}
+.a{font-family:A;line-height:.86;text-transform:uppercase}
+.n{font-family:N;font-style:italic}
+svg{position:absolute;inset:0;width:100%;height:100%}
+.abs{position:absolute}
+</style></head><body>
+
+<!-- 1. ONDINE : bains et spa à Annecy -->
+<div class="p" id="ondine" style="background:linear-gradient(180deg,#bfe9e3 0%,#6dc9bc 45%,#1f6f8b 100%);color:#0b2e3a">
+  <svg viewBox="0 0 800 1200">
+    <g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2">
+      <path d="M-20 520 Q 100 480 200 520 T 420 520 T 640 520 T 860 520"/>
+      <path d="M-20 560 Q 100 520 200 560 T 420 560 T 640 560 T 860 560"/>
+      <path d="M-20 600 Q 100 560 200 600 T 420 600 T 640 600 T 860 600"/>
+      <path d="M-20 640 Q 100 600 200 640 T 420 640 T 640 640 T 860 640"/>
+      <path d="M-20 680 Q 100 640 200 680 T 420 680 T 640 680 T 860 680"/>
+    </g>
+    <circle cx="560" cy="300" r="120" fill="#fdf9c9"/>
+    <circle cx="560" cy="300" r="120" fill="none" stroke="#fdf9c9" stroke-opacity=".4" stroke-width="40"/>
+  </svg>
+  <div class="abs m" style="left:48px;top:48px;color:#0b2e3a">BAINS NORDIQUES<br>ANNECY, 74000</div>
+  <div class="abs m" style="right:48px;top:48px;text-align:right">7 H à 22 H<br>EAU À 34 °C</div>
+  <div class="abs" style="left:48px;top:150px;font-size:44px;line-height:1.05;max-width:420px;font-weight:500">Nager dehors, même en janvier.</div>
+  <div class="abs n" style="left:36px;bottom:40px;font-size:260px;line-height:.8;color:#fdf9c9;letter-spacing:-.02em">ondine</div>
+</div>
+
+<!-- 2. FERRAILLE : salle de bloc à Lyon -->
+<div class="p" id="ferraille" style="background:#f4d02f;color:#111">
+  <svg viewBox="0 0 800 1200">
+    <path d="M610 120 q60 -20 90 30 q20 50 -30 80 q-60 20 -80 -30 q-10 -60 20 -80z" fill="#fa435b"/>
+    <path d="M120 760 q40 -40 90 -10 q40 40 0 80 q-60 30 -90 -10 q-20 -30 0 -60z" fill="#9589d3"/>
+    <path d="M640 900 q50 -30 80 10 q20 50 -20 70 q-60 20 -70 -20 q-10 -40 10 -60z" fill="#111"/>
+    <path d="M420 640 q30 -30 60 0 q20 40 -10 50 q-40 10 -50 -10 q-10 -25 0 -40z" fill="#6dc9bc"/>
+    <path d="M260 1040 q30 -20 60 0 q20 40 -20 50 q-40 0 -50 -20 q0 -20 10 -30z" fill="#fa435b"/>
+  </svg>
+  <div class="abs a" style="left:40px;top:40px;font-size:300px">Fer<br>rai<br>lle</div>
+  <div class="abs m" style="right:44px;top:44px;text-align:right">BLOC &amp; PAN<br>LYON 7<sup>e</sup></div>
+  <div class="abs" style="left:44px;bottom:44px;font-size:30px;font-weight:500;max-width:520px;line-height:1.15">420 m² de murs, 160 voies refaites tous les lundis.</div>
+  <div class="abs m" style="right:44px;bottom:48px">GERLAND</div>
+</div>
+
+<!-- 3. GRAVIER : domaine viticole -->
+<div class="p" id="gravier" style="background:#efe7d6;color:#5a1a2b">
+  <svg viewBox="0 0 800 1200" id="grappe"></svg>
+  <div class="abs n" style="left:0;right:0;top:70px;text-align:center;font-size:150px;line-height:.9">Gravier</div>
+  <div class="abs m" style="left:0;right:0;top:250px;text-align:center">DOMAINE FAMILIAL · CÔTES-DU-RHÔNE · DEPUIS 1962</div>
+  <div class="abs" style="left:60px;right:60px;bottom:60px;display:flex;justify-content:space-between;font-size:22px;font-weight:500"><span>Syrah, grenache, cinsault</span><span>Vente au caveau</span></div>
+</div>
+
+<!-- 4. KŌEN : bar à ramen -->
+<div class="p" id="koen" style="background:#f6f1ea;color:#111">
+  <svg viewBox="0 0 800 1200">
+    <circle cx="400" cy="470" r="300" fill="#fa435b"/>
+    <g stroke="#111" stroke-width="7" fill="none" stroke-linecap="round">
+      <path d="M260 520 C 300 420, 360 620, 400 520 S 500 420, 540 520"/>
+      <path d="M250 560 C 300 460, 360 660, 400 560 S 500 460, 550 560"/>
+      <path d="M260 600 C 300 500, 360 700, 400 600 S 500 500, 540 600"/>
+    </g>
+    <path d="M200 560 h400 a200 200 0 0 1 -400 0z" fill="#111"/>
+    <line x1="470" y1="200" x2="620" y2="560" stroke="#111" stroke-width="10" stroke-linecap="round"/>
+    <line x1="510" y1="190" x2="640" y2="555" stroke="#111" stroke-width="10" stroke-linecap="round"/>
+  </svg>
+  <div class="abs a" style="left:40px;bottom:40px;font-size:250px">Kōen</div>
+  <div class="abs m" style="right:44px;bottom:56px;text-align:right">RAMEN &amp; GYOZA<br>RUE MERCIÈRE, LYON<br>MIDI ET SOIR</div>
+  <div class="abs m" style="left:44px;top:44px">BOUILLON 14 H</div>
+</div>
+
+<!-- 5. MULE : vélos cargo -->
+<div class="p" id="mule" style="background:#1f4d3a;color:#e9f3c9">
+  <svg viewBox="0 0 800 1200">
+    <g fill="none" stroke="#e9f3c9" stroke-width="10">
+      <circle cx="230" cy="840" r="150"/><circle cx="600" cy="880" r="110"/>
+      <circle cx="230" cy="840" r="20" fill="#e9f3c9"/><circle cx="600" cy="880" r="16" fill="#e9f3c9"/>
+      <path d="M230 840 L 380 640 L 600 880 M380 640 L 520 640 L 600 880 M 380 640 L 350 580 h-40"/>
+    </g>
+    <rect x="80" y="560" width="230" height="140" fill="#fa435b"/>
+    <g stroke="#e9f3c9" stroke-opacity=".25" stroke-width="2">
+      <line x1="230" y1="690" x2="230" y2="990"/><line x1="80" y1="840" x2="380" y2="840"/>
+      <line x1="124" y1="734" x2="336" y2="946"/><line x1="124" y1="946" x2="336" y2="734"/>
+    </g>
+  </svg>
+  <div class="abs a" style="left:40px;top:40px;font-size:330px;color:#e9f3c9">Mule</div>
+  <div class="abs" style="left:44px;top:360px;font-size:34px;font-weight:500;max-width:520px;line-height:1.12">Vélos cargo montés à la main à Grenoble.</div>
+  <div class="abs m" style="left:44px;bottom:44px">CHARGE UTILE 180 KG</div>
+  <div class="abs m" style="right:44px;bottom:44px">ASSISTANCE 250 W</div>
+</div>
+
+<!-- 6. ARCHIPEL : cabinet d'architectes -->
+<div class="p" id="archipel" style="background:#f7f7f5;color:#111">
+  <svg viewBox="0 0 800 1200" id="iles"></svg>
+  <div class="abs" style="left:44px;top:44px;font-size:96px;font-weight:500;letter-spacing:-.04em">archipel</div>
+  <div class="abs m" style="left:48px;top:160px;max-width:300px">ARCHITECTES ASSOCIÉS<br>NANTES · SAINT-NAZAIRE</div>
+  <div class="abs" style="left:44px;bottom:44px;font-size:28px;max-width:560px;line-height:1.2;font-weight:500">Des maisons en bois sur des terrains que personne ne voulait.</div>
+</div>
+
+<!-- 7. SILLAGE : voilerie -->
+<div class="p" id="sillage" style="background:#13214a;color:#f3e6c8">
+  <svg viewBox="0 0 800 1200">
+    <path d="M400 140 L 400 860 L 140 860 Z" fill="#f3e6c8"/>
+    <path d="M420 220 L 420 860 L 660 860 Z" fill="#f19ec2"/>
+    <path d="M110 900 Q 400 960 700 900 L 640 990 L 170 990 Z" fill="#f3e6c8"/>
+    <g fill="none" stroke="#f3e6c8" stroke-opacity=".5" stroke-width="2">
+      <path d="M40 1050 Q 200 1020 400 1050 T 760 1050"/><path d="M40 1090 Q 200 1060 400 1090 T 760 1090"/>
+    </g>
+  </svg>
+  <div class="abs n" style="left:44px;top:40px;font-size:120px;line-height:.9">Sillage</div>
+  <div class="abs m" style="right:44px;top:56px;text-align:right">VOILERIE<br>LA ROCHELLE</div>
+  <div class="abs m" style="left:44px;bottom:40px">VOILES SUR MESURE · RÉPARATION · HIVERNAGE</div>
+</div>
+
+<!-- 8. POLLEN : miellerie -->
+<div class="p" id="pollen" style="background:#fdf3a6;color:#2a1d05">
+  <svg viewBox="0 0 800 1200" id="ruche"></svg>
+  <div class="abs" style="left:0;right:0;top:390px;text-align:center;font-size:190px;font-weight:500;letter-spacing:-.06em">pollen</div>
+  <div class="abs m" style="left:0;right:0;top:620px;text-align:center">MIELLERIE DES CÉVENNES</div>
+  <div class="abs" style="left:60px;right:60px;bottom:60px;display:flex;justify-content:space-between;font-size:24px;font-weight:500"><span>Châtaignier</span><span>Bruyère</span><span>Garrigue</span></div>
+</div>
+
+<!-- 9. GRAND FORMAT : imprimerie -->
+<div class="p" id="format" style="background:#ffdce0;color:#111">
+  <svg viewBox="0 0 800 1200" style="mix-blend-mode:multiply">
+    <circle cx="300" cy="420" r="230" fill="#6dc9bc"/>
+    <circle cx="500" cy="420" r="230" fill="#f19ec2"/>
+    <circle cx="400" cy="600" r="230" fill="#f4d02f"/>
+  </svg>
+  <div class="abs a" style="left:40px;bottom:150px;font-size:180px">Grand<br>format</div>
+  <div class="abs m" style="left:44px;bottom:48px">IMPRIMERIE · SÉRIGRAPHIE · RISO</div>
+  <div class="abs m" style="right:44px;bottom:48px">MARSEILLE 6<sup>e</sup></div>
+  <div class="abs m" style="right:44px;top:44px">C · M · J · N</div>
+</div>
+
+<!-- 10. BASALTE : fonds d'investissement -->
+<div class="p" id="basalte" style="background:#0d0d10;color:#c9c3f0">
+  <svg viewBox="0 0 800 1200" id="pierre"></svg>
+  <div class="abs" style="left:44px;top:44px;font-size:28px;font-weight:500;letter-spacing:.3em">BASALTE</div>
+  <div class="abs n" style="left:44px;bottom:110px;font-size:84px;line-height:.95;max-width:640px">Le capital qui attend que ça refroidisse.</div>
+  <div class="abs m" style="left:48px;bottom:48px;color:#8b86a8">FONDS DE CAPITAL-RISQUE · CLERMONT-FERRAND</div>
+</div>
+
+<!-- Affiches du savoir-faire : points et mots dispersés -->
+<div class="p" id="exp-design" style="background:#fa435b;color:#111"><svg viewBox="0 0 800 1200" id="sv-design"></svg></div>
+<div class="p" id="exp-dev" style="background:#121212;color:#eee"><svg viewBox="0 0 800 1200" id="sv-dev"></svg></div>
+<div class="p" id="exp-strat" style="background:#f4f4f2;color:#111"><svg viewBox="0 0 800 1200" id="sv-strat"></svg></div>
+
+<!-- Images des nouvelles (paysage) -->
+<div class="p l" id="news-1" style="background:#6dc9bc"><div class="abs" style="inset:0;display:grid;place-items:center"><div style="width:360px;height:540px;transform:rotate(-6deg);background:url(rendu/ondine.png) center/cover;box-shadow:0 30px 60px rgba(0,0,0,.25)"></div></div></div>
+<div class="p l" id="news-2" style="background:#111"><div class="abs" style="inset:0;display:flex;gap:30px;align-items:center;justify-content:center"><div style="width:300px;height:450px;transform:rotate(4deg);background:url(rendu/mule.png) center/cover"></div><div style="width:300px;height:450px;transform:rotate(-3deg) translateY(30px);background:url(rendu/ferraille.png) center/cover"></div></div></div>
+<div class="p l" id="news-3" style="background:#f3e6c8;color:#13214a"><div class="abs a" style="left:60px;top:60px;font-size:240px;line-height:.85">Avant<br><span style="color:#fa435b">Après</span></div><div class="abs" style="right:80px;top:120px;width:300px;height:450px;transform:rotate(5deg);background:url(rendu/sillage.png) center/cover"></div></div>
+
+<script>
+// petits générateurs déterministes pour les motifs en points
+let seed=7;const r=()=>((seed=(seed*16807)%2147483647)/2147483647);
+const NS='http://www.w3.org/2000/svg';
+function dot(svg,x,y,rad,fill){const c=document.createElementNS(NS,'circle');c.setAttribute('cx',x.toFixed(1));c.setAttribute('cy',y.toFixed(1));c.setAttribute('r',rad.toFixed(2));c.setAttribute('fill',fill);svg.appendChild(c)}
+function txt(svg,x,y,s,fill,size=13){const t=document.createElementNS(NS,'text');t.setAttribute('x',x);t.setAttribute('y',y);t.setAttribute('fill',fill);t.setAttribute('font-family','M');t.setAttribute('font-size',size);t.textContent=s;svg.appendChild(t)}
+
+// grappe de raisin en points
+(function(){const s=document.getElementById('grappe');
+  const rows=[[400],[340,460],[290,400,510],[320,430,540],[300,400,500],[350,460],[330,430],[380],[400]];
+  rows.forEach((row,i)=>row.forEach(x=>{const cy=380+i*62,cx=x;for(let k=0;k<260;k++){const a=r()*6.283,d=Math.sqrt(r())*42;const l=(Math.cos(a)*d+Math.sin(a)*d)/84;if(r()<.55+l*.5)dot(s,cx+Math.cos(a)*d,cy+Math.sin(a)*d,1.3+r()*1.2,'#5a1a2b')}}));
+  const p=document.createElementNS(NS,'path');p.setAttribute('d','M400 340 C 400 310, 430 290, 470 300 M 470 300 q 60 -30 110 10 q -60 30 -110 -10');p.setAttribute('stroke','#5a1a2b');p.setAttribute('stroke-width','4');p.setAttribute('fill','none');s.appendChild(p);
+})();
+
+// îles isométriques en points
+(function(){const s=document.getElementById('iles');
+  function box(ox,oy,w,d,h){for(let k=0;k<(w*d+w*h+d*h)/14;k++){const f=r();let x,y,c;
+    if(f<.34){const u=r()*w,v=r()*d;x=ox+(u-v)*0.87;y=oy+(u+v)*0.5-h;c=.9}
+    else if(f<.67){const u=r()*w,z=r()*h;x=ox+(u-d)*0.87;y=oy+(u+d)*0.5-z;c=.55}
+    else{const v=r()*d,z=r()*h;x=ox+(w-v)*0.87;y=oy+(w+v)*0.5-z;c=.3}
+    if(r()<c)dot(s,x,y,1.4,'#111')}}
+  box(330,520,190,150,170);box(560,720,120,110,90);box(190,800,100,90,60);
+  ['bois','lumière','terrain','pente','permis','chantier','toit'].forEach((w,i)=>txt(s,420+(i%3)*80,560+i*22,w,'#111'));
+})();
+
+// alvéoles
+(function(){const s=document.getElementById('ruche');const R=46;
+  for(let row=0;row<15;row++)for(let col=0;col<10;col++){const x=col*R*1.73+(row%2?R*.86:0),y=row*R*1.5;
+    const p=document.createElementNS(NS,'polygon');let pts='';for(let i=0;i<6;i++){const a=Math.PI/3*i+Math.PI/6;pts+=(x+Math.cos(a)*R*.9).toFixed(1)+','+(y+Math.sin(a)*R*.9).toFixed(1)+' '}
+    p.setAttribute('points',pts);const band=(y>360&&y<680);p.setAttribute('fill',band?'none':(r()<.3?'#f4c21b':'none'));p.setAttribute('stroke','#2a1d05');p.setAttribute('stroke-opacity',band?0:.35);p.setAttribute('stroke-width',2);s.appendChild(p)}
+})();
+
+// pierre en points (sphère)
+(function(){const s=document.getElementById('pierre');
+  for(let k=0;k<9000;k++){const a=r()*6.283,d=Math.sqrt(r());const x=400+Math.cos(a)*d*290,y=470+Math.sin(a)*d*290;
+    const lx=(Math.cos(a)*d*-.6+Math.sin(a)*d*-.7);if(r()<.35+lx*.6)dot(s,x,y,1+r()*1.2,'#c9c3f0')}
+})();
+
+// savoir-faire : sphères, cube, chevrons
+const mots=['logo','identité','site','mobile','typographie','charte','interface','parcours','contenu','images','mouvement','icônes','écrans','grille','couleur'];
+(function(){const s=document.getElementById('sv-design');
+  [[400,430,230,1],[400,800,230,-1]].forEach(([cx,cy,R,dir])=>{for(let k=0;k<2600;k++){const a=r()*6.283,d=Math.sqrt(r());const x=cx+Math.cos(a)*d*R,y=cy+Math.sin(a)*d*R;const l=(Math.cos(a)*d*.7*dir+Math.sin(a)*d*.7);if(r()<.25+l*.6)dot(s,x,y,1.3,'#111')}});
+  mots.forEach((w,i)=>txt(s,120+r()*560,180+r()*900,w,'#111'));
+})();
+(function(){const s=document.getElementById('sv-dev');const ox=400,oy=300,S=300;
+  for(let k=0;k<7000;k++){const f=r();let x,y,c;const u=r(),v=r();
+    if(f<.34){x=ox+(u-v)*S*.87;y=oy+(u+v)*S*.5;c=.95}
+    else if(f<.67){x=ox+u*S*.87;y=oy+S-u*S*.5+v*S;c=.6}
+    else{x=ox-u*S*.87;y=oy+S-u*S*.5+v*S;c=.3}
+    if(r()<c)dot(s,x,y,1.2,'#eee')}
+  ['code','CMS','hébergement','vitesse','accessibilité','formulaires','SEO','tests','mise en ligne','migration','API','cache'].forEach(w=>txt(s,90+r()*600,200+r()*900,w,'#eee'));
+})();
+(function(){const s=document.getElementById('sv-strat');
+  [[300],[540],[780]].forEach(([cy],j)=>{for(let k=0;k<2400;k++){const u=r(),v=r();const x=180+u*440;const y=cy+v*110+Math.abs(u-.5)*-220+110;if(r()<.35+u*.5)dot(s,x,y,1.3,'#111')}});
+  ['marché','objectifs','concurrents','mots-clés','analyse','priorités','calendrier','budget','mesure','conversion','public'].forEach(w=>txt(s,90+r()*600,220+r()*860,w,'#111'));
+})();
+</script>
+</body></html>
