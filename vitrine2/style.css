@@ -104,9 +104,9 @@ ol { padding: 0; list-style: none; }
 
 /* ---------- Ouverture ---------- */
 .hero { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: var(--noir); }
-.hero-fond { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; opacity: 0; transition: opacity 1.6s ease .4s; }
+.hero-fond { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.6s ease .4s; }
 .pret .hero-fond { opacity: 1; }
-.hero-voile { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.97) 0%, rgba(0,0,0,.94) 50%, rgba(0,0,0,.76) 100%); }
+.hero-voile { position: absolute; inset: 0; background: rgba(0,0,0,.42); }
 .hero-lien { position: absolute; inset: 0; z-index: 3; }
 @media (hover: hover) and (pointer: fine) { .hero-lien { cursor: none; } }
 .pile {

@@ -84,29 +84,95 @@
     courant = (courant + 1) % PROJETS.length;
     const p = PROJETS[courant];
     pileImg.src = src(p);
-    dessinerFond(true);
   }
 
-  // Fond : la couleur de l'affiche étirée en colonnes de pixels, très assombrie
-  const FW = 48, FH = 27;
-  fond.width = FW; fond.height = FH;
-  const decal = new Float32Array(FW).map(() => Math.random());
-  function dessinerFond(nouveau) {
-    const im = images[courant];
-    if (!im.complete || !im.naturalWidth) return;
-    if (nouveau) for (let i = 0; i < FW; i++) decal[i] = Math.random();
-    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, FW, FH);
-    const w = im.naturalWidth, h = im.naturalHeight;
-    for (let x = 0; x < FW; x++) {
-      const sx = Math.floor(((x / FW) * 0.7 + decal[x] * 0.3) * (w - 1));
-      const sy = Math.floor(decal[(x * 7) % FW] * h * 0.5);
-      const hauteur = FH * (0.55 + decal[(x * 3) % FW] * 0.9);
-      ctx.drawImage(im, sx, sy, 1, h * 0.5, x, FH - hauteur + 3, 1, hauteur);
+  // Fond : colonnes de blocs gris qui montent du bas comme un égaliseur,
+  // franges rouge / vert / bleu décalées, flou léger, coins assombris.
+  // Calculé sur une petite image (environ 320 px de large) puis agrandi par le navigateur.
+  const FH = 180;
+  let FW = 320;
+  const gris = document.createElement('canvas');
+  const gctx = gris.getContext('2d');
+  const teinte = [0, 1, 2].map(() => document.createElement('canvas'));
+  const tctx = teinte.map((c) => c.getContext('2d'));
+  const NB_COL = 25;
+  const hasard = (a, b, c) => { const x = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return x - Math.floor(x); };
+  const phases = Array.from({ length: NB_COL }, (_, i) => [hasard(i, 1, 0) * 6.28, hasard(i, 2, 0) * 6.28, 0.6 + hasard(i, 3, 0) * 0.9]);
+  function tailleFond() {
+    FW = Math.round(FH * Math.max(0.5, hero.clientWidth / Math.max(1, hero.clientHeight)));
+    for (const c of [fond, gris, ...teinte]) { c.width = FW; c.height = FH; }
+  }
+  tailleFond();
+  addEventListener('resize', tailleFond);
+
+  function dessinerFond(t) {
+    const s = t / 1000;
+    const cw = FW / NB_COL;
+    const rh = FH / 34;                       // hauteur d'un bloc
+    gctx.fillStyle = '#000'; gctx.fillRect(0, 0, FW, FH);
+    const pas = Math.floor(s * 9);            // les blocs clignotent environ 9 fois par seconde
+    for (let c = 0; c < NB_COL; c++) {
+      const xc = (c + 0.5) / NB_COL;
+      const [p1, p2, v] = phases[c];
+      // grande colonne au centre, petit massif à gauche, presque rien à droite
+      const env = Math.exp(-(((xc - 0.5) / 0.12) ** 2)) * 0.6
+        + Math.exp(-(((xc - 0.25) / 0.16) ** 2)) * 0.3
+        + Math.exp(-(((xc - 0.7) / 0.12) ** 2)) * 0.18 + 0.06;
+      const n = 0.7 + 0.3 * Math.sin(s * v + p1) + 0.15 * Math.sin(s * v * 2.3 + p2);
+      const haut = FH - env * n * FH * 0.95;
+      const x = Math.round(c * cw);
+      const w = Math.round((c + 1) * cw) - x;
+      for (let y = FH - rh; y > haut - rh; y -= rh) {
+        const r = Math.round(y / rh);
+        const h1 = hasard(c, r, pas);
+        if (h1 < 0.22) continue;                // trous noirs dans la colonne
+        const prof = clamp((y - haut) / (FH - haut + 1), 0, 1);
+        let lum = (0.12 + 0.88 * prof ** 1.1) * (0.35 + 0.65 * hasard(c, r, pas + 0.5));
+        if (h1 > 0.985) lum = 1;                // un bloc qui s'allume d'un coup
+        const g = Math.round(lum * 235);
+        gctx.fillStyle = `rgb(${g},${g},${g})`;
+        gctx.fillRect(x, Math.round(y), w, Math.ceil(rh));
+        // fines lignes de balayage dans le bloc
+        gctx.fillStyle = 'rgba(0,0,0,.45)';
+        gctx.fillRect(x, Math.round(y + rh * 0.5), w, 1);
+      }
+      // petits traits isolés qui flottent au-dessus des colonnes
+      if (hasard(c, 99, Math.floor(s * 2)) > 0.8) {
+        const yy = haut - (0.05 + hasard(c, 98, Math.floor(s * 2)) * 0.25) * FH;
+        gctx.fillStyle = 'rgba(200,200,200,.55)';
+        gctx.fillRect(x, Math.round(yy), w, 1.5);
+      }
     }
+    // une copie par couleur, décalée : franges plus larges en bas
+    const couleurs = ['#ff0000', '#00ff00', '#0000ff'];
+    for (let k = 0; k < 3; k++) {
+      const c = tctx[k];
+      c.globalCompositeOperation = 'source-over';
+      c.drawImage(gris, 0, 0);
+      c.globalCompositeOperation = 'multiply';
+      c.fillStyle = couleurs[k]; c.fillRect(0, 0, FW, FH);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.filter = 'none';
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, FW, FH);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.filter = 'blur(1.1px)';
+    const bandes = [[0, 0.55, 0.6], [0.55, 0.8, 1.4], [0.8, 1, 2.6]];
+    for (const [a0, a1, d] of bandes) {
+      const y0 = Math.floor(a0 * FH), hb = Math.ceil((a1 - a0) * FH);
+      ctx.drawImage(teinte[0], 0, y0, FW, hb, -d, y0, FW, hb);
+      ctx.drawImage(teinte[1], 0, y0, FW, hb, 0, y0, FW, hb);
+      ctx.drawImage(teinte[2], 0, y0, FW, hb, d, y0, FW, hb);
+    }
+    ctx.filter = 'none';
+    ctx.globalCompositeOperation = 'source-over';
+    // coins et haut assombris, le bas reste lumineux
+    const v1 = ctx.createRadialGradient(FW * 0.5, FH * 1.05, FH * 0.15, FW * 0.5, FH * 0.9, FW * 0.7);
+    v1.addColorStop(0, 'rgba(0,0,0,0)'); v1.addColorStop(1, 'rgba(0,0,0,.85)');
+    ctx.fillStyle = v1; ctx.fillRect(0, 0, FW, FH);
   }
-  images[0].addEventListener('load', () => dessinerFond(false));
-  if (images[0].complete) dessinerFond(false);
 
+  let dernierFond = 0;
   let dernierChangement = 0;
   const RYTHME = 900;
   function boucleHero(t) {
@@ -122,6 +188,7 @@
     pos.r = lerp(pos.r, clamp(-5 + vx * 0.03, -16, 8), 0.1);
     pile.style.transform = `translate3d(${pos.x - pw / 2}px, ${pos.y - ph / 2}px, 0) rotate(${pos.r}deg)`;
     if (!calme && t - dernierChangement > RYTHME) { dernierChangement = t; changerAffiche(); }
+    if (t - dernierFond > 40) { dernierFond = t; dessinerFond(calme ? 4000 : t); }
     requestAnimationFrame(boucleHero);
   }
   new IntersectionObserver(([e]) => {
