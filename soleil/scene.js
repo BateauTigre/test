@@ -1,6 +1,5 @@
 import * as THREE from './vendor/three.module.min.js';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
-import { RGBELoader } from './vendor/RGBELoader.js';
 
 /* ------------------------------------------------------------------
    Midi : site vitrine (concept). Une paire de lunettes en 3D, dessinée
@@ -34,14 +33,29 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, 1, .1, 100);
 camera.position.set(0, 0, 5);
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), .03).texture;
+// studio noir et panneaux lumineux : reflets nets comme en photo produit
+const studio = new THREE.Scene();
+studio.add(new THREE.Mesh(new THREE.SphereGeometry(30, 32, 16), new THREE.MeshBasicMaterial({ color: 0x050505, side: THREE.BackSide })));
+const panel = (w, h, x, y, z, k, tint = 0xffffff) => {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: tint, side: THREE.DoubleSide }));
+  m.material.color.multiplyScalar(k); m.position.set(x, y, z); m.lookAt(0, 0, 0); studio.add(m);
+};
+panel(9, 3.5, 0, 8, 3, 3.2);            // grande boîte à lumière au-dessus
+panel(.45, 9, -7, 1, 4, 4);              // bande à gauche
+panel(.35, 8, 7, -.5, 3, 3);             // bande à droite
+panel(12, 2.5, 0, -3, 9, .7, 0xffe9d6); // débouchage chaud devant
+panel(7, 1, 0, 3, -7, 2.2);             // contre-jour
+scene.environment = pmrem.fromScene(studio, .02).texture;
+const cubeRT = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType });
+new THREE.CubeCamera(.1, 100, cubeRT).update(renderer, studio);
 const key = new THREE.DirectionalLight(0xffffff, 1.6);
 key.position.set(2, 3, 4);
 scene.add(key);
 
 /* ---------------- Géométrie des lunettes (en millimètres) ---------------- */
-const A = 27, B = 22, CX = 37, RIM = 5.6, N = 2.7, TOP = .08;
-const bend = () => 0;                                   // face plate : reflets nets
+const A = 27, B = 22, CX = 37, RIM = 4.9, N = 2.7, TOP = .08;
+const FF = .075;                                        // galbe : chaque moitié penche de ~4°
+const bend = x => -Math.abs(x) * FF;
 
 function lensField(x, y, cx, g) {                        // super-ellipse, élargie en haut
   const a = A + g, b = B + g;
@@ -123,14 +137,61 @@ function bendGeo(g, extra) {
   g.computeVertexNormals();
   return g;
 }
+// normales lissées sauf sur les arêtes vives (> angle) : reflets continus sur l'acétate poli
+function creased(g, angle = 50) {
+  const p = g.attributes.position.array, n = p.length / 3, cosA = Math.cos(angle * Math.PI / 180);
+  const T = n / 3, U = new Float32Array(T * 3), Fw = new Float32Array(T * 3);
+  for (let t = 0; t < T; t++) {
+    const i = t * 9;
+    const ux = p[i] - p[i + 3], uy = p[i + 1] - p[i + 4], uz = p[i + 2] - p[i + 5];
+    const vx = p[i + 6] - p[i + 3], vy = p[i + 7] - p[i + 4], vz = p[i + 8] - p[i + 5];
+    const cx = vy * uz - vz * uy, cy = vz * ux - vx * uz, cz = vx * uy - vy * ux;
+    const l = Math.hypot(cx, cy, cz) || 1;
+    Fw[t * 3] = cx; Fw[t * 3 + 1] = cy; Fw[t * 3 + 2] = cz;
+    U[t * 3] = cx / l; U[t * 3 + 1] = cy / l; U[t * 3 + 2] = cz / l;
+  }
+  const keys = new Array(n), map = new Map();
+  for (let v = 0; v < n; v++) {
+    const k = Math.round(p[v * 3] * 100) + ',' + Math.round(p[v * 3 + 1] * 100) + ',' + Math.round(p[v * 3 + 2] * 100);
+    keys[v] = k;
+    const l = map.get(k); if (l) l.push(v / 3 | 0); else map.set(k, [v / 3 | 0]);
+  }
+  const N = new Float32Array(n * 3);
+  for (let v = 0; v < n; v++) {
+    const o = (v / 3 | 0) * 3;
+    let sx = 0, sy = 0, sz = 0;
+    for (const f of map.get(keys[v])) {
+      const q = f * 3;
+      if (U[q] * U[o] + U[q + 1] * U[o + 1] + U[q + 2] * U[o + 2] > cosA) { sx += Fw[q]; sy += Fw[q + 1]; sz += Fw[q + 2]; }
+    }
+    const l = Math.hypot(sx, sy, sz) || 1;
+    N[v * 3] = sx / l; N[v * 3 + 1] = sy / l; N[v * 3 + 2] = sz / l;
+  }
+  g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+  return g;
+}
 
 const DEPTH = 6;
-function buildFront() {
-  const loop = contour(frontField, -82, 82, -36, 36, .45).filter((_, i) => i % 2 === 0);
+function buildFront(side) {                             // une moitié (side = ±1), recouvrement au pont
+  const f = (x, y) => Math.max(frontField(x, y), -side * x - 2.2);
+  const loop = contour(f, -82, 82, -36, 36, .45).filter((_, i) => i % 2 === 0);
   const shape = new THREE.Shape(loop.map(p => new THREE.Vector2(p[0], p[1])));
-  shape.holes.push(new THREE.Path(lensPath(-CX, 0)), new THREE.Path(lensPath(CX, 0)));
+  shape.holes.push(new THREE.Path(lensPath(side * CX, 0)));
   const g = new THREE.ExtrudeGeometry(shape, { depth: DEPTH, bevelEnabled: true, bevelThickness: 1.9, bevelSize: 1.5, bevelSegments: 7, curveSegments: 4 });
-  return bendGeo(g);
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) - side * p.getX(i) * FF);   // plan incliné
+  g.computeVertexNormals();
+  creased(g, 38);
+  // galbe « optique » : on courbe les normales de la face (champ linéaire, donc lisse sur les grands triangles)
+  const P = g.attributes.position, Nn = g.attributes.normal;
+  for (let i = 0; i < P.count; i++) {
+    const nz = Nn.getZ(i);
+    if (Math.abs(nz) < .6) continue;
+    const sg = Math.sign(nz), x = P.getX(i), y = P.getY(i);
+    const v = new THREE.Vector3(Nn.getX(i) + sg * x * .0042, Nn.getY(i) + sg * (y - 4) * .0075, nz).normalize();
+    Nn.setXYZ(i, v.x, v.y, v.z);
+  }
+  return g;
 }
 function buildLens(cx) {                                 // verre en anneaux : surface lisse
   const path = lensPath(cx, 1.2, 128), R = 24, n = path.length;
@@ -139,7 +200,7 @@ function buildLens(cx) {                                 // verre en anneaux : s
     const k = r / R;
     for (let i = 0; i < n; i++) {
       const x = cx + (path[i].x - cx) * k, y = path[i].y * k;
-      pos.push(x, y, DEPTH * .55 + 1.6 * (1 - k * k));
+      pos.push(x, y, DEPTH * .55 + 3.2 * (1 - k * k) + bend(x));
     }
   }
   for (let r = 0; r < R; r++) for (let i = 0; i < n; i++) {
@@ -164,14 +225,14 @@ function buildTemple() {
   const g = new THREE.ExtrudeGeometry(s, { depth: 3.2, bevelEnabled: true, bevelThickness: .7, bevelSize: .6, bevelSegments: 3, curveSegments: 28 });
   g.rotateY(Math.PI / 2);
   g.translate(-1.6, 0, 0);
-  return g;
+  return creased(g, 38);
 }
 
 /* ---------------- Matières ---------------- */
 function tortoise() {                                   // écaille : bruit étiré, palette miel → brun
-  const W = 512, c = document.createElement('canvas'); c.width = c.height = W;
+  const W = 768, c = document.createElement('canvas'); c.width = c.height = W;
   const g = c.getContext('2d'), im = g.createImageData(W, W), d = im.data;
-  const P = 128, grid = new Float32Array(P * P);
+  const P = 256, grid = new Float32Array(P * P);
   let seed = 11; for (let i = 0; i < grid.length; i++) grid[i] = ((seed = (seed * 16807) % 2147483647) / 2147483647);
   const vn = (x, y, p) => {                             // bruit de valeur périodique
     const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi;
@@ -179,16 +240,17 @@ function tortoise() {                                   // écaille : bruit éti
     const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
     return lerp(lerp(q(xi, yi), q(xi + 1, yi), sx), lerp(q(xi, yi + 1), q(xi + 1, yi + 1), sx), sy);
   };
-  const fbm = (x, y) => { let v = 0, a = .5, f = 1; for (let o = 0; o < 5; o++) { const p = 3 * f; v += a * vn(x * p, y * p, p); a *= .5; f *= 2; } return v; };
-  const ramp = [[0, [14, 6, 3]], [.22, [30, 12, 5]], [.4, [74, 32, 11]], [.6, [140, 72, 24]], [.8, [190, 118, 48]], [1, [218, 158, 82]]];
+  const fbm = (x, y) => { let v = 0, a = .5, f = 1; for (let o = 0; o < 5; o++) { const p = 8 * f; v += a * vn(x * p, y * p, p); a *= .5; f *= 2; } return v; };
+  const ramp = [[0, [7, 3, 2]], [.3, [20, 8, 4]], [.5, [36, 14, 6]], [.66, [66, 27, 9]], [.8, [112, 50, 16]], [.92, [150, 76, 28]], [1, [178, 104, 44]]];
+  const fbw = (x, y) => { let v = 0, a = .5, f = 1; for (let o = 0; o < 3; o++) { const p = 8 * f; v += a * vn(x * p, y * p, p); a *= .5; f *= 2; } return v; };
   const F = new Float32Array(W * W); let lo = 9, hi = -9;
   for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
     const u = x / W, v = y / W;
-    const w = fbm(u + .35 * fbm(u + 3.1, v), v + .35 * fbm(u, v + 1.7));
+    const w = fbm(u + .35 * fbw(u + 3.1, v), v + .35 * fbw(u, v + 1.7));
     F[y * W + x] = w; lo = Math.min(lo, w); hi = Math.max(hi, w);
   }
   for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
-    const t = clamp(((F[y * W + x] - lo) / (hi - lo) - .3) / .52, 0, 1);
+    const t = Math.pow(clamp(((F[y * W + x] - lo) / (hi - lo) - .12) / .8, 0, 1), 1.25);
     let k = 0; while (k < ramp.length - 2 && t > ramp[k + 1][0]) k++;
     const [t0, c0] = ramp[k], [t1, c1] = ramp[k + 1], m = clamp((t - t0) / (t1 - t0), 0, 1);
     const o = (y * W + x) * 4;
@@ -197,22 +259,22 @@ function tortoise() {                                   // écaille : bruit éti
   g.putImageData(im, 0, 0);
   const t = new THREE.CanvasTexture(c);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(1 / 110, 1 / 110);
+  t.repeat.set(1 / 75, 1 / 75);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
   return t;
 }
 const COLORIS = [
   { nom: 'Minuit', mot: 'Minuit', desc: 'Acétate noir, verres gris-vert.', tint: [.56, .64, .55],
-    mat: () => new THREE.MeshPhysicalMaterial({ color: 0x0c0c0d, roughness: .28, clearcoat: 1, clearcoatRoughness: .05 }) },
+    mat: () => new THREE.MeshPhysicalMaterial({ color: 0x0a0a0b, roughness: .14, clearcoat: 1, clearcoatRoughness: .02 }) },
   { nom: 'Cristal', mot: 'Cristal', desc: 'Acétate translucide, verres rosés.', tint: [.90, .70, .70],
     mat: () => new THREE.MeshPhysicalMaterial({ color: 0xf2f6f5, roughness: .05, transmission: 1, thickness: 5, ior: 1.5, attenuationColor: 0xd9e6e2, attenuationDistance: 40, clearcoat: 1, clearcoatRoughness: .03 }) },
   { nom: 'Olive', mot: 'Olive', desc: 'Acétate vert, verres ambre.', tint: [.86, .72, .42],
-    mat: () => new THREE.MeshPhysicalMaterial({ color: 0x3f4d30, roughness: .24, clearcoat: 1, clearcoatRoughness: .06 }) },
+    mat: () => new THREE.MeshPhysicalMaterial({ color: 0x334026, roughness: .14, clearcoat: 1, clearcoatRoughness: .02 }) },
   { nom: 'Écaille miel', mot: 'Écaille', desc: 'Acétate écaille, verres dégradés brun.', tint: [.86, .62, .40],
-    mat: () => new THREE.MeshPhysicalMaterial({ map: tortoise(), roughness: .22, clearcoat: 1, clearcoatRoughness: .06, sheen: 0 }) },
+    mat: () => new THREE.MeshPhysicalMaterial({ map: tortoise(), roughness: .12, clearcoat: 1, clearcoatRoughness: .02, specularIntensity: 1, ior: 1.5 }) },
 ];
-COLORIS.forEach(c => (c.m = c.mat()));
+COLORIS.forEach(c => { c.m = c.mat(); c.mb = c.m.clone(); c.mb.envMapIntensity = .5; });   // branches : reflets rasants adoucis
 
 /* ---------------- Décors (dessinés dans un canvas, nets et flous) ---------------- */
 const IMG = {};
@@ -330,7 +392,7 @@ bg.frustumCulled = false; bg.renderOrder = -10;
 if (!STILL) scene.add(bg);
 
 const lensMat = new THREE.ShaderMaterial({
-  uniforms: { ...shared, uTint: { value: new THREE.Vector3(...COLORIS[3].tint) }, uLocal: { value: 1 }, uAsp: { value: 1.6 }, uEnv: { value: null }, uEnvOn: { value: 0 }, uStill: { value: STILL ? 1 : 0 } },
+  uniforms: { ...shared, uTint: { value: new THREE.Vector3(...COLORIS[3].tint) }, uLocal: { value: 1 }, uAsp: { value: 1.6 }, uEnv: { value: cubeRT.texture }, uStill: { value: STILL ? 1 : 0 } },
   side: THREE.DoubleSide, transparent: !!STILL,
   vertexShader: `
     varying vec3 vN; varying vec3 vV; varying float vY; varying vec2 vL; varying vec3 vWP; varying vec3 vWN;
@@ -343,7 +405,7 @@ const lensMat = new THREE.ShaderMaterial({
     }`,
   fragmentShader: `
     precision highp float;
-    uniform sampler2D tA, tB, uEnv; uniform float uMix, uStill, uLocal, uAsp, uEnvOn; uniform vec2 uRes; uniform vec3 uTint;
+    uniform sampler2D tA, tB; uniform samplerCube uEnv; uniform float uMix, uStill, uLocal, uAsp; uniform vec2 uRes; uniform vec3 uTint;
     varying vec3 vN; varying vec3 vV; varying float vY; varying vec2 vL; varying vec3 vWP; varying vec3 vWN;
     void main(){
       vec3 N = normalize(vN); if (!gl_FrontFacing) N = -N;
@@ -357,12 +419,16 @@ const lensMat = new THREE.ShaderMaterial({
       c = mix(vec3(l), c, 1.28);                                  // polarisé : couleurs plus franches
       c = clamp((c - .5) * 1.06 + .5, 0., 1.);
       float grad = mix(.62, 1., smoothstep(20., -16., vY));       // verre dégradé
-      c *= uTint * grad;
+      c *= mix(uTint * grad, vec3(1.), .3);
+      // bord du verre : ombre de la rainure puis liseré poli
+      float lx = vL.x / (${A}. * (1. + ${TOP} * clamp(vL.y / ${B}., -1.2, 1.2))), ly = vL.y / ${B}.;
+      float rr = pow(pow(abs(lx), ${N}) + pow(abs(ly), ${N}), 1. / ${N});
+      c *= 1. - .5 * smoothstep(.8, .94, rr);
+      c += vec3(.42) * exp(-pow((rr - .918) / .009, 2.));
       // reflet du studio dans le verre (Fresnel)
       vec3 Vw = normalize(cameraPosition - vWP), Nw = normalize(vWN) * (gl_FrontFacing ? 1. : -1.);
       vec3 Rw = reflect(-Vw, Nw);
-      vec2 euv = vec2(atan(Rw.z, Rw.x) / 6.28318 + .5, asin(clamp(Rw.y, -1., 1.)) / 3.14159 + .5);
-      vec3 e = uEnvOn > .5 ? texture2D(uEnv, euv).rgb : vec3(.2);
+      vec3 e = textureCube(uEnv, vec3(-Rw.x, Rw.y, Rw.z)).rgb;
       e = e / (1. + e);
       float fr = .04 + .96 * pow(1. - abs(dot(Nw, Vw)), 5.);
       float sky = fr;
@@ -377,8 +443,9 @@ const glasses = new THREE.Group();          // position / échelle
 const tilt = new THREE.Group();             // rotation
 glasses.add(tilt);
 scene.add(glasses);
-const frontGeo = buildFront();
-const front = new THREE.Mesh(frontGeo, COLORIS[3].m);
+const front = new THREE.Group();
+const fronts = [-1, 1].map(sd => new THREE.Mesh(buildFront(sd), COLORIS[3].m));
+front.add(...fronts);
 tilt.add(front);
 const lensL = new THREE.Mesh(buildLens(-CX), lensMat), lensR = new THREE.Mesh(buildLens(CX), lensMat);
 tilt.add(lensL, lensR);
@@ -398,7 +465,7 @@ const hinges = [-1, 1].map(sd => {
 });
 const metal = new THREE.MeshStandardMaterial({ color: 0xd9d4cc, metalness: 1, roughness: .25 });
 for (const sd of [-1, 1]) for (const dy of [-2.2, 2.2]) {
-  const r = new THREE.Mesh(new THREE.CylinderGeometry(.9, .9, 1, 20), metal);
+  const r = new THREE.Mesh(new THREE.CylinderGeometry(.62, .62, 1, 20), metal);
   r.rotation.x = Math.PI / 2;
   const x = sd * (CX + A + 1.5);
   r.position.set(x, 13.2 + dy, bend(x) + DEPTH + 1.1);
@@ -469,8 +536,8 @@ function setColor(i) {
   if (i === colorNow) return;
   colorNow = i;
   const c = COLORIS[i];
-  front.material = c.m;
-  hinges.forEach(h => (h.userData.arm.material = c.m));
+  fronts.forEach(f => (f.material = c.m));
+  hinges.forEach(h => (h.userData.arm.material = c.mb));
   lensMat.uniforms.uTint.value.set(...c.tint);
 }
 setColor(3);
@@ -503,8 +570,8 @@ function layout(full = true) {
 const P = (x, y, rx, ry, rz, s, fold = 0, m) => ({ x, y, rx, ry, rz, s, fold, m });
 const AT = P(.15, .03, .2, -.62, -.1, .74, 0, { x: 0, y: .17, s: .66 });
 const KEYS = [
-  [0.0, P(0, -.01, .02, 0, 0, 1)],
-  [1.45, P(0, -.01, .02, 0, 0, 1)],
+  [0.0, P(0, -.01, .07, -.1, 0, 1)],
+  [1.45, P(0, -.01, .07, -.1, 0, 1)],
   [2.35, P(0, .0, .16, -.42, .0, .9)],
   [5.95, P(0, .0, .16, -.42, .0, .9)],
   [6.85, P(0, 0, 0, 0, 0, 'D')],
@@ -683,13 +750,7 @@ function frame(now) {
   await Promise.all([document.fonts.load('900 100px Figtree'), document.fonts.load('700 100px Figtree'), document.fonts.load('500 100px Figtree'), document.fonts.load('italic 400 100px "Instrument Serif"')]).catch(() => {});
   [IMG.crique, IMG.plage] = await Promise.all([loadImg('img/crique.webp'), loadImg('img/plage.webp')]);
   etui.userData.draw(); etui.userData.tex.needsUpdate = true;
-  try {
-    const hdr = await new RGBELoader().loadAsync('img/studio-1k.hdr');
-    hdr.mapping = THREE.EquirectangularReflectionMapping;
-    scene.environment = pmrem.fromEquirectangular(hdr).texture;
-    scene.environmentIntensity = 1.15;
-    lensMat.uniforms.uEnv.value = hdr; lensMat.uniforms.uEnvOn.value = 1;
-  } catch (e) { /* on garde le studio de secours */ }
+  scene.environmentIntensity = 1.6;
   layout();
   renderer.compile(scene, camera);
   let rt;
