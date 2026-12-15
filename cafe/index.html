@@ -3,167 +3,143 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mouture — Maison de torréfaction</title>
-<meta name="description" content="Mouture, maison de torréfaction : cafés de spécialité torréfiés chaque semaine en petites quantités, du grain à la tasse.">
-<meta name="theme-color" content="#F1E9DC">
-<link rel="preload" href="fonts/playfair-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<title>Mouture, torréfacteur à Paris</title>
+<meta name="description" content="Mouture torréfie chaque lundi, par fournées de douze kilos, des cafés achetés directement à six producteurs. Boutique et comptoir à Paris 11e.">
+<meta name="theme-color" content="#E3DFC8">
+<link rel="preload" href="fonts/big-shoulders-stencil-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/libre-caslon-text-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/film1/f001.webp" as="image">
 <link rel="stylesheet" href="style.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='16' rx='10' ry='14' fill='%233A2A21'/%3E%3Cpath d='M16 3c-4 6 4 20 0 26' stroke='%23F1E9DC' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23E3DFC8'/%3E%3Cpath d='M7 26V6h4l5 9 5-9h4v20h-4V14l-5 8-5-8v12z' fill='%232B1A10'/%3E%3C/svg%3E">
 </head>
 <body>
-<div class="cursor" aria-hidden="true"></div>
 
 <header class="top">
-  <a class="logo" href="#" aria-label="Mouture, retour en haut">Mouture<span>torréfacteur</span></a>
+  <a class="logo" href="#" aria-label="Mouture, retour en haut">Mouture</a>
   <nav class="nav" aria-label="Sections">
-    <a href="#cafes">Nos cafés</a><span>/</span>
-    <a href="#maison">La maison</a><span>/</span>
+    <a href="#cafes">Les cafés</a>
+    <a href="#maison">La maison</a>
     <a href="#comptoir">Le comptoir</a>
   </nav>
-  <div class="top-r">
-    <p class="open"><i></i>Torréfié lundi</p>
-    <a class="pill pill-dark btn-head" href="#comptoir" data-magnet>Réserver</a>
-  </div>
+  <a class="nav-cta" href="#comptoir">Réserver une dégustation</a>
 </header>
 
 <main>
-  <!-- 1. Le récit : la vidéo reste à l'écran et avance avec le défilement, page après page -->
+  <!-- Le récit : la vidéo avance avec le défilement, le texte change de place à chaque page -->
   <section class="story" aria-label="Du grain à la tasse">
     <div class="stage-wrap">
       <div class="stage" aria-hidden="true">
         <canvas class="film"></canvas>
-        <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
-        <p class="scroll-hint"><span>Défiler</span><b></b></p>
       </div>
     </div>
 
-    <article class="step s-creme" data-step="0">
-      <div class="step-txt">
-        <p class="label">(01) — Le grain</p>
-        <h1 class="big"><span class="ln"><span>Le grain</span></span><span class="ln"><span>parfait.</span></span></h1>
-        <p class="step-p">Des cafés de spécialité choisis à la source, torréfiés chaque lundi par petites fournées de douze kilos.</p>
-        <a class="pill pill-dark" href="#cafes" data-magnet>Découvrir</a>
-      </div>
-      <p class="hero-info label">Paris 11<sup>e</sup> · depuis 2019</p>
-      <p class="hero-note"><em>Du grain</em> à la tasse, sans raccourci.</p>
-    </article>
-
-    <article class="step s-beige" data-step="1">
-      <div class="step-txt">
-        <p class="label">(02) — La mouture</p>
-        <h2 class="big"><span class="ln"><span>Moudre</span></span><span class="ln"><span>lentement.</span></span></h2>
-        <p class="step-p">Le grain est moulu à la commande, à la finesse exacte de votre méthode : plus fin pour l'espresso, plus gros pour le filtre.</p>
+    <!-- 1. le nom, en tête, comme sur un sac -->
+    <article class="step st-1">
+      <h1 class="mast" aria-label="Mouture">Mouture</h1>
+      <div class="dateline">
+        <p>Torréfacteur<br>Paris 11<sup>e</sup></p>
+        <p>Torréfié lundi,<br>douze kilos à la fois</p>
+        <p>Boutique et comptoir<br>du mardi au dimanche</p>
       </div>
     </article>
 
-    <article class="step s-caramel" data-step="2">
-      <div class="step-txt">
-        <p class="label">(03) — L'infusion</p>
-        <h2 class="big"><span class="ln"><span>Laisser</span></span><span class="ln"><span>infuser.</span></span></h2>
-        <p class="step-p">Une eau à 94 °C, versée en spirale, trois minutes de patience. Le café donne alors tout ce qu'il a.</p>
+    <!-- 2. une phrase, posée à côté du grain qui tombe -->
+    <article class="step st-2">
+      <div class="say">
+        <h2>On moud à la commande, à la finesse de votre cafetière.</h2>
+        <p>Plus fin pour l'espresso, plus gros pour la cafetière à piston. Dites-nous comment vous le préparez, on règle le moulin devant vous.</p>
       </div>
     </article>
 
-    <article class="step s-brun" data-step="3">
-      <div class="step-txt step-final">
-        <p class="label">(04) — La tasse</p>
-        <h2 class="big"><span class="ln"><span>Le café,</span></span><span class="ln"><span><em>réinventé.</em></span></span></h2>
-        <a class="pill pill-light" href="#cafes" data-magnet>Goûter</a>
+    <!-- 3. un chiffre géant et la recette -->
+    <article class="step st-3">
+      <div class="recipe">
+        <p class="huge" aria-label="94 degrés">94<span>°C</span></p>
+        <h2>La recette du filtre, telle qu'on la fait au comptoir</h2>
+        <table>
+          <tr><th scope="row">Café</th><td>15 g, mouture moyenne</td></tr>
+          <tr><th scope="row">Eau</th><td>250 ml à 94 °C</td></tr>
+          <tr><th scope="row">Versée</th><td>en spirale, en trois fois</td></tr>
+          <tr><th scope="row">Temps</th><td>3 min</td></tr>
+        </table>
+      </div>
+    </article>
+
+    <!-- 4. la tasse : peu de mots, en haut -->
+    <article class="step st-4">
+      <div class="end">
+        <h2>Ensuite, il n'y a plus qu'à le boire chaud.</h2>
+        <a class="link" href="#cafes">Les cafés de la semaine</a>
       </div>
     </article>
   </section>
 
-  <!-- 2. Nos cafés : rideau crème au bord arrondi qui monte sur le brun -->
+  <!-- Les cafés : des fiches comme des étiquettes de sac -->
   <section class="cafes" id="cafes">
-    <div class="curtain" aria-hidden="true"></div>
-    <div class="cafes-in">
-      <header class="sec-head">
-        <p class="label">Nos cafés — automne</p>
-        <h2 class="title" data-split>Trouvez votre tasse.</h2>
-        <p class="sec-p">Trois origines à la carte, renouvelées au fil des récoltes. Grains ou moulus, en sachets de 250 g.</p>
-      </header>
+    <header class="cafes-head">
+      <h2>Les cafés de la semaine</h2>
+      <p>Torréfiés le lundi 14 décembre. En grains ou moulus, sachets de 250 g.</p>
+    </header>
 
-      <div class="cards">
-        <article class="card" style="--c:#C98B5A">
-          <div class="card-top"><span class="num">(1)</span><span class="label">Torréfaction claire</span></div>
-          <div class="bag" aria-hidden="true"><i></i><b>ÉTH</b></div>
-          <h3>Éthiopie</h3>
-          <p class="label">Yirgacheffe · lavé · 2 000 m</p>
-          <p class="notes">Jasmin, bergamote, pêche blanche.</p>
-          <div class="roast" aria-label="Intensité 2 sur 5"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
-          <div class="card-foot"><span>16 € · 250 g</span><a href="#comptoir" class="arrow" aria-label="Commander l'Éthiopie">→</a></div>
-        </article>
-        <article class="card" style="--c:#9A5B35">
-          <div class="card-top"><span class="num">(2)</span><span class="label">Torréfaction moyenne</span></div>
-          <div class="bag" aria-hidden="true"><i></i><b>COL</b></div>
-          <h3>Colombie</h3>
-          <p class="label">Huila · honey · 1 750 m</p>
-          <p class="notes">Caramel, pomme rouge, cacao.</p>
-          <div class="roast" aria-label="Intensité 3 sur 5"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
-          <div class="card-foot"><span>14 € · 250 g</span><a href="#comptoir" class="arrow" aria-label="Commander la Colombie">→</a></div>
-        </article>
-        <article class="card" style="--c:#5E3824">
-          <div class="card-top"><span class="num">(3)</span><span class="label">Torréfaction espresso</span></div>
-          <div class="bag" aria-hidden="true"><i></i><b>BRÉ</b></div>
-          <h3>Brésil</h3>
-          <p class="label">Cerrado · nature · 1 100 m</p>
-          <p class="notes">Noisette grillée, chocolat noir.</p>
-          <div class="roast" aria-label="Intensité 4 sur 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
-          <div class="card-foot"><span>13 € · 250 g</span><a href="#comptoir" class="arrow" aria-label="Commander le Brésil">→</a></div>
-        </article>
+    <div class="sheet" role="table" aria-label="Cafés disponibles">
+      <div class="row row-head" role="row">
+        <span role="columnheader">Origine</span>
+        <span role="columnheader">Région et préparation</span>
+        <span role="columnheader">Altitude</span>
+        <span role="columnheader">En tasse</span>
+        <span role="columnheader">Torréfaction</span>
+        <span role="columnheader">250 g</span>
       </div>
-    </div>
-
-    <div class="marquee" aria-hidden="true">
-      <div class="mq-track">
-        <span>Jasmin <i>✦</i> Caramel <i>✦</i> Cacao <i>✦</i> Bergamote <i>✦</i> Noisette <i>✦</i> Pêche blanche <i>✦</i></span>
-        <span>Jasmin <i>✦</i> Caramel <i>✦</i> Cacao <i>✦</i> Bergamote <i>✦</i> Noisette <i>✦</i> Pêche blanche <i>✦</i></span>
-      </div>
+      <a class="row" role="row" href="#comptoir">
+        <b role="cell">Éthiopie</b>
+        <span role="cell">Yirgacheffe, lavé</span>
+        <span role="cell">2 000 m</span>
+        <span role="cell">Jasmin, bergamote, pêche blanche</span>
+        <span role="cell">Claire</span>
+        <span role="cell" class="price">16 €</span>
+      </a>
+      <a class="row" role="row" href="#comptoir">
+        <b role="cell">Colombie</b>
+        <span role="cell">Huila, honey</span>
+        <span role="cell">1 750 m</span>
+        <span role="cell">Caramel, pomme rouge, cacao</span>
+        <span role="cell">Moyenne</span>
+        <span role="cell" class="price">14 €</span>
+      </a>
+      <a class="row" role="row" href="#comptoir">
+        <b role="cell">Brésil</b>
+        <span role="cell">Cerrado, nature</span>
+        <span role="cell">1 100 m</span>
+        <span role="cell">Noisette grillée, chocolat noir</span>
+        <span role="cell">Pour l'espresso</span>
+        <span role="cell" class="price">13 €</span>
+      </a>
     </div>
   </section>
 
-  <!-- 3. La maison : la page passe du crème au beige -->
-  <section class="maison" id="maison" data-tone="beige">
-    <p class="label">La maison</p>
-    <p class="manifest" data-words>Nous achetons <em>directement</em> aux producteurs, nous torréfions chaque semaine, et nous laissons reposer le grain quarante-huit heures avant de vous le servir. Le reste, c'est du <em>temps</em> et de la patience.</p>
-    <div class="figures">
-      <div><b data-count="12">12</b><span class="label">kilos par fournée</span></div>
-      <div><b data-count="48">48</b><span class="label">heures de repos</span></div>
-      <div><b data-count="86">86</b><span class="label">points SCA en moyenne</span></div>
+  <!-- La maison : une image tirée du film, un texte qui la chevauche -->
+  <section class="maison" id="maison">
+    <figure class="still"><img src="img/film1/f062.webp" alt="Grains de café et mouture qui tombent" loading="lazy" width="1920" height="1080"></figure>
+    <div class="maison-txt">
+      <h2>La maison</h2>
+      <p class="lead">Nous achetons notre café directement à six producteurs, en Éthiopie, en Colombie et au Brésil. Nous le torréfions le lundi, douze kilos à la fois, puis il repose quarante-huit heures avant de partir.</p>
+      <p>Pas de mélange pour masquer un grain fatigué : chaque sachet porte le nom de la ferme et la date de torréfaction. Si un café ne nous plaît plus, il quitte la carte.</p>
     </div>
   </section>
 
-  <!-- 4. Le comptoir -->
+  <!-- Le comptoir : les infos pratiques, en tableau -->
   <section class="comptoir" id="comptoir">
-    <div class="curtain" aria-hidden="true"></div>
-    <div class="cpt-in">
-      <p class="label">Le comptoir</p>
-      <h2 class="title light">Passez <em>goûter.</em></h2>
-      <div class="cpt-grid">
-        <div>
-          <p class="label">Adresse</p>
-          <p>Rue de la Torréfaction<br>Paris 11<sup>e</sup></p>
-        </div>
-        <div>
-          <p class="label">Horaires</p>
-          <p>Mardi — samedi · 8 h — 18 h<br>Dimanche · 9 h — 14 h</p>
-        </div>
-        <div>
-          <p class="label">Dégustation</p>
-          <p>Chaque samedi à 11 h,<br>six places autour du comptoir.</p>
-        </div>
-      </div>
-      <a class="pill pill-light big-btn" href="#comptoir" data-magnet>Réserver une dégustation</a>
-    </div>
+    <h2 class="cpt-title">Passez au comptoir</h2>
+    <dl class="infos">
+      <div><dt>Adresse</dt><dd>Rue de la Torréfaction, Paris 11<sup>e</sup></dd></div>
+      <div><dt>Horaires</dt><dd>Du mardi au samedi, 8 h à 18 h<br>Le dimanche, 9 h à 14 h</dd></div>
+      <div><dt>Dégustation</dt><dd>Le samedi à 11 h, six places autour du moulin</dd></div>
+      <div><dt>Réserver</dt><dd>Au comptoir, ou en le demandant à la caisse la semaine d'avant</dd></div>
+    </dl>
     <footer class="foot">
-      <p class="word" aria-label="Mouture" data-split>Mouture</p>
-      <div class="foot-line">
-        <span class="label">© 2026 Mouture</span>
-        <span class="label">Concept de site — projet de démonstration</span>
-        <a class="label" href="#">Haut de page ↑</a>
-      </div>
+      <span>© 2026 Mouture</span>
+      <span>Concept de site, projet de démonstration. Vidéo générée avec Google Flow.</span>
+      <a href="#">Haut de page</a>
     </footer>
   </section>
 </main>
