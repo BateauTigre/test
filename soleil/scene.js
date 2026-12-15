@@ -373,10 +373,13 @@ etuiMesh.add(lidPivot);
   const g = c.getContext('2d');
   etui.userData.draw = () => {
   g.clearRect(0, 0, 512, 160);
-  g.strokeStyle = g.fillStyle = '#d8c39a'; g.lineCap = 'round';
-  g.lineWidth = 11; g.beginPath(); g.arc(92, 112, 44, Math.PI, 0); g.stroke();
-  g.lineWidth = 8; g.beginPath(); g.moveTo(34, 128); g.lineTo(150, 128); g.stroke();
-  g.font = '700 104px Figtree'; g.textBaseline = 'alphabetic'; g.fillText('Midi', 182, 130);
+  g.strokeStyle = g.fillStyle = '#d8c39a'; g.lineCap = g.lineJoin = 'round';
+  g.save(); g.translate(256 - 53 * 2.7, 80 - 27 * 2.7); g.scale(2.7, 2.7);   // logo Midi : le mot qui porte des lunettes
+  g.lineWidth = 7; g.stroke(new Path2D('M6 50V31a8 8 0 0 1 16 0v19M22 31a8 8 0 0 1 16 0v19M50 25v25M94 25v25M82.5 50V20'));
+  g.beginPath(); g.ellipse(71, 36.5, 11.5, 13.5, 0, 0, Math.PI * 2); g.stroke();
+  g.lineWidth = 3.2; g.stroke(new Path2D('M59 5.5Q72 1 85 5.5'));
+  g.fill(new Path2D('M45.5 1h9a5 5 0 0 1 5 5v2a5 5 0 0 1-5 5h-9a5 5 0 0 1-5-5v-2a5 5 0 0 1 5-5zM89.5 1h9a5 5 0 0 1 5 5v2a5 5 0 0 1-5 5h-9a5 5 0 0 1-5-5v-2a5 5 0 0 1 5-5z'));
+  g.restore();
   };
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   const logo = new THREE.Mesh(new THREE.PlaneGeometry(56, 17.5), new THREE.MeshStandardMaterial({ map: t, transparent: true, metalness: .9, roughness: .35, color: 0xffffff }));
