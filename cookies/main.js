@@ -149,6 +149,7 @@
     .from('.hero-p, .hero-txt .btn', { y: 24, opacity: 0, duration: .9, stagger: .08, ease: 'power3.out' }, .55)
     .from(pile, { y: -60, opacity: 0, scale: .96, duration: 1.2, ease: 'power3.out' }, .3)
     .from('.crumbs-l, .crumbs-r', { opacity: 0, y: 20, duration: 1, stagger: .1, ease: 'power2.out' }, .9)
+    .from('.scatter img', { y: -120, opacity: 0, rotation: '+=180', duration: .9, stagger: .07, ease: 'bounce.out' }, 1.3)
     // le cookie arrive de la droite en roulant, passe devant la pile, et s'arrête à son pied
     .to(roll, { x: 0, duration: 2, ease: 'power3.out', onUpdate: () => placeCookie(roll.x) }, .6);
 
