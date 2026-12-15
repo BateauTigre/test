@@ -624,6 +624,7 @@ body.inverted .top nav a.here { background: rgba(255, 255, 255, .1) !important; 
       <li><a href="https://gabyaillet.github.io/port/voyage/">Ndoto, site vitrine d'une agence de safari</a></li>
       <li><a href="https://gabyaillet.github.io/port/bijouterie/">Grenat, site vitrine d'une joaillerie</a></li>
       <li><a href="https://gabyaillet.github.io/port/cookies/">Miette, site vitrine d'une biscuiterie</a></li>
+      <li><a href="https://gabyaillet.github.io/port/vitrine2/">Boîte Noire, site vitrine d'un studio web</a></li>
       <li><a href="https://gabyaillet.github.io/port/magasin/index.html">La boutique Obtura, intro en 3D</a></li>
       <li><a href="https://gabyaillet.github.io/port/vitrine/">La ville en 2CV, scène 3D</a></li>
       <li><a href="https://gabyaillet.github.io/port/projets.html">Le Cellier et le générateur de particules, projets d'IUT</a></li>
@@ -781,6 +782,7 @@ window.ObturaScreens = (() => {
     ['Ndoto', 'Safari, site vitrine', 'En ligne', 'ndoto'],
     ['Grenat', 'Joaillerie, site vitrine', 'En ligne', 'grenat'],
     ['Miette', 'Cookies, site vitrine', 'En ligne', 'miette'],
+    ['Boîte Noire', 'Studio web, site vitrine', 'En ligne', 'boitenoire'],
     ['La boutique Obtura', 'Intro en 3D', 'En ligne', 'boutique'],
     ['La ville en 2CV', 'Scène 3D', 'En ligne', 'ville-2cv'],
     ['Le Cellier', 'Boutique de vins', "Projet d'IUT", 'vins'],
@@ -796,6 +798,7 @@ window.ObturaScreens = (() => {
   const IMAGES = {
     ndoto: 'images/hd/projets/ndoto.webp', 'ndoto-ecran': 'images/hd/projets/ndoto-ecran-hd.webp',
     miette: 'images/hd/projets/miette5.webp',
+    boitenoire: 'images/hd/projets/boitenoire.webp', 'boitenoire-ecran': 'images/hd/projets/boitenoire-ecran-hd.webp',
     grenat: 'images/hd/projets/grenat.webp', 'grenat-ecran': 'images/hd/projets/grenat-ecran-hd.webp',
     boutique: 'images/hd/projets/boutique.webp', 'ville-2cv': 'images/hd/projets/ville-2cv.webp', vins: 'images/hd/projets/vins.webp', particules: 'images/hd/projets/particules.webp',
     'concept-1': 'images/hd/projets/concept-1.webp', 'concept-2': 'images/hd/projets/concept-2.webp', 'concept-3': 'images/hd/projets/concept-3.webp', 'concept-4': 'images/hd/projets/concept-4.webp',
@@ -841,9 +844,9 @@ window.ObturaScreens = (() => {
   const views = [
     { name: 'Projets', sub: 'La grille', link: '#studio', draw(g, im) {
       bg(g, INK); chrome(g, true, 'Projets');
-      text(g, 'INDEX — PROJETS (13)', M, 108, `400 13px ${MONO}`, GREY);
+      text(g, 'INDEX — PROJETS (14)', M, 108, `400 13px ${MONO}`, GREY);
       text(g, 'Grille', W - M, 108, `500 15px ${SANS}`, WHITE, 'right');
-      const keys = [0, 1, 2, 3, 4, 5, 7, 12], cw = (W - 2 * M - 3 * 16) / 4, ch = 300;
+      const keys = [0, 1, 2, 3, 4, 5, 8, 13], cw = (W - 2 * M - 3 * 16) / 4, ch = 300;
       keys.forEach((k, i) => {
         const x = M + (i % 4) * (cw + 16), y = 132 + Math.floor(i / 4) * (ch + 18);
         cover(g, im[PROJECTS[k][3]], x, y, cw, ch - 66);
@@ -862,13 +865,16 @@ window.ObturaScreens = (() => {
     { name: 'Miette', sub: 'Cookies, site vitrine', link: 'https://gabyaillet.github.io/port/cookies/', draw(g, im) {
       bg(g, '#EFE7D8'); if (im.miette) { const h = H, w = h * im.miette.naturalWidth / im.miette.naturalHeight; g.drawImage(im.miette, (W - w) / 2, 0, w, h); }
     } },
+    { name: 'Boîte Noire', sub: 'Studio web, site vitrine', link: 'https://gabyaillet.github.io/port/vitrine2/', draw(g, im) {
+      cover(g, im['boitenoire-ecran'], 0, 0, W, H);
+    } },
     { name: 'Index', sub: 'Tous nos projets', link: '#studio', draw(g, im) {
       bg(g, INK); chrome(g, true, 'Projets');
       text(g, 'INDEX', M, 108, `400 13px ${MONO}`, GREY);
-      const on = 7;
-      PROJECTS.forEach((p, i) => text(g, p[0], M, 160 + i * 45, `500 37px ${SANS}`, i === on ? BEIGE : DIM));
+      const on = 8;
+      PROJECTS.forEach((p, i) => text(g, p[0], M, 156 + i * 42, `500 37px ${SANS}`, i === on ? BEIGE : DIM));
       const rx = W - M - 520; cover(g, im['concept-1'], rx, 132, 520, 326);
-      text(g, '08 / 13', rx, 500, `400 13px ${MONO}`, GREY);
+      text(g, '09 / 14', rx, 500, `400 13px ${MONO}`, GREY);
       wrap(g, 'Concept de site pour une boulangerie de quartier : la carte du jour, les horaires et la commande à emporter.', rx, 538, 480, 28, `400 19px ${SANS}`, '#D8D8D8');
       text(g, 'CONCEPT FICTIF', rx, 672, `400 12px ${MONO}`, GREY);
       foot(g, 'SURVOLEZ UN NOM', '05 / 11');
@@ -910,15 +916,15 @@ window.ObturaScreens = (() => {
       ['PROJET', 'CATÉGORIE', 'STATUT'].forEach((h, i) => text(g, h, cols[i], 120, `400 12px ${MONO}`, GREY));
       text(g, 'LIEN', cols[3], 120, `400 12px ${MONO}`, GREY, 'right');
       line(g, M, 136, W - M, 136, 'rgba(255,255,255,.22)');
-      [600, 1020].forEach(x => line(g, x - 24, 136, x - 24, 136 + PROJECTS.length * 46, LINE));
+      [600, 1020].forEach(x => line(g, x - 24, 136, x - 24, 136 + PROJECTS.length * 43, LINE));
       PROJECTS.forEach((p, i) => {
-        const y = 136 + i * 46;
-        text(g, p[0], cols[0], y + 31, `500 20px ${SANS}`, WHITE); text(g, p[1], cols[1], y + 31, `400 18px ${SANS}`, '#D8D8D8');
-        text(g, p[2], cols[2], y + 31, `400 18px ${SANS}`, p[2] === 'En ligne' ? WHITE : GREY);
-        text(g, p[2] === 'Concept fictif' ? '—' : '↗', cols[3], y + 31, `400 18px ${SANS}`, WHITE, 'right');
-        line(g, M, y + 46, W - M, y + 46);
+        const y = 136 + i * 43;
+        text(g, p[0], cols[0], y + 29, `500 20px ${SANS}`, WHITE); text(g, p[1], cols[1], y + 29, `400 18px ${SANS}`, '#D8D8D8');
+        text(g, p[2], cols[2], y + 29, `400 18px ${SANS}`, p[2] === 'En ligne' ? WHITE : GREY);
+        text(g, p[2] === 'Concept fictif' ? '—' : '↗', cols[3], y + 29, `400 18px ${SANS}`, WHITE, 'right');
+        line(g, M, y + 43, W - M, y + 43);
       });
-      foot(g, 'ARCHIVE · 13 PROJETS', '09 / 11');
+      foot(g, 'ARCHIVE · 14 PROJETS', '09 / 11');
     } },
     { name: 'Le studio', sub: 'Gabriel et Arthur', link: 'equipe.html', draw(g, im) {
       bg(g, INK); chrome(g, true, 'Équipe');
