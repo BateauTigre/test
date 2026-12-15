@@ -794,9 +794,9 @@ window.ObturaScreens = (() => {
   ];
 
   const IMAGES = {
-    ndoto: 'images/hd/projets/ndoto.webp', 'ndoto-ecran': 'images/hd/projets/ndoto-ecran.webp',
+    ndoto: 'images/hd/projets/ndoto.webp', 'ndoto-ecran': 'images/hd/projets/ndoto-ecran-hd.webp',
     miette: 'images/hd/projets/miette.webp',
-    grenat: 'images/hd/projets/grenat.webp', 'grenat-ecran': 'images/hd/projets/grenat-ecran.webp',
+    grenat: 'images/hd/projets/grenat.webp', 'grenat-ecran': 'images/hd/projets/grenat-ecran-hd.webp',
     boutique: 'images/hd/projets/boutique.webp', 'ville-2cv': 'images/hd/projets/ville-2cv.webp', vins: 'images/hd/projets/vins.webp', particules: 'images/hd/projets/particules.webp',
     'concept-1': 'images/hd/projets/concept-1.webp', 'concept-2': 'images/hd/projets/concept-2.webp', 'concept-3': 'images/hd/projets/concept-3.webp', 'concept-4': 'images/hd/projets/concept-4.webp',
     'concept-5': 'images/hd/projets/concept-5.webp', 'concept-6': 'images/hd/projets/concept-6.webp', sentier: 'images/hd/brut/sentier-xl.webp', gabriel: 'images/hd/brut/gabriel.webp'
@@ -831,7 +831,10 @@ window.ObturaScreens = (() => {
     text(g, l, M, H - 30, `400 12px ${MONO}`, dark ? GREY : '#5C5C5C');
     text(g, r, W - M, H - 30, `400 12px ${MONO}`, dark ? GREY : '#5C5C5C', 'right');
   };
-  const canvas = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); return [c, g]; };
+  /* netteté (15/12/2026) : chaque écran est dessiné directement à la taille de la texture (2048 × 1024),
+     on garde les coordonnées 1520 × 800 grâce à une mise à l'échelle ; plus d'agrandissement flou ensuite */
+  const TW = 2048, TH = 1024;
+  const canvas = () => { const c = document.createElement('canvas'); c.width = TW; c.height = TH; const g = c.getContext('2d'); g.setTransform(TW / W, 0, 0, TH / H, 0, 0); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; return [c, g]; };
   const bg = (g, col) => { g.fillStyle = col; g.fillRect(0, 0, W, H); };
 
   /* ---------- les vues ---------- */
@@ -998,13 +1001,18 @@ window.ObturaCarousel = function (opts) {
         float z = p.z - cz; gl_Position = vec4(p.x * f / asp, p.y * f, .5 * (-z), -z); }`;
     // bords lissés au pixel près (dérivées écran) : plus d'escalier en haut et en bas des cartes vues de biais
     const deriv = !!gl.getExtension('OES_standard_derivatives');
-    const fs = (deriv ? '#extension GL_OES_standard_derivatives : enable\n' : '') + `precision mediump float; uniform sampler2D t; uniform float ar, bl; varying vec2 uv; varying float sh;
+    const fs = (deriv ? '#extension GL_OES_standard_derivatives : enable\n' : '') + `#ifdef GL_FRAGMENT_PRECISION_HIGH
+      precision highp float;
+      #else
+      precision mediump float;
+      #endif
+      uniform sampler2D t; uniform float ar, bl; varying vec2 uv; varying float sh;
       void main(){ vec2 q = abs(uv - .5) * vec2(ar, 1.); vec2 b = vec2(ar * .5, .5) - .012;
         float d = length(max(q - b, 0.)) - .012;
         float aa = ${deriv ? 'max(fwidth(d) * .9, 1e-4)' : '.003'};
         float al = 1. - smoothstep(-aa, aa, d + aa);
         vec3 col = vec3(0.);
-        for (int k = -3; k <= 3; k++) col += texture2D(t, vec2(clamp(uv.x + float(k) * bl, 0., 1.), uv.y)).rgb;
+        for (int k = -3; k <= 3; k++) col += texture2D(t, vec2(clamp(uv.x + float(k) * bl, 0., 1.), uv.y), -.5).rgb; /* -.5 : on penche vers la version nette de la texture */
         gl_FragColor = vec4(col / 7. * sh, al); }`;
     const mk = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
     const pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
@@ -1024,7 +1032,7 @@ window.ObturaCarousel = function (opts) {
         tex.push(t);
       }
       draw = (blur) => {
-        const dpr = Math.min(devicePixelRatio || 1, innerWidth < 820 ? 1.5 : 1.75) * qual, w = el.clientWidth, h = el.clientHeight;
+        const dpr = Math.min(devicePixelRatio || 1, innerWidth < 820 ? 2.5 : 2) * qual /* plus de définition (15/12/2026) : le tambour est petit sur téléphone, ça reste léger */, w = el.clientWidth, h = el.clientHeight;
         if (!w || !h) return;
         if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
         gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
@@ -1047,8 +1055,9 @@ window.ObturaCarousel = function (opts) {
     const pot = document.createElement('canvas'); pot.width = 2048; pot.height = 1024; const pg = pot.getContext('2d');
     pg.imageSmoothingQuality = 'high';
     canvases.forEach((c, i) => {
-      pg.clearRect(0, 0, 2048, 1024); pg.drawImage(c, 0, 0, 2048, 1024);
-      gl.bindTexture(gl.TEXTURE_2D, tex[i]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pot);
+      // écran déjà à 2048 × 1024 : envoyé tel quel, sans repasser par une copie redimensionnée
+      let src = c; if (c.width !== 2048 || c.height !== 1024) { pg.clearRect(0, 0, 2048, 1024); pg.drawImage(c, 0, 0, 2048, 1024); src = pot; }
+      gl.bindTexture(gl.TEXTURE_2D, tex[i]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
       gl.generateMipmap(gl.TEXTURE_2D);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
