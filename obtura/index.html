@@ -623,7 +623,7 @@ body.inverted .top nav a.here { background: rgba(255, 255, 255, .1) !important; 
     <ul class="sr">
       <li><a href="https://gabyaillet.github.io/port/voyage/">Ndoto, site vitrine d'une agence de safari</a></li>
       <li><a href="https://gabyaillet.github.io/port/bijouterie/">Grenat, site vitrine d'une joaillerie</a></li>
-      <li><a href="https://gabyaillet.github.io/port/cookies/">Miette, site vitrine d'une biscuiterie</a></li>
+      <li><a href="https://gabyaillet.github.io/port/cookies/">Miette, site vitrine d'une pâtisserie</a></li>
       <li><a href="https://gabyaillet.github.io/port/magasin/index.html">La boutique Obtura, intro en 3D</a></li>
       <li><a href="https://gabyaillet.github.io/port/vitrine/">La ville en 2CV, scène 3D</a></li>
       <li><a href="https://gabyaillet.github.io/port/projets.html">Le Cellier et le générateur de particules, projets d'IUT</a></li>
@@ -780,7 +780,7 @@ window.ObturaScreens = (() => {
   const PROJECTS = [
     ['Ndoto', 'Safari, site vitrine', 'En ligne', 'ndoto'],
     ['Grenat', 'Joaillerie, site vitrine', 'En ligne', 'grenat'],
-    ['Miette', 'Cookies, site vitrine', 'En ligne', 'miette'],
+    ['Miette', 'Pâtisserie, site vitrine', 'En ligne', 'miette'],
     ['La boutique Obtura', 'Intro en 3D', 'En ligne', 'boutique'],
     ['La ville en 2CV', 'Scène 3D', 'En ligne', 'ville-2cv'],
     ['Le Cellier', 'Boutique de vins', "Projet d'IUT", 'vins'],
@@ -795,7 +795,7 @@ window.ObturaScreens = (() => {
 
   const IMAGES = {
     ndoto: 'images/hd/projets/ndoto.webp', 'ndoto-ecran': 'images/hd/projets/ndoto-ecran-hd.webp',
-    miette: 'images/hd/projets/miette.webp',
+    miette: 'images/hd/projets/miette2.webp',
     grenat: 'images/hd/projets/grenat.webp', 'grenat-ecran': 'images/hd/projets/grenat-ecran-hd.webp',
     boutique: 'images/hd/projets/boutique.webp', 'ville-2cv': 'images/hd/projets/ville-2cv.webp', vins: 'images/hd/projets/vins.webp', particules: 'images/hd/projets/particules.webp',
     'concept-1': 'images/hd/projets/concept-1.webp', 'concept-2': 'images/hd/projets/concept-2.webp', 'concept-3': 'images/hd/projets/concept-3.webp', 'concept-4': 'images/hd/projets/concept-4.webp',
@@ -859,8 +859,8 @@ window.ObturaScreens = (() => {
     { name: 'Grenat', sub: 'Site vitrine, joaillerie', link: 'https://gabyaillet.github.io/port/bijouterie/', draw(g, im) {
       cover(g, im['grenat-ecran'], 0, 0, W, H);
     } },
-    { name: 'Miette', sub: 'Cookies, site vitrine', link: 'https://gabyaillet.github.io/port/cookies/', draw(g, im) {
-      bg(g, '#EFE7D8'); if (im.miette) { const h = H, w = h * im.miette.naturalWidth / im.miette.naturalHeight; g.drawImage(im.miette, (W - w) / 2, 0, w, h); }
+    { name: 'Miette', sub: 'Pâtisserie, site vitrine', link: 'https://gabyaillet.github.io/port/cookies/', draw(g, im) {
+      bg(g, '#9D6B6F'); if (im.miette) { const h = H, w = h * im.miette.naturalWidth / im.miette.naturalHeight; g.drawImage(im.miette, (W - w) / 2, 0, w, h); }
     } },
     { name: 'Index', sub: 'Tous nos projets', link: '#studio', draw(g, im) {
       bg(g, INK); chrome(g, true, 'Projets');
