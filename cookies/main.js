@@ -136,22 +136,34 @@
     return out;
   };
 
-  /* ───── 1. Accueil : le texte monte, la pile se pose, le cookie arrive en roulant ───── */
-  const cookie = $('.hero-cookie'), pile = $('.pile');
+  /* ───── 1. Accueil : le cookie géant arrive en roulant, rebondit, et se pose ───── */
+  const cookie = $('.hero-cookie'), shadow = $('.ck-shadow'), stage = $('.stage');
   const radius = () => cookie.offsetWidth / 2;
-  const roll = { x: innerWidth };
-  const placeCookie = (x, y = 0) => gsap.set(cookie, { x, y, rotation: x / radius() * 180 / Math.PI });
-  placeCookie(roll.x);
+  const roll = { x: 0, y: 0 };
+  const placeCookie = () => {
+    gsap.set(cookie, { x: roll.x, y: roll.y, rotation: roll.x / radius() * 180 / Math.PI });
+    const lift = Math.max(0, -roll.y) / radius();
+    gsap.set(shadow, { x: roll.x, scaleX: 1 - lift * .4, opacity: 1 - lift * .8 });
+  };
+  roll.x = innerWidth - stage.getBoundingClientRect().left + 40; placeCookie();
   gsap.timeline({ delay: .1 })
     .from('.top > *', { y: -20, opacity: 0, duration: .8, stagger: .06, ease: 'power3.out' }, 0)
     .from('.hero .kicker', { y: 16, opacity: 0, duration: .7, ease: 'power3.out' }, .15)
     .from('.h1 .ln > *', { yPercent: 110, duration: 1.1, stagger: .12, ease: 'power4.out' }, .2)
     .from('.hero-p, .hero-txt .btn', { y: 24, opacity: 0, duration: .9, stagger: .08, ease: 'power3.out' }, .55)
-    .from(pile, { y: -60, opacity: 0, scale: .96, duration: 1.2, ease: 'power3.out' }, .3)
-    .from('.crumbs-l, .crumbs-r', { opacity: 0, y: 20, duration: 1, stagger: .1, ease: 'power2.out' }, .9)
-    .from('.scatter img', { y: -120, opacity: 0, rotation: '+=180', duration: .9, stagger: .07, ease: 'bounce.out' }, 1.3)
-    // le cookie arrive de la droite en roulant, passe devant la pile, et s'arrête à son pied
-    .to(roll, { x: 0, duration: 2, ease: 'power3.out', onUpdate: () => placeCookie(roll.x) }, .6);
+    // il arrive de la droite en roulant, dépasse un peu, revient, puis se pose
+    .to(roll, { x: -radius() * .35, duration: 1.9, ease: 'power3.out', onUpdate: placeCookie }, .35)
+    .to(roll, { x: 0, duration: 1.1, ease: 'power2.inOut', onUpdate: placeCookie }, 2.25)
+    // en se posant, des miettes s'échappent sur le sol
+    .from('.scatter img', { y: -160, x: () => rnd(-80, 80), opacity: 0, rotation: '+=220', duration: 1, stagger: .06, ease: 'bounce.out' }, 1.1)
+    .from('.ck-note', { opacity: 0, y: 10, duration: .6, ease: 'power2.out' }, 2.9);
+
+  // au repos, il respire un peu (petit bercement) et suit la souris
+  if (fine) {
+    const rx = gsap.quickTo(cookie.firstElementChild, 'rotationY', { duration: .8, ease: 'power3' }), ry = gsap.quickTo(cookie.firstElementChild, 'rotationX', { duration: .8, ease: 'power3' });
+    gsap.set(stage, { perspective: 900 });
+    hero.addEventListener('pointermove', e => { rx((e.clientX / innerWidth - .5) * 18); ry(-(e.clientY / innerHeight - .5) * 14); });
+  }
 
   // Un clic sur le cookie : il croque, les miettes giclent
   const sprites = [1, 2, 3, 4, 5, 6].map(i => `img/miette${i}.webp`);
@@ -170,13 +182,11 @@
     }
   });
 
-  // Au défilement : le cookie repart en roulant, la pile monte doucement, le texte s'efface
+  // Au défilement : le cookie repart en roulant vers la droite et descend la pente
   const out = { p: 0 };
   gsap.to(out, { p: 1, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: .6 },
-    onUpdate: () => { if (roll.x === 0 || out.p > 0) placeCookie(out.p * innerWidth * .7, out.p * out.p * innerHeight * .25); } });
-  gsap.to(pile, { yPercent: -12, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
-  gsap.to('.crumbs-l', { y: -40, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
-  gsap.to('.crumbs-r', { y: -90, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+    onUpdate: () => { roll.x = out.p * innerWidth * .8; roll.y = out.p * out.p * innerHeight * .3; placeCookie(); } });
+  gsap.to('.ck-note', { opacity: 0, ease: 'none', scrollTrigger: { trigger: hero, start: '2% top', end: '15% top', scrub: true } });
   gsap.to('.hero-txt', { y: -60, opacity: .2, ease: 'none', scrollTrigger: { trigger: hero, start: '20% top', end: 'bottom top', scrub: true } });
 
   /* ───── 2. Nouveautés : les cartes arrivent l'une après l'autre ───── */
