@@ -10,7 +10,7 @@
 <meta property="og:image" content="img/ski-rando.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
 <style>
 /* Layout : intro « Vante » (ruban de vidéos en 3D au défilement, puis grille) — puis le portfolio en monochrome gris. */
@@ -676,8 +676,8 @@ body.joke-cursor .cursor { width: 26px; height: 42px; margin: -2px 0 0 -13px; bo
 #projets { position: relative; z-index: 2; margin-top: calc(-100vh - 4rem - 52vh); margin-top: calc(-100svh - 4rem - 52svh); }
 @media (min-width: 761px) { #projets { margin-top: calc(-100vh - 4rem - 72vh); } }
 
-/* ===== Intro « Vante » : les mots CRAFT IN / MOTION se croisent, un ruban de vidéos tourne autour de nous en 3D, puis se pose en grille ===== */
-#vante-track{--bg:#0a0a0b;--ink:#f4f1ea;--mid:#8d8b86;--line:rgba(244,241,234,.14);font-family:'Inter Tight',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:clip}
+/* ===== Intro : les mots GABRIEL / AILLET se croisent, un ruban de vidéos tourne autour de nous en 3D, puis se pose en grille ===== */
+#vante-track{--bg:#0d0d0d;--ink:#ededeb;--mid:#8f8f8b;--line:rgba(237,237,235,.14);font-family:'Inter Tight',system-ui,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:clip}
 :where(#vante-track *){box-sizing:border-box;margin:0;padding:0}
 #vante-track{height:900vh}
 .vt-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--bg)}
@@ -693,23 +693,24 @@ body.joke-cursor .cursor { width: 26px; height: 42px; margin: -2px 0 0 -13px; bo
 .vt-top{position:absolute;left:32px;right:32px;top:26px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 .vt-top{justify-content:flex-start}.vt-acts{margin-left:auto}
 #vante-pager{display:flex;margin:-26px 0 0 28px;pointer-events:auto}
-#vante-pager span{display:grid;place-items:center;width:44px;height:50px;border:1px solid var(--line);border-top:0;margin-left:-1px;font:400 11px 'IBM Plex Mono',monospace;color:var(--mid)}
-#vante-glow{position:absolute;left:0;right:0;top:0;height:42%;background:linear-gradient(rgba(244,241,234,.1),rgba(244,241,234,0))}
+#vante-pager span{display:grid;place-items:center;width:44px;height:50px;border:1px solid var(--line);border-top:0;margin-left:-1px;font:400 11px 'JetBrains Mono',monospace;color:var(--mid)}
+#vante-glow{position:absolute;left:0;right:0;top:0;height:42%;background:linear-gradient(rgba(237,237,235,.1),rgba(237,237,235,0))}
 #vante-cross{position:absolute;left:32px;right:32px;top:37.5%;height:1px;background:var(--line)}
-#vante-cross i{position:absolute;left:50%;top:-.62em;margin-left:-.3em;font:400 13px 'IBM Plex Mono',monospace;color:var(--mid);background:var(--bg);padding:0 .3em;line-height:1.2}
+#vante-cross i{position:absolute;left:50%;top:-.62em;margin-left:-.3em;font:400 13px 'JetBrains Mono',monospace;color:var(--mid);background:var(--bg);padding:0 .3em;line-height:1.2}
 .vt-logo{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:600;letter-spacing:.09em}
-.vt-logo svg{width:22px;height:18px;fill:var(--ink)}
+.vt-logo{color:var(--ink);text-decoration:none;pointer-events:auto;font-size:18px;letter-spacing:-.02em;font-weight:600}
+.vt-blaze{width:1.15rem;height:1.05rem;border-radius:52% 48% 46% 54% / 55% 50% 50% 45%;background:var(--ink);display:inline-block}
 .vt-acts{display:flex;align-items:center;gap:7px;pointer-events:auto}
-.vt-acts a{display:flex;align-items:center;gap:9px;height:32px;padding:0 15px;border:1px solid rgba(244,241,234,.55);border-radius:99px;color:var(--ink);text-decoration:none;font-size:12px;font-weight:500;letter-spacing:.06em;transition:background .2s,color .2s}
+.vt-acts a{display:flex;align-items:center;gap:9px;height:32px;padding:0 15px;border:1px solid rgba(237,237,235,.55);border-radius:99px;color:var(--ink);text-decoration:none;font-size:12px;font-weight:500;letter-spacing:.06em;transition:background .2s,color .2s}
 .vt-acts a:hover{background:var(--ink);color:var(--bg)}
 .vt-acts a i{width:6px;height:6px;border-radius:50%;background:currentColor}
 .vt-acts a b{display:block;width:13px;height:7px;border-top:1px solid currentColor;border-bottom:1px solid currentColor}
-#vante-hint{position:absolute;left:50%;top:33px;transform:translateX(-50%);font:400 11.5px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--ink);padding-bottom:6px;border-bottom:1px solid var(--line)}
+#vante-hint{text-decoration:none;position:absolute;left:50%;top:33px;transform:translateX(-50%);font:400 11.5px 'JetBrains Mono',monospace;letter-spacing:.06em;color:var(--ink);padding-bottom:6px;border-bottom:1px solid var(--line)}
 .vt-bot{position:absolute;left:32px;right:32px;bottom:26px;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;font-size:12.5px;line-height:1.35;pointer-events:none}
 .vt-bot p{color:var(--ink);max-width:21em}
-.vt-bot .mid{font:400 11.5px 'IBM Plex Mono',monospace;letter-spacing:.06em}
+.vt-bot .mid{font:400 11.5px 'JetBrains Mono',monospace;letter-spacing:.06em}
 .vt-bot .mid s{text-decoration:none;color:var(--mid);margin:0 .9em}
-.vt-bot .r{justify-self:end;display:flex;gap:12px;align-items:center;font:400 11.5px 'IBM Plex Mono',monospace;letter-spacing:.06em}
+.vt-bot .r{color:var(--ink);text-decoration:none;pointer-events:auto;justify-self:end;display:flex;gap:12px;align-items:center;font:400 11.5px 'JetBrains Mono',monospace;letter-spacing:.06em}
 .vt-bot .r:after{content:"";width:22px;height:1px;background:var(--ink)}
 #vante-rule{position:absolute;left:3.5vw;right:3.5vw;top:50%;height:1px;background:var(--line);transform-origin:left;transform:scaleX(0)}
 #vante-name{position:absolute;left:0;top:0;padding:6px 11px;background:var(--ink);color:var(--bg);border-radius:99px;font-size:11.5px;font-weight:600;letter-spacing:.04em;pointer-events:none;opacity:0;transition:opacity .16s;white-space:nowrap}
@@ -724,25 +725,25 @@ body.joke-cursor .cursor { width: 26px; height: 42px; margin: -2px 0 0 -13px; bo
 <!-- INTRO « VANTE » : ruban de vidéos en 3D piloté par le défilement -->
 <div id="vante-track">
   <div class="vt-stage" id="vante-stage">
-    <h1 aria-label="Gabriel Aillet">
+    <h1 aria-label="Gabriel Aillet, étudiant ingénieur en informatique à Polytech Nantes">
       <div class="vt-hl" id="vante-l1" aria-hidden="true"><span>GABRIEL</span></div>
       <div class="vt-hl" id="vante-l2" aria-hidden="true"><span>AILLET</span></div>
     </h1>
-    <div id="vante-cap">Exploring ideas through daily design practice.</div>
+    <div id="vante-cap">Étudiant ingénieur en informatique · Polytech Nantes</div>
     <div id="vante-glow"></div>
     <div id="vante-cross"><i>+</i></div>
     <div id="vante-rule"></div>
     <canvas id="vante-gl"></canvas>
-    <div id="vante-hint">START A PROJECT &nbsp;→</div>
+    <a id="vante-hint" href="#contact">ME CONTACTER &nbsp;→</a>
     <header class="vt-top">
-      <div class="vt-logo"><svg viewBox="0 0 22 18"><path d="M11 0l11 18h-6.200L11 9.600 6.200 18H0z"/></svg>VANTE</div>
+      <a class="vt-logo" href="#apropos"><span class="vt-blaze" aria-hidden="true"></span>G. Aillet</a>
       <div id="vante-pager"><span>←</span><span>→</span></div>
-      <nav class="vt-acts"><a href="#contact"><i></i>LET'S TALK</a><a href="#top">MENU<b></b></a></nav>
+      <nav class="vt-acts" aria-label="Raccourcis"><a href="#contact"><i></i>OUVERT AUX STAGES</a><a href="CV-Gabriel-Aillet.pdf" target="_blank" rel="noopener">CV <span aria-hidden="true">↗</span></a></nav>
     </header>
     <div class="vt-bot">
-      <p>Concepts, explorations and interface experiments shared openly as part of our creative process.</p>
-      <div class="mid">VISUALS<s>/</s>FILM<s>/</s>MUSIC<s>/</s>EXPERIMENTS</div>
-      <div class="r">VIEW SHOWREEL</div>
+      <p>Je conçois et je code des sites web animés, entre deux entraînements et deux sommets.</p>
+      <div class="mid">SITES WEB<s>/</s>3D<s>/</s>ANIMATION<s>/</s>CODE</div>
+      <a class="r" href="#projets">VOIR LES PROJETS</a>
     </div>
     <div id="vante-name"></div>
   </div>
@@ -1539,16 +1540,16 @@ GitHub : <a href="https://github.com/gabyaillet" target="_blank" rel="noopener">
 <script type="module">
 import * as THREE from 'three';
 
-const R2 = 'https://pub-86dc5b5484314368ac5436a674b0d919.r2.dev/';
+const R2 = 'intro/';   // courts films de mes sites, tournés au défilement
 const WORK = [
-  ['Roadster 3D', 'designs/roadster-3d-car-landing.mp4'],
-  ['Living Portrait', 'aaaf/living-portrait-hero.mp4'],
-  ['Particle Self', 'aaaf/oraciteslArea.mp4'],
-  ['Robot Jellyfish', 'aaaf/medusa-jellyfish-hero.mp4'],
-  ['Ink Reveal', 'designs/ink-reveal-hover.mp4'],
-  ['Space Voyage', 'designs/space-voyage-video.mp4'],
-  ['Helion Dispatch', 'designs/helion-dispatch-landing.mp4'],
-  ['Honey Bee', 'designs/honey-bee-melli-landing.mp4'],
+  ['Ndoto · Safari', 'ndoto.mp4', 'voyage/'],
+  ['Grenat · Joaillerie', 'grenat.mp4', 'bijouterie/'],
+  ['Miette · Cookies', 'miette.mp4', 'cookies/'],
+  ['Blendy · Smoothies', 'blendy.mp4', 'smootie/'],
+  ['Maison Levain · Boulangerie', 'levain.mp4', 'levain/'],
+  ['VANTA R · Configurateur', 'vantar.mp4', 'voiture/'],
+  ['Ethan Vale · Photographe', 'ethanvale.mp4', 'cartemonde/'],
+  ['Midi · Lunettes de soleil', 'midi.mp4', 'soleil/'],
 ];
 const $ = id => document.getElementById('vante-' + id);   // éléments de l'intro, préfixés pour ne pas gêner le reste du portfolio
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -1602,7 +1603,7 @@ void main(){
   float edge=smoothstep(-.012-px,-.012,d);
   gl_FragColor=vec4(mix(c,vec3(1.),edge*.1),a);
 }`;
-const cards = WORK.map(([title, src], i) => {
+const cards = WORK.map(([title, src, link], i) => {
   const v = document.createElement('video');
   Object.assign(v, {crossOrigin:'anonymous', muted:true, loop:true, playsInline:true, preload:'auto', src:R2 + src});
   v.setAttribute('playsinline', '');
@@ -1612,7 +1613,7 @@ const cards = WORK.map(([title, src], i) => {
   const mat = new THREE.ShaderMaterial({vertexShader:vs, fragmentShader:fs, transparent:true, side:THREE.DoubleSide,
     uniforms:{map:{value:tex}, cover:{value:new THREE.Vector2(1, 1)}, aspect:{value:CARD_W / CARD_H}, ready:{value:0}, radius:{value:.018}}});
   const mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; scene.add(mesh);
-  const c = {i, title, v, tex, geo, mat, mesh, rect:null};
+  const c = {i, title, link, v, tex, geo, mat, mesh, rect:null};
   v.addEventListener('loadeddata', () => {
     const va = v.videoWidth / v.videoHeight, ca = CARD_W / CARD_H;
     mat.uniforms.cover.value.set(va > ca ? ca / va : 1, va > ca ? 1 : va / ca);
@@ -1705,12 +1706,15 @@ function render() {
 
 /* ---------- hover ---------- */
 const nameEl = $('name');
+let hovered = null;
+$('stage').addEventListener('click', e => { if (hovered && !e.target.closest('a')) location.href = hovered.link; });   // une carte de la grille ouvre son site
 $('stage').addEventListener('pointermove', e => {
   let hit = null;
   if (p > .86) {
     const nx = (e.clientX / W - .5), ny = (.5 - e.clientY / H);
     for (const c of cards) { const g = c.rect; if (!g) continue; const x = nx * g.vw, y = ny * g.vh; if (Math.abs(x - g.x) < g.w / 2 && Math.abs(y - g.y) < g.h / 2) hit = c; }
   }
+  hovered = hit; $('stage').style.cursor = hit ? 'pointer' : '';
   nameEl.style.opacity = hit ? 1 : 0;
   if (hit) { nameEl.textContent = hit.title; nameEl.style.transform = `translate(${e.clientX + 14}px,${e.clientY + 16}px)`; }
 });
