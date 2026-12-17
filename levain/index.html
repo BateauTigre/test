@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maison Levain — Paris bakery</title>
+<meta name="description" content="Maison Levain, a Paris bakery for bread, viennoiserie and good mornings.">
+<link rel="preload" href="archivo-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="figtree-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Archivo';src:url(archivo-var-latin.woff2) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:block}
+@font-face{font-family:'Figtree';src:url(figtree-var-latin.woff2) format('woff2');font-weight:300 900;font-display:swap}
+
+:root{
+  --cream:#FBF4E2;--butter:#F1D58A;--sky:#CFE0F4;--cocoa:#5A3418;--ink:#2A1C12;--deep:#451E0F;--card:#F6EEDF;
+  --v:min(calc(100vw / 1440), calc(100vh / 712));
+  --u:calc(min(100vw, 1680px) / 1440);
+  --rule:1.5px solid rgba(90,52,24,.4);
+}
+@media (max-width:820px),(orientation:portrait) and (max-width:1100px){
+  :root{--v:calc(100vw / 390);--u:calc(100vw / 390)}
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--ink)}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto !important}
+.lenis.lenis-stopped{overflow:hidden}
+body{font-family:'Figtree',system-ui,sans-serif;font-weight:500;color:var(--ink);background:var(--ink);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+a{color:inherit;text-decoration:none}
+img{display:block}
+.d{font-family:'Archivo',sans-serif;font-weight:900;font-stretch:65%;text-transform:uppercase;line-height:.9;letter-spacing:-.005em}
+
+/* ---------- film ---------- */
+#film{position:relative;height:calc(100vh + 440vh)}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden;background:#c9b9a3}
+.still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cv{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+#cv.on{opacity:1}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(30,18,10,.28) 100%);pointer-events:none}
+.hero-ui{position:absolute;inset:0}
+
+.nav{position:absolute;left:calc(44 * var(--v));right:calc(44 * var(--v));top:calc(26 * var(--v));height:calc(32 * var(--v));display:flex;align-items:center;color:var(--cocoa);z-index:3}
+.nav .logo{font-size:calc(32 * var(--v));font-stretch:72%;color:var(--cocoa);white-space:nowrap}
+.nav .links{display:flex;gap:calc(57 * var(--v));margin-left:calc(88 * var(--v))}
+.nav .links a{font-family:'Archivo',sans-serif;font-weight:800;font-stretch:96%;font-size:calc(14.5 * var(--v));text-transform:uppercase;letter-spacing:.01em;transition:opacity .25s}
+.nav .links a:hover{opacity:.7}
+
+.intro{position:absolute;left:calc(45 * var(--v));top:calc(115 * var(--v));width:calc(440 * var(--v));font-size:calc(25 * var(--v));line-height:1.28;letter-spacing:-.005em;color:var(--ink)}
+.pcard{position:absolute;right:calc(36 * var(--v));top:calc(94 * var(--v));width:calc(372 * var(--v));padding:calc(22 * var(--v)) calc(56 * var(--v)) calc(26 * var(--v)) calc(24 * var(--v));background:rgba(246,238,223,.94);color:var(--cocoa)}
+.pcard h3{font-size:calc(44 * var(--v));line-height:.98}
+.pcard p{font-size:calc(20.4 * var(--v));line-height:1.24;margin-top:calc(16 * var(--v));color:var(--ink)}
+.pcard .meta{border-top:1px solid rgba(90,52,24,.35);margin-top:calc(14 * var(--v));padding-top:calc(14 * var(--v));font-family:'Archivo',sans-serif;font-weight:800;font-stretch:92%;font-size:calc(13.5 * var(--v));text-transform:uppercase}
+.gm{position:absolute;left:calc(24 * var(--v));bottom:calc(174 * var(--v));font-weight:500;font-size:calc(46 * var(--v));letter-spacing:-.01em;color:var(--cream);text-shadow:0 2px 18px rgba(30,18,10,.25)}
+.wordmark{position:absolute;left:calc(20 * var(--v));bottom:calc(-2 * var(--v));font-size:calc(196 * var(--v));font-stretch:63.4%;color:var(--cream);white-space:nowrap;text-shadow:0 4px 30px rgba(30,18,10,.2)}
+
+.beat{position:absolute;color:#fff;text-shadow:0 3px 26px rgba(25,14,6,.32);pointer-events:none}
+.beat .ln{display:block;opacity:0;will-change:opacity,transform,filter}
+.b1{left:calc(24 * var(--v));top:calc(318 * var(--v));font-size:calc(84 * var(--v))}
+.b2{left:calc(780 * var(--v));top:calc(392 * var(--v));font-size:calc(132 * var(--v))}
+.b3{left:calc(24 * var(--v));top:calc(430 * var(--v));font-size:calc(68 * var(--v));color:var(--butter);text-shadow:0 3px 26px rgba(25,14,6,.45)}
+.b4{left:calc(24 * var(--v));top:calc(300 * var(--v));font-size:calc(80 * var(--v))}
+.b5{left:0;right:0;text-align:center;top:calc(150 * var(--v));font-size:calc(124 * var(--v))}
+.stats{display:flex;gap:calc(44 * var(--v));margin-top:calc(28 * var(--v))}
+.stats .ln small{display:block;font-family:'Figtree',sans-serif;font-weight:600;font-size:calc(13 * var(--v));letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.85);line-height:1.2}
+.stats .ln b{display:block;font-family:'Archivo',sans-serif;font-weight:900;font-stretch:70%;font-size:calc(44 * var(--v));color:#fff;line-height:1;margin-top:calc(4 * var(--v))}
+
+/* ---------- sections ---------- */
+.rv{opacity:0;transform:translateY(18px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.pill{display:inline-flex;align-items:center;justify-content:center;height:calc(46 * var(--u));padding:0 calc(36 * var(--u));border-radius:999px;background:var(--cocoa);color:var(--cream);font-family:'Archivo',sans-serif;font-weight:800;font-stretch:88%;font-size:calc(17 * var(--u));text-transform:uppercase;letter-spacing:.02em;transition:background .3s}
+.pill:hover{background:var(--ink)}
+
+.menu{background:var(--butter);padding:calc(40 * var(--u)) calc(50 * var(--u)) calc(30 * var(--u)) calc(66 * var(--u));min-height:calc(640 * var(--u));color:var(--ink)}
+.menu .top{display:flex;justify-content:space-between;align-items:flex-start}
+.menu h2{font-size:calc(94 * var(--u));font-stretch:71%;color:var(--cocoa)}
+.menu .top p{width:calc(400 * var(--u));margin-top:calc(22 * var(--u));font-size:calc(18.2 * var(--u));line-height:1.32}
+.menu .cols{display:grid;grid-template-columns:calc(612 * var(--u)) calc(619 * var(--u));gap:calc(85 * var(--u));margin:calc(24 * var(--u)) 0 0 calc(8 * var(--u))}
+.item{border-top:var(--rule);padding:calc(16 * var(--u)) 0 calc(14 * var(--u));display:grid;grid-template-columns:1fr auto;align-content:start;column-gap:calc(20 * var(--u))}
+.col.l .item{min-height:calc(95 * var(--u))}
+.col.r .item{min-height:calc(103 * var(--u))}
+.item h4{font-size:calc(31 * var(--u));font-stretch:69%;color:var(--cocoa)}
+.item .price{font-family:'Archivo',sans-serif;font-weight:800;font-stretch:85%;font-size:calc(25 * var(--u));color:var(--cocoa);line-height:1}
+.item p{grid-column:1 / -1;font-size:calc(18.2 * var(--u));line-height:1.22;max-width:calc(450 * var(--u));margin-top:calc(6 * var(--u))}
+.menu .pillrow{margin-top:calc(34 * var(--u))}
+
+.feature{position:relative;background:var(--deep);height:calc(474 * var(--u));overflow:hidden}
+.feature > img{position:absolute;top:0;right:0;width:calc(830 * var(--u));height:100%;object-fit:cover;object-position:62% 46%}
+.fcard{position:absolute;left:calc(34 * var(--u));top:calc(20 * var(--u));width:calc(640 * var(--u));height:calc(420 * var(--u));background:var(--card);padding:calc(32 * var(--u)) calc(46 * var(--u));color:var(--ink)}
+.eyebrow{font-family:'Archivo',sans-serif;font-weight:800;font-stretch:90%;font-size:calc(15 * var(--u));text-transform:uppercase;color:var(--cocoa)}
+.fcard h2{font-size:calc(72 * var(--u));font-stretch:74.5%;margin-top:calc(14 * var(--u));color:var(--cocoa)}
+.fcard p{font-size:calc(18.2 * var(--u));line-height:1.4;white-space:nowrap;margin-top:calc(22 * var(--u))}
+.fstats{display:flex;border-top:var(--rule);margin-top:calc(18 * var(--u));padding-top:calc(20 * var(--u))}
+.fstats > div{padding-right:calc(42 * var(--u));margin-right:calc(42 * var(--u));border-right:var(--rule)}
+.fstats > div:nth-child(1){width:calc(160 * var(--u))}
+.fstats > div:nth-child(2){width:calc(191 * var(--u))}
+.fstats > div:last-child{border-right:0;margin-right:0;padding-right:0}
+.fstats b{display:block;font-family:'Archivo',sans-serif;font-weight:900;font-stretch:70%;font-size:calc(38 * var(--u));line-height:.9;color:var(--cocoa)}
+.fstats span{display:block;font-family:'Archivo',sans-serif;font-weight:800;font-size:calc(12 * var(--u));text-transform:uppercase;margin-top:calc(10 * var(--u))}
+
+.visit{background:var(--sky);padding:calc(26 * var(--u)) calc(40 * var(--u)) calc(32 * var(--u)) calc(60 * var(--u));display:grid;grid-template-columns:calc(616 * var(--u)) calc(648 * var(--u));gap:calc(76 * var(--u));color:var(--ink)}
+.visit h2{font-size:calc(77 * var(--u));font-stretch:76%;margin-top:calc(8 * var(--u));color:var(--cocoa)}
+.info{display:flex;border-top:var(--rule);margin-top:calc(28 * var(--u));padding-top:calc(20 * var(--u))}
+.info > div:first-child{width:calc(318 * var(--u));border-right:var(--rule);margin-right:calc(46 * var(--u))}
+.info h5{font-family:'Archivo',sans-serif;font-weight:800;font-stretch:88%;font-size:calc(17 * var(--u));text-transform:uppercase;color:var(--cocoa)}
+.info p{font-size:calc(19.6 * var(--u));line-height:1.33;margin-top:calc(6 * var(--u))}
+.visit .pill{margin-top:calc(42 * var(--u))}
+.visit img{width:100%;height:calc(375 * var(--u));object-fit:cover}
+
+.foot{background:var(--ink);color:var(--cream);padding:calc(36 * var(--u)) calc(62 * var(--u)) 0;overflow:hidden}
+.foot .row{display:flex;justify-content:space-between;align-items:flex-start}
+.foot .tag{font-family:'Archivo',sans-serif;font-weight:800;font-stretch:78%;font-size:calc(38 * var(--u))}
+.foot .fl{display:grid;grid-template-columns:calc(220 * var(--u)) calc(193 * var(--u)) calc(124 * var(--u))}
+.foot .fl h6{font-family:'Archivo',sans-serif;font-weight:800;font-size:calc(15 * var(--u));text-transform:uppercase;margin-bottom:calc(8 * var(--u))}
+.foot .fl a{display:block;font-size:calc(17 * var(--u));line-height:1.41;opacity:.92;transition:opacity .25s}
+.foot .fl a:hover{opacity:.65}
+.foot .big{font-size:calc(196 * var(--u));color:var(--butter);white-space:nowrap;line-height:.8;margin:calc(10 * var(--u)) 0 0 calc(-10 * var(--u));padding-bottom:calc(24 * var(--u))}
+
+/* ---------- small screens ---------- */
+@media (max-width:820px),(orientation:portrait) and (max-width:1100px){
+  #film{height:calc(100vh + 380vh)}
+  .nav{left:calc(18 * var(--v));right:calc(18 * var(--v));top:calc(16 * var(--v))}
+  .nav .logo{font-size:calc(24 * var(--v))}
+  .nav .links{margin-left:auto;gap:calc(16 * var(--v))}
+  .nav .links a{font-size:max(11px, calc(11.5 * var(--v)))}
+  .intro{top:calc(70 * var(--v));width:calc(330 * var(--v));font-size:max(13px, calc(15 * var(--v)))}
+  .pcard{right:auto;left:calc(18 * var(--v));top:calc(160 * var(--v));width:calc(250 * var(--v));padding:calc(14 * var(--v)) calc(16 * var(--v))}
+  .pcard h3{font-size:calc(28 * var(--v))}
+  .pcard p{font-size:calc(13 * var(--v))}
+  .pcard .meta{font-size:calc(10 * var(--v))}
+  .gm{font-size:calc(26 * var(--v));bottom:calc(96 * var(--v))}
+  .wordmark{font-size:15.6vw;left:3.5vw;bottom:calc(18 * var(--v))}
+  .b1{left:calc(16 * var(--v));top:34vh;font-size:calc(54 * var(--v))}
+  .b2{left:auto;right:calc(16 * var(--v));top:40vh;font-size:calc(76 * var(--v))}
+  .b3{left:calc(16 * var(--v));top:52vh;font-size:calc(35 * var(--v))}
+  .b4{left:calc(16 * var(--v));top:30vh;font-size:calc(54 * var(--v))}
+  .b4 .stats{gap:calc(24 * var(--v))}
+  .stats .ln b{font-size:calc(30 * var(--v))}
+  .stats .ln small{font-size:calc(11 * var(--v))}
+  .b5{top:18vh;font-size:calc(54 * var(--v))}
+
+  .pill{height:clamp(44px, calc(30 * var(--u)), 60px);font-size:calc(14 * var(--u));padding:0 calc(26 * var(--u))}
+  .menu{padding:calc(36 * var(--u)) calc(18 * var(--u));min-height:0}
+  .menu .top{flex-direction:column}
+  .menu h2{font-size:calc(60 * var(--u))}
+  .menu .top p{width:auto;font-size:calc(15 * var(--u))}
+  .menu .cols{display:flex;flex-direction:column;gap:0;margin:calc(24 * var(--u)) 0 0}
+  .col{display:contents}
+  .col.l .item,.col.r .item{min-height:0}
+  .item h4{font-size:calc(24 * var(--u))}
+  .item .price{font-size:calc(20 * var(--u))}
+  .item p{font-size:calc(14 * var(--u))}
+  .menu .pillrow{order:1;margin-top:calc(24 * var(--u))}
+
+  .feature{height:auto;display:flex;flex-direction:column;padding-bottom:calc(18 * var(--u))}
+  .feature > img{position:static;width:100%;height:calc(240 * var(--u))}
+  .fcard{position:relative;left:auto;top:auto;width:auto;height:auto;margin:calc(-30 * var(--u)) calc(14 * var(--u)) 0;padding:calc(22 * var(--u)) calc(20 * var(--u))}
+  .eyebrow{font-size:calc(12 * var(--u))}
+  .fcard h2{font-size:calc(54 * var(--u))}
+  .fcard p{white-space:normal;font-size:calc(15 * var(--u))}
+  .fcard p br{display:none}
+  .fstats > div{padding-right:calc(14 * var(--u));margin-right:calc(14 * var(--u))}
+  .fstats > div:nth-child(1),.fstats > div:nth-child(2){width:auto}
+  .fstats b{font-size:calc(28 * var(--u))}
+  .fstats span{font-size:calc(10 * var(--u))}
+
+  .visit{grid-template-columns:1fr;gap:calc(28 * var(--u));padding:calc(36 * var(--u)) calc(18 * var(--u))}
+  .visit h2{font-size:calc(58 * var(--u))}
+  .info > div:first-child{width:50%;margin-right:calc(16 * var(--u));padding-right:calc(10 * var(--u))}
+  .info h5{font-size:calc(14 * var(--u))}
+  .info p{font-size:calc(14.5 * var(--u))}
+  .visit img{height:calc(220 * var(--u))}
+
+  .foot{padding:calc(36 * var(--u)) calc(18 * var(--u)) 0}
+  .foot .row{flex-direction:column;gap:calc(28 * var(--u))}
+  .foot .tag{font-size:calc(34 * var(--u))}
+  .foot .fl{grid-template-columns:repeat(3,1fr);width:100%}
+  .foot .fl h6{font-size:calc(13 * var(--u))}
+  .foot .fl a{font-size:calc(15 * var(--u))}
+  .foot .big{font-size:15.6vw;margin-left:0}
+}
+
+@media (prefers-reduced-motion: reduce){
+  #film{height:100vh}
+  .beat{display:none}
+  .rv{opacity:1;transform:none;transition:none}
+}
+</style>
+</head>
+<body>
+
+<section id="film">
+  <div class="stage">
+    <img class="still" id="still" alt="Paris zinc rooftops at sunrise">
+    <canvas id="cv"></canvas>
+    <div class="shade"></div>
+    <div class="hero-ui" id="heroui">
+      <nav class="nav">
+        <a class="logo d" href="#film">Maison Levain</a>
+        <div class="links"><a href="#menu">Menu</a><a href="#bakery">Our bakery</a><a href="#visit">Visit</a></div>
+      </nav>
+      <p class="intro ent">A Paris bakery for bread, viennoiserie, and good mornings. Naturally leavened, baked fresh each day in the city.</p>
+      <div class="pcard ent">
+        <h3 class="d">The morning<br>croissant · 3.20</h3>
+        <p>Our signature croissant: buttery, light and richly layered.</p>
+        <div class="meta">Viennoiserie · with a coffee</div>
+      </div>
+      <p class="gm ent">Good morning,</p>
+      <h1 class="wordmark d ent">Maison Levain</h1>
+    </div>
+    <div class="beat d b1" data-in="1.97" data-out="3.20" data-st="0.067"><span class="ln">The city</span><span class="ln">is asleep,</span><span class="ln">and we're up.</span></div>
+    <div class="beat d b2" data-in="3.47" data-out="4.27" data-st="0"><span class="ln">We knead.</span></div>
+    <div class="beat d b3" data-in="4.80" data-out="5.30" data-st="0.03"><span class="ln">Grab the window seat.</span><span class="ln">Stay until that</span><span class="ln">last one's gone.</span></div>
+    <div class="beat d b4" data-in="5.75" data-out="6.60" data-st="0.03"><span class="ln">Shaped the</span><span class="ln">minute</span><span class="ln">you're up.</span>
+      <div class="stats"><span class="ln"><small>Rise</small><b>72 h</b></span><span class="ln"><small>Oven</small><b>212 °C</b></span><span class="ln"><small>Layers</small><b>27</b></span></div>
+    </div>
+    <div class="beat d b5" data-in="6.83" data-out="" data-st="0"><span class="ln">This is the bite</span><span class="ln">we got up for.</span></div>
+  </div>
+</section>
+
+<section id="menu" class="menu">
+  <div class="top">
+    <h2 class="d rv">Warm at seven.<br>Gone by noon.</h2>
+    <p class="rv">A daytime selection of classic Parisian bakes, made in small batches with French butter, seasonal ingredients and a slow, natural rise.</p>
+  </div>
+  <div class="cols">
+    <div class="col l">
+      <div class="item rv"><h4 class="d">Croissant</h4><span class="price">3.20</span><p>Buttery, flaky and deeply aromatic.</p></div>
+      <div class="item rv"><h4 class="d">Pain au chocolat</h4><span class="price">3.60</span><p>Laminated dough with a rich dark chocolate core.</p></div>
+      <div class="item rv"><h4 class="d">Baguette</h4><span class="price">2.80</span><p>A classic Parisian baguette with a crisp crust<br>and a creamy, open crumb.</p></div>
+      <div class="pillrow rv"><a class="pill" href="#menu">See the bakes</a></div>
+    </div>
+    <div class="col r">
+      <div class="item rv"><h4 class="d">Kouign-amann</h4><span class="price">4.50</span><p>Caramelized, crisp and tender, with layers of butter and a hint of sea salt.</p></div>
+      <div class="item rv"><h4 class="d">Canelé</h4><span class="price">3.00</span><p>A Bordeaux classic: a caramelized shell and a soft, custardy centre.</p></div>
+      <div class="item rv"><h4 class="d">Café crème</h4><span class="price">3.80</span><p>Rich espresso with steamed milk and a light, velvety foam.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="bakery" class="feature">
+  <img id="macroImg" alt="Torn croissant macro with flying flakes" loading="lazy">
+  <div class="fcard rv">
+    <div class="eyebrow">Our signature dough</div>
+    <h2 class="d">Slow dough.<br>Early city.</h2>
+    <p>A long, natural fermentation for deeper flavour, <br>a lighter texture and a better bread. It's the time, <br>the temperature and the early morning hands that make it.</p>
+    <div class="fstats">
+      <div><b>72 h</b><span>Natural rise</span></div>
+      <div><b>212 °C</b><span>Bake temperature</span></div>
+      <div><b>5:00</b><span>Ovens on</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="visit" class="visit">
+  <div>
+    <h2 class="d rv">Come hungry.<br>Leave warm.</h2>
+    <div class="info rv">
+      <div><h5>Our bakery</h5><p>9 Passage des Fournées<br>75011 Paris, France</p></div>
+      <div><h5>Hours</h5><p>Tue – Sun&nbsp; 7:00 – 18:00<br>Closed Monday</p></div>
+    </div>
+    <a class="pill rv" href="#visit">Get directions</a>
+  </div>
+  <img class="rv" id="roomImg" alt="Bakery interior with window seat and marble counter" loading="lazy">
+</section>
+
+<footer class="foot">
+  <div class="row">
+    <div class="tag">Ovens on at five.</div>
+    <div class="fl">
+      <div><h6>Explore</h6><a href="#menu">Menu</a><a href="#bakery">Our bakery</a><a href="#film">Journal</a></div>
+      <div><h6>Visit</h6><a href="#visit">Directions</a><a href="#visit">Hours</a><a href="#visit">Contact</a></div>
+      <div><h6>Follow</h6><a href="#film">Instagram</a><a href="#film">Newsletter</a></div>
+    </div>
+  </div>
+  <div class="big d">Maison Levain</div>
+</footer>
+
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+(function(){
+'use strict';
+var CDN = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/';
+var F = {
+  hero:'hf_20261216_070327_a440d569-421d-4d66-9f86-f1d23a33a8c0.png',
+  shop:'hf_20261216_070433_d44be296-bb60-4963-9717-322e9ae9c174.png',
+  room:'hf_20261216_070333_b79da4aa-c9e2-4828-8d96-78a5784b8f02.png',
+  macro:'hf_20261216_070342_04dfb40b-2795-4d22-acd5-f20b4a17b9de.png',
+  clipA:'hf_20261216_070548_3c087914-d487-4108-8b15-658b5e24a856.mp4',
+  clipB:'hf_20261216_070551_0752598b-fc9d-4f76-a667-813e73c2f9f7.mp4'
+};
+function img(key, w){ return 'https://images.higgs.ai/?default=1&output=webp&url=' + encodeURIComponent(CDN + F[key]) + '&w=' + w + '&q=85'; }
+var NF = 212;
+var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function clamp(v){ return v < 0 ? 0 : v > 1 ? 1 : v; }
+
+var film = document.getElementById('film');
+var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+var heroUI = document.getElementById('heroui');
+document.getElementById('still').src = img('hero', 1920);
+document.getElementById('roomImg').src = img('room', 1280);
+document.getElementById('macroImg').src = img('macro', 1280);
+
+/* ---------- hero entrance ---------- */
+if (!reduce){
+  document.querySelectorAll('.hero-ui .ent').forEach(function(el, i){
+    if (!el.animate) return;
+    el.animate([{ opacity:0, transform:'translateY(16px)', filter:'blur(6px)' }, { opacity:1, transform:'none', filter:'none' }],
+      { duration:1000, easing:'cubic-bezier(.2,.7,.2,1)', delay:120 + i * 90, fill:'backwards' });
+  });
+}
+
+/* ---------- section reveals ---------- */
+var rvs = document.querySelectorAll('.rv');
+if (reduce || !('IntersectionObserver' in window)){
+  rvs.forEach(function(el){ el.classList.add('in'); });
+} else {
+  rvs.forEach(function(el){
+    var sib = Array.prototype.filter.call(el.parentNode.children, function(c){ return c.classList.contains('rv'); });
+    el.style.transitionDelay = (sib.indexOf(el) * .08) + 's';
+  });
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { rootMargin:'0px 0px -8% 0px' });
+  rvs.forEach(function(el){ io.observe(el); });
+}
+
+/* ---------- Lenis ---------- */
+var lenis = null;
+if (!reduce && window.Lenis){
+  lenis = new Lenis({ duration:1.2, easing:function(t){ return Math.min(1, 1.001 - Math.pow(2, -10 * t)); }, autoRaf:false });
+}
+document.addEventListener('click', function(e){
+  var a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (!a) return;
+  var t = document.querySelector(a.getAttribute('href'));
+  if (!t) return;
+  e.preventDefault();
+  if (lenis) lenis.scrollTo(t, { duration:1.6 });
+  else t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+});
+
+if (reduce){ return; }
+
+/* ---------- key stills ---------- */
+var keyStills = [[0, img('hero', 1920)], [105, img('shop', 1920)], [211, img('macro', 1280)]].map(function(k){
+  var im = new Image(); im.decoding = 'async'; im.src = k[1];
+  return { f:k[0], im:im };
+});
+
+/* ---------- frame workers ---------- */
+var frames = new Array(NF), cache = new Map(), loading = {}, dirty = true;
+var WORKER = [
+"importScripts('https://unpkg.com/mp4box@0.5.2/dist/mp4box.all.min.js');",
+"self.onmessage=async function(ev){",
+" var off=ev.data.offset;",
+" try{",
+"  var res=await fetch(ev.data.url,{mode:'cors'}); if(!res.ok) throw new Error('HTTP '+res.status);",
+"  var buf=await res.arrayBuffer(); buf.fileStart=0;",
+"  var file=MP4Box.createFile(), track=null, samples=[];",
+"  file.onReady=function(info){ track=info.videoTracks[0]; file.setExtractionOptions(track.id,null,{nbSamples:100000}); file.start(); };",
+"  file.onSamples=function(id,u,s){ for(var i=0;i<s.length;i++) samples.push(s[i]); };",
+"  file.appendBuffer(buf); file.flush();",
+"  if(!track) throw new Error('no video track');",
+"  var entries=file.getTrackById(track.id).mdia.minf.stbl.stsd.entries, desc=null;",
+"  for(var e=0;e<entries.length;e++){ var box=entries[e].avcC||entries[e].hvcC; if(box){ var ds=new DataStream(undefined,0,DataStream.BIG_ENDIAN); box.write(ds); desc=new Uint8Array(ds.buffer,8); break; } }",
+"  var cv=new OffscreenCanvas(1600,900), cx=cv.getContext('2d'), pend=[];",
+"  var dec=new VideoDecoder({",
+"   output:function(fr){ var i=Math.round(fr.timestamp/1e6*25)+off; cx.drawImage(fr,0,0,1600,900); fr.close();",
+"     pend.push(cv.convertToBlob({type:'image/jpeg',quality:.88}).then(function(b){ self.postMessage({i:i,blob:b}); })); },",
+"   error:function(e){ self.postMessage({err:String(e)}); }",
+"  });",
+"  dec.configure({codec:track.codec,codedWidth:track.video.width,codedHeight:track.video.height,description:desc});",
+"  for(var k=0;k<samples.length;k++){ var s=samples[k];",
+"   while(dec.decodeQueueSize>24) await new Promise(function(r){ setTimeout(r,4); });",
+"   dec.decode(new EncodedVideoChunk({type:s.is_sync?'key':'delta',timestamp:s.cts*1e6/s.timescale,duration:s.duration*1e6/s.timescale,data:s.data})); }",
+"  await dec.flush(); await Promise.all(pend); self.postMessage({done:true});",
+" }catch(err){ self.postMessage({err:String(err&&err.message||err)}); }",
+"};"].join('\n');
+if ('VideoDecoder' in window && 'OffscreenCanvas' in window){
+  var wurl = URL.createObjectURL(new Blob([WORKER], { type:'text/javascript' }));
+  [[F.clipA, 0], [F.clipB, 106]].forEach(function(c){
+    try {
+      var w = new Worker(wurl);
+      w.onmessage = function(e){
+        var d = e.data;
+        if (d.err){ console.warn('film:', d.err); return; }
+        if (d.blob && d.i >= 0 && d.i < NF){ frames[d.i] = d.blob; dirty = true; }
+      };
+      w.postMessage({ url:CDN + c[0], offset:c[1] });
+    } catch (err){ console.warn(err); }
+  });
+}
+
+function want(i){
+  if (i < 0 || i >= NF || !frames[i] || cache.has(i) || loading[i]) return;
+  loading[i] = true;
+  createImageBitmap(frames[i]).then(function(b){
+    loading[i] = false;
+    cache.set(i, b); dirty = true;
+    while (cache.size > 48){ var k = cache.keys().next().value; cache.get(k).close(); cache.delete(k); }
+  }, function(){ loading[i] = false; });
+}
+function get(i){
+  if (cache.has(i)){ var b = cache.get(i); cache.delete(i); cache.set(i, b); return b; }
+  want(i); return null;
+}
+/* nearest decoded frame within ±8, else nearest key still */
+function source(i){
+  var b = get(i);
+  if (b) return b;
+  for (var r = 1; r <= 8; r++){
+    if (cache.has(i - r)) return get(i - r);
+    if (cache.has(i + r)) return get(i + r);
+  }
+  for (r = 1; r <= 8; r++){ want(i - r); want(i + r); }
+  var best = null, bd = 1e9;
+  keyStills.forEach(function(k){
+    if (k.im.complete && k.im.naturalWidth){ var dd = Math.abs(k.f - i); if (dd < bd){ bd = dd; best = k.im; } }
+  });
+  return best;
+}
+
+/* ---------- canvas ---------- */
+var W = 0, H = 0, DPR = 1;
+function resize(){
+  W = window.innerWidth; H = window.innerHeight;
+  DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  dirty = true;
+}
+resize();
+window.addEventListener('resize', resize);
+function cover(src, alpha){
+  var iw = src.width || src.naturalWidth, ih = src.height || src.naturalHeight;
+  if (!iw || !ih) return false;
+  var cw = cv.width, ch = cv.height, s = Math.max(cw / iw, ch / ih);
+  var dw = iw * s, dh = ih * s;
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(src, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+  ctx.globalAlpha = 1;
+  return true;
+}
+
+/* ---------- reel ---------- */
+var A = [[0,0],[0.4,3],[1.3,34],[2.0,66],[4.27,105.5],[5.45,156],[6.8,184],[7.9,211]];
+function frameAt(t){
+  if (t <= 0) return 0;
+  for (var k = 1; k < A.length; k++){
+    if (t <= A[k][0]){
+      var u = (t - A[k-1][0]) / (A[k][0] - A[k-1][0]);
+      return A[k-1][1] + (A[k][1] - A[k-1][1]) * (.6 * u + .4 * u * u * (3 - 2 * u));
+    }
+  }
+  return 211;
+}
+
+/* ---------- beats ---------- */
+var beats = Array.prototype.map.call(document.querySelectorAll('.beat'), function(el){
+  var st = parseFloat(el.dataset.st) || 0;
+  var lines = el.querySelectorAll('.ln');
+  var n = lines.length;
+  return { lines:lines, tin:parseFloat(el.dataset.in), tout:el.dataset.out === '' ? Infinity : parseFloat(el.dataset.out),
+    st:st, d0: st > 0 ? .27 - st * (n - 1) : .13, last:[] };
+});
+function drawBeats(t){
+  beats.forEach(function(b){
+    var pout = b.tout === Infinity ? 0 : clamp((t - b.tout) / .13);
+    for (var i = 0; i < b.lines.length; i++){
+      var pin = clamp((t - b.tin - i * b.st) / b.d0);
+      var e = 1 - Math.pow(1 - pin, 3);
+      var op = e * (1 - pout);
+      var key = op.toFixed(3) + '|' + e.toFixed(3) + '|' + pout.toFixed(3);
+      if (b.last[i] === key) continue;
+      b.last[i] = key;
+      var s = b.lines[i].style;
+      s.opacity = op;
+      s.filter = op > 0 ? 'blur(' + ((1 - e) * 14 + pout * 12).toFixed(2) + 'px)' : 'none';
+      s.transform = 'translateY(' + ((1 - e) * .32).toFixed(4) + 'em)';
+    }
+  });
+}
+
+/* ---------- loop ---------- */
+var lastF = -1, lastQ = -1, dirSign = 1, prevY = 0, shown = false;
+function loop(now){
+  if (lenis) lenis.raf(now);
+  var y = window.scrollY;
+  if (y !== prevY){ dirSign = y > prevY ? 1 : -1; prevY = y; }
+  var p = clamp(y / Math.max(1, film.offsetHeight - window.innerHeight));
+  var t = p * 7.9;
+  var f = frameAt(t);
+  var i0 = Math.floor(f);
+  for (var k = 1; k <= 6; k++) want(i0 + dirSign * k);
+
+  if (dirty || Math.abs(f - lastF) > .02){
+    dirty = false; lastF = f;
+    var a = source(i0);
+    if (a){
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      if (cover(a, 1)){
+        var mix = f - i0;
+        if (mix > 0 && i0 + 1 < NF){
+          var b = get(i0 + 1);
+          if (b && b !== a) cover(b, mix);
+        }
+        if (!shown){ shown = true; cv.classList.add('on'); }
+      }
+    }
+  }
+
+  var q = clamp((t - 1.30) / .13);
+  if (q !== lastQ){
+    lastQ = q;
+    heroUI.style.opacity = 1 - q;
+    heroUI.style.filter = q > 0 ? 'blur(' + (10 * q) + 'px)' : 'none';
+    heroUI.style.visibility = q >= 1 ? 'hidden' : 'visible';
+  }
+  drawBeats(t);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
