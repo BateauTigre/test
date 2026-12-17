@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Morello House — Chocolate &amp; Kirsch</title>
+<link rel="preload" href="fonts/prata-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Prata';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/prata-400.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/inter-var.woff2) format('woff2')}
+
+:root{--u:1px;--ink:#2A0F0D;--cream:#F2E8DA;--cream2:#F8F1E7;--red:#8E2A2C;--dark:#1A0807;--light:#F6EADB;--btnlight:#F8EDE3}
+html,body{margin:0;padding:0;background:var(--cream);color:var(--ink);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
+*{box-sizing:border-box}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto !important}
+.lenis.lenis-stopped{overflow:hidden}
+
+#spacer{width:1px;height:200vh}
+#bgs,#shadow,#gl,#texts,nav{position:fixed}
+#bgs{inset:0;z-index:0;overflow:hidden}
+#shadow{z-index:1;left:0;top:0;width:0;height:0;border-radius:50%;filter:blur(6px);background:radial-gradient(closest-side,rgba(60,30,15,.42),rgba(60,30,15,.18) 55%,rgba(60,30,15,0));opacity:0;pointer-events:none;will-change:transform,opacity}
+#gl{z-index:2;left:0;top:0;width:100vw;height:100vh;pointer-events:none}
+#texts{inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.bg,.panel{position:absolute;left:0;top:0;width:100%;height:100vh;will-change:transform}
+.bg1{background:radial-gradient(70% 70% at 42% 48%,#F7EFE4 0%,#F2E8DA 55%,#EADCC8 100%)}
+.bg2{background:radial-gradient(70% 70% at 42% 52%,#9A3234 0%,#8E2A2C 55%,#7A2224 100%)}
+.bg3{background:radial-gradient(70% 70% at 42% 48%,#FBF6EE 0%,#F8F1E7 55%,#EFE3D2 100%)}
+.bg4{background:radial-gradient(75% 75% at 40% 55%,#2A120D 0%,#1A0807 60%,#120504 100%)}
+
+/* ---------- nav ---------- */
+nav{left:0;top:0;right:0;z-index:5;height:calc(var(--u) * 74);background:#F2E8DA;color:#2A0F0D}
+nav a{color:inherit;text-decoration:none}
+nav .links{position:absolute;top:calc(var(--u) * 24);display:flex;gap:calc(var(--u) * 35);font-size:calc(var(--u) * 18);line-height:1.4}
+nav .links.l{left:calc(var(--u) * 46)}
+nav .links.r{right:calc(var(--u) * 150)}
+nav .icons{position:absolute;right:calc(var(--u) * 44);top:calc(var(--u) * 22);display:flex;gap:calc(var(--u) * 26)}
+nav .icons svg{width:calc(var(--u) * 24);height:calc(var(--u) * 24);display:block;fill:none;stroke:currentColor;stroke-width:1.6}
+nav .logo{position:absolute;left:50%;top:calc(var(--u) * 13);transform:translateX(-50%);text-align:center;white-space:nowrap}
+nav .logo b{display:block;font-family:'Prata',serif;font-weight:400;font-size:calc(var(--u) * 34);line-height:1;letter-spacing:-.005em}
+nav .logo small{display:block;font-weight:500;font-size:calc(var(--u) * 9.5);letter-spacing:.34em;margin-top:calc(var(--u) * 7);line-height:1.2}
+nav .rule{position:absolute;top:calc(var(--u) * 72);height:1px;background:currentColor;opacity:.28}
+nav .rule.l{left:calc(var(--u) * 43);width:calc(var(--u) * 535)}
+nav .rule.r{right:calc(var(--u) * 43);width:calc(var(--u) * 538)}
+nav .burger{display:none;position:absolute;left:18px;top:20px;width:24px;height:24px;flex-direction:column;justify-content:center;gap:5px}
+nav .burger i{display:block;width:18px;height:1.6px;background:currentColor}
+
+/* ---------- sections ---------- */
+.panel{color:var(--c)}
+.panel h1{position:absolute;left:64.9vw;top:var(--hy);margin:0;font-family:'Prata',serif;font-weight:400;font-size:calc(var(--u) * 72);line-height:1.11;letter-spacing:-.008em;text-transform:uppercase;white-space:nowrap}
+.panel .copy{position:absolute;left:calc(var(--u) * 43);bottom:var(--cb)}
+.panel .copy p{margin:0;font-size:calc(var(--u) * 18.5);line-height:1.62;max-width:calc(var(--u) * 380)}
+.btn{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;margin-top:calc(var(--u) * 30);height:calc(var(--u) * 54);padding:0 calc(var(--u) * 38);border-radius:999px;border:1.5px solid currentColor;font-weight:600;font-size:calc(var(--u) * 15);letter-spacing:.15em;text-transform:uppercase;color:inherit;text-decoration:none;background:transparent;transition:background .25s,color .25s,border-color .25s}
+.btn span{color:inherit}
+.btn:hover{background:currentColor}
+.btn:hover span{color:var(--hov)}
+.btn.fill{background:#8E2A2C;border-color:#8E2A2C;color:#F8EDE3}
+.btn.fill:hover{background:#7A2224;border-color:#7A2224}
+.btn.fill:hover span{color:#F8EDE3}
+.dash{position:absolute;left:50%;transform:translateX(-50%);bottom:var(--db);display:flex;gap:calc(var(--u) * 16)}
+.dash i{display:block;width:calc(var(--u) * 33);height:2px;background:currentColor;opacity:.25}
+.dash i.on{opacity:1}
+.chev{pointer-events:auto;position:absolute;right:calc(var(--u) * 36);top:var(--cy);width:calc(var(--u) * 32);height:calc(var(--u) * 48);display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.chev svg{width:calc(var(--u) * 16);height:calc(var(--u) * 34);fill:none;stroke:currentColor;stroke-width:1.6;display:block}
+.chat{pointer-events:auto;position:absolute;right:calc(var(--u) * 34);bottom:var(--chb);width:calc(var(--u) * 53);height:calc(var(--u) * 53);border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--cbg);color:var(--cfg)}
+.chat svg{width:calc(var(--u) * 24);height:calc(var(--u) * 24);display:block}
+.chat svg .b{fill:var(--cfg)}
+.chat svg .d{fill:var(--cbg)}
+.chat.dark{--cbg:#2A0F0D;--cfg:#F2E8DA}
+.chat.light{--cbg:#F8EDE3;--cfg:#2A0F0D}
+.chat.red{--cbg:#8E2A2C;--cfg:#F8EDE3}
+#t1{--c:#2A0F0D;--hov:#F2E8DA}
+#t2{--c:#F6EADB;--hov:#8E2A2C}
+#t3{--c:#2A0F0D;--hov:#F8F1E7}
+#t4{--c:#F6EADB;--hov:#1A0807}
+.grp{position:absolute;inset:0;will-change:transform,opacity}
+#g5{visibility:hidden;opacity:0}
+#h5b{opacity:0}
+
+/* ---------- tablet / phone ---------- */
+.mob nav{height:64px}
+.mob nav .links{display:none}
+.mob nav .burger{display:flex}
+.mob nav .logo{top:12px}
+.mob nav .logo b{font-size:clamp(18px, 5.4vw, 25px)}
+.mob nav .logo small{font-size:8px;margin-top:6px}
+.mob nav .icons{right:18px;top:20px;gap:16px}
+.mob nav .icons svg{width:21px;height:21px}
+.mob nav .rule{top:62px;width:calc(50% - 120px - 18px)}
+.mob nav .rule.l{left:18px}
+.mob nav .rule.r{right:18px}
+.mob .panel h1{left:22px;font-size:clamp(40px, 12vw, 64px)}
+.mob .panel .copy{left:22px;right:22px}
+.mob .panel .copy p{font-size:15px;line-height:1.55;max-width:none}
+.mob .btn{height:44px;padding:0 26px;font-size:12.5px;margin-top:16px}
+.mob .chev{right:8px;width:32px;height:48px}
+.mob .chev svg{width:16px;height:34px}
+.mob .chat{width:46px;height:46px;right:16px}
+.mob .chat svg{width:22px;height:22px}
+.mob .dash{gap:10px}
+.mob .dash i{width:24px}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition:none !important}
+}
+</style>
+</head>
+<body>
+<div id="spacer"></div>
+
+<div id="bgs">
+  <div class="bg bg1" id="bg1"></div>
+  <div class="bg bg2" id="bg2"></div>
+  <div class="bg bg3" id="bg3"></div>
+  <div class="bg bg4" id="bg4"></div>
+</div>
+<div id="shadow"></div>
+<canvas id="gl"></canvas>
+
+<div id="texts">
+  <section class="panel" id="t1">
+    <h1 class="reveal">Break<br>the<br>ordinary</h1>
+    <div class="copy reveal"><p>A hollow chocolate shell,<br>crafted to be broken.<br>Pure chocolate. Endless possibility.</p><a class="btn" href="#"><span>Shop now</span></a></div>
+    <div class="dash reveal"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+    <button class="chev reveal" type="button" aria-label="Next section"><svg viewBox="0 0 16 34"><path d="M2 2l12 15L2 32"/></svg></button>
+    <a class="chat dark reveal" href="#" aria-label="Chat"><svg viewBox="0 0 24 24"><path class="b" d="M12 3.5c-5 0-9 3.3-9 7.5 0 2.3 1.2 4.3 3.1 5.7L5.4 20.5l4.3-2.3c.7.2 1.5.3 2.3.3 5 0 9-3.4 9-7.5S17 3.5 12 3.5z"/><circle class="d" cx="8" cy="11" r="1.2"/><circle class="d" cx="12" cy="11" r="1.2"/><circle class="d" cx="16" cy="11" r="1.2"/></svg></a>
+  </section>
+  <section class="panel" id="t2">
+    <h1>Red at<br>heart</h1>
+    <div class="copy"><p>The same hollow shell, filled<br>with our signature kirsch cherry.<br>Bold flavour. Real ingredients.</p><a class="btn" href="#"><span>Read more</span></a></div>
+    <div class="dash"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+    <button class="chev" type="button" aria-label="Next section"><svg viewBox="0 0 16 34"><path d="M2 2l12 15L2 32"/></svg></button>
+    <a class="chat light" href="#" aria-label="Chat"><svg viewBox="0 0 24 24"><path class="b" d="M12 3.5c-5 0-9 3.3-9 7.5 0 2.3 1.2 4.3 3.1 5.7L5.4 20.5l4.3-2.3c.7.2 1.5.3 2.3.3 5 0 9-3.4 9-7.5S17 3.5 12 3.5z"/></svg></a>
+  </section>
+  <section class="panel" id="t3">
+    <h1>Curls<br>within</h1>
+    <div class="copy"><p>Every cherry tucked under<br>curls of dark chocolate.<br>Texture meets temptation.</p><a class="btn fill" href="#"><span>Read more</span></a></div>
+    <div class="dash"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+    <button class="chev" type="button" aria-label="Next section"><svg viewBox="0 0 16 34"><path d="M2 2l12 15L2 32"/></svg></button>
+    <a class="chat red" href="#" aria-label="Chat"><svg viewBox="0 0 24 24"><path class="b" d="M12 3.5c-5 0-9 3.3-9 7.5 0 2.3 1.2 4.3 3.1 5.7L5.4 20.5l4.3-2.3c.7.2 1.5.3 2.3.3 5 0 9-3.4 9-7.5S17 3.5 12 3.5z"/></svg></a>
+  </section>
+  <section class="panel" id="t4">
+    <div class="grp" id="g4">
+      <h1>Sealed in<br>chocolate</h1>
+      <div class="copy"><p>A lid of pure chocolate<br>closes over every layer.<br>Nothing escapes until you break it.</p><a class="btn" href="#"><span>Read more</span></a></div>
+      <div class="dash"><i></i><i></i><i></i><i class="on"></i><i></i></div>
+    </div>
+    <div class="grp" id="g5">
+      <h1 id="h5a">Made to<br>crack</h1>
+      <h1 id="h5b">Cherry<br>inside</h1>
+      <div class="copy"><p>Real cherry and kirsch,<br>wrapped in pure chocolate.<br>A little indulgence goes a long way.</p><a class="btn" href="#"><span>Read more</span></a></div>
+      <div class="dash"><i></i><i></i><i></i><i></i><i class="on"></i></div>
+    </div>
+    <button class="chev" type="button" aria-label="Next section"><svg viewBox="0 0 16 34"><path d="M2 2l12 15L2 32"/></svg></button>
+    <a class="chat light" href="#" aria-label="Chat"><svg viewBox="0 0 24 24"><path class="b" d="M12 3.5c-5 0-9 3.3-9 7.5 0 2.3 1.2 4.3 3.1 5.7L5.4 20.5l4.3-2.3c.7.2 1.5.3 2.3.3 5 0 9-3.4 9-7.5S17 3.5 12 3.5z"/></svg></a>
+  </section>
+</div>
+
+<nav id="nav">
+  <button class="burger" type="button" aria-label="Menu" style="background:none;border:0;padding:0;color:inherit"><i></i><i></i><i></i></button>
+  <div class="links l"><a href="/">Shop</a><a href="/">Cellar</a><a href="/">Inside</a><a href="/">Story</a></div>
+  <a class="logo" href="#"><b>MORELLO HOUSE</b><small>CHOCOLATE &amp; KIRSCH</small></a>
+  <div class="links r"><a href="/">Home</a><a href="/">Gifts</a><a href="/">Visit</a></div>
+  <div class="icons">
+    <a href="#" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.2 15.2L21 21"/></svg></a>
+    <a href="#" aria-label="Bag"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg></a>
+  </div>
+  <span class="rule l"></span><span class="rule r"></span>
+</nav>
+
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+(function(){
+'use strict';
+var CLIP_URL = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261210_171916_9f530c06-4809-4ecf-9052-1e9b716f0c8e.mp4';
+var STILL_URL = 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261210_171720_a6fb38d4-4bf8-4a45-b2ae-01b97577a138.png&w=810&q=85';
+var FPS = 25, NFRAMES = 306, CAR = 1440 / 1080;
+var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- helpers ---------- */
+function clamp(v, a, b){ if (a === undefined){ a = 0; b = 1; } return v < a ? a : v > b ? b : v; }
+function seg(t, a, b){ return clamp((t - a) / (b - a), 0, 1); }
+function lerp(a, b, t){ return a + (b - a) * t; }
+function ss(t){ return t * t * (3 - 2 * t); }
+function eo3(t){ return 1 - Math.pow(1 - t, 3); }
+function eio(t){ return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+var root = document.documentElement;
+var $ = function(id){ return document.getElementById(id); };
+var bg = [$('bg1'), $('bg2'), $('bg3'), $('bg4')];
+var tp = [$('t1'), $('t2'), $('t3'), $('t4')];
+var g4 = $('g4'), g5 = $('g5'), h5a = $('h5a'), h5b = $('h5b');
+var nav = $('nav'), shadowEl = $('shadow'), canvas = $('gl'), spacer = $('spacer');
+
+/* every in-page # link: default prevented */
+document.addEventListener('click', function(e){
+  var a = e.target.closest && e.target.closest('a[href="#"]');
+  if (a) e.preventDefault();
+});
+
+/* ---------- geometry ---------- */
+var W, H, U, NAVH, H2, MAXA, MOB, DPR;
+function setVars(el, o){ for (var k in o) el.style.setProperty(k, o[k] + 'px'); }
+function measure(){
+  W = window.innerWidth; H = window.innerHeight;
+  U = Math.min(W / 1440, H / 900);
+  MOB = W <= 820 || (H > W && W <= 1100);
+  root.classList.toggle('mob', MOB);
+  root.style.setProperty('--u', U + 'px');
+  NAVH = MOB ? 64 : Math.round(74 * U);
+  H2 = MOB ? H : Math.round(H * .65);
+  MAXA = H + H2;
+  spacer.style.height = (MAXA + H) + 'px';
+  bg[1].style.height = tp[1].style.height = H2 + 'px';
+  [0, 2, 3].forEach(function(i){ bg[i].style.height = tp[i].style.height = H + 'px'; });
+  if (MOB){
+    var mv = { '--hy':Math.round(Math.max(84, .115 * H)), '--cb':Math.round(.095 * H), '--db':Math.round(.045 * H), '--chb':Math.round(.03 * H), '--cy':Math.round(.5 * H - 24) };
+    tp.forEach(function(p){ setVars(p, mv); });
+  } else {
+    var dv = { '--hy':Math.round(H * .165), '--cb':Math.round(53 * U + H * .02), '--db':Math.round(42 * U), '--chb':Math.round(26 * U + H * .02), '--cy':Math.round(H * .165 + 160 * U - 24 * U) };
+    [0, 2, 3].forEach(function(i){ setVars(tp[i], dv); });
+    setVars(tp[1], { '--hy':Math.round(H2 * .2 + NAVH * .2), '--cb':Math.round(H2 * .085), '--cy':Math.round(H2 * .2 + NAVH * .2 + 136 * U), '--db':Math.round(H2 * .045), '--chb':Math.round(H2 * .045) });
+  }
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
+  if (lenis && lenis.resize) lenis.resize();
+}
+
+/* ---------- Lenis ---------- */
+var lenis = null;
+if (window.Lenis){
+  lenis = new Lenis({
+    duration: 1.25,
+    easing: function(t){ return Math.min(1, 1.001 - Math.pow(2, -10 * t)); },
+    smoothWheel: true,
+    wheelMultiplier: 1,
+    autoRaf: false
+  });
+  lenis.stop();
+} else {
+  /* library unreachable: a minimal stand-in on native scroll */
+  var stopped = true;
+  root.style.overflow = 'hidden';
+  lenis = {
+    get scroll(){ return window.scrollY; }, velocity:0, raf:function(){},
+    stop:function(){ stopped = true; root.style.overflow = 'hidden'; },
+    start:function(){ stopped = false; root.style.overflow = ''; },
+    scrollTo:function(y){ window.scrollTo({ top:y, behavior:'smooth' }); },
+    resize:function(){}
+  };
+}
+
+/* ---------- WebGL ---------- */
+var gl = canvas.getContext('webgl2', { premultipliedAlpha:true, alpha:true, antialias:false });
+var prog, uLoc = {}, texA, texB, srcA = null, srcB = null;
+function sh(type, src){
+  var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+if (gl){
+  var VS = '#version 300 es\n' +
+    'in vec2 aP; uniform vec4 uRect; uniform vec2 uRes; uniform float uExt; out vec2 vUv;\n' +
+    'void main(){ vUv=vec2(aP.x, mix(-uExt,1.,aP.y));\n' +
+    ' vec2 px=vec2(uRect.x+aP.x*uRect.z, uRect.y+vUv.y*uRect.w);\n' +
+    ' vec2 c=px/uRes*2.-1.; gl_Position=vec4(c.x,-c.y,0.,1.); }';
+  var FS = '#version 300 es\n' +
+    'precision highp float; in vec2 vUv; out vec4 o;\n' +
+    'uniform sampler2D uA, uB; uniform float uMix, uExt, uDark;\n' +
+    'vec4 key(vec3 c){ float d=c.g-max(c.r,c.b); float a=1.-smoothstep(.07,.24,d);\n' +
+    '  c.g=min(c.g,(c.r*.62+c.b*.38)*1.02); return vec4(c,a); }\n' +
+    'void main(){\n' +
+    '  vec2 uv=vec2(vUv.x, max(vUv.y,0.));\n' +
+    '  vec4 k=mix(key(texture(uA,uv).rgb), key(texture(uB,uv).rgb), uMix);\n' +
+    '  float edge=smoothstep(0.,.012,vUv.x)*smoothstep(1.,.988,vUv.x)*smoothstep(1.,.95,vUv.y)\n' +
+    '             *(uExt>0. ? 1. : smoothstep(0.,.04,vUv.y));\n' +
+    '  vec3 c=k.rgb*vec3(1.05,.96,.92);\n' +
+    '  float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.12);\n' +
+    '  c*=mix(1.,.9,uDark);\n' +
+    '  float al=k.a*edge;\n' +
+    '  o=vec4(c*al,al);\n' +
+    '}';
+  try {
+    prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    gl.useProgram(prog);
+    ['uRect','uRes','uExt','uA','uB','uMix','uDark'].forEach(function(n){ uLoc[n] = gl.getUniformLocation(prog, n); });
+    var buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0,0, 1,0, 0,1, 1,1]), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(prog, 'aP');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    function mkTex(unit){
+      var t = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([0,177,64]));
+      return t;
+    }
+    texA = mkTex(0); texB = mkTex(1);
+    gl.uniform1i(uLoc.uA, 0); gl.uniform1i(uLoc.uB, 1);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.clearColor(0, 0, 0, 0);
+  } catch (e){ console.error(e); gl = null; }
+}
+function upload(unit, src){
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  gl.bindTexture(gl.TEXTURE_2D, unit ? texB : texA);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src);
+}
+
+/* ---------- still ---------- */
+var still = new Image(), stillReady = false;
+still.crossOrigin = 'anonymous';
+still.onload = function(){ stillReady = true; };
+still.src = STILL_URL;
+
+/* ---------- decoding worker ---------- */
+var frames = new Array(NFRAMES), nDecoded = 0, cache = new Map(), loading = {}, lastBmp = null;
+var WORKER = [
+"importScripts('https://unpkg.com/mp4box@0.5.2/dist/mp4box.all.min.js');",
+"var W=810,H=1080,FPS=" + FPS + ";",
+"self.onmessage=async function(ev){",
+" try{",
+"  var res=await fetch(ev.data.url,{mode:'cors'});",
+"  if(!res.ok) throw new Error('HTTP '+res.status);",
+"  var buf=await res.arrayBuffer(); buf.fileStart=0;",
+"  var file=MP4Box.createFile(), track=null, samples=[];",
+"  file.onError=function(e){ self.postMessage({err:String(e)}); };",
+"  file.onReady=function(info){ track=info.videoTracks[0]; file.setExtractionOptions(track.id,null,{nbSamples:100000}); file.start(); };",
+"  file.onSamples=function(id,user,s){ for(var i=0;i<s.length;i++) samples.push(s[i]); };",
+"  file.appendBuffer(buf); file.flush();",
+"  if(!track) throw new Error('no video track');",
+"  var trak=file.getTrackById(track.id), desc=null;",
+"  var entries=trak.mdia.minf.stbl.stsd.entries;",
+"  for(var e=0;e<entries.length;e++){ var box=entries[e].avcC||entries[e].hvcC||entries[e].vpcC||entries[e].av1C;",
+"    if(box){ var ds=new DataStream(undefined,0,DataStream.BIG_ENDIAN); box.write(ds); desc=new Uint8Array(ds.buffer,8); break; } }",
+"  var cv=new OffscreenCanvas(W,H), cx=cv.getContext('2d'), pending=[];",
+"  var dec=new VideoDecoder({",
+"   output:function(fr){ var i=Math.round(fr.timestamp/1e6*FPS); cx.drawImage(fr,0,0,W,H); fr.close();",
+"     pending.push(cv.convertToBlob({type:'image/jpeg',quality:.9}).then(function(b){ self.postMessage({i:i,blob:b}); })); },",
+"   error:function(e){ self.postMessage({err:String(e)}); }",
+"  });",
+"  dec.configure({codec:track.codec,codedWidth:track.video.width,codedHeight:track.video.height,description:desc});",
+"  for(var k=0;k<samples.length;k++){ var s=samples[k];",
+"   while(dec.decodeQueueSize>24) await new Promise(function(r){ setTimeout(r,4); });",
+"   dec.decode(new EncodedVideoChunk({type:s.is_sync?'key':'delta',timestamp:s.cts*1e6/s.timescale,duration:s.duration*1e6/s.timescale,data:s.data})); }",
+"  await dec.flush(); await Promise.all(pending);",
+"  self.postMessage({done:true});",
+" }catch(err){ self.postMessage({err:String(err&&err.message||err)}); }",
+"};"
+].join('\n');
+try {
+  if (!('VideoDecoder' in window) || !('OffscreenCanvas' in window)) throw new Error('WebCodecs unavailable');
+  var wk = new Worker(URL.createObjectURL(new Blob([WORKER], { type:'text/javascript' })));
+  wk.onmessage = function(e){
+    var d = e.data;
+    if (d.err){ console.warn('clip:', d.err); return; }
+    if (d.blob && d.i >= 0 && d.i < NFRAMES){
+      if (!frames[d.i]) nDecoded++;
+      frames[d.i] = d.blob;
+      if (nDecoded >= 56) startIntro();
+    }
+  };
+  wk.postMessage({ url:CLIP_URL });
+} catch (e){ console.warn(e.message); }
+
+function want(i){
+  if (i < 0 || i >= NFRAMES || !frames[i] || cache.has(i) || loading[i]) return;
+  loading[i] = true;
+  createImageBitmap(frames[i]).then(function(b){
+    loading[i] = false;
+    cache.set(i, b);
+    while (cache.size > 48){
+      var oldest = null;
+      for (var k of cache.keys()){ var v = cache.get(k); if (v !== srcA && v !== srcB && v !== lastBmp){ oldest = k; break; } }
+      if (oldest === null) break;
+      cache.get(oldest).close(); cache.delete(oldest);
+    }
+  }, function(){ loading[i] = false; });
+}
+function bmp(i){
+  i = clamp(i, 0, NFRAMES - 1);
+  if (cache.has(i)){ var b = cache.get(i); cache.delete(i); cache.set(i, b); return b; }
+  want(i);
+  return null;
+}
+
+/* ---------- state ---------- */
+var state = 3, Q1 = 0, Q2 = 0, P3 = 0, P4 = 0, anim = null;
+var introStarted = false, introDone = false, introT = 0, introCT = 0;
+var lastStep = -1e9, pending = 0, pendT = null, atBottomSince = 0;
+var DUR3 = 1.75, DUR4 = 3.2;
+var sc = 0, top2 = 0, top3 = 0, cDark = 0;
+
+function startIntro(){
+  if (introStarted) return;
+  introStarted = true;
+  if (reduce){ finishIntro(); }
+}
+function finishIntro(){
+  introStarted = true;
+  introDone = true;
+  introCT = 2.04;
+  lenis.start();
+}
+setTimeout(startIntro, 20000);
+setTimeout(function(){ if (!introStarted) startIntro(); }, 12000);
+if (reduce){ introStarted = true; finishIntro(); }
+
+function atBottom(){
+  return !anim && sc >= MAXA - 2 && Math.abs(lenis.velocity || 0) < .5;
+}
+function animLeft(now){ return anim ? Math.max(0, anim.t0 + anim.dur - now) : 0; }
+
+function runAnim(key, to){
+  var from = key === 'P3' ? P3 : P4;
+  var dur = (key === 'P3' ? DUR3 : DUR4) * Math.abs(to - from) * 1000;
+  if (to < from) dur *= .7;
+  if (reduce) dur = 500;
+  anim = { key:key, from:from, to:to, t0:performance.now(), dur:Math.max(1, dur) };
+}
+
+function step(dir){
+  var now = performance.now();
+  if (state === 3 && dir < 0) return;
+  if (state === 5 && dir > 0) return;
+  var wait = Math.max(lastStep + 1100 - now, animLeft(now));
+  var can3 = state !== 3 || (introDone && Q2 >= 1 && atBottomSince > 0 && now - atBottomSince > 250);
+  if (wait > 0 || !can3){
+    if (state === 3 && !atBottom()) return;
+    pending = dir;
+    clearTimeout(pendT);
+    pendT = setTimeout(function(){ var d = pending; pending = 0; if (d) step(d); }, Math.max(wait, 120));
+    return;
+  }
+  lastStep = now;
+  if (dir > 0){
+    if (state === 3){ state = 4; lenis.stop(); runAnim('P3', 1); }
+    else if (state === 4){ state = 5; lenis.stop(); runAnim('P4', 1); }
+  } else {
+    if (state === 5){ state = 4; runAnim('P4', 0); }
+    else if (state === 4){ state = 3; runAnim('P3', 0); }
+  }
+}
+
+function nextSection(){
+  if (state >= 4){ step(1); return; }
+  if (sc < H - NAVH - 4){ lenis.scrollTo(MOB ? H : H - Math.round(.28 * H), { duration:1.3 }); }
+  else if (sc < MAXA - 4){ lenis.scrollTo(MAXA, { duration:1.1 }); }
+  else step(1);
+}
+document.querySelectorAll('.chev').forEach(function(b){ b.addEventListener('click', nextSection); });
+
+/* ---------- input ---------- */
+var hist = [], armed = true, lastEvt = 0;
+window.addEventListener('wheel', function(e){
+  if (state > 3 || !introDone) e.preventDefault();
+  var now = performance.now();
+  var d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+  if (e.deltaMode === 1) d *= 33; else if (e.deltaMode === 2) d *= window.innerHeight;
+  var gap = now - lastEvt; lastEvt = now;
+  var ad = Math.abs(d);
+  if (ad < 1) return;
+  if (gap > 180){ hist = []; armed = true; }
+  var prev = hist.slice(-4);
+  var avg = prev.length ? prev.reduce(function(a, b){ return a + b; }, 0) / prev.length : 0;
+  var previous = hist.length ? hist[hist.length - 1] : 0;
+  hist.push(ad); if (hist.length > 8) hist.shift();
+  if (prev.length && ad < previous * .97) armed = true;
+  var impulse = armed && (!prev.length || ad > avg * 1.35 + 2);
+  if (impulse) armed = false;
+  var sustained = prev.length >= 2 && ad >= avg * .98 && ad >= 8 && now - lastStep >= 1100;
+  if (state === 3){
+    if (d > 0 && impulse && atBottom()) step(1);
+  } else if (impulse || sustained){
+    step(d > 0 ? 1 : -1);
+  }
+}, { passive:false });
+
+var tx0 = 0, ty0 = 0;
+window.addEventListener('touchstart', function(e){ var t = e.touches[0]; tx0 = t.clientX; ty0 = t.clientY; }, { passive:true });
+window.addEventListener('touchmove', function(e){ if (state > 3 && e.cancelable) e.preventDefault(); }, { passive:false });
+window.addEventListener('touchend', function(e){
+  var t = e.changedTouches[0];
+  var dy = ty0 - t.clientY, dx = tx0 - t.clientX;
+  if (Math.abs(dy) > 40 && Math.abs(dy) > Math.abs(dx)){
+    var dir = dy > 0 ? 1 : -1;
+    if (state > 3) step(dir);
+    else if (dir > 0 && atBottom()) step(1);
+  }
+}, { passive:true });
+window.addEventListener('keydown', function(e){
+  var dir = 0;
+  if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ' || e.key === 'Spacebar') dir = 1;
+  else if (e.key === 'ArrowUp' || e.key === 'PageUp') dir = -1;
+  if (!dir) return;
+  if (state > 3){ e.preventDefault(); step(dir); }
+  else if (dir > 0 && atBottom()){ e.preventDefault(); step(1); }
+});
+
+/* ---------- text reveal ---------- */
+var reveals = Array.prototype.slice.call(document.querySelectorAll('#t1 .reveal'));
+if (!reduce){
+  reveals.forEach(function(el){ el.style.opacity = '0'; });
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function(){
+    reveals.forEach(function(el, i){
+      if (!el.animate){ el.style.opacity = '1'; return; }
+      el.animate([{ opacity:0, translate:'0 14px' }, { opacity:1, translate:'0 0' }],
+        { duration:1000, delay:120 + i * 70, easing:'cubic-bezier(.2,.7,.2,1)', fill:'both' });
+      el.style.opacity = '1';
+    });
+  });
+  setTimeout(function(){ reveals.forEach(function(el){ el.style.opacity = '1'; }); }, 2500);
+}
+
+/* ---------- placement ---------- */
+function targets(){
+  if (MOB) return { bar:[.5 * W, .47 * H, Math.min(.78 * W, .34 * H)], plate:[.5 * W, .55 * H, Math.min(.96 * W, .5 * H)] };
+  return { bar:[.40 * W, .53 * H, Math.min(.39 * W, .65 * H)], plate:[.37 * W, .585 * H, Math.min(.60 * W, .99 * H)] };
+}
+function frameFor(t, ax, ay, aw){
+  var fw = t[2] / aw;
+  return [t[0] - ax * fw, t[1] - ay * fw * CAR, fw];
+}
+
+/* ---------- loop ---------- */
+var vis = [null, null, null, null], tVis = [null, null, null, null];
+function setPanel(i, y, show){
+  var s = 'translate3d(0,' + y + 'px,0)';
+  bg[i].style.transform = s; tp[i].style.transform = s;
+  if (vis[i] !== show){ vis[i] = show; bg[i].style.visibility = tp[i].style.visibility = show ? 'visible' : 'hidden'; }
+}
+var last = performance.now(), navState = '';
+function frame(now){
+  lenis.raf(now);
+  var dt = Math.min(.1, (now - last) / 1000); last = now;
+  sc = lenis.scroll || 0;
+
+  /* intro clock */
+  if (introStarted && !introDone){
+    introT += dt;
+    var s = seg(introT, .35, 2.10);
+    introCT = lerp(0, 2.04, eio(s) * .25 + s * .75);
+    if (introT >= 2.10) finishIntro();
+  }
+
+  /* timed steps */
+  if (anim){
+    var k = clamp((now - anim.t0) / anim.dur);
+    var v = lerp(anim.from, anim.to, k);
+    if (anim.key === 'P3') P3 = v; else P4 = v;
+    if (k >= 1){
+      var a = anim; anim = null;
+      if (a.key === 'P3' && a.to === 0 && state === 3) lenis.start();
+    }
+  }
+
+  top2 = H - sc;
+  top3 = H + H2 - sc;
+  var c = eio(seg(P3, 0, .38));
+  cDark = c;
+
+  /* phase A beats */
+  var want1 = top2 < .5 * H, want2 = top3 < .45 * H;
+  if (reduce){
+    if (state === 3 && P3 <= 0){ Q1 = want1 || want2 ? 1 : 0; Q2 = want2 ? 1 : 0; }
+  } else {
+    if (want1 && Q1 < 1 && Q2 <= 0) Q1 += dt / 1.9;
+    if (!want1 && Q2 <= 0 && Q1 > 0) Q1 -= dt / (1.9 * .6);
+    if (want2 && Q1 >= 1 && Q2 < 1) Q2 += dt / 1.0;
+    if (!want2 && Q2 > 0 && P3 <= 0) Q2 -= dt / (1.0 * .6);
+  }
+  Q1 = clamp(Q1); Q2 = clamp(Q2);
+
+  /* bottom detection */
+  if (atBottom()){ if (!atBottomSince) atBottomSince = now; } else atBottomSince = 0;
+
+  /* panels */
+  setPanel(0, -sc, sc < H);
+  setPanel(1, top2, top2 < H && top2 > -H2);
+  setPanel(2, top3 + c * H, top3 < H && c < 1);
+  setPanel(3, -H + c * H, c > 0);
+
+  /* section 4 -> 5 copy */
+  var xo = seg(P4, 0, .15);
+  g4.style.opacity = 1 - ss(xo);
+  g4.style.transform = 'translateY(' + (-xo * xo * H * .3) + 'px)';
+  var xi = seg(P4, .09, .2);
+  g5.style.opacity = ss(xi);
+  g5.style.transform = 'translateY(' + ((1 - eo3(xi)) * H * .06) + 'px)';
+  g5.style.visibility = xi > 0 ? 'visible' : 'hidden';
+  var y5 = ss(seg(P4, .92, 1));
+  h5a.style.opacity = 1 - y5; h5b.style.opacity = y5;
+
+  /* nav colour */
+  var navDark = c * H > NAVH * .5;
+  var nb = navDark ? '#1A0807' : (top3 < NAVH ? '#F8F1E7' : '#F2E8DA');
+  var nc = navDark ? '#F6EADB' : '#2A0F0D';
+  if (nb + nc !== navState){ navState = nb + nc; nav.style.background = nb; nav.style.color = nc; }
+
+  /* clip time */
+  var ct;
+  if (P4 > 0) ct = P4 < .62 ? lerp(7.6, 9.85, seg(P4, .2, .6)) : lerp(9.85, 11.8, seg(P4, .63, .9));
+  else if (P3 > 0) ct = lerp(5.9, 7.6, seg(P3, .38, 1));
+  else if (Q2 > 0) ct = lerp(4.4, 5.9, Q2);
+  else if (Q1 > 0) ct = lerp(2.04, 4.4, Q1);
+  else ct = introCT;
+
+  /* placement */
+  var T = targets();
+  var fb = frameFor(T.bar, .50, .47, .75), fp = frameFor(T.plate, .49, .52, .88);
+  var m = eio(seg(P4, .2, .58));
+  var fx = lerp(fb[0], fp[0], m), fy = lerp(fb[1], fp[1], m), fw = lerp(fb[2], fp[2], m), fh = fw * CAR;
+
+  /* shadow */
+  var tw = T.bar[2], sw = tw * 1.05, shh = tw * .13;
+  var onRed = clamp(1 - Math.abs(top2 + H2 / 2 - .55 * H) / (.6 * H));
+  var so = (1 - seg(P4, .2, .45)) * (introStarted ? 1 : 0) * lerp(1, .25, c) * lerp(1, .8, onRed);
+  shadowEl.style.width = sw + 'px'; shadowEl.style.height = shh + 'px';
+  shadowEl.style.transform = 'translate3d(' + (T.bar[0] - sw / 2 + tw * .04) + 'px,' + (T.bar[1] + tw * .36) + 'px,0)';
+  shadowEl.style.opacity = so;
+
+  /* draw */
+  if (gl) draw(ct, fx, fy, fw, fh, c);
+  requestAnimationFrame(frame);
+}
+
+function draw(ct, fx, fy, fw, fh, dark){
+  var f = clamp(ct * FPS, 0, NFRAMES - 1);
+  var i0 = Math.floor(f), mix = f - i0;
+  for (var j = i0 - 3; j <= i0 + 8; j++) want(j);
+  var a = bmp(i0), b = mix > 0 ? bmp(i0 + 1) : a;
+  if (a) lastBmp = a;
+  else a = lastBmp;
+  if (!a){
+    if (!stillReady) { gl.clear(gl.COLOR_BUFFER_BIT); return; }
+    a = still;
+  }
+  if (!b) b = a;
+  if (a !== srcA){ upload(0, a); srcA = a; }
+  if (b !== srcB){ upload(1, b); srcB = b; }
+  var ext = (ct > 2.08 && ct < 4.4) ? Math.max(0, (fy - NAVH) / fh) : 0;
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.uniform4f(uLoc.uRect, fx * DPR, fy * DPR, fw * DPR, fh * DPR);
+  gl.uniform2f(uLoc.uRes, canvas.width, canvas.height);
+  gl.uniform1f(uLoc.uExt, ext);
+  gl.uniform1f(uLoc.uMix, a === b ? 0 : mix);
+  gl.uniform1f(uLoc.uDark, dark);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+measure();
+window.addEventListener('resize', measure);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
