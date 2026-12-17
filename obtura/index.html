@@ -607,7 +607,7 @@ body.inverted .top nav a.here { background: rgba(255, 255, 255, .1) !important; 
   <!-- 1. Le nom et le carrousel -->
   <section class="hero gut" id="accueil" aria-labelledby="hero-mark">
     <h1 class="mark title" id="hero-mark">Obtura<span class="sr"> Studio, création et maintenance de sites web à Nantes</span></h1>
-    <div class="ring" id="ring" role="region" aria-roledescription="carrousel" aria-label="Pages du studio, flèches gauche et droite pour tourner">
+    <div class="ring" id="ring" role="region" aria-roledescription="carrousel" aria-label="Projets du studio, flèches gauche et droite pour tourner">
       <canvas id="ring-gl"></canvas>
       <div class="fallback"><img id="ring-fallback" src="images/nb/projets/boutique.webp" alt=""></div>
     </div>
@@ -806,24 +806,22 @@ window.ObturaScreens = (() => {
     ['Élan', 'Coach sportif', 'Concept fictif', 'concept-6']
   ];
 
-  const IMAGES = {
-    ndoto: 'images/hd/projets/ndoto.webp', 'ndoto-ecran': 'images/hd/projets/ndoto-ecran-hd.webp',
-    miette: 'images/hd/projets/miette5.webp',
-    boitenoire: 'images/hd/projets/boitenoire.webp', 'boitenoire-ecran': 'images/hd/projets/boitenoire-ecran-hd.webp',
-    midi: 'images/hd/projets/midi2.webp', 'midi-ecran': 'images/hd/projets/midi2-ecran-hd.webp',
-    blendy: 'images/hd/projets/blendy2.webp', 'blendy-ecran': 'images/hd/projets/blendy2-ecran-hd.webp',
-    ethanvale: 'images/hd/projets/ethanvale2.webp', 'ethanvale-ecran': 'images/hd/projets/ethanvale2-ecran-hd.webp',
-    morello: 'images/hd/projets/morello2.webp', 'morello-ecran': 'images/hd/projets/morello2-ecran-hd.webp',
-    levain: 'images/hd/projets/levain2.webp', 'levain-ecran': 'images/hd/projets/levain2-ecran-hd.webp',
-    vantar: 'images/hd/projets/vantar2.webp', 'vantar-ecran': 'images/hd/projets/vantar2-ecran-hd.webp',
-    phosphor: 'images/hd/projets/phosphor2.webp', 'phosphor-ecran': 'images/hd/projets/phosphor2-ecran-hd.webp',
-    grenat: 'images/hd/projets/grenat.webp', 'grenat-ecran': 'images/hd/projets/grenat-ecran-hd.webp',
-    boutique: 'images/hd/projets/boutique.webp', 'ville-2cv': 'images/hd/projets/ville-2cv.webp', vins: 'images/hd/projets/vins.webp', particules: 'images/hd/projets/particules.webp',
-    'noa': 'images/hd/projets/noa.webp', 'noa-ecran': 'images/hd/projets/noa-ecran-hd.webp',
-    'jack': 'images/hd/projets/jack.webp', 'jack-ecran': 'images/hd/projets/jack-ecran-hd.webp',
-    'carrousel': 'images/hd/projets/carrousel.webp', 'carrousel-ecran': 'images/hd/projets/carrousel-ecran-hd.webp',
-    'concept-1': 'images/hd/projets/concept-1.webp', 'concept-2': 'images/hd/projets/concept-2.webp', 'concept-3': 'images/hd/projets/concept-3.webp', 'concept-4': 'images/hd/projets/concept-4.webp',
-    'concept-5': 'images/hd/projets/concept-5.webp', 'concept-6': 'images/hd/projets/concept-6.webp', sentier: 'images/hd/brut/sentier-xl.webp', gabriel: 'images/hd/brut/gabriel.webp'
+  const IMAGES = {   /* seulement les images que dessinent les écrans du carrousel (projets seulement, 17/12/2026) */
+    'blendy': 'images/hd/projets/blendy2.webp',
+    'ethanvale': 'images/hd/projets/ethanvale2.webp',
+    'morello': 'images/hd/projets/morello2.webp',
+    'levain': 'images/hd/projets/levain2.webp',
+    'vantar': 'images/hd/projets/vantar2.webp',
+    'phosphor': 'images/hd/projets/phosphor2.webp',
+    'noa-ecran': 'images/hd/projets/noa-ecran-hd.webp',
+    'carrousel-ecran': 'images/hd/projets/carrousel-ecran-hd.webp',
+    'blendy-ecran': 'images/hd/projets/blendy2-ecran-hd.webp',
+    'ethanvale-ecran': 'images/hd/projets/ethanvale2-ecran-hd.webp',
+    'morello-ecran': 'images/hd/projets/morello2-ecran-hd.webp',
+    'levain-ecran': 'images/hd/projets/levain2-ecran-hd.webp',
+    'vantar-ecran': 'images/hd/projets/vantar2-ecran-hd.webp',
+    'phosphor-ecran': 'images/hd/projets/phosphor2-ecran-hd.webp',
+    'jack-ecran': 'images/hd/projets/jack-ecran-hd.webp'
   };
 
   /* ---------- petits outils de dessin ---------- */
@@ -875,7 +873,7 @@ window.ObturaScreens = (() => {
         text(g, PROJECTS[k][1].toUpperCase(), x, y + ch - 14, `400 11px ${MONO}`, GREY);
         text(g, PROJECTS[k][2], x + cw, y + ch - 36, `400 14px ${SANS}`, GREY, 'right');
       });
-      foot(g, 'OBTURA STUDIO · NANTES', '01 / 11');
+      foot(g, 'OBTURA STUDIO · NANTES', '01 / 10');
     } },
     { name: "Noa Ellsworth", sub: "Portrait en points, portfolio", link: 'https://gabyaillet.github.io/port/point/', draw(g, im) {
       cover(g, im['noa-ecran'], 0, 0, W, H);
@@ -904,80 +902,6 @@ window.ObturaScreens = (() => {
     { name: "Jack", sub: "Créateur 3D, portfolio", link: 'https://gabyaillet.github.io/port/portfolio2/', draw(g, im) {
       cover(g, im['jack-ecran'], 0, 0, W, H);
     } },
-    { name: 'Index', sub: 'Tous nos projets', link: '#studio', draw(g, im) {
-      bg(g, INK); chrome(g, true, 'Projets');
-      text(g, 'INDEX', M, 108, `400 13px ${MONO}`, GREY);
-      const on = 5;
-      const st = Math.min(29, 600 / PROJECTS.length);   // l'écart se resserre seul quand on ajoute des projets
-      PROJECTS.forEach((p, i) => text(g, p[0], M, 140 + i * st, `500 ${Math.round(st * .9)}px ${SANS}`, i === on ? BEIGE : DIM));
-      const rx = W - M - 520; cover(g, im.blendy, rx, 132, 520, 326);
-      text(g, '06 / 24', rx, 500, `400 13px ${MONO}`, GREY);
-      wrap(g, "Site vitrine d'une marque de smoothies : quatre parfums, et la page prend la couleur de chaque fruit.", rx, 538, 480, 28, `400 19px ${SANS}`, '#D8D8D8');
-      text(g, 'EN LIGNE', rx, 672, `400 12px ${MONO}`, GREY);
-      foot(g, 'SURVOLEZ UN NOM', '05 / 11');
-    } },
-    { name: '404', sub: 'Page introuvable', link: '#accueil', draw(g) {
-      bg(g, INK); chrome(g, true);
-      text(g, '404', W / 2, H / 2 + 70, `500 230px ${SANS}`, BEIGE, 'center');
-      text(g, 'Page introuvable', M, H - 92, `500 22px ${SANS}`, WHITE);
-      text(g, "La page demandée n'existe pas, ou plus.", M, H - 64, `400 16px ${SANS}`, GREY);
-      text(g, "RETOUR À L'ACCUEIL →", W - M, H - 64, `400 12px ${MONO}`, WHITE, 'right');
-      foot(g, '', '06 / 24');
-    } },
-    { name: 'Bonjour', sub: 'Accueil', link: '#services', draw(g, im) {
-      bg(g, INK); cover(g, im.sentier, 0, 0, W, H);
-      const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(10,10,10,.55)'); gr.addColorStop(1, 'rgba(10,10,10,.82)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-      chrome(g, true);
-      font(g, `500 104px ${SANS}`); const a = 'Bonjour, ici '; const wa = g.measureText(a).width;
-      font(g, `300 122px ${SANS}`); const b = 'Obtura.'; const wb = g.measureText(b).width;
-      const x0 = (W - wa - wb) / 2;
-      text(g, a, x0, H / 2 + 34, `500 104px ${SANS}`, WHITE); text(g, b, x0 + wa, H / 2 + 34, `300 122px ${SANS}`, WHITE);
-      wrap(g, 'Création et maintenance de sites web pour les entreprises, à Nantes.', M, H - 104, 360, 26, `400 18px ${SANS}`, '#d6d6d2');
-      text(g, 'DÉFILER ↓', W - M, H - 78, `400 12px ${MONO}`, WHITE, 'right');
-    } },
-    { name: 'Archive', sub: 'Projet, catégorie, statut', link: '#studio', draw(g) {
-      bg(g, INK); chrome(g, true, 'Projets');
-      const cols = [M, 600, 1020, W - M];
-      ['PROJET', 'CATÉGORIE', 'STATUT'].forEach((h, i) => text(g, h, cols[i], 120, `400 12px ${MONO}`, GREY));
-      text(g, 'LIEN', cols[3], 120, `400 12px ${MONO}`, GREY, 'right');
-      line(g, M, 136, W - M, 136, 'rgba(255,255,255,.22)');
-      const rh = Math.min(29, 600 / PROJECTS.length), fs = Math.round(rh * .6);   // hauteur de ligne selon le nombre de projets
-      [600, 1020].forEach(x => line(g, x - 24, 136, x - 24, 136 + PROJECTS.length * rh, LINE));
-      PROJECTS.forEach((p, i) => {
-        const y = 136 + i * rh;
-        text(g, p[0], cols[0], y + rh * .7, `500 ${fs}px ${SANS}`, WHITE); text(g, p[1], cols[1], y + rh * .7, `400 ${fs - 2}px ${SANS}`, '#D8D8D8');
-        text(g, p[2], cols[2], y + rh * .7, `400 ${fs - 2}px ${SANS}`, p[2] === 'En ligne' ? WHITE : GREY);
-        text(g, p[2] === 'Concept fictif' ? '—' : '↗', cols[3], y + rh * .7, `400 ${fs - 2}px ${SANS}`, WHITE, 'right');
-        line(g, M, y + rh, W - M, y + rh);
-      });
-      foot(g, 'ARCHIVE · 24 PROJETS', '09 / 11');
-    } },
-    { name: 'Le studio', sub: 'Gabriel et Arthur', link: 'equipe.html', draw(g, im) {
-      bg(g, INK); chrome(g, true, 'Équipe');
-      text(g, 'LE STUDIO', M, 116, `400 13px ${MONO}`, GREY);
-      text(g, 'Deux étudiants,', M, 210, `500 66px ${SANS}`, WHITE);
-      text(g, 'un seul studio.', M, 286, `300 78px ${SANS}`, WHITE);
-      wrap(g, 'On crée et on entretient des sites web pour les entreprises, et on fait tout à deux : le design, le développement et le lien avec vous.', M, 352, 520, 30, `400 19px ${SANS}`, '#D8D8D8');
-      [['Gabriel Aillet', 'Cofondateur'], ['Arthur Goubill', 'Cofondateur']].forEach((p, i) => {
-        const x = M + i * 270; line(g, x, 560, x + 240, 560, 'rgba(255,255,255,.22)');
-        text(g, p[1].toUpperCase(), x, 592, `400 12px ${MONO}`, GREY); text(g, p[0], x, 624, `500 22px ${SANS}`, WHITE);
-      });
-      cover(g, im.gabriel, 820, 96, W - M - 820, H - 96 - M);
-      text(g, 'GABRIEL AILLET', 836, H - M - 18, `400 12px ${MONO}`, WHITE);
-      foot(g, 'NANTES', '10 / 11');
-    } },
-    { name: 'Contact', sub: 'Parlons de votre site', link: '#contact', draw(g) {
-      bg(g, INK); chrome(g, true, 'Contact');
-      text(g, 'CONTACT', M, 116, `400 13px ${MONO}`, GREY);
-      text(g, 'Parlons de', M, 330, `300 150px ${SANS}`, WHITE);
-      text(g, 'votre site.', M, 470, `300 150px ${SANS}`, BEIGE);
-      text(g, 'contact@obturastudio.fr', M, 580, `500 36px ${SANS}`, WHITE);
-      [['Où', 'Nantes, et partout à distance'], ['Réseaux', 'Instagram et TikTok : Obtura Web']].forEach((r, i) => {
-        const x = W - M - 520; const y = 500 + i * 62; line(g, x, y, W - M, y, 'rgba(255,255,255,.22)');
-        text(g, r[0].toUpperCase(), x, y + 34, `400 12px ${MONO}`, GREY); text(g, r[1], x + 130, y + 34, `400 18px ${SANS}`, WHITE);
-      });
-      foot(g, '© 2026 OBTURA STUDIO', '11 / 11');
-    } }
   ];
 
   /* charge les images et les polices, puis dessine chaque vue ; rend des toiles prêtes à envoyer à la carte graphique */
