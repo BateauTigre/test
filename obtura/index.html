@@ -621,6 +621,7 @@ body.inverted .top nav a.here { background: rgba(255, 255, 255, .1) !important; 
       <a class="cta" href="#contact" data-label="Contact">Démarrer un projet</a>
     </div>
     <ul class="sr">
+      <li><a href="https://gabyaillet.github.io/port/point/">Noa Ellsworth, portrait en points</a></li>
       <li><a href="https://gabyaillet.github.io/port/smootie/">Blendy, site vitrine de smoothies</a></li>
       <li><a href="https://gabyaillet.github.io/port/cartemonde/">Ethan Vale, portfolio d'un photographe animalier</a></li>
       <li><a href="https://gabyaillet.github.io/port/chocolat/">Morello House, site vitrine d'un chocolatier</a></li>
@@ -628,6 +629,7 @@ body.inverted .top nav a.here { background: rgba(255, 255, 255, .1) !important; 
       <li><a href="https://gabyaillet.github.io/port/voiture/">VANTA R, configurateur d'une voiture de sport</a></li>
       <li><a href="https://gabyaillet.github.io/port/jeu/">PHOSPHOR, site d'outils créatifs ouverts</a></li>
       <li><a href="https://gabyaillet.github.io/port/portfolio/">Gabriel Aillet, portfolio d'un développeur web</a></li>
+      <li><a href="https://gabyaillet.github.io/port/portfolio2/">Jack, portfolio d'un créateur 3D</a></li>
     </ul>
   </section>
 
@@ -790,6 +792,8 @@ window.ObturaScreens = (() => {
     ['VANTA R', 'Voiture de sport, configurateur', 'En ligne', 'vantar'],
     ['PHOSPHOR', 'Outils créatifs, site vitrine', 'En ligne', 'phosphor'],
     ["Gabriel Aillet", "Portfolio, développeur web", 'En ligne', 'portfolio'],
+    ["Noa Ellsworth", "Portrait en points, portfolio", 'En ligne', 'noa'],
+    ["Jack", "Créateur 3D, portfolio", 'En ligne', 'jack'],
     ['La boutique Obtura', 'Intro en 3D', 'En ligne', 'boutique'],
     ['La ville en 2CV', 'Scène 3D', 'En ligne', 'ville-2cv'],
     ['Le Cellier', 'Boutique de vins', "Projet d'IUT", 'vins'],
@@ -816,6 +820,8 @@ window.ObturaScreens = (() => {
     grenat: 'images/hd/projets/grenat.webp', 'grenat-ecran': 'images/hd/projets/grenat-ecran-hd.webp',
     boutique: 'images/hd/projets/boutique.webp', 'ville-2cv': 'images/hd/projets/ville-2cv.webp', vins: 'images/hd/projets/vins.webp', particules: 'images/hd/projets/particules.webp',
     'portfolio': 'images/hd/projets/portfolio.webp', 'portfolio-ecran': 'images/hd/projets/portfolio-ecran-hd.webp',
+    'noa': 'images/hd/projets/noa.webp', 'noa-ecran': 'images/hd/projets/noa-ecran-hd.webp',
+    'jack': 'images/hd/projets/jack.webp', 'jack-ecran': 'images/hd/projets/jack-ecran-hd.webp',
     'concept-1': 'images/hd/projets/concept-1.webp', 'concept-2': 'images/hd/projets/concept-2.webp', 'concept-3': 'images/hd/projets/concept-3.webp', 'concept-4': 'images/hd/projets/concept-4.webp',
     'concept-5': 'images/hd/projets/concept-5.webp', 'concept-6': 'images/hd/projets/concept-6.webp', sentier: 'images/hd/brut/sentier-xl.webp', gabriel: 'images/hd/brut/gabriel.webp'
   };
@@ -859,7 +865,7 @@ window.ObturaScreens = (() => {
   const views = [
     { name: 'Projets', sub: 'La grille', link: '#studio', draw(g, im) {
       bg(g, INK); chrome(g, true, 'Projets');
-      text(g, 'INDEX — PROJETS (22)', M, 108, `400 13px ${MONO}`, GREY);
+      text(g, 'INDEX — PROJETS (24)', M, 108, `400 13px ${MONO}`, GREY);
       text(g, 'Grille', W - M, 108, `500 15px ${SANS}`, WHITE, 'right');
       const keys = [5, 6, 7, 8, 9, 10], cw = (W - 2 * M - 2 * 16) / 3, ch = 300;   // seulement les projets de décembre 2026
       keys.forEach((k, i) => {
@@ -870,6 +876,9 @@ window.ObturaScreens = (() => {
         text(g, PROJECTS[k][2], x + cw, y + ch - 36, `400 14px ${SANS}`, GREY, 'right');
       });
       foot(g, 'OBTURA STUDIO · NANTES', '01 / 11');
+    } },
+    { name: "Noa Ellsworth", sub: "Portrait en points, portfolio", link: 'https://gabyaillet.github.io/port/point/', draw(g, im) {
+      cover(g, im['noa-ecran'], 0, 0, W, H);
     } },
     { name: 'Blendy', sub: 'Smoothies, site vitrine', link: 'https://gabyaillet.github.io/port/smootie/', draw(g, im) {
       cover(g, im['blendy-ecran'], 0, 0, W, H);
@@ -892,6 +901,9 @@ window.ObturaScreens = (() => {
     { name: "Gabriel Aillet", sub: "Portfolio, développeur web", link: 'https://gabyaillet.github.io/port/portfolio/', draw(g, im) {
       cover(g, im['portfolio-ecran'], 0, 0, W, H);
     } },
+    { name: "Jack", sub: "Créateur 3D, portfolio", link: 'https://gabyaillet.github.io/port/portfolio2/', draw(g, im) {
+      cover(g, im['jack-ecran'], 0, 0, W, H);
+    } },
     { name: 'Index', sub: 'Tous nos projets', link: '#studio', draw(g, im) {
       bg(g, INK); chrome(g, true, 'Projets');
       text(g, 'INDEX', M, 108, `400 13px ${MONO}`, GREY);
@@ -899,7 +911,7 @@ window.ObturaScreens = (() => {
       const st = Math.min(29, 600 / PROJECTS.length);   // l'écart se resserre seul quand on ajoute des projets
       PROJECTS.forEach((p, i) => text(g, p[0], M, 140 + i * st, `500 ${Math.round(st * .9)}px ${SANS}`, i === on ? BEIGE : DIM));
       const rx = W - M - 520; cover(g, im.blendy, rx, 132, 520, 326);
-      text(g, '06 / 22', rx, 500, `400 13px ${MONO}`, GREY);
+      text(g, '06 / 24', rx, 500, `400 13px ${MONO}`, GREY);
       wrap(g, "Site vitrine d'une marque de smoothies : quatre parfums, et la page prend la couleur de chaque fruit.", rx, 538, 480, 28, `400 19px ${SANS}`, '#D8D8D8');
       text(g, 'EN LIGNE', rx, 672, `400 12px ${MONO}`, GREY);
       foot(g, 'SURVOLEZ UN NOM', '05 / 11');
@@ -910,7 +922,7 @@ window.ObturaScreens = (() => {
       text(g, 'Page introuvable', M, H - 92, `500 22px ${SANS}`, WHITE);
       text(g, "La page demandée n'existe pas, ou plus.", M, H - 64, `400 16px ${SANS}`, GREY);
       text(g, "RETOUR À L'ACCUEIL →", W - M, H - 64, `400 12px ${MONO}`, WHITE, 'right');
-      foot(g, '', '06 / 22');
+      foot(g, '', '06 / 24');
     } },
     { name: 'Bonjour', sub: 'Accueil', link: '#services', draw(g, im) {
       bg(g, INK); cover(g, im.sentier, 0, 0, W, H);
@@ -938,7 +950,7 @@ window.ObturaScreens = (() => {
         text(g, p[2] === 'Concept fictif' ? '—' : '↗', cols[3], y + rh * .7, `400 ${fs - 2}px ${SANS}`, WHITE, 'right');
         line(g, M, y + rh, W - M, y + rh);
       });
-      foot(g, 'ARCHIVE · 22 PROJETS', '09 / 11');
+      foot(g, 'ARCHIVE · 24 PROJETS', '09 / 11');
     } },
     { name: 'Le studio', sub: 'Gabriel et Arthur', link: 'equipe.html', draw(g, im) {
       bg(g, INK); chrome(g, true, 'Équipe');
