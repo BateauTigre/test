@@ -1,0 +1,2 @@
+ogl 1.0.11 (https://github.com/oframe/ogl), licence Unlicense (domaine public).
+Sous-ensemble regroupé avec esbuild : Renderer, Program, Mesh, Texture, RenderTarget, Triangle, Plane.

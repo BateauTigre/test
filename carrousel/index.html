@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carrousel souple — Obtura Studio</title>
+<meta name="description" content="Étude d'Obtura Studio : un carrousel d'images qui se plie sous une lentille invisible, avec un léger arc-en-ciel sur les bords. WebGL 2, glisser, molette, clavier.">
+<meta name="theme-color" content="#0b0b0c">
+<link rel="icon" href="../obtura/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="flex-carousel.js">
+<link rel="modulepreload" href="vendor/ogl.min.js">
+<link rel="stylesheet" href="flex-carousel.css">
+<style>
+@font-face{font-family:"Inter Tight";src:url(fonts/inter-tight-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url(fonts/instrument-serif-latin-400-italic.woff2) format("woff2");font-style:italic;font-weight:400;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2");font-weight:100 800;font-display:swap}
+:root{
+  --ink:#0b0b0c; --paper:#f4f4f1;
+  --grad:linear-gradient(100deg,#3b6bff,#8b5cf6 35%,#ff4fb8 68%,#ff8a3d);
+  --pad:clamp(18px,3.2vw,48px);
+  --ease:cubic-bezier(.16,1,.3,1);
+  --sans:"Inter Tight",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:"Instrument Serif",Georgia,serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--sans);background:var(--ink);color:var(--paper);-webkit-font-smoothing:antialiased;overflow:hidden;
+  display:grid;grid-template-rows:auto 1fr auto;height:100svh}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.mono{font-family:var(--mono);font-size:.64rem;letter-spacing:.16em;text-transform:uppercase}
+.dim{opacity:.55}
+.serif{font-family:var(--serif);font-style:italic;font-weight:400}
+:focus-visible{outline:2px solid #8b5cf6;outline-offset:4px;border-radius:4px}
+
+/* haut */
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:16px;padding:calc(var(--pad)*.6) var(--pad) 0;position:relative;z-index:2}
+.brand{font-weight:600;letter-spacing:-.02em;font-size:15px}
+.brand i{font-family:var(--serif);font-weight:400;font-size:17px}
+.top .back{justify-self:end;position:relative;padding:4px 0}
+.top .back::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .6s var(--ease)}
+.top .back:hover::after{transform:scaleX(1);transform-origin:left}
+.head{text-align:center}
+.head h1{font-weight:300;font-size:clamp(28px,4.2vw,62px);letter-spacing:-.04em;line-height:.95}
+.head h1 .serif{letter-spacing:-.01em}
+.head p{margin-top:10px}
+
+/* scène */
+.stage{position:relative;min-height:0}
+.stage .glow{position:absolute;left:50%;top:50%;width:min(70vw,900px);height:40%;transform:translate(-50%,-50%);
+  background:var(--grad);filter:blur(90px);opacity:.13;border-radius:50%;pointer-events:none}
+#carousel{position:absolute;inset:0}
+
+/* repli sans WebGL 2 : simple bande défilante */
+.fc-fallback{position:absolute;inset:0;display:flex;align-items:center;gap:12px;overflow-x:auto;padding:0 var(--pad);scroll-snap-type:x mandatory}
+.fc-fallback img{height:50%;width:auto;flex:none;scroll-snap-align:center}
+.flex-carousel--ready .fc-fallback{display:none}
+
+/* bas */
+.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:16px;padding:0 var(--pad) calc(var(--pad)*.6);position:relative;z-index:2}
+.bar .info{line-height:1.7}
+.bar .credit{justify-self:end;text-align:right;line-height:1.7}
+.bar .credit a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(244,244,241,.3)}
+.controls{display:flex;flex-direction:column;align-items:center;gap:10px}
+.seg{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(244,244,241,.06);border:1px solid rgba(244,244,241,.08)}
+.seg button{position:relative;padding:8px 14px;border-radius:999px;font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;opacity:.55;transition:opacity .4s,background-color .5s var(--ease),color .5s}
+.seg button:hover{opacity:.9}
+.seg button[aria-pressed="true"]{opacity:1;background:var(--paper);color:var(--ink)}
+.seg .replay{opacity:.8}
+.seg .replay::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--grad);margin-right:7px;vertical-align:1px}
+
+@media (max-width:860px){
+  .top{grid-template-columns:1fr auto}
+  .head{grid-column:1/-1;grid-row:2;margin-top:18px}
+  .bar{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .bar .info,.bar .credit{justify-self:center;text-align:center}
+  .bar .info{display:none}
+}
+@media (max-width:480px){
+  .seg button{padding:7px 9px;font-size:.56rem;letter-spacing:.1em}
+}
+@media (max-height:620px){
+  .head p,.bar .info,.bar .credit{display:none}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../obtura/">Obtura <i>Studio</i></a>
+  <div class="head">
+    <h1>Carrousel <span class="serif">souple</span></h1>
+    <p class="mono dim">Étude WebGL · lentille invisible</p>
+  </div>
+  <a class="back mono" href="../obtura/projets.html">Projets ↗</a>
+</header>
+
+<main class="stage">
+  <div class="glow" aria-hidden="true"></div>
+  <div id="carousel">
+    <div class="fc-fallback" id="fallback"></div>
+  </div>
+</main>
+
+<footer class="bar">
+  <p class="info mono dim">Glisser · molette · flèches<br>Clic : ouvrir la photo</p>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Forme de la lentille" id="presets">
+      <button type="button" data-preset="liquid" aria-pressed="true">Liquide</button>
+      <button type="button" data-preset="ribbon" aria-pressed="false">Ruban</button>
+      <button type="button" data-preset="vortex" aria-pressed="false">Vortex</button>
+      <button type="button" data-preset="arch" aria-pressed="false">Arche</button>
+    </div>
+    <div class="seg" role="group" aria-label="Entrée" id="intros">
+      <button type="button" data-intro="rise" aria-pressed="true">Montée</button>
+      <button type="button" data-intro="bloom" aria-pressed="false">Éclosion</button>
+      <button type="button" data-intro="spin" aria-pressed="false">Élan</button>
+      <button type="button" data-intro="deal" aria-pressed="false">Donne</button>
+    </div>
+  </div>
+  <p class="credit mono dim">Composant <a href="https://github.com/DavidHDev/react-bits" target="_blank" rel="noopener">React Bits</a> © David Haz<br>Photos <a href="https://unsplash.com/license" target="_blank" rel="noopener">Unsplash</a></p>
+</footer>
+
+<script type="module">
+import FlexCarousel from './flex-carousel.js';
+
+const items = [
+  { src: 'img/01.jpg', alt: 'Une sculpture de tête en chrome irisé', title: 'Iridescence' },
+  { src: 'img/02.jpg', alt: 'Une personne en noir devant un fond blanc', title: 'White Room' },
+  { src: 'img/03.jpg', alt: 'Une forme de chrome torsadée sur fond noir', title: 'Liquid Metal' },
+  { src: 'img/04.jpg', alt: 'Un buste en argile de profil', title: 'Clay Study', subtitle: 'Studio 04' },
+  { src: 'img/05.jpg', alt: 'Des baskets basses noires et blanches', title: 'Low Tops' },
+  { src: 'img/06.jpg', alt: 'Une femme au large chapeau noir', title: 'Brim' },
+  { src: 'img/07.jpg', alt: 'Trois formes en spirale, blanche, dorée et argentée, sur gris', title: 'Three Forms' },
+  { src: 'img/08.jpg', alt: 'Une sculpture humanoïde en chrome', title: 'Automaton' },
+  { src: 'img/09.jpg', alt: 'Une sculpture noire texturée ouverte en son centre', title: 'Obsidian' },
+  { src: 'img/10.jpg', alt: 'Une femme en chemise blanche accroupie sur un fond sombre', title: 'Poise' },
+  { src: 'img/11.jpg', alt: 'Des formes noires courbes empilées en éventail', title: 'Fins' },
+  { src: 'img/12.jpg', alt: 'Un buste en plâtre blanc sur une table noire', title: 'Plaster' }
+];
+
+// Repli visible tant que WebGL 2 n'a pas pris la main.
+const fallback = document.getElementById('fallback');
+items.forEach(it => {
+  const img = new Image();
+  img.src = it.src; img.alt = it.alt; img.loading = 'lazy';
+  fallback.append(img);
+});
+
+const phone = matchMedia('(max-width: 600px)');
+const container = document.getElementById('carousel');
+const carousel = new FlexCarousel(container, {
+  items,
+  preset: 'liquid',
+  intro: 'rise',
+  cardHeight: phone.matches ? 0.42 : 0.5,
+  gap: 12,
+  squeeze: 0.2,
+  focusOnClick: true,
+  captions: true
+});
+phone.addEventListener('change', e => carousel.set({ cardHeight: e.matches ? 0.42 : 0.5 }));
+
+const pressed = (group, btn) => group.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+const presets = document.getElementById('presets');
+presets.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  pressed(presets, b);
+  carousel.set({ preset: b.dataset.preset });
+});
+const intros = document.getElementById('intros');
+intros.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  pressed(intros, b);
+  carousel.set({ intro: b.dataset.intro });
+  carousel.replayIntro();
+});
+window.flexCarousel = carousel;
+</script>
+</body>
+</html>
