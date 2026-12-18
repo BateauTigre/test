@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Obtura · Expérience</title>
+<meta name="description" content="Une expérience en quatre temps : particules, matière, paysages, contact.">
+<meta name="theme-color" content="#050506">
+<link rel="icon" href="../obtura/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Inter Tight";src:url(fonts/inter-tight-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url(fonts/instrument-serif-latin-400-italic.woff2) format("woff2");font-style:italic;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2");font-weight:100 800;font-display:swap}
+:root{
+  --bg:#050506;--fg:#F2F0EC;--mute:#8E8C89;--line:rgba(242,240,236,.14);
+  --v1:#2f45ff;--v2:#7a3cff;--v3:#ff4f8b;--v4:#ff8a3d;
+  --grad:linear-gradient(100deg,var(--v1),var(--v2) 40%,var(--v3) 72%,var(--v4));
+  --pad:clamp(18px,3vw,44px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);color:var(--fg);-webkit-text-size-adjust:100%}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{font-family:"Inter Tight",system-ui,sans-serif;font-weight:400;line-height:1.4;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.mono{font-family:"JetBrains Mono",monospace;font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.serif{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400}
+
+#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;pointer-events:none}
+main,header.top{position:relative;z-index:1}
+
+/* Haut */
+header.top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:var(--pad);transition:transform .7s cubic-bezier(.2,.7,.1,1)}
+header.top::before{content:"";position:absolute;inset:0 0 -30px;background:linear-gradient(#050506 45%,rgba(5,5,6,0));opacity:0;transition:opacity .5s;z-index:-1;pointer-events:none}
+header.top.solid::before{opacity:1}
+header.top.hid{transform:translateY(-110%)}
+body.is-open header.top::before{opacity:0}
+.brand{font-weight:600;letter-spacing:-.01em;font-size:1rem}
+.brand i{font-family:"Instrument Serif";font-weight:400;color:var(--mute);margin-left:.35em}
+nav.chap{display:flex;gap:clamp(14px,2.4vw,34px)}
+nav.chap a{display:flex;gap:.6em;align-items:baseline;transition:color .4s}
+nav.chap a span{color:var(--mute)}
+nav.chap a.on{color:var(--fg)}
+nav.chap a:not(.on){color:var(--mute)}
+nav.chap a:hover{color:var(--fg)}
+
+/* Intro */
+.hero{height:100vh;height:100svh;position:relative}
+.hero h1{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:clamp(4rem,16vw,16rem);font-weight:600;letter-spacing:-.05em;opacity:0}
+.nogl .hero h1{opacity:1}
+.hero .bl,.hero .br,.hero .bc{position:absolute;bottom:var(--pad)}
+.hero .bl{left:var(--pad);line-height:1.9}
+.hero .br{right:var(--pad);font-size:clamp(1.3rem,2.2vw,2rem);text-align:right;max-width:14ch;line-height:1.05}
+.hero .bc{left:50%;transform:translateX(-50%)}
+.hero .bc i{display:block;width:1px;height:38px;margin:10px auto 0;background:linear-gradient(var(--fg),transparent);transform-origin:top;animation:drip 2.4s cubic-bezier(.6,0,.2,1) infinite}
+@keyframes drip{0%{transform:scaleY(0)}50%{transform:scaleY(1);transform-origin:top}50.1%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* Chapitres collants */
+.sticky-wrap{position:relative}
+.sticky{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+#particules{height:320vh}
+#matiere{height:260vh}
+.cap{position:absolute;left:var(--pad);bottom:calc(var(--pad) + 8px);max-width:min(92vw,880px);opacity:0;will-change:opacity,transform}
+.nogl .cap{position:relative;opacity:1;left:auto;bottom:auto;margin:0 var(--pad) 60px}
+.cap .mono{display:block;margin-bottom:18px}
+.cap h2{font-size:clamp(2.4rem,6.4vw,6.2rem);font-weight:600;letter-spacing:-.045em;line-height:.92}
+.cap h2 .serif{font-weight:400;letter-spacing:-.02em}
+.cap p{margin-top:18px;color:var(--mute);max-width:36ch;font-size:clamp(.95rem,1.1vw,1.05rem)}
+.chap-n{position:absolute;right:var(--pad);top:50%;transform:translateY(-50%);writing-mode:vertical-rl}
+
+/* Matière */
+.big-word{position:absolute;left:0;right:0;top:50%;transform:translateY(-55%);text-align:center;pointer-events:none;opacity:0;line-height:.8;white-space:nowrap}
+.big-word .serif{display:block;font-size:clamp(5rem,22vw,24rem);letter-spacing:-.03em;color:#16161a}
+.nogl .big-word{position:relative;opacity:1;transform:none;padding:20vh 0 6vh}
+.nogl .big-word .serif{color:var(--fg)}
+
+/* Paysages */
+#paysages{padding:24vh var(--pad) 10vh}
+.pay-head{display:grid;grid-template-columns:1fr auto;align-items:end;gap:24px;margin-bottom:16vh}
+.pay-head h2{font-size:clamp(2.8rem,8vw,8.4rem);font-weight:600;letter-spacing:-.05em;line-height:.9}
+.pay-head .mono{text-align:right;line-height:1.9}
+.shots{display:grid;grid-template-columns:repeat(12,1fr);column-gap:var(--pad);row-gap:18vh}
+.shot{position:relative;cursor:pointer}
+.shot .frame{position:relative;width:100%;overflow:hidden}
+.nogl .shot .frame{background:#0d0d10}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;display:block}
+.nogl .shot img{opacity:1}
+.shot .meta{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px}
+.shot .meta b{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-size:clamp(1.6rem,2.6vw,2.6rem);letter-spacing:-.01em}
+.s1{grid-column:1/8}.s1 .frame{aspect-ratio:3/2}
+.s2{grid-column:9/13;margin-top:30vh}.s2 .frame{aspect-ratio:2/3}
+.s3{grid-column:3/11}.s3 .frame{aspect-ratio:16/9}
+.s4{grid-column:1/6}.s4 .frame{aspect-ratio:3/4}
+.s5{grid-column:7/13;margin-top:24vh}.s5 .frame{aspect-ratio:4/3}
+.s6{grid-column:2/9}.s6 .frame{aspect-ratio:3/2}
+
+/* Vue ouverte */
+.open-ui{position:fixed;inset:0;z-index:30;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:var(--pad)}
+.open-ui.on{pointer-events:auto}
+.open-ui>*{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .8s cubic-bezier(.2,.7,.1,1)}
+.open-ui.on.ready>*{opacity:1;transform:none}
+.open-ui .ou-top{display:flex;justify-content:space-between;align-items:center;margin-top:56px}
+.open-ui .close{padding:12px 20px;border:1px solid rgba(255,255,255,.45);border-radius:999px;font-family:"JetBrains Mono";font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.18)}
+.open-ui .close:hover{background:#fff;color:#000}
+.open-ui h3{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-size:clamp(4rem,15vw,15rem);line-height:.85;letter-spacing:-.03em;color:#fff;text-shadow:0 2px 40px rgba(0,0,0,.25)}
+.open-ui .ou-bot{display:flex;justify-content:space-between;align-items:end;gap:24px;color:#fff}
+.open-ui .ou-bot p{max-width:34ch;font-size:clamp(.95rem,1.2vw,1.1rem)}
+.open-ui .mono{color:rgba(255,255,255,.8)}
+
+/* Contact */
+#contact{height:100vh;height:100svh;position:relative}
+.contact-ui{position:absolute;left:0;right:0;bottom:var(--pad);display:flex;flex-direction:column;align-items:center;gap:30px;padding:0 var(--pad)}
+.contact-ui h2{font-size:clamp(3.4rem,13vw,12rem);font-weight:600;letter-spacing:-.05em;opacity:0;position:absolute;top:-50vh}
+.nogl .contact-ui h2{opacity:1;position:static}
+.cta{position:relative;display:inline-flex;align-items:center;gap:.8em;padding:18px 30px;border-radius:999px;background:var(--grad);color:#fff;font-weight:500;font-size:1.02rem;letter-spacing:-.005em;overflow:hidden}
+.cta svg{transition:transform .5s cubic-bezier(.2,.7,.1,1)}
+.cta:hover svg{transform:translateX(4px) rotate(-45deg)}
+.foot{width:100%;display:flex;justify-content:space-between;gap:18px;padding-top:22px;border-top:1px solid var(--line)}
+.foot a:hover{color:var(--fg)}
+
+.inspi{color:var(--fg);opacity:.9}
+.inspi::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--grad);margin-right:10px;vertical-align:1px}
+
+@media (max-width:760px){
+  nav.chap a b{display:none}
+  nav.chap{gap:12px}
+  .hero .bc{display:none}
+  .hero .br{max-width:11ch}
+  .chap-n{display:none}
+  .pay-head{grid-template-columns:1fr;margin-bottom:10vh}
+  .pay-head .mono{text-align:left}
+  .shots{row-gap:9vh}
+  .s1,.s2,.s3,.s4,.s5,.s6{grid-column:1/13;margin-top:0}
+  .s2,.s4{grid-column:3/13}
+  .foot{flex-direction:column;align-items:center;text-align:center;gap:8px}
+  .open-ui .ou-bot{flex-direction:column;align-items:start}
+}
+@media (prefers-reduced-motion:reduce){.hero .bc i{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<header class="top">
+  <a class="brand" href="#top">Obtura<i>Expérience</i></a>
+  <nav class="chap mono" aria-label="Chapitres">
+    <a href="#particules" data-c="1"><span>01</span><b>Particules</b></a>
+    <a href="#matiere" data-c="2"><span>02</span><b>Matière</b></a>
+    <a href="#paysages" data-c="3"><span>03</span><b>Paysages</b></a>
+    <a href="#contact" data-c="4"><span>04</span><b>Contact</b></a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero" id="hero">
+    <h1>Obtura</h1>
+    <p class="bl mono">Studio créatif<br>Web · 3D · Motion</p>
+    <p class="bc mono">Défiler<i></i></p>
+    <p class="br serif">Une expérience en quatre temps.</p>
+  </section>
+
+  <section class="sticky-wrap" id="particules">
+    <div class="sticky">
+      <div class="cap" data-cap="a">
+        <span class="mono inspi">Inspiré d'Igloo Inc</span>
+        <h2>Figé comme <span class="serif">la glace.</span></h2>
+        <p>Des milliers de points qui se rangent en cristal. Passez la souris dessus : ils s'écartent.</p>
+      </div>
+      <div class="cap" data-cap="b">
+        <span class="mono inspi">Inspiré d'Active Theory et Resn</span>
+        <h2>Libre comme <span class="serif">une galaxie.</span></h2>
+        <p>Les mêmes points, défaits puis rassemblés. Rien ne disparaît, tout se transforme.</p>
+      </div>
+      <span class="chap-n mono">01 — Particules</span>
+    </div>
+  </section>
+
+  <section class="sticky-wrap" id="matiere">
+    <div class="sticky">
+      <div class="big-word"><span class="serif">Matière</span></div>
+      <div class="cap" data-cap="c">
+        <span class="mono inspi">Inspiré de Lusion, Unseen et Dogstudio</span>
+        <h2>Une matière <span class="serif">douce.</span></h2>
+        <p>Elle respire, suit la souris et se tord quand on défile vite. Les reflets portent les couleurs du studio.</p>
+      </div>
+      <span class="chap-n mono">02 — Matière</span>
+    </div>
+  </section>
+
+  <section id="paysages">
+    <div class="pay-head">
+      <h2>Des images<br><span class="serif" style="font-weight:400">qui respirent.</span></h2>
+      <p class="mono"><span class="inspi">Inspiré de 14islands, Exo Ape</span><br>Aristide Benoist, Immersive Garden<br>Cliquez sur une image</p>
+    </div>
+    <div class="shots">
+      <figure class="shot s1" data-t="Brume" data-d="Une forêt qui sort du brouillard, au petit matin."><div class="frame"><img src="img/brume.webp" alt="Forêt de sapins dans la brume" loading="lazy"></div><figcaption class="meta"><b>Brume</b><span class="mono">(01)</span></figcaption></figure>
+      <figure class="shot s2" data-t="Crêtes" data-d="Des lignes de montagnes qui s'effacent dans la lumière."><div class="frame"><img src="img/cretes.webp" alt="Crêtes de montagnes au coucher du soleil" loading="lazy"></div><figcaption class="meta"><b>Crêtes</b><span class="mono">(02)</span></figcaption></figure>
+      <figure class="shot s3" data-t="Nuages" data-d="Une mer de nuages au pied des sommets."><div class="frame"><img src="img/nuages.webp" alt="Mer de nuages sous des sommets enneigés" loading="lazy"></div><figcaption class="meta"><b>Nuages</b><span class="mono">(03)</span></figcaption></figure>
+      <figure class="shot s4" data-t="Océan" data-d="Le bord de l'eau vu du ciel, une seule vague après l'autre."><div class="frame"><img src="img/ocean.webp" alt="Plage et océan vus du ciel" loading="lazy"></div><figcaption class="meta"><b>Océan</b><span class="mono">(04)</span></figcaption></figure>
+      <figure class="shot s5" data-t="Ponton" data-d="Un lac immobile et un ponton qui invite à s'arrêter."><div class="frame"><img src="img/ponton.webp" alt="Ponton en bois sur un lac" loading="lazy"></div><figcaption class="meta"><b>Ponton</b><span class="mono">(05)</span></figcaption></figure>
+      <figure class="shot s6" data-t="Sentier" data-d="Un chemin entre les arbres, la lumière au bout."><div class="frame"><img src="img/sentier.webp" alt="Sentier en forêt" loading="lazy"></div><figcaption class="meta"><b>Sentier</b><span class="mono">(06)</span></figcaption></figure>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="contact-ui">
+      <h2>Parlons-en.</h2>
+      <a class="cta" href="mailto:contact@obturastudio.fr">Écrire à Obtura
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <div class="foot mono">
+        <span>Obtura Studio — 2026</span>
+        <span>Photos Unsplash</span>
+        <a href="#top" data-top>Haut de page</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="open-ui" aria-hidden="true">
+  <div class="ou-top"><span class="mono ou-n">(01)</span><button class="close" type="button">Fermer</button></div>
+  <h3 class="ou-t">Brume</h3>
+  <div class="ou-bot"><p class="ou-d"></p><span class="mono">Inspiré d'Immersive Garden</span></div>
+</div>
+
+<script src="vendor/lenis.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
