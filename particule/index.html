@@ -3,461 +3,699 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Obtura · Qui sommes-nous (test particules)</title>
-<meta name="description" content="Essai : le titre « Qui sommes-nous » en particules, qui explose puis se reforme en deux personnages, Gabriel et Arthur.">
+<title>Obtura · Qui sommes-nous</title>
+<meta name="description" content="Gabriel et Arthur, les deux visages d’Obtura, dessinés en 90 000 points. Bougez la lumière.">
 <style>
-@font-face{font-family:"Inter Tight";src:url(fonts/inter-tight-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Instrument Serif";src:url(fonts/instrument-serif-latin-400-italic.woff2) format("woff2");font-style:italic;font-weight:400;font-display:swap}
-@font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2");font-weight:100 800;font-display:swap}
-:root{--bg:#0b0c0f;--fg:#f2f2f0;--mute:rgba(242,242,240,.5);--grad:linear-gradient(90deg,#3d6bff,#8b5cf6,#ff4fa3,#ff8a3d)}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--bg);color:var(--fg);font-family:"Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.mono{font-family:"JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.16em;font-size:.66rem;color:var(--mute)}
-.stage{position:relative;height:460vh}
-.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
-.pin::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 62%,#1a1d24 0%,#0e0f13 55%,#0b0c0f 100%);z-index:0}
-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:pan-y}
-.top,.bottom{position:absolute;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:22px clamp(18px,3vw,40px);z-index:3;pointer-events:none}
-.top{top:0}.bottom{bottom:0;align-items:flex-end}
-.logo{font-weight:700;letter-spacing:-.02em;font-size:1.05rem;color:var(--fg)}
-.logo i{font-family:"Instrument Serif",serif;font-weight:400;font-size:1.2rem}
-.phrase{max-width:20ch;text-align:right;font-size:.92rem;line-height:1.3;color:var(--fg)}
-.phrase em{font-family:"Instrument Serif",serif;font-size:1.1em}
-.bar{position:absolute;left:clamp(18px,3vw,40px);right:clamp(18px,3vw,40px);bottom:12px;height:1px;background:rgba(255,255,255,.08);z-index:3}
-.bar span{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--grad)}
-.who{position:absolute;top:0;left:0;z-index:3;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,10px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);will-change:transform}
-.who.on{opacity:1}
-.who h2{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;font-size:clamp(1.7rem,3.2vw,2.8rem);line-height:1;letter-spacing:-.01em}
-.who .mono{display:block;margin-top:.5em}
-.hint{position:absolute;left:50%;top:clamp(70px,12vh,120px);transform:translateX(-50%);z-index:3;opacity:0;transition:opacity .7s;white-space:nowrap}
-.hint.on{opacity:1}
-.scrolly{transition:opacity .5s}
-.after{min-height:70vh;display:grid;place-items:center;text-align:center;padding:12vh 20px;background:var(--bg)}
-.after p{font-size:clamp(1.6rem,4vw,3.2rem);font-weight:300;letter-spacing:-.02em;line-height:1.1;max-width:16ch}
-.after p em{font-family:"Instrument Serif",serif;font-weight:400}
-.after .mono{margin-top:2em}
-.fallback{position:absolute;inset:0;display:none;place-items:center;z-index:2;font-size:clamp(2.4rem,8vw,7rem);font-weight:700;letter-spacing:-.04em}
-.no-gl .fallback{display:grid}
+@font-face{font-family:"Geist";src:url(fonts/geist.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(fonts/geist-mono.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url(fonts/instrument-serif.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+:root{
+  --color-night:#0f110d;--color-paper:#f0e5c8;--color-dots:#c9d4b8;--color-tech:#7fa8a3;--color-muted:#7f8a6a;
+  --color-surface:#fff;--color-ink:#111;--color-line:#1111111a;
+  --font-sans:"Geist",ui-sans-serif,system-ui,sans-serif;
+  --font-mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --font-serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --ease:cubic-bezier(0.22,1,0.36,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--color-night)}
+body{font-family:var(--font-sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+
+.page{position:fixed;inset:0;overflow:hidden;background:var(--color-night);color:var(--color-paper);cursor:crosshair;touch-action:none}
+.page[data-phase="ready"]{cursor:none}
+.page::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.7 -0.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  filter:invert(1);opacity:.05}
+
+.stage{position:absolute;inset:0}
+.stage canvas{width:100%;height:100%;display:block}
+
+.loader{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;transition:opacity .5s .15s}
+.page[data-phase="ready"] .loader{opacity:0}
+.loader svg{position:absolute;top:50%;left:50%;width:220px;height:220px;translate:-50% -50%;overflow:visible}
+.loader circle{fill:color-mix(in srgb,var(--color-paper) 18%,transparent);r:1.6px;transition:fill .25s,r .25s}
+.loader circle[data-on]{fill:var(--color-paper);r:2.2px}
+.loader__count{position:absolute;top:50%;left:50%;translate:-50% -60%;font-family:var(--font-mono);font-size:34px;letter-spacing:.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.loader__label{position:absolute;top:50%;left:50%;translate:-50% 26px;font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.12em;opacity:.5;white-space:nowrap}
+
+.logo,.name,.tagline,.hint{position:absolute;margin:0;opacity:0;transition:opacity .9s,translate .9s var(--ease)}
+.name,.tagline{font-family:var(--font-sans);font-weight:400;font-size:clamp(17px,1.6vw,24px);letter-spacing:-.01em;top:50%;translate:0 calc(10px - 50%)}
+.name{left:clamp(20px,4vw,64px)}
+.tagline{right:clamp(20px,4vw,64px);text-align:right;transition-delay:.12s}
+.name small,.tagline small{display:block;margin-top:6px;font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--color-muted)}
+.where{position:absolute;margin:0;top:28px;right:clamp(20px,4vw,64px);font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.12em;opacity:0;transition:opacity .9s .2s}
+.page[data-phase="ready"] .where{opacity:.45}
+.credit{position:fixed;bottom:22px;right:clamp(20px,4vw,64px);z-index:7;font-family:var(--font-mono);font-size:10px;letter-spacing:.06em;color:var(--color-muted);opacity:.6;text-decoration:none}
+.credit:hover{opacity:1}
+.page[data-phase="ready"] .name,.page[data-phase="ready"] .tagline{opacity:1;translate:0 -50%}
+.logo{font-family:var(--font-serif);font-size:26px;color:inherit;text-decoration:none;top:20px;left:clamp(20px,4vw,64px)}
+.page[data-phase="ready"] .logo{opacity:.9}
+.page[data-phase="ready"] .logo:hover,.page[data-phase="ready"] .logo:focus-visible{opacity:1;text-decoration:underline;text-underline-offset:4px}
+.hint{font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.12em;white-space:nowrap;bottom:22px;left:50%;translate:-50% 10px;transition-delay:.5s}
+.page[data-phase="ready"] .hint{opacity:.45;translate:-50% 0}
+
+.pill{position:fixed;bottom:20px;left:20px;z-index:7;background:var(--color-surface);color:var(--color-ink);font-family:var(--font-mono);font-size:12px;letter-spacing:.04em;padding:8px 12px;border-radius:6px;text-decoration:none;
+  box-shadow:0 0 0 1px var(--color-line),0 10px 24px -12px #0006;animation:pill-in .6s var(--ease) 4s both}
+@keyframes pill-in{0%{opacity:0;transform:translateY(8px)}}
+
+@media (max-width:700px){
+  .name,.tagline{font-size:16px;top:72px;translate:0 10px}
+  .page[data-phase="ready"] .name,.page[data-phase="ready"] .tagline{translate:0 0}
+  .hint{bottom:60px}
+  .where{display:none}
+}
+@media (max-width:600px){
+  .pill{padding:6px 9px;font-size:11px;bottom:12px;left:12px}
+  .credit{bottom:46px;right:auto;left:50%;translate:-50% 0;font-size:9px;white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){
+  .loader,.logo,.name,.tagline,.hint{transition:none}
+  .pill{animation:none}
+}
 </style>
+<script type="importmap">{"imports":{"three":"./vendor/three-gltf.min.js"}}</script>
 </head>
 <body>
-<section class="stage" id="stage">
-  <div class="pin">
-    <canvas id="c" aria-label="Le titre Qui sommes-nous en particules, qui se reforme en deux personnages : Gabriel et Arthur"></canvas>
-    <div class="fallback">Qui sommes-nous</div>
-    <div class="top"><span class="logo">Obtura <i>studio</i></span><span class="mono">(02) · Qui sommes-nous</span></div>
-    <div class="hint mono" id="hint">Survolez · cliquez sur l'un de nous</div>
-    <div class="who" id="w0"><h2>Gabriel</h2><span class="mono">Design · code</span></div>
-    <div class="who" id="w1"><h2>Arthur</h2><span class="mono">Co-fondateur</span></div>
-    <div class="bottom"><span class="mono scrolly" id="scrolly">Faites défiler ↓</span><span class="phrase">Deux personnes, <em>un seul studio.</em></span></div>
-    <div class="bar"><span id="bar"></span></div>
+<main class="page" data-phase="loading">
+  <div class="stage" aria-hidden="true"></div>
+  <div class="loader" role="progressbar" aria-label="Chargement des points" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <svg viewBox="-110 -110 220 220" aria-hidden="true"></svg>
+    <span class="loader__count">000</span>
+    <span class="loader__label">90 000 points</span>
   </div>
-</section>
-<section class="after">
-  <div><p>On conçoit et on code des sites <em>qui bougent.</em></p><div class="mono">Obtura studio · test particules</div></div>
-</section>
-
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+  <a class="logo" href="./">Obtura.</a>
+  <p class="where">Qui sommes-nous</p>
+  <h1 class="name">Gabriel Aillet<small>Design · code</small></h1>
+  <p class="tagline">Arthur<small>Co-fondateur</small></p>
+  <p class="hint">Bougez la lumière</p>
+  <a class="pill" href="../obtura/">Le studio Obtura →</a>
+  <a class="credit" href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">Tête 3D : Lee Perry-Smith, Infinite-Realities (CC BY 3.0)</a>
+</main>
 <script type="module">
-import * as THREE from 'three'
+import * as THREE from 'three';
+import { GLTFLoader, MeshSurfaceSampler } from 'three';
 
-const canvas = document.getElementById('c')
-const stage = document.getElementById('stage')
-const isMobile = matchMedia('(pointer:coarse)').matches || innerWidth < 700
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-const PER = isMobile ? 7000 : 11000
-const N = PER * 2
-const FOV = 30
-const TAN = Math.tan(THREE.MathUtils.degToRad(FOV / 2))
-const TARGET_Y = 0.95
+const MODEL_URL = './models/tete.glb';
+const N = 90000;           // 45 000 points par personne
+const PER = N / 2;
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TAN15 = Math.tan(15 * Math.PI / 180);
 
-let renderer
-try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' })
-} catch (e) { document.documentElement.classList.add('no-gl'); throw e }
-const PR = Math.min(window.devicePixelRatio || 1, isMobile ? 1.35 : 2)
-renderer.setPixelRatio(PR)
-renderer.setClearColor(0x000000, 0)
+const page = document.querySelector('.page');
+const stage = page.querySelector('.stage');
+const loaderEl = page.querySelector('.loader');
+const ringSvg = loaderEl.querySelector('svg');
+const countEl = loaderEl.querySelector('.loader__count');
+const labelEl = loaderEl.querySelector('.loader__label');
 
-const scene = new THREE.Scene()
-const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 60)
+/* ---------- anneau de chargement ---------- */
+const SVGNS = 'http://www.w3.org/2000/svg';
+const ringDots = [];
+for (let i = 0; i < 96; i++) {
+  const a = (i / 96) * Math.PI * 2 - Math.PI / 2;
+  const c = document.createElementNS(SVGNS, 'circle');
+  c.setAttribute('cx', (Math.round(92 * Math.cos(a) * 100) / 100).toString());
+  c.setAttribute('cy', (Math.round(92 * Math.sin(a) * 100) / 100).toString());
+  c.setAttribute('r', '1.6');
+  ringSvg.appendChild(c);
+  ringDots.push(c);
+}
+function setProgress(p) {
+  p = Math.max(0, Math.min(1, p));
+  const pct = Math.round(p * 100);
+  countEl.textContent = String(pct).padStart(3, '0');
+  loaderEl.setAttribute('aria-valuenow', String(pct));
+  for (let i = 0; i < 96; i++) {
+    if (i / 96 < p) ringDots[i].setAttribute('data-on', '');
+    else ringDots[i].removeAttribute('data-on');
+  }
+}
 
-// ── Personnages : formes arrondies (SDF) dont on échantillonne la surface ──
-const V = (x, y, z) => new THREE.Vector3(x, y, z)
-const sph = (c, r, part = 0) => ({ t: 0, a: c, r, part })
-const cap = (a, b, r, part = 0) => ({ t: 1, a, b, r, part })
-const mir = (list) => list.flatMap(p => [p, { ...p, a: V(-p.a.x, p.a.y, p.a.z), b: p.b ? V(-p.b.x, p.b.y, p.b.z) : undefined }])
+async function download(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const total = Number(res.headers.get('content-length')) || 0;
+  if (!res.body) { const b = await res.arrayBuffer(); setProgress(0.99); return b; }
+  const reader = res.body.getReader();
+  const chunks = []; let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value); got += value.length;
+    setProgress(total ? Math.min(0.99, got / total) : Math.min(0.95, got / 405000));
+  }
+  const out = new Uint8Array(got); let o = 0;
+  for (const c of chunks) { out.set(c, o); o += c.length; }
+  return out.buffer;
+}
 
-const GABRIEL = [
-  sph(V(0, 1.62, 0), 0.27),                      // tête
-  sph(V(0.02, 1.76, -0.04), 0.25),               // cheveux
-  sph(V(0.09, 1.9, 0.06), 0.1), sph(V(-0.08, 1.88, 0.02), 0.09), // mèches
-  cap(V(0, 1.3, 0), V(0, 1.4, 0), 0.1),          // cou
-  sph(V(0, 1.27, -0.17), 0.19),                  // capuche
-  cap(V(0, 0.7, 0), V(0, 1.08, 0), 0.31),        // sweat
-  ...mir([
-    cap(V(0.33, 1.08, 0), V(0.42, 0.72, 0.02), 0.1),   // bras
-    cap(V(0.42, 0.72, 0.02), V(0.3, 0.5, 0.14), 0.09), // avant-bras vers la poche
-    cap(V(0.14, 0.5, 0), V(0.16, 0.06, 0.01), 0.135),  // jambes
-    cap(V(0.16, 0.06, 0), V(0.18, 0.06, 0.17), 0.09)   // pieds
-  ])
-]
-const ARTHUR = [
-  sph(V(0, 1.68, 0), 0.27),                      // tête
-  sph(V(0, 1.8, -0.02), 0.275),                  // bonnet
-  cap(V(-0.27, 1.71, 0), V(0.27, 1.71, 0), 0.06),// bord du bonnet
-  sph(V(0, 2.07, -0.02), 0.07),                  // pompon
-  cap(V(0, 1.34, 0), V(0, 1.45, 0), 0.1),        // cou
-  cap(V(0, 0.72, 0), V(0, 1.12, 0), 0.34),       // veste
-  cap(V(-0.36, 1.12, 0), V(-0.46, 0.74, 0.02), 0.105), // bras gauche
-  cap(V(-0.46, 0.74, 0.02), V(-0.44, 0.42, 0.06), 0.095),
-  sph(V(-0.44, 0.38, 0.06), 0.1),
-  cap(V(0.38, 1.12, 0), V(0.6, 1.3, 0.03), 0.105, 1),  // bras qui salue
-  cap(V(0.6, 1.3, 0.03), V(0.64, 1.66, 0.06), 0.095, 1),
-  sph(V(0.645, 1.74, 0.07), 0.105, 1),
-  ...mir([
-    cap(V(0.15, 0.52, 0), V(0.17, 0.06, 0.01), 0.14),
-    cap(V(0.17, 0.06, 0), V(0.19, 0.06, 0.18), 0.095)
-  ])
-]
+/* ---------- les deux personnes ---------- */
+const rng = Math.random;
+const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-function sampleBody(prims, count, outPos, outNor, outPart, offset) {
-  const k = 0.07
-  const smin = (a, b) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25 }
-  const pa = new THREE.Vector3(), ba = new THREE.Vector3()
-  const dist = (x, y, z, want) => {
-    let d = 1e9, best = 1e9, part = 0
-    for (const p of prims) {
-      let e
-      if (p.t === 0) e = Math.hypot(x - p.a.x, y - p.a.y, z - p.a.z) - p.r
-      else {
-        pa.set(x - p.a.x, y - p.a.y, z - p.a.z); ba.subVectors(p.b, p.a)
-        const h = Math.min(1, Math.max(0, pa.dot(ba) / ba.dot(ba)))
-        e = Math.hypot(pa.x - ba.x * h, pa.y - ba.y * h, pa.z - ba.z * h) - p.r
+// Tête scannée (unités du modèle : y −3.97…3.97, visage vers +Z, yeux vers y 1.6).
+// Ramenée à l'échelle du buste de Noa : yeux à y 0.33, comme le prévoit la visière.
+const EYE = 1.6, FS = 0.16;
+const STYLES = [
+  { // Gabriel : cheveux en volume, mèche relevée devant
+    sx: 1, sy: 1, hair: 9000, beard: 0,
+    hairT: (y, z) => 0.16 + 0.34 * sstep(1.9, 3.8, y) * (0.7 + 0.6 * sstep(0.3, 2.0, z)),
+    sweep: [0, 0.16, 0.2]
+  },
+  { // Arthur : cheveux courts, barbe
+    sx: 1.05, sy: 0.98, hair: 6000, beard: 5000,
+    hairT: (y, z) => 0.09 + 0.12 * sstep(2.2, 3.9, y),
+    sweep: [0, 0.04, -0.04]
+  }
+];
+
+function sampleHead(gltf) {
+  let mesh = null;
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse(o => { if (!mesh && o.isMesh) mesh = o; });
+  if (!mesh) throw new Error('No mesh');
+  const geom = mesh.geometry.clone();
+  geom.applyMatrix4(mesh.matrixWorld);
+  if (!geom.attributes.normal) geom.computeVertexNormals();
+  const sampler = new MeshSurfaceSampler(new THREE.Mesh(geom)).build();
+  const M = 5 * PER;
+  const cp = new Float32Array(M * 3), cn = new Float32Array(M * 3);
+  const _p = new THREE.Vector3(), _n = new THREE.Vector3();
+  for (let i = 0; i < M; i++) {
+    sampler.sample(_p, _n); _n.normalize();
+    cp[i * 3] = _p.x; cp[i * 3 + 1] = _p.y; cp[i * 3 + 2] = _p.z;
+    cn[i * 3] = _n.x; cn[i * 3 + 1] = _n.y; cn[i * 3 + 2] = _n.z;
+  }
+  geom.dispose();
+  return { M, cp, cn };
+}
+
+// Une personne : candidats (tête + cheveux/barbe), puis le même tri que le buste de Noa.
+function buildPerson(S, st) {
+  const { M } = S;
+  const hairN = st.hair * 5, beardN = st.beard * 5;
+  const T = M + hairN + beardN;
+  const cp = new Float32Array(T * 3), cn = new Float32Array(T * 3), ckind = new Uint8Array(T);
+  const toFrame = (i, x, y, z, nx, ny, nz) => {
+    // épaules un peu resserrées pour que les deux bustes tiennent côte à côte
+    x *= 1 - 0.2 * sstep(-1.2, -2.8, y);
+    cp[i * 3] = x * FS * st.sx; cp[i * 3 + 1] = (y - EYE) * FS * st.sy + 0.33; cp[i * 3 + 2] = z * FS * st.sx;
+    cn[i * 3] = nx; cn[i * 3 + 1] = ny; cn[i * 3 + 2] = nz;
+  };
+  for (let i = 0; i < M; i++) toFrame(i, S.cp[i * 3], S.cp[i * 3 + 1], S.cp[i * 3 + 2], S.cn[i * 3], S.cn[i * 3 + 1], S.cn[i * 3 + 2]);
+
+  // zones du crâne et de la barbe (sur la tête d'origine)
+  const scalp = [], beard = [];
+  for (let i = 0; i < M; i++) {
+    const x = S.cp[i * 3], y = S.cp[i * 3 + 1], z = S.cp[i * 3 + 2], ny = S.cn[i * 3 + 1];
+    const line = 0.7 + 1.65 * sstep(-1.4, 1.5, z);          // ligne des cheveux : basse derrière, front devant
+    const ear = Math.abs(x) > 1.55 && y < 2.05 && z > -0.9;   // laisser les oreilles libres
+    if (y > line && ny > -0.35 && !ear) scalp.push(i);
+    const bz = z > 0.35 + 0.5 * Math.abs(x) * 0, inFace = Math.abs(x) < 1.75 && y > -0.75 && y < 1.05;
+    const mouth = Math.abs(x) < 0.55 && y > 0.25 && y < 0.75 && z > 1.9;
+    if (bz && inFace && !mouth && S.cn[i * 3 + 2] > -0.2 && !(Math.abs(x) < 0.5 && y > 0.85)) beard.push(i);
+  }
+  let k = M;
+  const layer = (list, count, thick, sweep, kind) => {
+    for (let j = 0; j < count && list.length; j++, k++) {
+      const i = list[(rng() * list.length) | 0];
+      const x = S.cp[i * 3], y = S.cp[i * 3 + 1], z = S.cp[i * 3 + 2];
+      const nx = S.cn[i * 3], ny = S.cn[i * 3 + 1], nz = S.cn[i * 3 + 2];
+      const t = thick(y, z), u = Math.pow(rng(), 0.6);       // plus dense vers l'extérieur : une masse qui a du grain
+      const top = sstep(1.8, 3.6, y);
+      const d = t * u, jit = 0.03;
+      toFrame(k,
+        x + nx * d + sweep[0] * u * top + (rng() - .5) * jit,
+        y + ny * d + sweep[1] * u * top + (rng() - .5) * jit,
+        z + nz * d + sweep[2] * u * top + (rng() - .5) * jit, nx, ny, nz);
+      ckind[k] = kind;
+    }
+  };
+  layer(scalp, hairN, st.hairT, st.sweep, 2);
+  layer(beard, beardN, (y) => 0.07 + 0.09 * sstep(1.0, -0.6, y), [0, 0, 0], 2);
+  const MT = k;
+
+  let bx0 = Infinity, by0 = Infinity, bz0 = Infinity, bx1 = -Infinity, by1 = -Infinity, bz1 = -Infinity;
+  for (let i = 0; i < MT; i++) {
+    const x = cp[i * 3], y = cp[i * 3 + 1], z = cp[i * 3 + 2];
+    if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; if (z < bz0) bz0 = z; if (z > bz1) bz1 = z;
+  }
+
+  const P = new Float32Array(PER * 3), Nr = new Float32Array(PER * 3), part = new Float32Array(PER);
+  let n = 0;
+  const push = (x, y, z, nx, ny, nz, pt) => {
+    P[n * 3] = x; P[n * 3 + 1] = y; P[n * 3 + 2] = z;
+    Nr[n * 3] = nx; Nr[n * 3 + 1] = ny; Nr[n * 3 + 2] = nz;
+    part[n] = pt; n++;
+  };
+
+  /* visière : carte des hauteurs du visage (peau seulement) */
+  const HX0 = -0.32, HY0 = 0.2, HC = 0.01, HW = 64, HH = 25;
+  const hmap = new Float32Array(HW * HH).fill(-Infinity);
+  for (let i = 0; i < M; i++) {
+    const x = cp[i * 3], y = cp[i * 3 + 1], z = cp[i * 3 + 2];
+    if (cn[i * 3 + 2] < 0.2 || x < -0.32 || x > 0.32 || y < 0.2 || y > 0.45) continue;
+    const gx = Math.min(HW - 1, Math.floor((x - HX0) / HC)), gy = Math.min(HH - 1, Math.floor((y - HY0) / HC));
+    const id = gy * HW + gx;
+    if (z > hmap[id]) hmap[id] = z;
+  }
+  const faceH = (x, y) => {
+    const gx = Math.floor((x - HX0) / HC), gy = Math.floor((y - HY0) / HC);
+    let m = -Infinity;
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) {
+      const xx = gx + i, yy = gy + j;
+      if (xx < 0 || yy < 0 || xx >= HW || yy >= HH) continue;
+      const v = hmap[yy * HW + xx]; if (v > m) m = v;
+    }
+    return m;
+  };
+  const W = 0.215 * st.sx, CL = 0.028;
+  const top = x => 0.378 - 0.022 * (x / W) ** 2;
+  const low = x => 0.282 + 0.032 * Math.exp(-((x / 0.034) ** 2)) + 0.026 * (x / W) ** 4;
+  let front = -Infinity;
+  for (let x = -0.06; x <= 0.0601; x += 0.01) for (let y = 0.30; y <= 0.3601; y += 0.01) front = Math.max(front, faceH(x, y));
+  front += CL;
+  let wrap = Infinity;
+  for (let x = -W; x <= W + 1e-6; x += 0.01) {
+    if (Math.abs(x) < 0.05) continue;
+    let need = -Infinity;
+    for (let y = low(x); y <= top(x) + 1e-6; y += 0.01) need = Math.max(need, faceH(x, y));
+    need = Math.max(need, faceH(x, top(x)));
+    if (!isFinite(need)) continue;
+    wrap = Math.min(wrap, (front - need - 0.7 * CL) / (x * x));
+  }
+  if (!isFinite(front) || !(wrap > 0) || !isFinite(wrap)) { wrap = 2.4; if (!isFinite(front)) front = 0.42; }
+  const zAt = x => front - wrap * x * x;
+  const J = () => (rng() - 0.5) * 0.003;
+  const visorDot = (x, y, dz, pt) => {
+    const nx = 2 * wrap * x, l = Math.hypot(nx, 1);
+    push(x + J(), y + J(), zAt(x) + dz + J(), nx / l, 0, 1 / l, pt);
+  };
+  for (let i = 0; i < 950; i++) { const x = (rng() * 2 - 1) * W; visorDot(x, top(x) - rng() * rng() * 0.016, 0.004, 3); }
+  for (let i = 0; i < 380; i++) { const x = (rng() * 2 - 1) * W; visorDot(x, low(x), 0.002, 3); }
+  for (const s of [-1, 1]) for (let i = 0; i < 70; i++) { const x = s * W; visorDot(x, low(x) + rng() * (top(x) - low(x)), 0, 3); }
+  for (let i = 0; i < 1500; i++) { const x = (rng() * 2 - 1) * W; visorDot(x, low(x) + rng() * (top(x) - low(x)), 0, 4); }
+  for (const s of [-1, 1]) for (let i = 0; i < 70; i++) {
+    const t = rng();
+    const nx = 2 * wrap * s * W, l = Math.hypot(nx, 1);
+    push(s * (W + 0.03 * t) + J(), top(s * W) - 0.008 + J(), zAt(s * W) - 0.15 * t + J(), nx / l, 0, 1 / l, 3);
+  }
+
+  /* cheveux et barbe : gardés plus denses, comme les feuilles de Noa */
+  const hairIdx = [], bustIdx = [];
+  for (let i = 0; i < MT; i++) (ckind[i] === 2 ? hairIdx : bustIdx).push(i);
+  const hairKeep = Math.min(Math.ceil(hairIdx.length * 0.2), PER - n);
+  for (let j = 0; j < hairKeep; j++) {
+    const i = hairIdx[j];
+    push(cp[i * 3], cp[i * 3 + 1], cp[i * 3 + 2], cn[i * 3], cn[i * 3 + 1], cn[i * 3 + 2], 2);
+  }
+
+  /* buste : densité égalisée par voxels */
+  const need = PER - n;
+  const V = 0.022;
+  const vx = Math.floor((bx1 - bx0) / V) + 1, vy = Math.floor((by1 - by0) / V) + 1, vz = Math.floor((bz1 - bz0) / V) + 1;
+  const vox = i => Math.floor((cp[i * 3] - bx0) / V) + vx * (Math.floor((cp[i * 3 + 1] - by0) / V) + vy * Math.floor((cp[i * 3 + 2] - bz0) / V));
+  const counts = new Int32Array(vx * vy * vz);
+  const vid = new Int32Array(bustIdx.length);
+  let maxC = 0;
+  for (let j = 0; j < bustIdx.length; j++) { const v = vox(bustIdx[j]); vid[j] = v; if (++counts[v] > maxC) maxC = counts[v]; }
+  const nonzero = counts.filter(c => c > 0);
+  const capSum = cap => { let s = 0; for (const c of nonzero) s += Math.min(c, cap); return s; };
+  let lo = 1, hi = maxC;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if (capSum(mid) >= 1.8 * need) hi = mid; else lo = mid + 1; }
+  const cap = lo;
+  const used = new Int32Array(counts.length);
+  const pool = [];
+  for (let j = 0; j < bustIdx.length; j++) if (used[vid[j]]++ < cap) pool.push(bustIdx[j]);
+  for (let j = pool.length - 1; j > 0; j--) { const r = Math.floor(rng() * (j + 1)); const t = pool[j]; pool[j] = pool[r]; pool[r] = t; }
+  for (let j = 0; j < need && j < pool.length; j++) {
+    const i = pool[j];
+    push(cp[i * 3], cp[i * 3 + 1], cp[i * 3 + 2], cn[i * 3], cn[i * 3 + 1], cn[i * 3 + 2], 1);
+  }
+  while (n < PER) { const i = pool[(rng() * pool.length) | 0]; push(cp[i * 3], cp[i * 3 + 1], cp[i * 3 + 2], cn[i * 3], cn[i * 3 + 1], cn[i * 3 + 2], 1); }
+
+  /* relief : arêtes et mèches fines */
+  const R = 0.03, H = MT >> 1;
+  // la moitié des candidats, prise un sur deux pour garder tête et cheveux
+  const gx = Math.floor((bx1 - bx0) / R) + 1, gy = Math.floor((by1 - by0) / R) + 1, gz = Math.floor((bz1 - bz0) / R) + 1;
+  const cellA = x => Math.floor((x - bx0) / R), cellB = y => Math.floor((y - by0) / R), cellC = z => Math.floor((z - bz0) / R);
+  const cstart = new Int32Array(gx * gy * gz + 1);
+  const ccell = new Int32Array(H);
+  for (let h = 0; h < H; h++) { const i = h * 2; const id = cellA(cp[i * 3]) + gx * (cellB(cp[i * 3 + 1]) + gy * cellC(cp[i * 3 + 2])); ccell[h] = id; cstart[id + 1]++; }
+  for (let i = 0; i < gx * gy * gz; i++) cstart[i + 1] += cstart[i];
+  const fill = cstart.slice(0, -1), sorted = new Int32Array(H);
+  for (let h = 0; h < H; h++) sorted[fill[ccell[h]]++] = h * 2;
+  const ridge = new Float32Array(PER), cnt = new Float32Array(PER);
+  const R2 = R * R;
+  for (let d = 0; d < PER; d++) {
+    const px = P[d * 3], py = P[d * 3 + 1], pz = P[d * 3 + 2];
+    const a = cellA(px), b = cellB(py), c = cellC(pz);
+    let sx = 0, sy = 0, sz = 0, m = 0;
+    for (let cc = c - 1; cc <= c + 1; cc++) { if (cc < 0 || cc >= gz) continue;
+      for (let bb = b - 1; bb <= b + 1; bb++) { if (bb < 0 || bb >= gy) continue;
+        for (let aa = a - 1; aa <= a + 1; aa++) { if (aa < 0 || aa >= gx) continue;
+          const id = aa + gx * (bb + gy * cc);
+          for (let s = cstart[id], e = cstart[id + 1]; s < e; s++) {
+            const i = sorted[s];
+            const dx = cp[i * 3] - px, dy = cp[i * 3 + 1] - py, dz = cp[i * 3 + 2] - pz;
+            if (dx * dx + dy * dy + dz * dz > R2) continue;
+            sx += dx; sy += dy; sz += dz; m++;
+          }
+        }
       }
-      d = d === 1e9 ? e : smin(d, e)
-      if (want && e < best) { best = e; part = p.part }
     }
-    return want ? [d, part] : d
+    cnt[d] = m;
+    ridge[d] = m ? -((sx / m) * Nr[d * 3] + (sy / m) * Nr[d * 3 + 1] + (sz / m) * Nr[d * 3 + 2]) / R : 0;
   }
-  const min = V(1e9, 1e9, 1e9), max = V(-1e9, -1e9, -1e9)
-  for (const p of prims) for (const q of [p.a, p.b].filter(Boolean)) {
-    min.min(V(q.x - p.r, q.y - p.r, q.z - p.r)); max.max(V(q.x + p.r, q.y + p.r, q.z + p.r))
+  const absR = Float32Array.from(ridge, Math.abs).sort();
+  const p90 = absR[Math.floor(PER * 0.9)] || 1;
+  const medC = Float32Array.from(cnt).sort()[PER >> 1] || 1;
+  const shade = new Float32Array(PER * 2);
+  for (let d = 0; d < PER; d++) {
+    shade[d * 2] = Math.max(-1, Math.min(1, ridge[d] / p90));
+    shade[d * 2 + 1] = Math.max(0, Math.min(1, 1 - cnt[d] / (0.55 * medC)));
   }
-  const h = 0.004
-  let n = 0, guard = 0
-  while (n < count && guard++ < count * 400) {
-    let x = min.x + Math.random() * (max.x - min.x)
-    let y = min.y + Math.random() * (max.y - min.y)
-    let z = min.z + Math.random() * (max.z - min.z)
-    const d = dist(x, y, z)
-    if (Math.abs(d) > 0.03) continue
-    let nx = dist(x + h, y, z) - dist(x - h, y, z)
-    let ny = dist(x, y + h, z) - dist(x, y - h, z)
-    let nz = dist(x, y, z + h) - dist(x, y, z - h)
-    const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l
-    x -= nx * d; y -= ny * d; z -= nz * d
-    const grain = Math.random() * 0.012   // surface un peu granuleuse
-    x += nx * grain; y += ny * grain; z += nz * grain
-    const [, part] = dist(x, y, z, true)
-    const i = offset + n
-    outPos[i * 3] = x; outPos[i * 3 + 1] = y; outPos[i * 3 + 2] = z
-    outNor[i * 3] = nx; outNor[i * 3 + 1] = ny; outNor[i * 3 + 2] = nz
-    outPart[i] = part
-    n++
-  }
+  return { P, Nr, part, shade };
 }
 
-const aText = new Float32Array(N * 3)
-const aChar = new Float32Array(N * 3)
-const aNorm = new Float32Array(N * 3)
-const aPart = new Float32Array(N)
-const aWho = new Float32Array(N)
-const aRand = new Float32Array(N * 4)
-const aDir = new Float32Array(N * 3)
-sampleBody(GABRIEL, PER, aChar, aNorm, aPart, 0)
-sampleBody(ARTHUR, PER, aChar, aNorm, aPart, PER)
-for (let i = 0; i < N; i++) {
-  aWho[i] = i < PER ? 0 : 1
-  for (let j = 0; j < 4; j++) aRand[i * 4 + j] = Math.random()
-  const u = Math.random() * 2 - 1, t = Math.random() * Math.PI * 2, s = Math.sqrt(1 - u * u)
-  aDir[i * 3] = s * Math.cos(t); aDir[i * 3 + 1] = u; aDir[i * 3 + 2] = s * Math.sin(t)
+// Place : deux bustes côte à côte, épaules coupées par le bas de l'écran
+const WS = 3.4, WY = -0.646;
+function layout(aspect) {
+  const narrow = aspect < 1;
+  return {
+    cx: narrow ? 1.12 : 1.82,
+    fitW: narrow ? 2.25 : 3.75,
+    z1: narrow ? -0.6 : -0.15   // Arthur un peu en retrait (sur téléphone ils se chevauchent)
+  };
 }
 
-const geo = new THREE.BufferGeometry()
-const textAttr = new THREE.BufferAttribute(aText, 3)
-geo.setAttribute('position', textAttr)
-geo.setAttribute('aChar', new THREE.BufferAttribute(aChar, 3))
-geo.setAttribute('aNorm', new THREE.BufferAttribute(aNorm, 3))
-geo.setAttribute('aPart', new THREE.BufferAttribute(aPart, 1))
-geo.setAttribute('aWho', new THREE.BufferAttribute(aWho, 1))
-geo.setAttribute('aRand', new THREE.BufferAttribute(aRand, 4))
-geo.setAttribute('aDir', new THREE.BufferAttribute(aDir, 3))
-
-const U = {
-  uTime: { value: 0 }, uIntro: { value: reduced ? 1 : 0 }, uBurst: { value: 0 }, uForm: { value: 0 },
-  uScale: { value: 1 }, uPR: { value: PR }, uTan: { value: TAN }, uAspect: { value: 1 },
-  uMouse: { value: new THREE.Vector2(9, 9) }, uMouseStr: { value: 0 },
-  uRot: { value: new THREE.Vector2() }, uClick: { value: new THREE.Vector2() },
-  uC0: { value: V(-0.82, 0, 0) }, uC1: { value: V(0.82, 0, 0) },
-  uTextSize: { value: 0.01 }, uCharSize: { value: isMobile ? 0.04 : 0.033 },
-  uBg: { value: new THREE.Color(0.075, 0.08, 0.1) }, uFog: { value: 7 }
+function buildDots(gltf) {
+  const S = sampleHead(gltf);
+  const people = STYLES.map(st => buildPerson(S, st));
+  const P = new Float32Array(N * 3), Nr = new Float32Array(N * 3), part = new Float32Array(N), shade = new Float32Array(N * 2);
+  const who = new Float32Array(N), rand = new Float32Array(N);
+  people.forEach((p, w) => {
+    P.set(p.P, w * PER * 3); Nr.set(p.Nr, w * PER * 3); part.set(p.part, w * PER); shade.set(p.shade, w * PER * 2);
+  });
+  let vMin = Infinity, vMax = -Infinity;
+  for (let d = 0; d < N; d++) {
+    // repère local du buste (centré en x), placé ensuite par le shader
+    P[d * 3] *= WS; P[d * 3 + 1] = P[d * 3 + 1] * WS + WY; P[d * 3 + 2] *= WS;
+    who[d] = d < PER ? 0 : 1;
+    rand[d] = rng();
+    if (part[d] > 2.5) { vMin = Math.min(vMin, P[d * 3]); vMax = Math.max(vMax, P[d * 3]); }
+  }
+  return { P, Nr, part, shade, who, rand, vMin, vMax };
 }
 
-const mat = new THREE.ShaderMaterial({
-  uniforms: U,
-  vertexShader: /* glsl */`
-    uniform float uTime, uIntro, uBurst, uForm, uScale, uPR, uTan, uAspect, uMouseStr, uTextSize, uCharSize;
-    uniform vec2 uMouse, uRot, uClick;
-    uniform vec3 uC0, uC1;
-    attribute vec3 aChar, aNorm, aDir;
-    attribute vec4 aRand;
-    attribute float aWho, aPart;
-    varying vec3 vN, vCol;
-    varying float vRound, vDepth, vAlpha;
-    vec3 rotY(vec3 p, float a){ float c=cos(a), s=sin(a); return vec3(c*p.x+s*p.z, p.y, -s*p.x+c*p.z); }
-    vec3 rotZ(vec3 p, float a){ float c=cos(a), s=sin(a); return vec3(c*p.x-s*p.y, s*p.x+c*p.y, p.z); }
-    float eo(float t){ return 1.-pow(1.-t,3.); }
-    float eio(float t){ return t<.5 ? 4.*t*t*t : 1.-pow(-2.*t+2.,3.)/2.; }
-    vec3 pal(float t){
-      vec3 a=vec3(.24,.42,1.), b=vec3(.55,.36,.96), c=vec3(1.,.31,.64), d=vec3(1.,.54,.24);
-      t*=3.; return t<1. ? mix(a,b,t) : t<2. ? mix(b,c,t-1.) : mix(c,d,t-2.);
+/* ---------- shaders ---------- */
+const BUST_VS = /* glsl */`
+uniform float uTime, uAssemble, uSize, uGlint, uShine, uRingRadius;
+uniform vec2 uHead0, uHead1;
+uniform vec3 uLight, uRingCenter, uC0, uC1;
+attribute float aRand, aPart, aWho;
+attribute vec2 aShade;
+varying float vB, vA, vShine, vGlint, vLens;
+mat3 rotY(float a){ float c=cos(a), s=sin(a); return mat3(c,0.,-s, 0.,1.,0., s,0.,c); }
+mat3 rotX(float a){ float c=cos(a), s=sin(a); return mat3(1.,0.,0., 0.,c,s, 0.,-s,c); }
+void main(){
+  vec3 C = aWho < .5 ? uC0 : uC1;
+  vec2 hd = aWho < .5 ? uHead0 : uHead1;
+  float head = smoothstep(-1.3, -0.6, position.y);
+  mat3 R = rotY(hd.x * (0.25 + 0.75 * head)) * rotX(hd.y * head);
+  vec3 piv = vec3(0., -1.05, 0.);
+  vec3 home = R * (position - piv) + piv + C;
+  vec3 n = normalize(R * normal);
+  vec3 turned = home;
+  home += n * sin(uTime * 1.4 + aRand * 60.) * 0.006;
+
+  float r2 = fract(sin(aRand * 91.7) * 43758.5453);
+  float t = clamp((uAssemble - aRand * 0.45) / 0.55, 0., 1.);
+  float e = t < 0.5 ? 4. * t * t * t : 1. - pow(-2. * t + 2., 3.) / 2.;
+  float ang = aRand * 6.28318530718;
+  float rr = uRingRadius * (1. + (r2 - 0.5) * 0.06);
+  vec3 start = uRingCenter + vec3(sin(ang) * rr, cos(ang) * rr, 0.);
+  vec3 pos = mix(start, home, e)
+    + vec3(sin(aRand * 40. + uTime * 0.3), cos(aRand * 31.), 0.9 + r2 * 1.4) * sin(e * 3.14159265) * 0.45;
+
+  vec3 toL = uLight - pos;
+  float lit = max(dot(n, normalize(toL)), 0.) / (1. + dot(toL, toL) * 0.32);
+  float key = max(dot(n, normalize(vec3(-0.5, 0.6, 0.7))), 0.);
+  float facing = normalize(normalMatrix * n).z;
+  float rim = pow(1. - abs(facing), 3.);
+
+  float b = 0.3 + key * 0.22 + lit * 1.5 + rim * 0.14;
+  b *= mix(0.55, 1., smoothstep(-0.3, 0.25, facing));
+  float ridge = aShade.x, thin = aShade.y;
+  b *= ridge > 0. ? 1. + ridge * 0.7 : 1. + ridge * 0.5;
+  b += thin * (0.26 + key * 0.3);
+
+  float hair = step(1.5, aPart) * step(aPart, 2.5);
+  float visor = step(2.5, aPart);
+  float lens = step(3.5, aPart);
+  b *= mix(1., 0.9, hair);
+  b *= mix(1., 0.78, visor);
+  b *= mix(1., 0.7, lens);
+  b *= 0.7 + r2 * 0.5;
+
+  float glint = visor * (1. - smoothstep(0., 0.09, abs(position.x + C.x - uGlint)));
+  b += glint * 1.2;
+  float band = turned.y - turned.x * 0.5 - uShine;
+  float shine = exp(-band * band * 4.);
+  b += shine * 1.3;
+
+  vB = b; vA = mix(0.75, 1., e); vShine = shine; vGlint = glint; vLens = lens;
+  vec4 mv = modelViewMatrix * vec4(pos, 1.);
+  gl_PointSize = uSize * (0.45 + r2 * r2 * 1.3) * (1. + shine * 0.6) / -mv.z;
+  gl_Position = projectionMatrix * mv;
+}`;
+const BUST_FS = /* glsl */`
+uniform vec3 uInk, uBlue, uCream;
+varying float vB, vA, vShine, vGlint, vLens;
+void main(){
+  vec2 c = gl_PointCoord - 0.5;
+  float r2 = dot(c, c);
+  if (r2 > 0.25) discard;
+  float a = exp(-16. * r2) * vA;
+  vec3 ink = mix(uInk, uCream, vShine * 0.6);
+  ink = mix(ink, uBlue, 0.6 * vLens);
+  ink = mix(ink, uBlue, vGlint * 0.7);
+  gl_FragColor = vec4(ink * vB * a, 1.);
+}`;
+const LIGHT_VS = /* glsl */`
+uniform float uOn, uDpr;
+void main(){
+  vec4 mv = modelViewMatrix * vec4(position, 1.);
+  gl_PointSize = 240. * uDpr * uOn / -mv.z;
+  gl_Position = projectionMatrix * mv;
+}`;
+const LIGHT_FS = /* glsl */`
+uniform float uOn;
+void main(){
+  float r = length(gl_PointCoord - 0.5) * 2.;
+  if (r > 1.) discard;
+  float core = 1. - smoothstep(0.08, 0.14, r);
+  float glow = exp(-4. * r) * 0.45 + exp(-12. * r) * 0.7;
+  gl_FragColor = vec4(vec3(core + glow) * uOn, 1.);
+}`;
+const DUST_VS = /* glsl */`
+uniform float uTime, uDpr, uOn;
+attribute float aRand;
+varying float vB;
+void main(){
+  vec3 p = position;
+  p.y = mod(p.y + 6. + uTime * (0.03 + aRand * 0.05), 12.) - 6.;
+  p.x += sin(uTime * 0.2 + aRand * 40.) * 0.15;
+  vec4 mv = modelViewMatrix * vec4(p, 1.);
+  gl_PointSize = 22. * uDpr * (0.5 + aRand) / -mv.z;
+  gl_Position = projectionMatrix * mv;
+  vB = (0.1 + aRand * 0.18) * uOn;
+}`;
+const DUST_FS = /* glsl */`
+uniform vec3 uInk;
+varying float vB;
+void main(){
+  vec2 c = gl_PointCoord - 0.5;
+  float r2 = dot(c, c);
+  if (r2 > 0.25) discard;
+  gl_FragColor = vec4(uInk * vB * exp(-16. * r2), 1.);
+}`;
+
+const hexV = h => new THREE.Vector3(((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255);
+
+/* ---------- départ ---------- */
+let failed = false;
+function fail(err) {
+  if (failed) return; failed = true;
+  console.warn(err);
+  countEl.textContent = 'Échec du chargement';
+  labelEl.textContent = 'Rechargez la page';
+}
+
+async function main() {
+  setProgress(0);
+  const buf = await download(MODEL_URL);
+  const gltf = await new GLTFLoader().parseAsync(buf, '');
+  const D = buildDots(gltf);
+  setProgress(1);
+  if (!REDUCE) await new Promise(r => setTimeout(r, 380));
+  start(D);
+}
+
+function start(D) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(dpr);
+  renderer.setClearColor(0x0f110d, 1);
+  stage.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+  const target = new THREE.Vector3(0, -0.15, 0);
+
+  const common = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
+
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(D.P, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(D.Nr, 3));
+  g.setAttribute('aRand', new THREE.BufferAttribute(D.rand, 1));
+  g.setAttribute('aPart', new THREE.BufferAttribute(D.part, 1));
+  g.setAttribute('aWho', new THREE.BufferAttribute(D.who, 1));
+  g.setAttribute('aShade', new THREE.BufferAttribute(D.shade, 2));
+  const U = {
+    uTime: { value: 0 }, uAssemble: { value: REDUCE ? 1 : 0 }, uSize: { value: 28 * dpr },
+    uGlint: { value: -9 }, uShine: { value: 99 },
+    uHead0: { value: new THREE.Vector2() }, uHead1: { value: new THREE.Vector2() },
+    uC0: { value: new THREE.Vector3(-1.82, 0, 0) }, uC1: { value: new THREE.Vector3(1.82, 0, -0.15) },
+    uLight: { value: new THREE.Vector3(-1.4, 1.2, 1.6) },
+    uRingCenter: { value: new THREE.Vector3(0, -0.15, 0) }, uRingRadius: { value: 1 },
+    uInk: { value: hexV(0xc9d4b8) }, uBlue: { value: hexV(0x7fa8a3) }, uCream: { value: hexV(0xf0e5c8) },
+  };
+  const bust = new THREE.Points(g, new THREE.ShaderMaterial({ ...common, uniforms: U, vertexShader: BUST_VS, fragmentShader: BUST_FS }));
+  bust.frustumCulled = false;
+  scene.add(bust);
+
+  const lg = new THREE.BufferGeometry();
+  lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3));
+  const LU = { uOn: { value: REDUCE ? 1 : 0 }, uDpr: { value: dpr } };
+  const light = new THREE.Points(lg, new THREE.ShaderMaterial({ ...common, uniforms: LU, vertexShader: LIGHT_VS, fragmentShader: LIGHT_FS }));
+  light.frustumCulled = false;
+  light.position.copy(U.uLight.value);
+  scene.add(light);
+
+  const DN = 900, dp = new Float32Array(DN * 3), dr = new Float32Array(DN);
+  for (let i = 0; i < DN; i++) {
+    dp[i * 3] = -9 + Math.random() * 18; dp[i * 3 + 1] = -6 + Math.random() * 12; dp[i * 3 + 2] = -6 + Math.random() * 8;
+    dr[i] = Math.random();
+  }
+  const dg = new THREE.BufferGeometry();
+  dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+  dg.setAttribute('aRand', new THREE.BufferAttribute(dr, 1));
+  const DU = { uTime: U.uTime, uDpr: { value: dpr }, uOn: { value: REDUCE ? 1 : 0 }, uInk: U.uInk };
+  const dust = new THREE.Points(dg, new THREE.ShaderMaterial({ ...common, uniforms: DU, vertexShader: DUST_VS, fragmentShader: DUST_FS }));
+  dust.frustumCulled = false;
+  scene.add(dust);
+
+  function resize() {
+    const w = innerWidth, h = innerHeight, aspect = w / h;
+    const L = layout(aspect);
+    const dist = Math.max(2.35 / TAN15, L.fitW / (TAN15 * aspect));
+    // sur un écran étroit la vue est plus haute : on descend les bustes pour que le bas les coupe toujours
+    const dy = Math.min(0, (-0.15 - dist * TAN15) + 0.6 + 2.55);
+    U.uC0.value.set(-L.cx, dy, 0); U.uC1.value.set(L.cx, dy, L.z1);
+    camera.aspect = aspect;
+    camera.position.set(0, -0.15, dist);
+    camera.lookAt(target);
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+    U.uRingRadius.value = 92 * (2 * dist * TAN15 / h);
+  }
+  resize();
+  addEventListener('resize', resize);
+
+  const ndc = new THREE.Vector2();
+  const ray = new THREE.Raycaster();
+  let pointerOn = false, touchTimer = 0;
+  function onPointer(e) {
+    ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+    pointerOn = true;
+    clearTimeout(touchTimer);
+    if (e.pointerType === 'touch') touchTimer = setTimeout(() => { pointerOn = false; }, 1500);
+  }
+  page.addEventListener('pointermove', onPointer);
+  page.addEventListener('pointerdown', onPointer);
+  document.documentElement.addEventListener('pointerleave', () => { pointerOn = false; });
+  addEventListener('blur', () => { pointerOn = false; });
+
+  const heads = [new THREE.Vector2(), new THREE.Vector2()];
+  const lightTarget = new THREE.Vector3();
+  const tmp = new THREE.Vector3();
+  let lightOn = LU.uOn.value, dustOn = DU.uOn.value;
+  let last = performance.now();
+  let t = 0, ready = false;
+  const ease = (dt, rate) => 1 - Math.exp(-dt * rate);
+
+  renderer.setAnimationLoop(() => {
+    const now = performance.now();
+    const dt = Math.min((now - last) / 1000, 0.05); last = now;
+    t += dt;
+    const asm = REDUCE ? 1 : Math.min(1, t / 2.6);
+    U.uAssemble.value = asm;
+    U.uTime.value = REDUCE ? 0 : t;
+    const tt = U.uTime.value;
+
+    if (!ready && asm > 0.55) { ready = true; page.dataset.phase = 'ready'; }
+
+    if (REDUCE) { lightOn = 1; dustOn = 1; }
+    else {
+      lightOn += (Math.min(1, 1.6 * asm) - lightOn) * ease(dt, 4);
+      dustOn += (1 - dustOn) * ease(dt, 0.8);
     }
-    void main(){
-      // 1. le texte se forme en venant de l'extérieur
-      float ti = clamp(uIntro*1.35 - aRand.w*.35, 0., 1.);
-      float ang = aRand.x*6.28318;
-      vec3 spawn = vec3(cos(ang), sin(ang)*.7, -1.5+aRand.y*3.)*(5.+aRand.y*4.) + vec3(0., ${TARGET_Y}, 0.);
-      vec3 p = mix(spawn, position, eo(ti));
-      // 2. explosion douce en nuage de poussière
-      float b = clamp((uBurst - aRand.z*.25)/.75, 0., 1.);
-      vec3 drift = vec3(sin(uTime*.6+aRand.x*20.), cos(uTime*.5+aRand.z*20.), sin(uTime*.4+aRand.y*20.))*.12;
-      vec3 bp = position + aDir*(.5+aRand.y*1.7)*vec3(1.5,1.,1.2) + drift;
-      p = mix(p, bp, eo(b));
-      // 3. les particules se posent sur les personnages
-      vec3 lc = aChar, ln = aNorm;
-      if (aPart > .5) { vec3 piv = vec3(.38,1.12,0.); float a = sin(uTime*3.2)*.2*uForm; lc = rotZ(lc-piv,a)+piv; ln = rotZ(ln,a); }
-      lc.y *= 1. + sin(uTime*1.6 + aWho*2.)*.006;
-      float r = aWho < .5 ? uRot.x : uRot.y;
-      lc = rotY(lc, r); ln = rotY(ln, r);
-      float ck = aWho < .5 ? uClick.x : uClick.y;
-      vec3 cw = lc + (aWho < .5 ? uC0 : uC1) + (ln*.3 + aDir*.55)*ck*(.4+aRand.x);
-      float f = clamp(uForm*1.5 - aRand.w*.2 - (aChar.y/2.1)*.3, 0., 1.);
-      p = mix(p, cw, eio(f));
+    LU.uOn.value = lightOn; DU.uOn.value = dustOn;
 
-      vec4 mv = modelViewMatrix*vec4(p,1.);
-      float depth = -mv.z;
-      // 4. le curseur creuse un vide (comme Pixel Drift)
-      vec2 m = vec2(uMouse.x*uTan*uAspect, uMouse.y*uTan)*depth;
-      vec2 d = mv.xy - m; float dist = length(d);
-      float R = mix(.2, .3, f);
-      if (uMouseStr > 0. && dist < R && dist > 1e-4) { float push = (R-dist)*uMouseStr; mv.xy += d/dist*push; mv.z += push*f*.8; }
-      gl_Position = projectionMatrix*mv;
+    // reflet en diagonale, une fois, sur les deux bustes
+    if (!REDUCE && t >= 2.34 && t <= 4.94) {
+      const s = (t - 2.34) / 2.6;
+      U.uShine.value = 4.4 - (1 - (1 - s) * (1 - s)) * 9.2;
+    } else U.uShine.value = 99;
 
-      vRound = step(.5, f);
-      float size = mix(uTextSize*(1.+b*(.8+aRand.x)), uCharSize*(.75+aRand.y*.5), vRound);
-      gl_PointSize = max(1., size*uScale*uPR/depth);
-      vN = normalize(normalMatrix*ln);
-      float g = clamp(b*(1.-f) + ck, 0., 1.);
-      vec3 base = mix(vec3(.96), vec3(.8,.83,.88), vRound);
-      vCol = mix(base, pal(aRand.y), g*.85);
-      vDepth = depth;
-      vAlpha = eo(ti);
-    }`,
-  fragmentShader: /* glsl */`
-    uniform vec3 uBg;
-    uniform float uFog;
-    varying vec3 vN, vCol;
-    varying float vRound, vDepth, vAlpha;
-    void main(){
-      vec2 c = gl_PointCoord*2.-1.; c.y = -c.y;
-      float r2 = dot(c,c);
-      if (vRound > .5 && r2 > 1.) discard;
-      vec3 n = normalize(mix(vec3(c, sqrt(max(0.,1.-r2))), vN, .5));
-      vec3 L = normalize(vec3(-.45,.65,.6));
-      float dif = max(dot(n,L), 0.);
-      float rim = pow(1.-max(n.z,0.), 2.);
-      vec3 lit = vCol*(.26+.86*dif) + vec3(.55,.6,.78)*rim*.22;
-      vec3 col = mix(vCol, lit, vRound);
-      col = mix(col, uBg, smoothstep(uFog+.4, uFog+5., vDepth)*.5*vRound);
-      gl_FragColor = vec4(mix(uBg, col, vAlpha), 1.);
-    }`
-})
-const points = new THREE.Points(geo, mat)
-points.frustumCulled = false
-scene.add(points)
+    // reflet sauge sur les deux visières
+    if (!REDUCE && t >= 4.6) {
+      const kk = (t - 4.6) % 4.2;
+      const a = U.uC0.value.x + D.vMin - 0.15, b = U.uC1.value.x + D.vMax + 0.15;
+      U.uGlint.value = kk < 1.3 ? a + (kk / 1.3) * (b - a) : -9;
+    } else U.uGlint.value = -9;
 
-// Sol : deux halos doux sous les personnages
-const floorMat = new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false,
-  uniforms: { uO: { value: 0 }, uC0: U.uC0, uC1: U.uC1 },
-  vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
-  fragmentShader: `uniform float uO; uniform vec3 uC0, uC1; varying vec3 vW;
-    void main(){
-      float a = 0.;
-      a += smoothstep(.55, 0., length((vW.xz-uC0.xz)*vec2(1.,1.6)));
-      a += smoothstep(.55, 0., length((vW.xz-uC1.xz)*vec2(1.,1.6)));
-      float ring = smoothstep(.02,0.,abs(length(vW.xz*vec2(.55,1.))-1.25))*.35;
-      gl_FragColor = vec4(vec3(.62,.68,.82), (a*.16 + ring*.5)*uO);
-    }`
-})
-const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 4), floorMat)
-floor.rotation.x = -Math.PI / 2; floor.position.y = -0.03
-scene.add(floor)
+    // lumière + les deux têtes qui la regardent
+    if (pointerOn) {
+      ray.setFromCamera(ndc, camera);
+      const o = ray.ray.origin, d = ray.ray.direction;
+      const k2 = (2.6 - o.z) / d.z;
+      lightTarget.set(o.x + d.x * k2, o.y + d.y * k2, 2.6);
+    } else {
+      lightTarget.set(2.6 * Math.sin(0.45 * tt), 0.5 + 0.8 * Math.cos(0.33 * tt), 2.6);
+    }
+    if (REDUCE) U.uLight.value.copy(lightTarget);
+    else U.uLight.value.lerp(lightTarget, ease(dt, 5));
+    [U.uC0.value, U.uC1.value].forEach((C, w) => {
+      // chaque tête se tourne vers la lumière, depuis sa propre place
+      const dx = U.uLight.value.x - C.x, dy = U.uLight.value.y - 0.6 - C.y;
+      const hx = Math.max(-0.6, Math.min(0.6, Math.atan2(dx, 2.6 - C.z) * 0.75));
+      const hy = Math.max(-0.25, Math.min(0.25, Math.atan2(dy, 2.6) * 0.45));
+      if (!REDUCE) {
+        const rate = pointerOn ? 3 : 1.5;
+        heads[w].x += (hx - heads[w].x) * ease(dt, rate);
+        heads[w].y += (hy - heads[w].y) * ease(dt, rate);
+      }
+      (w ? U.uHead1 : U.uHead0).value.set(heads[w].x, -heads[w].y);
+    });
+    light.position.copy(U.uLight.value);
+    light.updateMatrixWorld();
 
-// ── Texte : échantillonné sur un canvas 2D, comme Pixel Drift ──
-function layoutText() {
-  const W = innerWidth, H = innerHeight, aspect = W / H
-  const dist = camera.position.z
-  const visH = 2 * dist * TAN, visW = visH * aspect
-  const lines = aspect < 0.9 ? ['Qui', 'sommes-nous'] : ['Qui sommes-nous']
-  const cw = 1800, ch = lines.length > 1 ? 900 : 420
-  const off = document.createElement('canvas'); off.width = cw; off.height = ch
-  const o = off.getContext('2d', { willReadFrequently: true })
-  let fs = 300
-  o.font = `700 ${fs}px "Inter Tight", system-ui, sans-serif`
-  const widest = Math.max(...lines.map(l => o.measureText(l).width))
-  fs = Math.min(fs * (cw * 0.94) / widest, (ch * 0.88) / lines.length / 0.95)
-  o.font = `700 ${fs}px "Inter Tight", system-ui, sans-serif`
-  o.fillStyle = '#fff'; o.textAlign = 'center'; o.textBaseline = 'middle'
-  lines.forEach((l, i) => o.fillText(l, cw / 2, ch / 2 + (i - (lines.length - 1) / 2) * fs * 0.95))
-  const data = o.getImageData(0, 0, cw, ch).data
-  let area = 0
-  for (let y = 0; y < ch; y += 2) for (let x = 0; x < cw; x += 2) if (data[(y * cw + x) * 4 + 3] > 128) area += 4
-  const stride = Math.max(1, Math.sqrt(area / N) * 0.92)
-  const cand = []
-  for (let y = stride / 2; y < ch; y += stride) for (let x = stride / 2; x < cw; x += stride) {
-    if (data[((y | 0) * cw + (x | 0)) * 4 + 3] > 128) cand.push(x, y)
-  }
-  const targetW = Math.min(visW * 0.88, (visH * (lines.length > 1 ? 0.5 : 0.32)) * cw / ch)
-  const k = targetW / cw
-  const nc = cand.length / 2
-  // on garde N points, triés de gauche à droite : la moitié gauche ira sur Gabriel, la droite sur Arthur
-  const idx = Array.from({ length: nc }, (_, i) => i)
-  for (let i = nc - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0;[idx[i], idx[j]] = [idx[j], idx[i]] }
-  const pick = []
-  for (let i = 0; i < N; i++) pick.push(idx[i % nc])
-  pick.sort((a, b) => cand[a * 2] - cand[b * 2])
-  for (let i = 0; i < N; i++) {
-    const c = pick[i], dup = i >= nc ? (Math.random() - 0.5) * stride * 0.6 : 0
-    aText[i * 3] = (cand[c * 2] + dup - cw / 2) * k
-    aText[i * 3 + 1] = TARGET_Y - (cand[c * 2 + 1] + dup - ch / 2) * k
-    aText[i * 3 + 2] = 0
-  }
-  textAttr.needsUpdate = true
-  U.uTextSize.value = stride * k * 0.9
+    renderer.render(scene, camera);
+  });
 }
 
-function resize() {
-  const W = innerWidth, H = innerHeight, aspect = W / H
-  renderer.setSize(W, H, false)
-  camera.aspect = aspect
-  const spread = aspect < 0.9 ? 0.56 : 0.82
-  U.uC0.value.x = -spread; U.uC1.value.x = spread
-  const distH = 1.55 / TAN, distW = (spread + (aspect < 0.9 ? 0.86 : 0.95)) / (TAN * aspect)
-  camera.position.set(0, TARGET_Y + 0.1, Math.max(distH, distW))
-  camera.lookAt(0, TARGET_Y - 0.05, 0)
-  U.uFog.value = camera.position.z
-  camera.updateProjectionMatrix()
-  U.uAspect.value = aspect
-  U.uScale.value = H / (2 * TAN)
-  layoutText()
-}
-
-// ── Souris, clic, défilement ──
-const mouse = { x: 9, y: 9, sx: 9, sy: 9, on: false, px: 0, py: 0 }
-let speed = 0
-addEventListener('pointermove', e => {
-  const x = (e.clientX / innerWidth) * 2 - 1, y = -(e.clientY / innerHeight) * 2 + 1
-  speed += Math.hypot(e.clientX - mouse.px, e.clientY - mouse.py)
-  mouse.px = e.clientX; mouse.py = e.clientY
-  if (!mouse.on) { mouse.sx = x; mouse.sy = y }
-  mouse.x = x; mouse.y = y; mouse.on = e.pointerType === 'mouse' || e.pressure > 0
-})
-document.addEventListener('pointerleave', () => { mouse.on = false })
-addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') mouse.on = false })
-
-const clickT = [-9, -9]
-const tmp = new THREE.Vector3()
-function charAt(cx, cy) {
-  if (U.uForm.value < 0.9) return -1
-  for (let w = 0; w < 2; w++) {
-    const c = w ? U.uC1.value : U.uC0.value
-    tmp.set(c.x, 0, 0).project(camera); const fy = (1 - tmp.y) / 2 * innerHeight, fx = (tmp.x + 1) / 2 * innerWidth
-    tmp.set(c.x, 2.05, 0).project(camera); const hy = (1 - tmp.y) / 2 * innerHeight
-    const half = (fy - hy) * 0.3
-    if (Math.abs(cx - fx) < half && cy > hy && cy < fy) return w
-  }
-  return -1
-}
-canvas.addEventListener('click', e => {
-  const w = charAt(e.clientX, e.clientY)
-  if (w >= 0 && performance.now() / 1000 - clickT[w] > 1.3) clickT[w] = performance.now() / 1000
-})
-
-let prog = 0, sprog = 0
-function readScroll() {
-  const r = stage.getBoundingClientRect()
-  prog = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)))
-}
-addEventListener('scroll', readScroll, { passive: true })
-
-const w0 = document.getElementById('w0'), w1 = document.getElementById('w1')
-const hint = document.getElementById('hint'), bar = document.getElementById('bar'), scrolly = document.getElementById('scrolly')
-function placeLabel(el, c) {
-  tmp.set(c.x, -0.08, 0).project(camera)
-  el.style.left = ((tmp.x + 1) / 2 * innerWidth) + 'px'
-  el.style.top = ((1 - tmp.y) / 2 * innerHeight + 8) + 'px'
-}
-
-if (isMobile) hint.textContent = 'Touchez l’un de nous'
-// ── Boucle ──
-await document.fonts.load('700 100px "Inter Tight"').catch(() => {})
-resize()
-addEventListener('resize', resize)
-readScroll(); sprog = prog
-
-let last = performance.now(), introStart = last + 150, rot = [0, 0]
-renderer.setAnimationLoop(() => {
-  const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now
-  const t = now / 1000
-  U.uTime.value = t
-  if (!reduced) U.uIntro.value = Math.min(1, Math.max(0, (now - introStart) / 2000))
-
-  sprog += (prog - sprog) * Math.min(1, dt * 7)
-  const burst = Math.min(1, Math.max(0, (sprog - 0.08) / 0.32))
-  const form = Math.min(1, Math.max(0, (sprog - 0.38) / 0.42))
-  U.uBurst.value = burst; U.uForm.value = form
-  bar.style.transform = `scaleX(${sprog})`
-  scrolly.style.opacity = sprog > 0.05 ? 0 : 1
-
-  // curseur lissé, force liée à sa vitesse (vide qui se referme quand on s'arrête)
-  const lerp = Math.max(0.1, 0.3 - speed * 0.004)
-  mouse.sx += (mouse.x - mouse.sx) * lerp; mouse.sy += (mouse.y - mouse.sy) * lerp
-  speed *= 0.85
-  U.uMouse.value.set(mouse.sx, mouse.sy)
-  const canPush = mouse.on && U.uIntro.value >= 1 && (burst < 0.05 || form > 0.95)
-  U.uMouseStr.value += ((canPush ? 1 : 0) - U.uMouseStr.value) * Math.min(1, dt * 8)
-
-  // les personnages tournent un peu vers la souris
-  for (let w = 0; w < 2; w++) {
-    const base = (w ? -0.22 : 0.22) + Math.sin(t * 0.4 + w * 2) * 0.12
-    const tgt = base + (mouse.on ? mouse.sx * 0.55 : 0)
-    rot[w] += (tgt - rot[w]) * Math.min(1, dt * 3)
-    const ct = t - clickT[w]
-    const ck = ct >= 0 && ct < 1.3 ? Math.sin(Math.PI * Math.min(1, ct / 1.3)) ** 2 : 0
-    if (w) U.uClick.value.y = ck; else U.uClick.value.x = ck
-  }
-  U.uRot.value.set(rot[0], rot[1])
-  floorMat.uniforms.uO.value = form
-
-  const done = form > 0.92
-  w0.classList.toggle('on', done); w1.classList.toggle('on', done); hint.classList.toggle('on', done)
-  if (done) { placeLabel(w0, U.uC0.value); placeLabel(w1, U.uC1.value) }
-  canvas.style.cursor = mouse.on && charAt(mouse.px, mouse.py) >= 0 ? 'pointer' : ''
-
-  renderer.render(scene, camera)
-})
+main().catch(fail);
 </script>
 </body>
 </html>

@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Obtura · Qui sommes-nous (test particules)</title>
+<meta name="description" content="Essai : le titre « Qui sommes-nous » en particules, qui explose puis se reforme en deux personnages, Gabriel et Arthur.">
+<style>
+@font-face{font-family:"Inter Tight";src:url(../fonts/inter-tight-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url(../fonts/instrument-serif-latin-400-italic.woff2) format("woff2");font-style:italic;font-weight:400;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(../fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2");font-weight:100 800;font-display:swap}
+:root{--bg:#0b0c0f;--fg:#f2f2f0;--mute:rgba(242,242,240,.5);--grad:linear-gradient(90deg,#3d6bff,#8b5cf6,#ff4fa3,#ff8a3d)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--fg);font-family:"Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:"JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.16em;font-size:.66rem;color:var(--mute)}
+.stage{position:relative;height:460vh}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.pin::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 62%,#1a1d24 0%,#0e0f13 55%,#0b0c0f 100%);z-index:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;touch-action:pan-y}
+.top,.bottom{position:absolute;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:22px clamp(18px,3vw,40px);z-index:3;pointer-events:none}
+.top{top:0}.bottom{bottom:0;align-items:flex-end}
+.logo{font-weight:700;letter-spacing:-.02em;font-size:1.05rem;color:var(--fg)}
+.logo i{font-family:"Instrument Serif",serif;font-weight:400;font-size:1.2rem}
+.phrase{max-width:20ch;text-align:right;font-size:.92rem;line-height:1.3;color:var(--fg)}
+.phrase em{font-family:"Instrument Serif",serif;font-size:1.1em}
+.bar{position:absolute;left:clamp(18px,3vw,40px);right:clamp(18px,3vw,40px);bottom:12px;height:1px;background:rgba(255,255,255,.08);z-index:3}
+.bar span{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--grad)}
+.who{position:absolute;top:0;left:0;z-index:3;text-align:center;pointer-events:none;opacity:0;transform:translate(-50%,10px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);will-change:transform}
+.who.on{opacity:1}
+.who h2{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;font-size:clamp(1.7rem,3.2vw,2.8rem);line-height:1;letter-spacing:-.01em}
+.who .mono{display:block;margin-top:.5em}
+.hint{position:absolute;left:50%;top:clamp(70px,12vh,120px);transform:translateX(-50%);z-index:3;opacity:0;transition:opacity .7s;white-space:nowrap}
+.hint.on{opacity:1}
+.scrolly{transition:opacity .5s}
+.after{min-height:70vh;display:grid;place-items:center;text-align:center;padding:12vh 20px;background:var(--bg)}
+.after p{font-size:clamp(1.6rem,4vw,3.2rem);font-weight:300;letter-spacing:-.02em;line-height:1.1;max-width:16ch}
+.after p em{font-family:"Instrument Serif",serif;font-weight:400}
+.after .mono{margin-top:2em}
+.fallback{position:absolute;inset:0;display:none;place-items:center;z-index:2;font-size:clamp(2.4rem,8vw,7rem);font-weight:700;letter-spacing:-.04em}
+.no-gl .fallback{display:grid}
+</style>
+</head>
+<body>
+<section class="stage" id="stage">
+  <div class="pin">
+    <canvas id="c" aria-label="Le titre Qui sommes-nous en particules, qui se reforme en deux personnages : Gabriel et Arthur"></canvas>
+    <div class="fallback">Qui sommes-nous</div>
+    <div class="top"><span class="logo">Obtura <i>studio</i></span><span class="mono">(02) · Qui sommes-nous</span></div>
+    <div class="hint mono" id="hint">Survolez · cliquez sur l'un de nous</div>
+    <div class="who" id="w0"><h2>Gabriel</h2><span class="mono">Design · code</span></div>
+    <div class="who" id="w1"><h2>Arthur</h2><span class="mono">Co-fondateur</span></div>
+    <div class="bottom"><span class="mono scrolly" id="scrolly">Faites défiler ↓</span><span class="phrase">Deux personnes, <em>un seul studio.</em></span></div>
+    <div class="bar"><span id="bar"></span></div>
+  </div>
+</section>
+<section class="after">
+  <div><p>On conçoit et on code des sites <em>qui bougent.</em></p><div class="mono">Obtura studio · test particules</div></div>
+</section>
+
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three'
+
+const canvas = document.getElementById('c')
+const stage = document.getElementById('stage')
+const isMobile = matchMedia('(pointer:coarse)').matches || innerWidth < 700
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+const PER = isMobile ? 7000 : 11000
+const N = PER * 2
+const FOV = 30
+const TAN = Math.tan(THREE.MathUtils.degToRad(FOV / 2))
+const TARGET_Y = 0.95
+
+let renderer
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' })
+} catch (e) { document.documentElement.classList.add('no-gl'); throw e }
+const PR = Math.min(window.devicePixelRatio || 1, isMobile ? 1.35 : 2)
+renderer.setPixelRatio(PR)
+renderer.setClearColor(0x000000, 0)
+
+const scene = new THREE.Scene()
+const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 60)
+
+// ── Personnages : formes arrondies (SDF) dont on échantillonne la surface ──
+const V = (x, y, z) => new THREE.Vector3(x, y, z)
+const sph = (c, r, part = 0) => ({ t: 0, a: c, r, part })
+const cap = (a, b, r, part = 0) => ({ t: 1, a, b, r, part })
+const mir = (list) => list.flatMap(p => [p, { ...p, a: V(-p.a.x, p.a.y, p.a.z), b: p.b ? V(-p.b.x, p.b.y, p.b.z) : undefined }])
+
+const GABRIEL = [
+  sph(V(0, 1.62, 0), 0.27),                      // tête
+  sph(V(0.02, 1.76, -0.04), 0.25),               // cheveux
+  sph(V(0.09, 1.9, 0.06), 0.1), sph(V(-0.08, 1.88, 0.02), 0.09), // mèches
+  cap(V(0, 1.3, 0), V(0, 1.4, 0), 0.1),          // cou
+  sph(V(0, 1.27, -0.17), 0.19),                  // capuche
+  cap(V(0, 0.7, 0), V(0, 1.08, 0), 0.31),        // sweat
+  ...mir([
+    cap(V(0.33, 1.08, 0), V(0.42, 0.72, 0.02), 0.1),   // bras
+    cap(V(0.42, 0.72, 0.02), V(0.3, 0.5, 0.14), 0.09), // avant-bras vers la poche
+    cap(V(0.14, 0.5, 0), V(0.16, 0.06, 0.01), 0.135),  // jambes
+    cap(V(0.16, 0.06, 0), V(0.18, 0.06, 0.17), 0.09)   // pieds
+  ])
+]
+const ARTHUR = [
+  sph(V(0, 1.68, 0), 0.27),                      // tête
+  sph(V(0, 1.8, -0.02), 0.275),                  // bonnet
+  cap(V(-0.27, 1.71, 0), V(0.27, 1.71, 0), 0.06),// bord du bonnet
+  sph(V(0, 2.07, -0.02), 0.07),                  // pompon
+  cap(V(0, 1.34, 0), V(0, 1.45, 0), 0.1),        // cou
+  cap(V(0, 0.72, 0), V(0, 1.12, 0), 0.34),       // veste
+  cap(V(-0.36, 1.12, 0), V(-0.46, 0.74, 0.02), 0.105), // bras gauche
+  cap(V(-0.46, 0.74, 0.02), V(-0.44, 0.42, 0.06), 0.095),
+  sph(V(-0.44, 0.38, 0.06), 0.1),
+  cap(V(0.38, 1.12, 0), V(0.6, 1.3, 0.03), 0.105, 1),  // bras qui salue
+  cap(V(0.6, 1.3, 0.03), V(0.64, 1.66, 0.06), 0.095, 1),
+  sph(V(0.645, 1.74, 0.07), 0.105, 1),
+  ...mir([
+    cap(V(0.15, 0.52, 0), V(0.17, 0.06, 0.01), 0.14),
+    cap(V(0.17, 0.06, 0), V(0.19, 0.06, 0.18), 0.095)
+  ])
+]
+
+function sampleBody(prims, count, outPos, outNor, outPart, offset) {
+  const k = 0.07
+  const smin = (a, b) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25 }
+  const pa = new THREE.Vector3(), ba = new THREE.Vector3()
+  const dist = (x, y, z, want) => {
+    let d = 1e9, best = 1e9, part = 0
+    for (const p of prims) {
+      let e
+      if (p.t === 0) e = Math.hypot(x - p.a.x, y - p.a.y, z - p.a.z) - p.r
+      else {
+        pa.set(x - p.a.x, y - p.a.y, z - p.a.z); ba.subVectors(p.b, p.a)
+        const h = Math.min(1, Math.max(0, pa.dot(ba) / ba.dot(ba)))
+        e = Math.hypot(pa.x - ba.x * h, pa.y - ba.y * h, pa.z - ba.z * h) - p.r
+      }
+      d = d === 1e9 ? e : smin(d, e)
+      if (want && e < best) { best = e; part = p.part }
+    }
+    return want ? [d, part] : d
+  }
+  const min = V(1e9, 1e9, 1e9), max = V(-1e9, -1e9, -1e9)
+  for (const p of prims) for (const q of [p.a, p.b].filter(Boolean)) {
+    min.min(V(q.x - p.r, q.y - p.r, q.z - p.r)); max.max(V(q.x + p.r, q.y + p.r, q.z + p.r))
+  }
+  const h = 0.004
+  let n = 0, guard = 0
+  while (n < count && guard++ < count * 400) {
+    let x = min.x + Math.random() * (max.x - min.x)
+    let y = min.y + Math.random() * (max.y - min.y)
+    let z = min.z + Math.random() * (max.z - min.z)
+    const d = dist(x, y, z)
+    if (Math.abs(d) > 0.03) continue
+    let nx = dist(x + h, y, z) - dist(x - h, y, z)
+    let ny = dist(x, y + h, z) - dist(x, y - h, z)
+    let nz = dist(x, y, z + h) - dist(x, y, z - h)
+    const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l
+    x -= nx * d; y -= ny * d; z -= nz * d
+    const grain = Math.random() * 0.012   // surface un peu granuleuse
+    x += nx * grain; y += ny * grain; z += nz * grain
+    const [, part] = dist(x, y, z, true)
+    const i = offset + n
+    outPos[i * 3] = x; outPos[i * 3 + 1] = y; outPos[i * 3 + 2] = z
+    outNor[i * 3] = nx; outNor[i * 3 + 1] = ny; outNor[i * 3 + 2] = nz
+    outPart[i] = part
+    n++
+  }
+}
+
+const aText = new Float32Array(N * 3)
+const aChar = new Float32Array(N * 3)
+const aNorm = new Float32Array(N * 3)
+const aPart = new Float32Array(N)
+const aWho = new Float32Array(N)
+const aRand = new Float32Array(N * 4)
+const aDir = new Float32Array(N * 3)
+sampleBody(GABRIEL, PER, aChar, aNorm, aPart, 0)
+sampleBody(ARTHUR, PER, aChar, aNorm, aPart, PER)
+for (let i = 0; i < N; i++) {
+  aWho[i] = i < PER ? 0 : 1
+  for (let j = 0; j < 4; j++) aRand[i * 4 + j] = Math.random()
+  const u = Math.random() * 2 - 1, t = Math.random() * Math.PI * 2, s = Math.sqrt(1 - u * u)
+  aDir[i * 3] = s * Math.cos(t); aDir[i * 3 + 1] = u; aDir[i * 3 + 2] = s * Math.sin(t)
+}
+
+const geo = new THREE.BufferGeometry()
+const textAttr = new THREE.BufferAttribute(aText, 3)
+geo.setAttribute('position', textAttr)
+geo.setAttribute('aChar', new THREE.BufferAttribute(aChar, 3))
+geo.setAttribute('aNorm', new THREE.BufferAttribute(aNorm, 3))
+geo.setAttribute('aPart', new THREE.BufferAttribute(aPart, 1))
+geo.setAttribute('aWho', new THREE.BufferAttribute(aWho, 1))
+geo.setAttribute('aRand', new THREE.BufferAttribute(aRand, 4))
+geo.setAttribute('aDir', new THREE.BufferAttribute(aDir, 3))
+
+const U = {
+  uTime: { value: 0 }, uIntro: { value: reduced ? 1 : 0 }, uBurst: { value: 0 }, uForm: { value: 0 },
+  uScale: { value: 1 }, uPR: { value: PR }, uTan: { value: TAN }, uAspect: { value: 1 },
+  uMouse: { value: new THREE.Vector2(9, 9) }, uMouseStr: { value: 0 },
+  uRot: { value: new THREE.Vector2() }, uClick: { value: new THREE.Vector2() },
+  uC0: { value: V(-0.82, 0, 0) }, uC1: { value: V(0.82, 0, 0) },
+  uTextSize: { value: 0.01 }, uCharSize: { value: isMobile ? 0.04 : 0.033 },
+  uBg: { value: new THREE.Color(0.075, 0.08, 0.1) }, uFog: { value: 7 }
+}
+
+const mat = new THREE.ShaderMaterial({
+  uniforms: U,
+  vertexShader: /* glsl */`
+    uniform float uTime, uIntro, uBurst, uForm, uScale, uPR, uTan, uAspect, uMouseStr, uTextSize, uCharSize;
+    uniform vec2 uMouse, uRot, uClick;
+    uniform vec3 uC0, uC1;
+    attribute vec3 aChar, aNorm, aDir;
+    attribute vec4 aRand;
+    attribute float aWho, aPart;
+    varying vec3 vN, vCol;
+    varying float vRound, vDepth, vAlpha;
+    vec3 rotY(vec3 p, float a){ float c=cos(a), s=sin(a); return vec3(c*p.x+s*p.z, p.y, -s*p.x+c*p.z); }
+    vec3 rotZ(vec3 p, float a){ float c=cos(a), s=sin(a); return vec3(c*p.x-s*p.y, s*p.x+c*p.y, p.z); }
+    float eo(float t){ return 1.-pow(1.-t,3.); }
+    float eio(float t){ return t<.5 ? 4.*t*t*t : 1.-pow(-2.*t+2.,3.)/2.; }
+    vec3 pal(float t){
+      vec3 a=vec3(.24,.42,1.), b=vec3(.55,.36,.96), c=vec3(1.,.31,.64), d=vec3(1.,.54,.24);
+      t*=3.; return t<1. ? mix(a,b,t) : t<2. ? mix(b,c,t-1.) : mix(c,d,t-2.);
+    }
+    void main(){
+      // 1. le texte se forme en venant de l'extérieur
+      float ti = clamp(uIntro*1.35 - aRand.w*.35, 0., 1.);
+      float ang = aRand.x*6.28318;
+      vec3 spawn = vec3(cos(ang), sin(ang)*.7, -1.5+aRand.y*3.)*(5.+aRand.y*4.) + vec3(0., ${TARGET_Y}, 0.);
+      vec3 p = mix(spawn, position, eo(ti));
+      // 2. explosion douce en nuage de poussière
+      float b = clamp((uBurst - aRand.z*.25)/.75, 0., 1.);
+      vec3 drift = vec3(sin(uTime*.6+aRand.x*20.), cos(uTime*.5+aRand.z*20.), sin(uTime*.4+aRand.y*20.))*.12;
+      vec3 bp = position + aDir*(.5+aRand.y*1.7)*vec3(1.5,1.,1.2) + drift;
+      p = mix(p, bp, eo(b));
+      // 3. les particules se posent sur les personnages
+      vec3 lc = aChar, ln = aNorm;
+      if (aPart > .5) { vec3 piv = vec3(.38,1.12,0.); float a = sin(uTime*3.2)*.2*uForm; lc = rotZ(lc-piv,a)+piv; ln = rotZ(ln,a); }
+      lc.y *= 1. + sin(uTime*1.6 + aWho*2.)*.006;
+      float r = aWho < .5 ? uRot.x : uRot.y;
+      lc = rotY(lc, r); ln = rotY(ln, r);
+      float ck = aWho < .5 ? uClick.x : uClick.y;
+      vec3 cw = lc + (aWho < .5 ? uC0 : uC1) + (ln*.3 + aDir*.55)*ck*(.4+aRand.x);
+      float f = clamp(uForm*1.5 - aRand.w*.2 - (aChar.y/2.1)*.3, 0., 1.);
+      p = mix(p, cw, eio(f));
+
+      vec4 mv = modelViewMatrix*vec4(p,1.);
+      float depth = -mv.z;
+      // 4. le curseur creuse un vide (comme Pixel Drift)
+      vec2 m = vec2(uMouse.x*uTan*uAspect, uMouse.y*uTan)*depth;
+      vec2 d = mv.xy - m; float dist = length(d);
+      float R = mix(.2, .3, f);
+      if (uMouseStr > 0. && dist < R && dist > 1e-4) { float push = (R-dist)*uMouseStr; mv.xy += d/dist*push; mv.z += push*f*.8; }
+      gl_Position = projectionMatrix*mv;
+
+      vRound = step(.5, f);
+      float size = mix(uTextSize*(1.+b*(.8+aRand.x)), uCharSize*(.75+aRand.y*.5), vRound);
+      gl_PointSize = max(1., size*uScale*uPR/depth);
+      vN = normalize(normalMatrix*ln);
+      float g = clamp(b*(1.-f) + ck, 0., 1.);
+      vec3 base = mix(vec3(.96), vec3(.8,.83,.88), vRound);
+      vCol = mix(base, pal(aRand.y), g*.85);
+      vDepth = depth;
+      vAlpha = eo(ti);
+    }`,
+  fragmentShader: /* glsl */`
+    uniform vec3 uBg;
+    uniform float uFog;
+    varying vec3 vN, vCol;
+    varying float vRound, vDepth, vAlpha;
+    void main(){
+      vec2 c = gl_PointCoord*2.-1.; c.y = -c.y;
+      float r2 = dot(c,c);
+      if (vRound > .5 && r2 > 1.) discard;
+      vec3 n = normalize(mix(vec3(c, sqrt(max(0.,1.-r2))), vN, .5));
+      vec3 L = normalize(vec3(-.45,.65,.6));
+      float dif = max(dot(n,L), 0.);
+      float rim = pow(1.-max(n.z,0.), 2.);
+      vec3 lit = vCol*(.26+.86*dif) + vec3(.55,.6,.78)*rim*.22;
+      vec3 col = mix(vCol, lit, vRound);
+      col = mix(col, uBg, smoothstep(uFog+.4, uFog+5., vDepth)*.5*vRound);
+      gl_FragColor = vec4(mix(uBg, col, vAlpha), 1.);
+    }`
+})
+const points = new THREE.Points(geo, mat)
+points.frustumCulled = false
+scene.add(points)
+
+// Sol : deux halos doux sous les personnages
+const floorMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false,
+  uniforms: { uO: { value: 0 }, uC0: U.uC0, uC1: U.uC1 },
+  vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
+  fragmentShader: `uniform float uO; uniform vec3 uC0, uC1; varying vec3 vW;
+    void main(){
+      float a = 0.;
+      a += smoothstep(.55, 0., length((vW.xz-uC0.xz)*vec2(1.,1.6)));
+      a += smoothstep(.55, 0., length((vW.xz-uC1.xz)*vec2(1.,1.6)));
+      float ring = smoothstep(.02,0.,abs(length(vW.xz*vec2(.55,1.))-1.25))*.35;
+      gl_FragColor = vec4(vec3(.62,.68,.82), (a*.16 + ring*.5)*uO);
+    }`
+})
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 4), floorMat)
+floor.rotation.x = -Math.PI / 2; floor.position.y = -0.03
+scene.add(floor)
+
+// ── Texte : échantillonné sur un canvas 2D, comme Pixel Drift ──
+function layoutText() {
+  const W = innerWidth, H = innerHeight, aspect = W / H
+  const dist = camera.position.z
+  const visH = 2 * dist * TAN, visW = visH * aspect
+  const lines = aspect < 0.9 ? ['Qui', 'sommes-nous'] : ['Qui sommes-nous']
+  const cw = 1800, ch = lines.length > 1 ? 900 : 420
+  const off = document.createElement('canvas'); off.width = cw; off.height = ch
+  const o = off.getContext('2d', { willReadFrequently: true })
+  let fs = 300
+  o.font = `700 ${fs}px "Inter Tight", system-ui, sans-serif`
+  const widest = Math.max(...lines.map(l => o.measureText(l).width))
+  fs = Math.min(fs * (cw * 0.94) / widest, (ch * 0.88) / lines.length / 0.95)
+  o.font = `700 ${fs}px "Inter Tight", system-ui, sans-serif`
+  o.fillStyle = '#fff'; o.textAlign = 'center'; o.textBaseline = 'middle'
+  lines.forEach((l, i) => o.fillText(l, cw / 2, ch / 2 + (i - (lines.length - 1) / 2) * fs * 0.95))
+  const data = o.getImageData(0, 0, cw, ch).data
+  let area = 0
+  for (let y = 0; y < ch; y += 2) for (let x = 0; x < cw; x += 2) if (data[(y * cw + x) * 4 + 3] > 128) area += 4
+  const stride = Math.max(1, Math.sqrt(area / N) * 0.92)
+  const cand = []
+  for (let y = stride / 2; y < ch; y += stride) for (let x = stride / 2; x < cw; x += stride) {
+    if (data[((y | 0) * cw + (x | 0)) * 4 + 3] > 128) cand.push(x, y)
+  }
+  const targetW = Math.min(visW * 0.88, (visH * (lines.length > 1 ? 0.5 : 0.32)) * cw / ch)
+  const k = targetW / cw
+  const nc = cand.length / 2
+  // on garde N points, triés de gauche à droite : la moitié gauche ira sur Gabriel, la droite sur Arthur
+  const idx = Array.from({ length: nc }, (_, i) => i)
+  for (let i = nc - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0;[idx[i], idx[j]] = [idx[j], idx[i]] }
+  const pick = []
+  for (let i = 0; i < N; i++) pick.push(idx[i % nc])
+  pick.sort((a, b) => cand[a * 2] - cand[b * 2])
+  for (let i = 0; i < N; i++) {
+    const c = pick[i], dup = i >= nc ? (Math.random() - 0.5) * stride * 0.6 : 0
+    aText[i * 3] = (cand[c * 2] + dup - cw / 2) * k
+    aText[i * 3 + 1] = TARGET_Y - (cand[c * 2 + 1] + dup - ch / 2) * k
+    aText[i * 3 + 2] = 0
+  }
+  textAttr.needsUpdate = true
+  U.uTextSize.value = stride * k * 0.9
+}
+
+function resize() {
+  const W = innerWidth, H = innerHeight, aspect = W / H
+  renderer.setSize(W, H, false)
+  camera.aspect = aspect
+  const spread = aspect < 0.9 ? 0.56 : 0.82
+  U.uC0.value.x = -spread; U.uC1.value.x = spread
+  const distH = 1.55 / TAN, distW = (spread + (aspect < 0.9 ? 0.86 : 0.95)) / (TAN * aspect)
+  camera.position.set(0, TARGET_Y + 0.1, Math.max(distH, distW))
+  camera.lookAt(0, TARGET_Y - 0.05, 0)
+  U.uFog.value = camera.position.z
+  camera.updateProjectionMatrix()
+  U.uAspect.value = aspect
+  U.uScale.value = H / (2 * TAN)
+  layoutText()
+}
+
+// ── Souris, clic, défilement ──
+const mouse = { x: 9, y: 9, sx: 9, sy: 9, on: false, px: 0, py: 0 }
+let speed = 0
+addEventListener('pointermove', e => {
+  const x = (e.clientX / innerWidth) * 2 - 1, y = -(e.clientY / innerHeight) * 2 + 1
+  speed += Math.hypot(e.clientX - mouse.px, e.clientY - mouse.py)
+  mouse.px = e.clientX; mouse.py = e.clientY
+  if (!mouse.on) { mouse.sx = x; mouse.sy = y }
+  mouse.x = x; mouse.y = y; mouse.on = e.pointerType === 'mouse' || e.pressure > 0
+})
+document.addEventListener('pointerleave', () => { mouse.on = false })
+addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') mouse.on = false })
+
+const clickT = [-9, -9]
+const tmp = new THREE.Vector3()
+function charAt(cx, cy) {
+  if (U.uForm.value < 0.9) return -1
+  for (let w = 0; w < 2; w++) {
+    const c = w ? U.uC1.value : U.uC0.value
+    tmp.set(c.x, 0, 0).project(camera); const fy = (1 - tmp.y) / 2 * innerHeight, fx = (tmp.x + 1) / 2 * innerWidth
+    tmp.set(c.x, 2.05, 0).project(camera); const hy = (1 - tmp.y) / 2 * innerHeight
+    const half = (fy - hy) * 0.3
+    if (Math.abs(cx - fx) < half && cy > hy && cy < fy) return w
+  }
+  return -1
+}
+canvas.addEventListener('click', e => {
+  const w = charAt(e.clientX, e.clientY)
+  if (w >= 0 && performance.now() / 1000 - clickT[w] > 1.3) clickT[w] = performance.now() / 1000
+})
+
+let prog = 0, sprog = 0
+function readScroll() {
+  const r = stage.getBoundingClientRect()
+  prog = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)))
+}
+addEventListener('scroll', readScroll, { passive: true })
+
+const w0 = document.getElementById('w0'), w1 = document.getElementById('w1')
+const hint = document.getElementById('hint'), bar = document.getElementById('bar'), scrolly = document.getElementById('scrolly')
+function placeLabel(el, c) {
+  tmp.set(c.x, -0.08, 0).project(camera)
+  el.style.left = ((tmp.x + 1) / 2 * innerWidth) + 'px'
+  el.style.top = ((1 - tmp.y) / 2 * innerHeight + 8) + 'px'
+}
+
+if (isMobile) hint.textContent = 'Touchez l’un de nous'
+// ── Boucle ──
+await document.fonts.load('700 100px "Inter Tight"').catch(() => {})
+resize()
+addEventListener('resize', resize)
+readScroll(); sprog = prog
+
+let last = performance.now(), introStart = last + 150, rot = [0, 0]
+renderer.setAnimationLoop(() => {
+  const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now
+  const t = now / 1000
+  U.uTime.value = t
+  if (!reduced) U.uIntro.value = Math.min(1, Math.max(0, (now - introStart) / 2000))
+
+  sprog += (prog - sprog) * Math.min(1, dt * 7)
+  const burst = Math.min(1, Math.max(0, (sprog - 0.08) / 0.32))
+  const form = Math.min(1, Math.max(0, (sprog - 0.38) / 0.42))
+  U.uBurst.value = burst; U.uForm.value = form
+  bar.style.transform = `scaleX(${sprog})`
+  scrolly.style.opacity = sprog > 0.05 ? 0 : 1
+
+  // curseur lissé, force liée à sa vitesse (vide qui se referme quand on s'arrête)
+  const lerp = Math.max(0.1, 0.3 - speed * 0.004)
+  mouse.sx += (mouse.x - mouse.sx) * lerp; mouse.sy += (mouse.y - mouse.sy) * lerp
+  speed *= 0.85
+  U.uMouse.value.set(mouse.sx, mouse.sy)
+  const canPush = mouse.on && U.uIntro.value >= 1 && (burst < 0.05 || form > 0.95)
+  U.uMouseStr.value += ((canPush ? 1 : 0) - U.uMouseStr.value) * Math.min(1, dt * 8)
+
+  // les personnages tournent un peu vers la souris
+  for (let w = 0; w < 2; w++) {
+    const base = (w ? -0.22 : 0.22) + Math.sin(t * 0.4 + w * 2) * 0.12
+    const tgt = base + (mouse.on ? mouse.sx * 0.55 : 0)
+    rot[w] += (tgt - rot[w]) * Math.min(1, dt * 3)
+    const ct = t - clickT[w]
+    const ck = ct >= 0 && ct < 1.3 ? Math.sin(Math.PI * Math.min(1, ct / 1.3)) ** 2 : 0
+    if (w) U.uClick.value.y = ck; else U.uClick.value.x = ck
+  }
+  U.uRot.value.set(rot[0], rot[1])
+  floorMat.uniforms.uO.value = form
+
+  const done = form > 0.92
+  w0.classList.toggle('on', done); w1.classList.toggle('on', done); hint.classList.toggle('on', done)
+  if (done) { placeLabel(w0, U.uC0.value); placeLabel(w1, U.uC1.value) }
+  canvas.style.cursor = mouse.on && charAt(mouse.px, mouse.py) >= 0 ? 'pointer' : ''
+
+  renderer.render(scene, camera)
+})
+</script>
+</body>
+</html>
