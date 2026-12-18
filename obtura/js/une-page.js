@@ -1,10 +1,10 @@
-/* Obtura en une page (18/12/2026) : tout ce qui vit sous le carrousel.
+/* Obtura en une page, 2e version (18/12/2026) : tout ce qui vit sous le carrousel.
    - Fluid Image Reveal : shader d'Originkit (collé par Gabriel), porté sans bibliothèque, un seul contexte WebGL partagé
      par toutes les images ; chaque image est dessinée puis copiée dans sa propre toile pendant son animation seulement.
-   - Barre d'encre et étiquettes qui se décodent : d'après Mask Decode Reveal, Scribble Ring, Line-by-Line Handoff et
-     Shared Element Transition, Effect Atlas. Copyright (c) 2026 PROJECT Y/O. Effect Atlas License 1.0 (effectatlas.com/license).
-     Code réécrit pour ce site.
-   - Vue projet : le cycle leave / enter de Barba.js (barba.hooks, transitions à promesses, historique), en version mini. */
+   - Vue projet : le cycle leave / enter de Barba.js (transitions à promesses, historique), en version mini ; l'image
+     partagée qui grandit et les lignes qui changent une à une s'inspirent de Shared Element Transition et
+     Line-by-Line Handoff, Effect Atlas (Copyright (c) 2026 PROJECT Y/O, Effect Atlas License 1.0), code réécrit.
+   - Une seule boucle de défilement pour les quatre grandes animations (planche, mots, duo, contact). */
 (() => {
   'use strict';
   const html = document.documentElement;
@@ -169,115 +169,18 @@ void main(){
   };
 
   /* ================================================================
-     2. Barre d'encre sur les titres, étiquettes qui se décodent
-     ================================================================ */
-  const splitLines = el => {
-    const text = el.textContent.trim(); el.setAttribute('aria-label', text);
-    el.innerHTML = text.split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' ');
-    const rows = []; let top = null;
-    el.querySelectorAll('.w').forEach(w => { const t = Math.round(w.offsetTop); if (t !== top) { rows.push([]); top = t; } rows[rows.length - 1].push(w.textContent); });
-    el.innerHTML = rows.map(r => `<span class="ink-l" aria-hidden="true"><span class="ink-t">${r.join(' ')}</span><span class="ink-b"></span></span>`).join('');
-  };
-  const inkPlay = el => {
-    if (el.classList.contains('inked')) return;
-    const D = 900, S = 70;
-    [...el.querySelectorAll('.ink-l')].forEach((l, i) => {
-      const bar = l.querySelector('.ink-b'), t = l.querySelector('.ink-t');
-      bar.animate([{ transform: 'translateX(0) scaleX(0)', offset: 0 }, { transform: 'translateX(0) scaleX(1)', offset: .34, easing: EASE },
-        { transform: 'translateX(0) scaleX(1)', offset: .42, easing: 'cubic-bezier(.33,.55,.2,1)' }, { transform: 'translateX(102%) scaleX(1)', offset: 1 }],
-        { duration: D, delay: i * S, fill: 'both', easing: 'linear' });
-      t.animate([{ opacity: 0, offset: 0 }, { opacity: 0, offset: .36 }, { opacity: 1, offset: .5 }, { opacity: 1, offset: 1 }], { duration: D, delay: i * S, fill: 'both' });
-    });
-    el.classList.add('inked');
-  };
-  const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/+';
-  const decode = el => {
-    if (el.dataset.dcDone) return; el.dataset.dcDone = 1;
-    const real = el.textContent; const n = real.length; let k = 0;
-    const tick = () => {
-      // lettre i : trois signes au hasard puis la vraie lettre ; chaque lettre part 40 ms après la précédente
-      const out = [...real].map((c, i) => { const r = Math.floor((k - i * 1.5)); if (c === ' ' || r >= 3) return c; if (r < 0) return '\u00a0'; return r === 0 ? '█' : GLYPHS[(i * 7 + r * 13 + c.charCodeAt(0)) % GLYPHS.length]; }).join('');
-      el.textContent = out; k++;
-      if (k < n * 1.5 + 4) setTimeout(tick, 30); else el.textContent = real;
-    };
-    tick();
-  };
-  if (!reduce) {
-    const inks = [...document.querySelectorAll('[data-ink]')];
-    document.fonts.ready.then(() => {
-      inks.forEach(splitLines);
-      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { inkPlay(e.target); io.unobserve(e.target); } }), { rootMargin: '0px 0px -15% 0px' });
-      inks.forEach(el => io.observe(el));
-      // si la largeur change avant l'animation, on recoupe les lignes
-      let lw = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - lw) < 40) return; lw = innerWidth;
-        inks.forEach(el => { const was = el.classList.contains('inked'); el.textContent = el.getAttribute('aria-label'); splitLines(el); if (was) el.querySelectorAll('.ink-t').forEach(t => t.style.opacity = 1); }); });
-    });
-    const dio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { decode(e.target); dio.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
-    document.fonts.ready.then(() => document.querySelectorAll('[data-decode]').forEach(el => dio.observe(el)));
-  }
-
-  /* ================================================================
-     3. Le crayon gras des planches contact (Scribble Ring)
-     ================================================================ */
-  const NS = 'http://www.w3.org/2000/svg';
-  const ringPath = (w, h, seed) => {
-    const rnd = n => { const x = Math.sin(seed * 91.7 + n * 12.9898) * 43758.5453; return x - Math.floor(x); };
-    const cx = w / 2, cy = h / 2, turns = 1.12 + rnd(1) * .12, a0 = -2.4 - rnd(2) * .5, N = 72;
-    let d = '';
-    for (let i = 0; i <= N; i++) {
-      const t = i / N, a = a0 + t * turns * Math.PI * 2;
-      const wob = 1 + .035 * Math.sin(a * 3 + rnd(3) * 6) + .02 * Math.sin(a * 5 + rnd(4) * 6);
-      const rx = (w / 2) * (.97 + .06 * t) * wob, ry = (h / 2) * (.93 + .1 * t) * wob;
-      const x = cx + Math.cos(a) * rx + (t - .5) * w * .03, y = cy + Math.sin(a) * ry - (t - .5) * h * .05;
-      d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
-    }
-    return d;
-  };
-  const makeRing = (host, seed) => {
-    const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'ring-s'); svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('preserveAspectRatio', 'none');
-    const p = document.createElementNS(NS, 'path'); svg.appendChild(p); host.appendChild(svg);
-    let len = 0, shown = 0, drawn = null;
-    const build = () => { const r = svg.getBoundingClientRect(); const w = Math.max(10, r.width), h = Math.max(10, r.height);
-      svg.setAttribute('viewBox', `0 0 ${w.toFixed(1)} ${h.toFixed(1)}`); p.setAttribute('d', ringPath(w, h, seed + Math.random()));
-      len = p.getTotalLength(); p.style.strokeDasharray = len; p.style.strokeDashoffset = len * (1 - shown); };
-    return {
-      // dessin piloté : 0 = rien, 1 = cercle complet
-      set(v) { if (!len) build(); shown = v; p.style.strokeDashoffset = (len * (1 - v)).toFixed(1); p.style.opacity = 1; },
-      draw() { build(); p.style.opacity = 1; drawn && drawn.cancel();
-        drawn = p.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 650, easing: 'cubic-bezier(.3,.1,.2,1)', fill: 'forwards' }); },
-      erase() { if (!drawn) return; p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }); },
-      rebuild: build
-    };
-  };
-
-  /* ================================================================
      4. Projets : planche contact + vue projet (cycle de Barba)
      ================================================================ */
   const P = (window.OBTURA_PROJ || []).map((p, i) => ({ ...p, i, slug: (p.link.match(/port\/([^/]+)/) || [, 'projet' + i])[1], thumb: p.img.replace('-2x.webp', '.webp') }));
-  const grid = $('grid-p');
+  const grid = $('grid-p'), cap = $('pk-cap');
   const two = n => String(n).padStart(2, '0');
-  grid.innerHTML = P.map(p => {
-    const tags = p.cat.split(/,\s*/).map(t => `<span class="tg">${t}</span>`).join('');
-    return `<article class="pc panel${p.i % 2 ? ' r' : ''}" data-i="${p.i}">
-      <div class="pc-txt">
-        <div class="pc-top"><span class="tg solid">${p.st}</span><span class="pc-n">${two(p.i + 1)} / ${P.length}</span></div>
-        <h3>${p.name}</h3>
-        <p class="d">${p.text}</p>
-        <div class="tags">${tags}</div>
-        <div class="acts"><a class="o pc-a" href="#/projet/${p.slug}">Ouvrir le projet</a><a class="l" href="${p.link}">Site en ligne ↗</a></div>
-      </div>
-      <a class="shot pc-a" href="#/projet/${p.slug}" tabindex="-1" aria-hidden="true"><div class="bar"><i></i><i></i><i></i></div><div class="fr"><img src="${p.thumb}" alt="" loading="lazy" decoding="async"><canvas></canvas></div></a>
-    </article>`; }).join('');
-  const cards = [...grid.querySelectorAll('.pc')];
-  cards.forEach((c, i) => {
-    revealOnScroll(c.querySelector('.fr'));
-    if (reduce) return;
-    const ring = makeRing(c.querySelector('.pc-n'), i + 1);
-    c.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') ring.draw(); });
-    c.addEventListener('pointerleave', () => ring.erase());
-    c.addEventListener('focusin', () => ring.draw()); c.addEventListener('focusout', e => { if (!c.contains(e.relatedTarget)) ring.erase(); });
-  });
+  grid.innerHTML = P.map(p => `<a class="t${p.i ? '' : ' first'}" href="#/projet/${p.slug}" data-i="${p.i}" aria-label="${p.name}, ${p.cat}"><div class="fr"><img src="${p.thumb}" alt="" ${p.i ? 'loading="lazy" ' : ''}decoding="async"><canvas></canvas></div></a>`).join('');
+  const thumbs = [...grid.querySelectorAll('.t')];
+  const cards = thumbs;
+  const tIt = thumbs.map((t, i) => Reveal.make(t.querySelector('.fr'), { duration: i ? 1500 : 2000 }));
+  const showCap = i => { cap.innerHTML = i < 0 ? '&nbsp;' : `${P[i].name}<em>${P[i].cat}</em>`; };
+  thumbs.forEach((t, i) => { t.addEventListener('pointerenter', () => showCap(i)); t.addEventListener('focus', () => showCap(i)); });
+  grid.addEventListener('pointerleave', () => showCap(-1));
 
   /* --- mini Barba : des vues, des transitions à promesses, l'historique --- */
   const pv = $('pv'), pvMedia = $('pv-media'), pvImg = pvMedia.querySelector('img');
@@ -304,12 +207,12 @@ void main(){
   const transitions = {
     /* page -> projet : l'image de la carte grandit à sa place dans la vue, la page s'efface derrière */
     async open(i, { instant = false } = {}) {
-      const card = cards[i], media = card.querySelector('.fr'), p = P[i];
+      const card = cards[i], media = card.querySelector('.fr'), p = P[i]; card.style.visibility = 'hidden';
       fill(i); pvImg.src = p.img; lockScroll(true);
       pv.hidden = false;
       const bg = pv.querySelector('.pv-bg');
       lines().forEach(l => l.style.transform = 'translateY(calc(112% + .3em))');
-      if (instant || reduce) { lines().forEach(l => l.style.transform = ''); pv.getAnimations({ subtree: true }).forEach(a => a.cancel()); return; }
+      if (instant || reduce) { card.style.visibility = ''; lines().forEach(l => l.style.transform = ''); pv.getAnimations({ subtree: true }).forEach(a => a.cancel()); return; }
       pvMedia.style.visibility = 'hidden';
       const from = media.getBoundingClientRect(), to = pvMedia.getBoundingClientRect();
       const fl = flyRect(from, to, media.querySelector('img').currentSrc || p.thumb, 950);
@@ -317,7 +220,7 @@ void main(){
       const li = linesIn(380);
       await fl.done;
       await (pvImg.decode ? pvImg.decode().catch(() => {}) : 0);
-      pvMedia.style.visibility = ''; fl.el.remove();
+      pvMedia.style.visibility = ''; fl.el.remove(); card.style.visibility = '';
       await li;
     },
     /* projet -> page : les lignes partent vers le haut, l'image revient dans sa carte */
@@ -352,7 +255,7 @@ void main(){
   const go = async (i, how) => {
     if (busy) return; busy = true;
     try {
-      if (how === 'close') { await transitions.close(cur); const back = cards[cur] && cards[cur].querySelector('.pc-a'); cur = -1; (lastFocus || back) && (lastFocus || back).focus({ preventScroll: true }); }
+      if (how === 'close') { await transitions.close(cur); const back = cards[cur]; cur = -1; (lastFocus || back) && (lastFocus || back).focus({ preventScroll: true }); }
       else if (cur < 0) { lastFocus = document.activeElement; cur = i; await transitions.open(i, { instant: how === 'instant' }); $('pv-close').focus({ preventScroll: true }); }
       else { cur = i; await transitions.swap(i); }
     } finally { busy = false; }
@@ -366,7 +269,7 @@ void main(){
   let routedOnce = false;
   addEventListener('popstate', route);
   grid.addEventListener('click', e => {
-    const a = e.target.closest('.pc-a'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const a = e.target.closest('.t'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault(); if (busy) return;
     history.pushState({ pv: 1 }, '', a.getAttribute('href')); route();
   });
@@ -389,90 +292,95 @@ void main(){
   if (/^#\/projet\//.test(location.hash)) route();
 
   /* ================================================================
-     6. Méthode : la bande de film et le crayon gras
+     5. Contact : le formulaire court
      ================================================================ */
-  const frames = [...document.querySelectorAll('#strip .frame')];
-  const fRings = reduce ? [] : frames.map((f, i) => makeRing(f, 40 + i));
-  const pin = $('meth-pin');
-
-  /* ================================================================
-     7. FAQ
-     ================================================================ */
-  document.querySelectorAll('#faq-list button').forEach(b => b.addEventListener('click', () => b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true'))));
-
-  /* ================================================================
-     8. Équipe et contact
-     ================================================================ */
-  document.querySelectorAll('.s-team .fr').forEach(el => revealOnScroll(el, { duration: 2200 }));
   const copyBtn = $('c-copy');
   copyBtn.addEventListener('click', () => {
-    const okMsg = t => { copyBtn.textContent = t; setTimeout(() => copyBtn.textContent = "Copier l'adresse", 2000); };
-    const fb = () => { const r = document.createRange(); r.selectNodeContents($('c-mail')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); okMsg('Adresse sélectionnée'); };
-    try { navigator.clipboard.writeText('contact@obturastudio.fr').then(() => okMsg('Adresse copiée'), fb); } catch (e) { fb(); }
+    const say = t => { copyBtn.textContent = t; setTimeout(() => copyBtn.textContent = 'contact@obturastudio.fr', 1800); };
+    try { navigator.clipboard.writeText('contact@obturastudio.fr').then(() => say('Adresse copiée'), () => say('contact@obturastudio.fr')); } catch (e) {}
   });
   $('qz').addEventListener('submit', e => {
     e.preventDefault();
     const f = e.target, v = n => (f.elements[n] && f.elements[n].value || '').trim(), note = $('qz-note');
-    const ty = (f.querySelector('[name=ty]:checked') || {}).value, pg = (f.querySelector('[name=pg]:checked') || {}).value, dl = (f.querySelector('[name=dl]:checked') || {}).value;
+    const ty = (f.querySelector('[name=ty]:checked') || {}).value;
     if (!v('n') || !/.+@.+\..+/.test(v('e'))) { note.textContent = 'Indiquez votre nom et une adresse e-mail valide pour qu’on puisse vous répondre.'; (v('n') ? f.elements.e : f.elements.n).focus(); return; }
-    const body = [`Projet : ${ty || 'à préciser'}`, `Pages : ${pg || 'à préciser'}`, `Délai : ${dl || 'à préciser'}`, '', `Nom : ${v('n')}`, `E-mail : ${v('e')}`, `Activité : ${v('a') || 'à préciser'}`].join('\n');
-    location.href = 'mailto:contact@obturastudio.fr?subject=' + encodeURIComponent('Devis rapide' + (ty ? ' · ' + ty : '') + ' · ' + v('n')) + '&body=' + encodeURIComponent(body);
-    note.textContent = 'Votre messagerie s’ouvre avec votre demande. Si rien ne s’ouvre, écrivez-nous à contact@obturastudio.fr.';
+    const body = [`Projet : ${ty || 'à préciser'}`, `Nom : ${v('n')}`, `E-mail : ${v('e')}`].join('\n');
+    location.href = 'mailto:contact@obturastudio.fr?subject=' + encodeURIComponent('Projet de site' + (ty ? ' · ' + ty : '') + ' · ' + v('n')) + '&body=' + encodeURIComponent(body);
+    note.textContent = 'Votre messagerie s’ouvre avec votre demande.';
   });
 
   /* ================================================================
-     9. Défilement : une seule boucle (ton des sections, service, méthode, fuite de lumière, menu)
+     6. Défilement : une seule boucle pour les quatre grandes animations
      ================================================================ */
-  const xp = $('xp'), xpCard = $('xp-card'), xpTitle = $('xp-title'), xpText = $('xp-text');
-  const lab = $('lab'), secs = [...lab.querySelectorAll('section[data-tone]')], leak = $('leak'), contact = $('contact');
+  const lab = $('lab'), secs = [...lab.querySelectorAll('section[data-tone]')];
+  const pk = $('pk'), pkT = $('t-proj');
+  const sw = $('sw'), swList = $('sw-words'), swLis = [...swList.children];
+  const dz = $('dz'), dzT = $('t-team'), dzL = dz.querySelector('.dz-h.l'), dzR = dz.querySelector('.dz-h.r'), dzImg = $('dz-img'), dzN = $('dz-names');
+  const cBig = $('c-big'), contact = $('contact');
   const navLinks = [...document.querySelectorAll('.top nav a[href^="#"]')];
-  const navMap = { projets: '#projets', services: '#services', methode: '#services', faq: '#services', equipe: '#equipe', contact: '#contact' };
+  const ease3 = t => 1 - Math.pow(1 - t, 3), eio = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const prog = el => { const r = el.getBoundingClientRect(); return { r, p: clamp(-r.top / Math.max(1, r.height - innerHeight)) }; };
+  let slot = null, swOn = -1;
+  const measure = () => {
+    const f = thumbs[0]; f.style.transform = ''; const s = f.getBoundingClientRect(), st = f.offsetParent ? null : null;
+    const H = innerHeight, W = innerWidth;
+    const bw = Math.min(W * (narrow() ? .9 : .78), (H - (narrow() ? 160 : 190)) * 1.6), bh = bw / 1.6;
+    // position de la vignette dans la scène collante (indépendante du défilement)
+    const stage = grid.parentElement.getBoundingClientRect();
+    slot = { x: s.left - stage.left, y: s.top - stage.top, w: s.width, bx: (W - bw) / 2, by: (H - bh) / 2 + (narrow() ? 10 : 24), bw };
+  };
   let pending = false;
   function frame() {
     pending = false;
     const H = innerHeight, mid = H * .5;
-    // le ton de la section au milieu de l'écran
     let here = null;
     for (const s of secs) { const r = s.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) { here = s; break; } }
-    const dark = here ? here.dataset.tone === 'dark' : false;
-    lab.classList.toggle('dark', dark); document.body.classList.toggle('lab-dark', dark && !!here);
+    lab.classList.toggle('dark', !!here); document.body.classList.toggle('lab-dark', !!here);
+    const navMap = { projets: '#projets', services: '#services', equipe: '#equipe', contact: '#contact' };
     navLinks.forEach(a => a.classList.toggle('on', !!here && a.getAttribute('href') === navMap[here.id]));
-    // la carte d'ouverture qui s'agrandit jusqu'au plein écran, puis la phrase
-    if (!reduce) {
-      const r = xp.getBoundingClientRect(), span = Math.max(1, r.height - H);
-      const p = clamp(-r.top / span);
-      if (r.bottom > 0 && r.top < H) {
-        const g = clamp(p / .62), e = 1 - Math.pow(1 - g, 3);
-        const s0w = narrow() ? .72 : .4, s0h = narrow() ? .34 : .44;
-        const sx = s0w + (1 - s0w) * e, sy = s0h + (1 - s0h) * e;
-        xpCard.style.transform = `scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
-        xpCard.style.borderRadius = `${(22 * (1 - e) / sx).toFixed(2)}px / ${(22 * (1 - e) / sy).toFixed(2)}px`;
-        const tq = clamp((p - .42) / .18);
-        xpTitle.style.opacity = (1 - tq).toFixed(3); xpTitle.style.transform = `translateY(${(-tq * 40).toFixed(1)}px)`;
-        const pq = clamp((p - .58) / .2);
-        xpText.style.opacity = pq.toFixed(3); xpText.style.transform = `translate(-50%, calc(-50% + ${((1 - pq) * 30).toFixed(1)}px))`;
-      }
+    if (reduce) return;
+
+    // Projets : la première image, grande, se range dans la planche ; les quinze autres se développent autour
+    { const { r, p } = prog(pk);
+      if (r.top < H && r.bottom > 0) {
+        if (!slot) measure();
+        if (r.top < H * .55) tIt[0].play();
+        const e = eio(clamp((p - .08) / .42));
+        const s = slot.bw / slot.w + (1 - slot.bw / slot.w) * e;
+        const x = (slot.bx - slot.x) * (1 - e), y = (slot.by - slot.y) * (1 - e);
+        thumbs[0].style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${s.toFixed(4)})`;
+        thumbs[0].style.transformOrigin = '0 0';
+        for (let k = 1; k < thumbs.length; k++) { if (p > .3 + k * .022) tIt[k].play(); else if (p < .18) tIt[k].reset(); }
+        const tq = clamp((p - .42) / .14);
+        pkT.style.opacity = tq.toFixed(3); pkT.style.transform = `translateY(${((1 - tq) * 24).toFixed(1)}px)`;
+      } else if (r.top >= H) { tIt.forEach(it => it.reset()); }
     }
-    // méthode : la progression dans la bande, l'étape entourée au crayon
-    if (!reduce) {
-      if (!narrow()) {
-        const r = pin.getBoundingClientRect(), span = r.height - H;
-        const p = clamp(-r.top / Math.max(1, span)) * frames.length;
-        frames.forEach((f, i) => { const loc = clamp((p - i) * 1.6); const on = p >= i && p < i + 1 || (i === frames.length - 1 && p >= i);
-          f.classList.toggle('on', on); fRings[i].set(on ? loc : 0); });
-      } else {
-        // téléphone : seule l'étape la plus proche du centre est entourée
-        let best = -1, bd = 1e9; frames.forEach((f, i) => { const r = f.getBoundingClientRect(); const d = Math.abs(r.top + r.height / 2 - mid); if (r.bottom > 0 && r.top < H && d < bd) { bd = d; best = i; } });
-        frames.forEach((f, i) => { const on = i === best && bd < H * .3; f.classList.toggle('on', on); fRings[i].set(on ? clamp(1.4 - bd / (H * .22)) : 0); });
-      }
-      // la fuite de lumière monte avec le contact
-      const c = contact.getBoundingClientRect(), q = clamp((H - c.top) / (H * 1.1));
-      leak.style.opacity = q.toFixed(3);
-    } else leak.style.opacity = .6;
+    // Services : les quatre mots passent sous la ligne du milieu
+    { const { r, p } = prog(sw);
+      if (r.top < H && r.bottom > 0) {
+        const rowH = swLis[0].offsetHeight, f = p * (swLis.length - 1) * 1.08 - .04;
+        const ff = clamp(f, 0, swLis.length - 1);
+        swList.style.transform = `translate3d(0,${(-(ff + .5) * rowH).toFixed(1)}px,0)`;
+        const k = Math.round(ff); if (k !== swOn) { swOn = k; swLis.forEach((li, i) => li.classList.toggle('on', i === k)); }
+      } }
+    // Équipe : l'image apparaît, s'ouvre en deux, « Tout, à deux. » est dedans
+    { const { r, p } = prog(dz);
+      if (r.top < H && r.bottom > 0) {
+        const a = ease3(clamp((H - r.top) / H)), o = eio(clamp((p - .22) / .5));
+        dzImg.style.opacity = a.toFixed(3); dzImg.style.transform = `scale(${(.9 + .1 * a).toFixed(4)})`;
+        const iw = dzImg.offsetWidth, gap = Math.min(dzT.offsetWidth / 2 + innerWidth * .04, (innerWidth - iw) / 2 + iw * .2) * o;
+        dzL.style.transform = `translate3d(${(-gap).toFixed(1)}px,0,0)`; dzR.style.transform = `translate3d(${gap.toFixed(1)}px,0,0)`;
+        dzT.style.opacity = clamp(o * 1.6 - .4).toFixed(3); dzT.style.transform = `scale(${(.9 + .1 * o).toFixed(4)})`;
+        dzN.style.opacity = clamp((p - .75) / .12).toFixed(3);
+      } }
+    // Contact : le grand mot glisse à sa place en entrant
+    { const r = contact.getBoundingClientRect();
+      if (r.top < H && r.bottom > 0) { const q = ease3(clamp((H - r.top) / (H * .9))); cBig.style.transform = `translate3d(${((1 - q) * 42).toFixed(2)}%,0,0)`; } }
   }
   const req = () => { if (!pending) { pending = true; requestAnimationFrame(frame); } };
   addEventListener('scroll', req, { passive: true });
-  addEventListener('resize', () => { fRings.forEach(r => r.rebuild()); req(); });
+  addEventListener('resize', () => { slot = null; req(); });
+  if (reduce) { tIt.forEach(it => it.play()); swLis.forEach(li => li.classList.add('on')); }
   frame();
 
   /* ================================================================

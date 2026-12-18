@@ -636,109 +636,57 @@ body.inverted .top nav a.here { background: rgba(255, 255, 255, .1) !important; 
 <style>
 /*UNE-PAGE-CSS*/
 /* ==========================================================================
-   Obtura en une page (18/12/2026) : tout ce qui est sous le carrousel.
-   Minimaliste et sombre, d'après le site de Jishnu Mondal étudié pour Gabriel : un noir profond continu, de grands titres
-   serrés, de petites étiquettes espacées, des panneaux à peine plus clairs, et une seule couleur, celle de la marque,
-   en lueurs douces dans les coins (jamais en aplat).
+   Obtura en une page, 2e version (18/12/2026) : tout ce qui est sous le carrousel.
+   Une grande animation par partie, presque pas de texte. Noir profond continu.
+   Le dégradé d'Obtura : une seule fois par partie (16, le service en cours, « à deux », le bouton Envoyer).
    ========================================================================== */
 :root {
-  --lab: #070707; --panel: #0E0E0F; --panel2: #121213; --sheet: #EDECEA; --ash: #8E8C89; --ash2: #5E5C59;
-  --edge: rgba(237, 236, 234, .09); --edge2: rgba(237, 236, 234, .16);
+  --lab: #070707; --sheet: #EDECEA; --ash: #8E8C89; --dim: #262626;
+  --edge: rgba(237, 236, 234, .1); --edge2: rgba(237, 236, 234, .2);
   --k1: #2F45FF; --k2: #7A3CFF; --k3: #FF4F8B; --k4: #FF8A3D;
-  --ease: cubic-bezier(.22, 1, .36, 1); --ease-io: cubic-bezier(.62, 0, .14, 1);
+  --grad: linear-gradient(100deg, var(--k1), var(--k2) 38%, var(--k3) 72%, var(--k4));
+  --ease: cubic-bezier(.22, 1, .36, 1);
   --f-it: "Instrument Serif", Georgia, "Times New Roman", serif;
-  --wrap: min(1240px, 100% - var(--gl) - var(--gr));
 }
 .lab { position: relative; z-index: 1; background: var(--sheet); color: var(--lab); transition: background-color 1s ease, color 1s ease; }
 .lab.dark { background: var(--lab); color: var(--sheet); }
 .lab section { position: relative; }
-.lab .in { width: var(--wrap); margin-inline: auto; }
 .lab h2, .lab h3 { font-weight: 600; }
-.lab .lbl { font: 500 .68rem/1.4 var(--f-sans); letter-spacing: .2em; text-transform: uppercase; color: var(--ash); }
-.lab .lbl.k { display: inline-flex; align-items: center; gap: .7rem; }
-.lab .lbl.k::before { content: ""; width: 1.6rem; height: 1px; background: linear-gradient(90deg, var(--k1), var(--k3)); }
-.lab .t-big { font-size: clamp(2.6rem, 5.6vw, 5.4rem); line-height: .98; letter-spacing: -.045em; }
-.lab .it { font-family: var(--f-it); font-style: italic; font-weight: 400; letter-spacing: -.01em; }
-.lab .mut { color: var(--ash); }
+.lab .g { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lab form { margin: 0; max-width: none; } .lab label { margin: 0; }
 
-/* le menu du haut suit le ton de la page */
 body.lab-dark .top { color: var(--sheet); }
-body.lab-dark .top.solid { background: rgba(7, 7, 7, .82); box-shadow: 0 1px 0 var(--edge); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+body.lab-dark .top.solid { background: rgba(7, 7, 7, .9); box-shadow: 0 1px 0 var(--edge); }
 body.lab-dark .top .where { color: var(--ash); }
 body.lab-dark .top nav .hl { background: rgba(237, 236, 234, .1); }
 body.lab-dark .menu-btn { box-shadow: inset 0 0 0 1px rgba(237, 236, 234, .3) !important; color: var(--sheet) !important; }
 .top nav a.on::after { content: ""; position: absolute; left: .85rem; right: .85rem; bottom: .3rem; height: 1px; background: currentColor; transform: none !important; }
-@media (max-width: 860px) { body.lab-dark .top.solid { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(7, 7, 7, .96); } }
-
-/* panneaux : à peine plus clairs que le fond, filet fin, lueurs de la marque dans deux coins */
-.panel { position: relative; isolation: isolate; background: var(--panel); border: 1px solid var(--edge); border-radius: 22px; overflow: hidden; }
-.panel::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: radial-gradient(42% 60% at 0% 0%, rgba(47, 69, 255, .13), transparent 70%), radial-gradient(40% 60% at 100% 100%, rgba(255, 79, 139, .11), transparent 70%); }
-.tg { display: inline-flex; align-items: center; gap: .45rem; min-height: 32px; padding: 0 .85rem; border-radius: 99px; font: 500 .66rem/1 var(--f-sans); letter-spacing: .14em; text-transform: uppercase; border: 1px solid var(--edge2); color: #CFCDCA; }
-.tg.solid { background: var(--sheet); color: var(--lab); border-color: var(--sheet); }
-
-/* ---------- Barre d'encre (Mask Decode Reveal, Effect Atlas) ---------- */
-.ink-l { position: relative; display: block; width: fit-content; max-width: 100%; overflow: hidden; padding: 0 .06em .08em; margin-bottom: -.08em; }
-.ink-c .ink-l { margin-inline: auto; }
-.ink-l > .ink-t { display: block; }
-.ink-l > .ink-b { position: absolute; left: -.04em; right: -.04em; top: .08em; bottom: .02em; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
-.js-lab [data-ink]:not(.inked) .ink-t { opacity: 0; }
 
 /* ---------- Média révélé au fluide (Fluid Image Reveal) ---------- */
-.fr { position: relative; overflow: hidden; background: #0B0B0C; }
+.fr { position: relative; overflow: hidden; background: #0E0E0F; }
 .fr > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .fr > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 .js-lab .fr.gl > img { visibility: hidden; }
 .js-lab .fr.gl.done > img { visibility: visible; }
 .js-lab .fr.gl.done > canvas { visibility: hidden; }
 
-/* ---------- Crayon gras (Scribble Ring, Effect Atlas) ---------- */
-.ring-s { position: absolute; pointer-events: none; overflow: visible; }
-.ring-s path { fill: none; stroke: url(#leak); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+/* ---------- 1. Projets : la planche contact ---------- */
+.pk { height: 260vh; }
+.pk-stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center; align-items: center; padding: calc(var(--head) + 1vh) var(--gr) 2vh var(--gl); overflow: hidden; }
+.pk-t { align-self: end; margin-bottom: 3vh; font-size: clamp(2.4rem, 5.2vw, 5rem); letter-spacing: -.05em; line-height: 1; will-change: opacity, transform; }
+.sheet { --w: min(92vw, (100svh - var(--head) - 13rem) * 1.6); width: var(--w); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--w) * .012); }
+.sheet .t { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; outline-offset: 3px; transition: opacity .5s ease; }
+.sheet .t .fr { position: absolute; inset: 0; }
+.sheet .t.first { z-index: 3; will-change: transform; }
+.sheet:has(.t:hover) .t:not(:hover) { opacity: .35; }
+.pk-cap { align-self: start; margin-top: 2.4vh; font-size: clamp(1rem, 1.3vw, 1.2rem); letter-spacing: -.01em; min-height: 1.5em; text-align: center; }
+.pk-cap em { font-family: var(--f-it); color: var(--ash); margin-left: .5rem; }
 
-/* ---------- 1. Projets : la carte qui s'agrandit, puis les projets un par un ---------- */
-.xp { height: 230vh; }
-.xp-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; place-items: center; }
-.xp-card { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 50%; will-change: transform; background: #111; }
-.xp-card img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05) brightness(.62); }
-.xp-card::after { content: ""; position: absolute; inset: 0; background: radial-gradient(50% 60% at 50% 50%, transparent, rgba(7, 7, 7, .55)); }
-.xp-title { position: relative; z-index: 2; text-align: center; color: var(--sheet); font-size: clamp(2.6rem, 6.4vw, 6.6rem); line-height: .95; letter-spacing: -.05em; font-weight: 600; text-transform: uppercase; will-change: transform, opacity; }
-.xp-text { position: absolute; z-index: 2; left: 50%; top: 50%; width: min(46rem, 100% - 2 * var(--gl)); transform: translate(-50%, -50%); text-align: center; color: var(--sheet); opacity: 0; will-change: opacity, transform; }
-.xp-text .lbl { display: block; margin-bottom: 1.6rem; color: #F0A2BF; }
-.xp-text p { font: italic 400 clamp(1.6rem, 2.7vw, 2.6rem)/1.22 var(--f-it); letter-spacing: -.01em; }
-.xp-hint { position: absolute; z-index: 2; bottom: 1.6rem; left: 0; right: 0; text-align: center; }
-
-.s-proj { padding-bottom: clamp(6rem, 14vh, 9rem); }
-.p-head { text-align: center; padding-top: clamp(6rem, 16vh, 10rem); margin-bottom: clamp(3.5rem, 9vh, 6rem); }
-.p-head h2 { text-transform: uppercase; }
-.p-head p { margin: 1.4rem auto 0; max-width: 40rem; font: 500 .74rem/1.9 var(--f-sans); letter-spacing: .2em; text-transform: uppercase; color: var(--ash); }
-.plist { display: grid; gap: clamp(1.4rem, 3vw, 2.2rem); width: min(1040px, 100% - var(--gl) - var(--gr)); margin-inline: auto; }
-.pc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: clamp(1.6rem, 3.4vw, 3.4rem); align-items: center; padding: clamp(1.4rem, 2.8vw, 2.6rem); }
-.pc.r .pc-txt { order: 2; }
-.pc-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-.pc-n { position: relative; font: 500 .7rem/1 var(--f-sans); letter-spacing: .2em; color: var(--ash); padding: .3rem .2rem; white-space: nowrap; }
-.pc-n .ring-s { inset: -.6rem -.9rem; width: calc(100% + 1.8rem); height: calc(100% + 1.2rem); }
-.pc h3 { font-size: clamp(1.9rem, 3vw, 2.8rem); line-height: 1.02; letter-spacing: -.035em; margin: 1.3rem 0 .9rem; }
-.pc p.d { color: #A9A7A3; line-height: 1.6; font-size: .98rem; max-width: 30rem; }
-.pc .tags { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1.4rem; }
-.pc .acts { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.8rem; }
-.pc .acts a, .pc .acts button { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; padding: 0 1.15rem; border-radius: 99px; font-size: .9rem; font-weight: 500; transition: background-color .3s, color .3s, box-shadow .3s; }
-.pc .acts .o { background: var(--sheet); color: var(--lab); }
-.pc .acts .o:hover { background: #fff; }
-.pc .acts .l { box-shadow: inset 0 0 0 1px var(--edge2); }
-.pc .acts .l:hover { box-shadow: inset 0 0 0 1px rgba(237, 236, 234, .45); }
-.pc .acts :focus-visible { outline: 2px solid var(--sheet); outline-offset: 3px; }
-/* l'écran du projet, dans un petit cadre de navigateur */
-.shot { border-radius: 12px; border: 1px solid var(--edge2); background: #0A0A0B; overflow: hidden; }
-.shot .bar { display: flex; gap: .35rem; padding: .62rem .75rem; border-bottom: 1px solid var(--edge); }
-.shot .bar i { width: 7px; height: 7px; border-radius: 50%; background: rgba(237, 236, 234, .18); }
-.shot .fr { aspect-ratio: 16 / 10; }
-
+/* ---------- La vue projet (cycle leave / enter de Barba) ---------- */
 /* ---------- La vue projet (cycle leave / enter de Barba) ---------- */
 .pv { position: fixed; inset: 0; z-index: 70; color: var(--sheet); display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 30rem); }
 .pv[hidden] { display: none; }
 .pv-bg { position: absolute; inset: 0; background: var(--lab); }
-.pv-bg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(40% 50% at 100% 100%, rgba(255, 79, 139, .12), transparent 70%), radial-gradient(40% 50% at 0% 0%, rgba(47, 69, 255, .12), transparent 70%); }
 .pv-media { position: relative; margin: calc(var(--head) + 1rem) 0 1.4rem var(--gl); border-radius: 14px; background: #101011; }
 .pv-body { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding: calc(var(--head) + 1.2rem) var(--gr) 1.4rem 3vw; overflow-y: auto; }
 .pv .ln { display: block; overflow: hidden; padding-bottom: .08em; }
@@ -761,288 +709,139 @@ body.lab-dark .menu-btn { box-shadow: inset 0 0 0 1px rgba(237, 236, 234, .3) !i
 .fly img { width: 100%; height: 100%; object-fit: cover; display: block; }
 html.pv-open { overflow: hidden; }
 
-/* ---------- 2. Services, en lignes comme un parcours ---------- */
-.s-serv, .s-meth, .s-faq, .s-team { padding-top: clamp(6rem, 14vh, 9rem); }
-.sh { display: grid; gap: 1.2rem; margin-bottom: clamp(3rem, 8vh, 5rem); }
-.sh p.sub { color: var(--ash); max-width: 30rem; line-height: 1.55; }
-.rows { list-style: none; margin: 0; padding: 0 0 0 clamp(0rem, 8vw, 8rem); }
-.row { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: 2rem 4vw; padding: clamp(2.2rem, 5vh, 3.2rem) 0; border-top: 1px solid var(--edge); }
-.row:last-child { border-bottom: 1px solid var(--edge); }
-.row .when { display: grid; gap: .5rem; align-content: start; }
-.row .when b { font: 500 .7rem/1.3 var(--f-sans); letter-spacing: .2em; text-transform: uppercase; background: linear-gradient(90deg, #8FA0FF, #F0A2BF); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.row h3 { font-size: clamp(1.7rem, 2.6vw, 2.4rem); letter-spacing: -.035em; line-height: 1.05; }
-.row p { margin-top: .8rem; color: #A9A7A3; line-height: 1.6; max-width: 36rem; }
-.row ul { list-style: none; margin: 1.2rem 0 0; padding: 0; display: grid; gap: .55rem; }
-.row ul li { position: relative; padding-left: 1.1rem; color: #CFCDCA; font-size: .95rem; }
-.row ul li::before { content: ""; position: absolute; left: 0; top: .62em; width: 5px; height: 5px; border-radius: 50%; background: linear-gradient(135deg, var(--k1), var(--k3)); }
 
-/* méthode : quatre images d'une bande de film, l'étape en cours entourée au crayon gras */
-.meth-pin { height: 240vh; }
-.meth-stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center; }
-.meth-stage .sh { margin-bottom: clamp(2rem, 6vh, 3.4rem); }
-.strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.8rem, 1.6vw, 1.4rem); }
-.frame { position: relative; padding: 1.6rem 1.5rem 1.8rem; min-height: 15rem; display: flex; flex-direction: column; gap: .9rem; border-radius: 18px; overflow: visible; transition: border-color .6s ease, background-color .6s ease; }
-.frame.on { border-color: var(--edge2); background: var(--panel2); }
-.frame .lbl { display: flex; justify-content: space-between; }
-.frame h3 { font-size: clamp(1.4rem, 2vw, 1.9rem); letter-spacing: -.03em; line-height: 1.05; }
-.frame p { color: #A9A7A3; font-size: .95rem; line-height: 1.55; }
-.frame .ring-s { inset: -.7rem; width: calc(100% + 1.4rem); height: calc(100% + 1.4rem); z-index: 2; }
-.frame .ring-s path { stroke-width: 2.6; }
+/* ---------- 2. Services : quatre mots géants ---------- */
+.sw { height: 340vh; }
+.sw-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.sw-words { list-style: none; margin: 0; padding: 0 var(--gr) 0 var(--gl); position: absolute; left: 0; right: 0; top: 50%; will-change: transform; }
+.sw-words li { display: flex; align-items: baseline; justify-content: space-between; gap: 2rem; height: clamp(6rem, 15vw, 15rem); }
+.sw-words .w { font-size: clamp(3rem, 12.4vw, 13rem); font-weight: 600; letter-spacing: -.06em; line-height: 1; color: var(--dim); transition: color .5s ease; white-space: nowrap; }
+.sw-words li.on .w { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sw-words p { max-width: 17rem; text-align: right; color: var(--ash); opacity: 0; transform: translateY(.6rem); transition: opacity .5s ease, transform .6s var(--ease); }
+.sw-words li.on p { opacity: 1; transform: none; }
 
-/* FAQ */
-.s-faq .in { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 3rem 5vw; }
-.s-faq .side p { margin-top: 1.4rem; max-width: 18rem; color: var(--ash); line-height: 1.55; }
-.faq { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--edge); }
-.faq li { border-top: 1px solid var(--edge); }
-.faq button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1.4rem 0; min-height: 44px; font-size: clamp(1.1rem, 1.6vw, 1.45rem); letter-spacing: -.02em; font-weight: 500; }
-.faq button:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-.faq .pm { position: relative; flex: none; width: .95rem; height: .95rem; }
-.faq .pm::before, .faq .pm::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; margin-top: -.75px; background: currentColor; transition: transform .5s var(--ease); }
-.faq .pm::after { transform: rotate(90deg); }
-.faq button[aria-expanded="true"] .pm::after { transform: rotate(0); }
-.faq .ans { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .55s var(--ease); }
-.faq .ans > div { overflow: hidden; }
-.faq .ans p { padding: 0 0 1.5rem; max-width: 40rem; line-height: 1.6; color: #A9A7A3; }
-.faq button[aria-expanded="true"] + .ans { grid-template-rows: 1fr; }
-
-/* ---------- 3. Équipe ---------- */
-.s-team { padding-bottom: clamp(6rem, 14vh, 9rem); }
-.team { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 4fr); gap: clamp(.8rem, 1.6vw, 1.4rem); align-items: stretch; }
-.team .duo { padding: 0; background: #0b2fa8; }
-.team .duo .fr { height: 100%; min-height: 30rem; background: #0b2fa8; }
-.team .duo .fr img { object-position: 50% 30%; }
-.pp { padding: clamp(1.6rem, 2.6vw, 2.4rem); display: flex; flex-direction: column; }
-.pp h3 { font-size: clamp(1.9rem, 2.8vw, 2.7rem); letter-spacing: -.04em; line-height: 1; margin: 1.1rem 0 1rem; }
-.pp .lead { color: #A9A7A3; line-height: 1.6; }
-.pp dl { margin: auto 0 0; padding-top: 1.6rem; display: grid; }
-.pp dl div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 1rem; padding: .72rem 0; border-top: 1px solid var(--edge); font-size: .92rem; }
-.pp dt { color: var(--ash); }
-.pp dd { margin: 0; }
-.pp a { text-underline-offset: .2em; }
+/* ---------- 3. Équipe : l'image s'ouvre en deux ---------- */
+.dz { height: 240vh; }
+.dz-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; place-items: center; }
+.dz-t { position: absolute; z-index: 1; font-size: clamp(3rem, 9vw, 9.6rem); letter-spacing: -.055em; line-height: 1; white-space: nowrap; opacity: 0; will-change: opacity, transform; }
+.dz-t .g { font-family: var(--f-it); font-style: italic; font-weight: 400; letter-spacing: -.02em; padding-right: .06em; }
+.dz-img { --h: min(74svh, 118vw); position: relative; z-index: 2; height: var(--h); aspect-ratio: 715 / 1138; display: flex; }
+.dz-h { position: relative; width: 50%; height: 100%; overflow: hidden; will-change: transform; }
+.dz-h i { position: absolute; top: 0; width: 200%; height: 100%; background: url(images/equipe/duo.webp) center / cover no-repeat; }
+.dz-h.l i { left: 0; border-radius: 10px 0 0 10px; } .dz-h.r i { right: 0; }
+.dz-h.l { border-radius: 10px 0 0 10px; } .dz-h.r { border-radius: 0 10px 10px 0; }
+.dz-names { position: absolute; z-index: 3; left: var(--gl); right: var(--gr); bottom: 4vh; display: flex; justify-content: space-between; font-size: clamp(1.1rem, 1.6vw, 1.5rem); letter-spacing: -.02em; opacity: 0; }
 
 /* ---------- 4. Contact ---------- */
-.s-contact { padding-top: clamp(7rem, 18vh, 11rem); padding-bottom: 1.6rem; overflow: hidden; }
-.leak { position: absolute; left: 50%; top: 0; width: 120vw; height: 90vh; margin-left: -60vw; pointer-events: none; opacity: 0;
-  background: radial-gradient(38% 42% at 50% 0%, rgba(255, 79, 139, .2), rgba(122, 60, 255, .1) 45%, transparent 75%); }
-.c-head { text-align: center; display: grid; justify-items: center; gap: 1.2rem; }
-.c-head h2 { max-width: 14ch; }
-.c-head p { color: var(--ash); max-width: 30rem; line-height: 1.55; }
-.c-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(.8rem, 1.6vw, 1.4rem); width: min(1040px, 100% - var(--gl) - var(--gr)); margin: clamp(3rem, 8vh, 5rem) auto 0; align-items: start; }
-.c-side, .qz { padding: clamp(1.5rem, 2.6vw, 2.2rem); }
-.c-side h3, .qz h3 { font-size: 1.25rem; letter-spacing: -.02em; margin-bottom: 1.6rem; }
-.c-facts { margin: 0; display: grid; gap: 1.2rem; }
-.c-facts div { display: grid; gap: .25rem; }
-.c-facts dt { font: 500 .64rem/1.3 var(--f-sans); letter-spacing: .2em; text-transform: uppercase; color: var(--ash); }
-.c-facts dd { margin: 0; overflow-wrap: anywhere; }
-.c-facts .live { display: inline-flex; align-items: center; gap: .5rem; }
-.c-facts .live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #3DDC84; box-shadow: 0 0 0 4px rgba(61, 220, 132, .15); }
-.c-btns { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.8rem; padding-top: 1.4rem; border-top: 1px solid var(--edge); }
-.c-btns > * { all: unset; cursor: pointer; display: inline-flex; align-items: center; min-height: 40px; padding: 0 1rem; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--edge2); font-size: .86rem; }
-.c-btns > *:hover { box-shadow: inset 0 0 0 1px rgba(237, 236, 234, .45); }
-.c-btns > *:focus-visible { outline: 2px solid var(--sheet); outline-offset: 2px; }
-.qz fieldset { border: 0; margin: 0 0 1.4rem; padding: 0; }
-.qz legend { padding: 0; margin-bottom: .75rem; font: 500 .64rem/1.3 var(--f-sans); letter-spacing: .2em; text-transform: uppercase; color: var(--ash); }
-.chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+.s-contact { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; padding: calc(var(--head) + 6vh) var(--gr) 1.4rem var(--gl); overflow: hidden; }
+.c-big { font-size: clamp(4rem, 17vw, 20rem); letter-spacing: -.065em; line-height: .9; white-space: nowrap; }
+.c-big span { display: inline-block; transform-origin: 0 100%; will-change: transform; }
+.qz { margin-top: auto !important; padding-top: 6vh; display: grid; gap: 1.2rem; max-width: 46rem !important; }
+.qz fieldset { border: 0; margin: 0; padding: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
 .chips label { position: relative; }
 .chips input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.chips span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 1rem; border-radius: 99px; font-size: .9rem; background: rgba(237, 236, 234, .04); box-shadow: inset 0 0 0 1px var(--edge2); transition: background-color .35s, color .35s, box-shadow .35s; }
+.chips span { display: inline-flex; align-items: center; min-height: 46px; padding: 0 1.2rem; border-radius: 99px; box-shadow: inset 0 0 0 1px var(--edge2); transition: background-color .35s, color .35s, box-shadow .35s; }
 .chips input:checked + span { background: var(--sheet); color: var(--lab); box-shadow: none; }
 .chips input:focus-visible + span { outline: 2px solid var(--sheet); outline-offset: 2px; }
-.chips label:hover span { box-shadow: inset 0 0 0 1px rgba(237, 236, 234, .45); }
-.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: .4rem; }
-.fields .w { grid-column: 1 / -1; }
-.fields label { display: grid; gap: .5rem; font: 500 .64rem/1.3 var(--f-sans); letter-spacing: .2em; text-transform: uppercase; color: var(--ash); }
-.fields input { background: rgba(237, 236, 234, .04); border: 1px solid var(--edge2); border-radius: 10px; color: var(--sheet); font: 400 1rem/1.4 var(--f-sans); letter-spacing: 0; text-transform: none; padding: .8rem .9rem; transition: border-color .3s; }
-.fields input:focus { outline: none; border-color: rgba(237, 236, 234, .55); }
-.fields input::placeholder { color: var(--ash2); }
-.send { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; margin-top: 1.4rem; display: flex; justify-content: center; align-items: center; gap: .7rem; min-height: 50px; border-radius: 99px; color: #fff; font-weight: 500;
-  background: linear-gradient(100deg, var(--k1), var(--k2) 40%, var(--k3) 75%, var(--k4)); }
-.send:hover { filter: brightness(1.08); }
+.chips label:hover span { box-shadow: inset 0 0 0 1px rgba(237, 236, 234, .5); }
+.fields { display: grid; grid-template-columns: 1fr 1fr auto; gap: .6rem; }
+.fields input { width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--edge2); border-radius: 0; color: var(--sheet); font: 400 clamp(1.1rem, 1.5vw, 1.35rem)/1.4 var(--f-sans); padding: .8rem 0; }
+.fields input:focus { outline: none; border-bottom-color: var(--sheet); }
+.fields input::placeholder { color: #5E5C59; }
+.qz { grid-template-columns: 1fr; }
+.send { all: unset; box-sizing: border-box; cursor: pointer; justify-self: start; display: inline-flex; align-items: center; min-height: 54px; padding: 0 2.2rem; border-radius: 99px; color: #fff; font-weight: 500; font-size: 1.05rem; background: var(--grad); background-size: 140% 100%; transition: background-position .6s var(--ease); }
+.send:hover { background-position: 100% 0; }
 .send:focus-visible { outline: 2px solid var(--sheet); outline-offset: 3px; }
-.qz .note { min-height: 1.4em; margin-top: .8rem; font-size: .9rem; color: #CFCDCA; }
-.c-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; width: var(--wrap); margin: clamp(5rem, 12vh, 8rem) auto 0; padding-top: 1.4rem; border-top: 1px solid var(--edge); font-size: .85rem; color: var(--ash); }
+.qz .note { min-height: 1.4em; font-size: .9rem; color: var(--ash); }
+.c-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 7vh; padding-top: 1.2rem; border-top: 1px solid var(--edge); font-size: .88rem; color: var(--ash); }
 .c-foot a { color: inherit; }
+.c-foot button { all: unset; cursor: pointer; color: var(--sheet); font-size: 1rem; }
+.c-foot button:focus-visible { outline: 2px solid var(--sheet); outline-offset: 3px; }
 
-/* ---------- Téléphone et tablette ---------- */
+/* ---------- Téléphone ---------- */
 @media (max-width: 860px) {
-  .xp { height: 190vh; }
-  .pc, .pc.r { grid-template-columns: 1fr; }
-  .pc.r .pc-txt { order: 0; }
-  .pc .shot { order: -1; }
+  .pk { height: 220vh; }
+  .sheet { --w: calc(100vw - var(--gl) - var(--gr)); }
   .pv { grid-template-columns: 1fr; grid-template-rows: 40vh minmax(0, 1fr); }
   .pv-media { margin: calc(var(--head) + .4rem) var(--gr) 0 var(--gl); }
   .pv-body { padding: 1.4rem var(--gr) calc(1.2rem + env(safe-area-inset-bottom, 0px)) var(--gl); }
-  .pv h2 { margin-top: .8rem; }
-  .rows { padding-left: 0; }
-  .row { grid-template-columns: 1fr; gap: 1rem; }
-  .meth-pin { height: auto; }
-  .meth-stage { position: relative; height: auto; }
-  .strip { grid-template-columns: 1fr; gap: 1.6rem; }
-  .frame { min-height: 0; }
-  .s-faq .in { grid-template-columns: 1fr; gap: 2rem; }
-  .team { grid-template-columns: 1fr; }
-  .team .duo .fr { min-height: 0; aspect-ratio: 715 / 900; }
-  .c-grid { grid-template-columns: 1fr; }
+  .sw-words li { flex-direction: column; justify-content: center; gap: .4rem; height: 22vw; }
+  .sw-words p { text-align: left; font-size: .9rem; }
+  .sw-words .w { font-size: 13.4vw; }
+  .dz-t { font-size: 11vw; }
+  .dz-names { flex-direction: column; align-items: center; gap: .2rem; }
   .fields { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   .lab, .lab * { transition: none !important; }
-  .meth-pin, .xp { height: auto; }
-  .meth-stage { position: relative; height: auto; padding-block: 2rem; }
-  .xp-stage { position: relative; height: 100vh; }
-  .xp-title { display: none; }
-  .xp-text { opacity: 1; }
+  .pk, .sw, .dz { height: auto; }
+  .pk-stage, .dz-stage { position: relative; }
+  .sw-stage { position: relative; height: auto; overflow: visible; padding-block: 6rem; }
+  .sw-words { position: relative; top: 0; }
+  .sw-words li p { opacity: 1; transform: none; }
+  .dz-t, .dz-names { opacity: 1; position: relative; }
+  .dz-stage { gap: 2rem; padding-block: 6rem; height: auto; }
 }
 
 .lab form { margin: 0; max-width: none; }
 .lab label { margin: 0; }
 </style>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-    <defs><linearGradient id="leak" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F45FF"/><stop offset=".4" stop-color="#7A3CFF"/><stop offset=".72" stop-color="#FF4F8B"/><stop offset="1" stop-color="#FF8A3D"/></linearGradient></defs>
-  </svg>
-
   <div class="lab" id="lab">
 
-  <!-- 1. Projets -->
+  <!-- 1. Projets : la planche contact, une seule image d'abord, puis les seize -->
   <section class="s-proj" id="projets" data-tone="dark" aria-labelledby="t-proj">
-    <!-- la phrase d'ouverture : une carte qui s'agrandit jusqu'au plein écran -->
-    <div class="xp" id="xp">
-      <div class="xp-stage">
-        <div class="xp-card" id="xp-card"><img src="images/hd/brume.webp" alt="" decoding="async"></div>
-        <p class="xp-title" id="xp-title" aria-hidden="true">Pensé pour<br>votre métier</p>
-        <div class="xp-text" id="xp-text">
-          <span class="lbl">Obtura Studio</span>
-          <p>Vous nous parlez de votre activité. On construit la structure, les textes et le code, puis on ajuste chaque page, jusqu'au dernier clic.</p>
-        </div>
+    <div class="pk" id="pk">
+      <div class="pk-stage">
+        <h2 class="pk-t" id="t-proj"><span class="g">16</span> projets</h2>
+        <div class="sheet" id="grid-p"></div>
+        <p class="pk-cap" id="pk-cap" aria-live="polite">&nbsp;</p>
       </div>
     </div>
-
-    <div class="p-head in">
-      <h2 class="t-big ink-c" id="t-proj" data-ink>Nos projets</h2>
-      <p>Seize sites, du site vitrine à la scène 3D, dessinés puis construits par nous deux.</p>
-    </div>
-    <div class="plist" id="grid-p"></div>
   </section>
 
-  <!-- 2. Services -->
+  <!-- 2. Services : quatre mots -->
   <section class="s-serv" id="services" data-tone="dark" aria-labelledby="t-serv">
-    <div class="in">
-      <div class="sh">
-        <p class="lbl k" data-decode>Services</p>
-        <h2 class="t-big" id="t-serv" data-ink>Tout votre site, de A à Z</h2>
-        <p class="sub">Quatre métiers, un seul studio. Vous parlez toujours à l'un de nous deux.</p>
-      </div>
-      <ol class="rows">
-        <li class="row"><div class="when"><b>Création</b><span class="lbl">01 / 04</span></div><div><h3>De la première maquette à la mise en ligne.</h3><p>On imagine et on construit votre site, de la structure des pages au nom de domaine.</p><ul><li>Maquette avant le code</li><li>Textes et structure des pages</li><li>Mise en ligne et nom de domaine</li></ul></div></li>
-        <li class="row"><div class="when"><b>Design</b><span class="lbl">02 / 04</span></div><div><h3>Une identité qui vous ressemble.</h3><p>Couleurs, typographie, mise en page et animations, pensées pour vos clients.</p><ul><li>Palette et typographie</li><li>Pages pensées pour vos clients</li><li>Animations sobres</li></ul></div></li>
-        <li class="row"><div class="when"><b>Développement</b><span class="lbl">03 / 04</span></div><div><h3>Rapide, lisible partout, bien trouvé sur Google.</h3><p>Un code propre, aussi à l'aise sur téléphone que sur ordinateur.</p><ul><li>Chargement rapide</li><li>Adapté à tous les écrans</li><li>Bases du référencement</li></ul></div></li>
-        <li class="row"><div class="when"><b>Maintenance</b><span class="lbl">04 / 04</span></div><div><h3>Votre site, à jour sur la durée.</h3><p>On garde votre site en bonne santé, longtemps après sa mise en ligne.</p><ul><li>Mises à jour et sauvegardes</li><li>Corrections rapides</li><li>Nouvelles pages quand il en faut</li></ul></div></li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- 2 bis. La méthode -->
-  <section class="s-meth" id="methode" data-tone="dark" aria-labelledby="t-meth">
-    <div class="meth-pin" id="meth-pin">
-      <div class="meth-stage">
-        <div class="in">
-          <div class="sh">
-            <p class="lbl k" data-decode>Comment ça se passe</p>
-            <h2 class="t-big" id="t-meth" data-ink>Quatre étapes, dans le même ordre</h2>
-          </div>
-          <ol class="strip" id="strip">
-            <li class="frame panel"><p class="lbl"><span>Étape 1</span><span>01A</span></p><h3>On en parle</h3><p>Vous nous expliquez votre activité et ce que votre site doit faire pour vous.</p></li>
-            <li class="frame panel"><p class="lbl"><span>Étape 2</span><span>02A</span></p><h3>On dessine</h3><p>On vous montre le design avant de coder, et on l'ajuste avec vous.</p></li>
-            <li class="frame panel"><p class="lbl"><span>Étape 3</span><span>03A</span></p><h3>On construit</h3><p>On développe le site, rapide et lisible sur tous les écrans, puis on le met en ligne.</p></li>
-            <li class="frame panel"><p class="lbl"><span>Étape 4</span><span>04A</span></p><h3>On l'entretient</h3><p>On reste là après la mise en ligne : mises à jour, corrections et évolutions.</p></li>
-          </ol>
-        </div>
+    <h2 class="sr" id="t-serv">Services</h2>
+    <div class="sw" id="sw">
+      <div class="sw-stage">
+        <ol class="sw-words" id="sw-words">
+          <li><span class="w">Création</span><p>De la première maquette à la mise en ligne.</p></li>
+          <li><span class="w">Design</span><p>Couleurs, typographie, mise en page.</p></li>
+          <li><span class="w">Développement</span><p>Rapide, lisible partout, bien trouvé sur Google.</p></li>
+          <li><span class="w">Maintenance</span><p>Mises à jour et corrections, sur la durée.</p></li>
+        </ol>
       </div>
     </div>
   </section>
 
-  <!-- 2 ter. Questions -->
-  <section class="s-faq" id="faq" data-tone="dark" aria-labelledby="t-faq">
-    <div class="in">
-      <div class="side">
-        <p class="lbl k" data-decode>Questions</p>
-        <h2 class="t-big" id="t-faq" style="font-size:clamp(2.2rem,4vw,3.8rem);margin-top:1.2rem" data-ink>Questions fréquentes</h2>
-        <p>Une autre question ? Écrivez-nous à contact@obturastudio.fr.</p>
-      </div>
-      <ul class="faq" id="faq-list">
-        <li><button type="button" aria-expanded="false">Qui s'occupe de mon site ?<i class="pm" aria-hidden="true"></i></button><div class="ans"><div><p>Gabriel Aillet et Arthur Goubill, les deux fondateurs d'Obtura. On fait tout à deux : le design, le développement et le lien avec vous. Vous parlez toujours à l'un de nous deux.</p></div></div></li>
-        <li><button type="button" aria-expanded="false">Combien coûte un site ?<i class="pm" aria-hidden="true"></i></button><div class="ans"><div><p>Chaque projet a son devis, établi après un premier échange sur ce dont vous avez besoin. Le devis est commun et a deux lignes : chacun de nous facture sa part.</p></div></div></li>
-        <li><button type="button" aria-expanded="false">La TVA s'ajoute-t-elle au prix ?<i class="pm" aria-hidden="true"></i></button><div class="ans"><div><p>Non. TVA non applicable, art. 293 B du CGI.</p></div></div></li>
-        <li><button type="button" aria-expanded="false">Mon site sera-t-il lisible sur téléphone ?<i class="pm" aria-hidden="true"></i></button><div class="ans"><div><p>Oui. Chaque page est pensée pour le téléphone comme pour l'ordinateur, et on vérifie sur plusieurs tailles d'écran avant la mise en ligne.</p></div></div></li>
-        <li><button type="button" aria-expanded="false">Et après la mise en ligne ?<i class="pm" aria-hidden="true"></i></button><div class="ans"><div><p>On peut garder votre site à jour : mises à jour, sauvegardes, corrections et nouvelles pages quand il en faut.</p></div></div></li>
-        <li><button type="button" aria-expanded="false">Où êtes-vous ?<i class="pm" aria-hidden="true"></i></button><div class="ans"><div><p>À Nantes. On travaille aussi à distance, partout en France.</p></div></div></li>
-      </ul>
-    </div>
-  </section>
-
-  <!-- 3. Équipe -->
+  <!-- 3. Équipe : l'image du duo s'ouvre en deux -->
   <section class="s-team" id="equipe" data-tone="dark" aria-labelledby="t-team">
-    <div class="in">
-      <div class="sh">
-        <p class="lbl k" data-decode>Équipe</p>
-        <h2 class="t-big" id="t-team" data-ink>On fait tout à deux</h2>
-        <p class="sub">Pas de sous-traitance ni d'intermédiaire. Les deux personnes que vous rencontrez sont celles qui dessinent et construisent votre site.</p>
-      </div>
-      <div class="team">
-        <div class="panel duo"><div class="fr"><img src="images/equipe/duo.webp" alt="Illustration d'Arthur et Gabriel, côte à côte" loading="lazy" decoding="async"><canvas></canvas></div></div>
-        <article class="panel pp">
-          <p class="lbl">Cofondateur</p>
-          <h3>Arthur Goubill</h3>
-          <p class="lead">Design, développement, démarchage et relation client. Avec Gabriel, il suit chaque projet du premier appel aux mises à jour.</p>
-          <dl><div><dt>Basé à</dt><dd>Nantes</dd></div><div><dt>Portfolio</dt><dd>En préparation</dd></div></dl>
-        </article>
-        <article class="panel pp">
-          <p class="lbl">Cofondateur</p>
-          <h3>Gabriel Aillet</h3>
-          <p class="lead">Design, développement, démarchage et relation client. C'est lui qui a imaginé l'intro en 3D de la boutique Obtura.</p>
-          <dl><div><dt>Formation</dt><dd>BUT informatique, Polytech Nantes</dd></div><div><dt>Outils</dt><dd>HTML / CSS, JavaScript, PHP / SQL, Photoshop, Illustrator</dd></div><div><dt>À côté</dt><dd>Triathlon et montagne</dd></div><div><dt>Portfolio</dt><dd><a href="https://gabyaillet.github.io/port/">gabyaillet.github.io/port</a></dd></div></dl>
-        </article>
+    <div class="dz" id="dz">
+      <div class="dz-stage">
+        <h2 class="dz-t" id="t-team">Tout, <span class="g">à deux.</span></h2>
+        <div class="dz-img" id="dz-img" role="img" aria-label="Illustration d'Arthur et Gabriel, côte à côte">
+          <div class="dz-h l"><i></i></div><div class="dz-h r"><i></i></div>
+        </div>
+        <p class="dz-names" id="dz-names"><span>Arthur Goubill</span><span>Gabriel Aillet</span></p>
       </div>
     </div>
   </section>
 
   <!-- 4. Contact -->
   <section class="s-contact" id="contact" data-tone="dark" aria-labelledby="t-contact">
-    <div class="leak" id="leak" aria-hidden="true"></div>
-    <div class="c-head in">
-      <p class="lbl k" data-decode>Contact</p>
-      <h2 class="t-big ink-c" id="t-contact" data-ink>Parlons de votre site.</h2>
-      <p>Un projet, une question, un site à reprendre ? Trois choix et deux lignes sur vous : on revient vers vous pour en parler, puis on établit votre devis.</p>
-    </div>
-    <div class="c-grid">
-      <div class="panel c-side">
-        <h3>Nous joindre</h3>
-        <dl class="c-facts">
-          <div><dt>E-mail</dt><dd id="c-mail">contact@obturastudio.fr</dd></div>
-          <div><dt>Où</dt><dd>Nantes, et partout à distance</dd></div>
-          <div><dt>Qui</dt><dd>Gabriel Aillet et Arthur Goubill</dd></div>
-          <div><dt>Réseaux</dt><dd><a href="https://www.instagram.com/obtura.web/" target="_blank" rel="noopener">Instagram @obtura.web</a><br>TikTok Obtura Web</dd></div>
-        </dl>
-        <div class="c-btns"><button type="button" id="c-copy">Copier l'adresse</button><a href="mailto:contact@obturastudio.fr">Ouvrir la messagerie</a></div>
+    <h2 class="c-big" id="t-contact"><span id="c-big">Parlons-en.</span></h2>
+    <form class="qz" id="qz" novalidate>
+      <fieldset><legend class="sr">Votre projet</legend><div class="chips">
+        <label><input type="radio" name="ty" value="Créer un site"><span>Créer un site</span></label><label><input type="radio" name="ty" value="Refaire mon site"><span>Refaire mon site</span></label><label><input type="radio" name="ty" value="Design et identité"><span>Design</span></label><label><input type="radio" name="ty" value="Maintenance"><span>Maintenance</span></label></div></fieldset>
+      <div class="fields">
+        <label><span class="sr">Nom</span><input name="n" autocomplete="name" placeholder="Votre nom"></label>
+        <label><span class="sr">E-mail</span><input name="e" type="email" autocomplete="email" placeholder="Votre e-mail"></label>
       </div>
-      <form class="panel qz" id="qz" novalidate>
-        <h3>Un devis, en deux minutes</h3>
-        <fieldset><legend>Votre projet</legend><div class="chips">
-          <label><input type="radio" name="ty" value="Créer un site"><span>Créer un site</span></label><label><input type="radio" name="ty" value="Refaire mon site"><span>Refaire mon site</span></label><label><input type="radio" name="ty" value="Design et identité"><span>Design et identité</span></label><label><input type="radio" name="ty" value="Maintenance"><span>Maintenance</span></label></div></fieldset>
-        <fieldset><legend>Combien de pages</legend><div class="chips">
-          <label><input type="radio" name="pg" value="Une seule"><span>Une seule</span></label><label><input type="radio" name="pg" value="2 à 5"><span>2 à 5</span></label><label><input type="radio" name="pg" value="6 et plus"><span>6 et plus</span></label><label><input type="radio" name="pg" value="Je ne sais pas encore"><span>Je ne sais pas encore</span></label></div></fieldset>
-        <fieldset><legend>Pour quand</legend><div class="chips">
-          <label><input type="radio" name="dl" value="Dès que possible"><span>Dès que possible</span></label><label><input type="radio" name="dl" value="Dans 1 à 3 mois"><span>Dans 1 à 3 mois</span></label><label><input type="radio" name="dl" value="Pas pressé"><span>Pas pressé</span></label></div></fieldset>
-        <div class="fields">
-          <label>Nom<input name="n" autocomplete="name" placeholder="Camille Martin"></label>
-          <label>E-mail<input name="e" type="email" autocomplete="email" placeholder="camille@exemple.fr"></label>
-          <label class="w">Votre activité, en une phrase<input name="a" placeholder="Une boulangerie à Rezé"></label>
-        </div>
-        <button class="send" type="submit">Recevoir mon devis</button>
-        <p class="note" id="qz-note" role="status"></p>
-      </form>
-    </div>
-    <footer class="c-foot"><span>© 2026 Obtura Studio, Nantes</span><span>Photos : Unsplash · <a href="mentions-legales.html">Mentions légales</a></span><a href="#accueil">Retour en haut ↑</a></footer>
+      <button class="send" type="submit">Envoyer</button>
+      <p class="note" id="qz-note" role="status"></p>
+    </form>
+    <footer class="c-foot"><button type="button" id="c-copy">contact@obturastudio.fr</button><span>Nantes · <a href="https://www.instagram.com/obtura.web/" target="_blank" rel="noopener">Instagram</a> · <a href="mentions-legales.html">Mentions légales</a></span><a href="#accueil">Haut ↑</a></footer>
   </section>
 
   </div>
@@ -1053,13 +852,13 @@ html.pv-open { overflow: hidden; }
     <div class="pv-media fr" id="pv-media"><img alt="" decoding="async"><canvas></canvas></div>
     <div class="pv-body">
       <div>
-        <p class="ln lbl pv-n"><span id="pv-n">01 / 16</span></p>
+        <p class="ln pv-n"><span id="pv-n">01 / 16</span></p>
         <h2 class="ln" id="pv-name"><span>Projet</span></h2>
         <p class="ln pv-cat"><span id="pv-cat"></span></p>
         <p class="ln pv-text"><span id="pv-text"></span></p>
       </div>
       <div class="pv-act">
-        <p class="ln"><a class="pv-go" id="pv-go" href="#"><span>Voir le site en ligne</span><span aria-hidden="true">↗</span></a></p>
+        <p class="ln"><a class="pv-go" id="pv-go" href="#"><span>Voir le site</span><span aria-hidden="true">↗</span></a></p>
         <div class="ln"><nav class="pv-nav" aria-label="Projets"><button type="button" id="pv-prev"><span aria-hidden="true">←</span>Précédent</button><button type="button" id="pv-close">Fermer</button><button type="button" id="pv-next">Suivant<span aria-hidden="true">→</span></button></nav></div>
       </div>
     </div>
