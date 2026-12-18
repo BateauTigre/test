@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lucent — Prompts that think ahead</title>
+<meta name="description" content="Lucent : templates, prompts et outils qui pensent en avance. Reproduction d'une vidéo, test Obtura.">
+<link rel="preload" href="fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/sculpt-blue.webp" as="image">
+<style>
+@font-face{font-family:"Inter Tight";src:url(fonts/inter-tight.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --bg:#f3f3f5; --ink:#111114; --ink-2:#2c2c31; --muted:#8a8a96;
+  --blue:#2416e8; --blue-2:#3a22ff; --violet:#7a4dff; --lav:#b9aaff; --pink:#f08cff;
+  --lime:#c8ff2e; --black:#07070b;
+  --u:1px; /* set by JS: min(vw/1440, vh/900) */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--black)}
+body{font-family:"Inter Tight",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+#spacer{width:1px}
+#stage{position:fixed;inset:0;overflow:hidden;background:var(--bg);contain:strict}
+.layer{position:absolute;inset:0;will-change:transform,opacity}
+img{display:block}
+
+/* ---------- loader ---------- */
+#loader{position:fixed;inset:0;z-index:100;background:#000;display:grid;place-items:center;transition:opacity .5s cubic-bezier(.4,0,.2,1)}
+#loader .glow{position:absolute;width:calc(620*var(--u));height:calc(620*var(--u));border-radius:50%;
+  background:radial-gradient(closest-side,#b7a6ff 0%,#8a6bff 28%,#5a33f5 55%,rgba(60,20,220,.35) 78%,rgba(0,0,0,0) 100%);
+  animation:breathe 1.6s cubic-bezier(.45,0,.55,1) infinite alternate}
+#loader svg{position:relative;width:calc(64*var(--u));height:calc(64*var(--u));animation:spin 3.2s cubic-bezier(.65,0,.35,1) infinite}
+#loader.out{opacity:0;pointer-events:none}
+@keyframes breathe{from{transform:scale(.92);opacity:.9}to{transform:scale(1.06);opacity:1}}
+@keyframes spin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(45deg) scale(1.12)}100%{transform:rotate(90deg) scale(1)}}
+
+/* ---------- nav ---------- */
+#nav{position:absolute;left:50%;top:calc(22*var(--u));z-index:60;transform:translateX(-50%);display:flex;align-items:center;gap:calc(2*var(--u));
+  padding:calc(4*var(--u));background:rgba(255,255,255,.94);border:1px solid rgba(0,0,0,.08);border-radius:calc(12*var(--u));
+  box-shadow:0 6px 24px rgba(10,10,40,.12);opacity:0;font-size:calc(11.5*var(--u));color:#55555f}
+#nav .logo{width:calc(30*var(--u));height:calc(30*var(--u));display:grid;place-items:center;border-radius:calc(8*var(--u));background:#ececf0}
+#nav .logo svg{width:calc(13*var(--u));height:calc(13*var(--u))}
+#nav a{color:inherit;text-decoration:none;padding:calc(8*var(--u)) calc(13*var(--u));border-radius:calc(8*var(--u));transition:background .25s,color .25s}
+#nav a:hover{background:#f0f0f4;color:#111}
+#nav a.cta{background:#0b0b10;color:#fff;font-weight:600;margin-left:calc(6*var(--u))}
+#nav a.cta:hover{background:#2416e8}
+
+/* ---------- hero card (morphs into carousel card) ---------- */
+#heroCard{position:absolute;left:0;top:0;z-index:30;border-radius:calc(26*var(--u));overflow:hidden;transform-origin:50% 50%;
+  background:radial-gradient(120% 90% at 18% 10%,#2a17f0 0%,rgba(36,22,232,0) 55%),radial-gradient(90% 80% at 88% 55%,#5b2fff 0%,rgba(80,40,255,0) 70%),linear-gradient(180deg,#2312d6 0%,#2a14e6 55%,#3a1ef0 100%);
+  box-shadow:0 30px 80px rgba(20,10,80,.18)}
+#heroCard .pinkglow{position:absolute;left:30%;right:22%;bottom:-18%;height:46%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,150,255,.85),rgba(190,110,255,.45) 45%,rgba(120,60,255,0) 100%);filter:blur(6px)}
+#heroInner{position:absolute;left:0;top:0;transform-origin:0 0;color:#fff}
+.h-title{position:absolute;font-weight:500;letter-spacing:-.045em;line-height:.98;white-space:nowrap}
+.h-title .l2{color:rgba(205,195,255,.72)}
+.h-img{position:absolute;z-index:2;border-radius:calc(10*var(--u));overflow:hidden;box-shadow:0 20px 60px rgba(0,0,40,.35)}
+.h-img img{width:100%;height:100%;object-fit:cover}
+.h-para{position:absolute;font-size:15px;line-height:1.45;color:rgba(255,255,255,.88)}
+.h-btns{position:absolute;display:flex;gap:10px}
+.btn{font:500 14px/1 "Inter Tight",sans-serif;padding:12px 22px;border-radius:6px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;text-decoration:none;display:inline-block;transition:transform .3s cubic-bezier(.16,1,.3,1),background .3s}
+.btn.w{background:#fff;color:#1a1640;border-color:#fff}
+.btn:hover{transform:translateY(-2px)}
+.h-line{position:absolute;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.35),rgba(255,255,255,.08))}
+.h-trust{position:absolute;display:flex;align-items:center;gap:12px;padding:6px 14px 6px 6px;border-radius:30px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);font-size:12px;color:rgba(255,255,255,.85)}
+.h-trust .av{display:flex}
+.h-trust .av i{width:24px;height:24px;border-radius:50%;border:2px solid #3a22ff;margin-left:-7px;background-size:cover}
+.h-trust .av i:first-child{margin-left:0}
+.h-right{position:absolute;text-align:right;font-size:12px;line-height:1.5;color:rgba(255,255,255,.72)}
+
+/* card faces (shared by morph card + carousel) */
+.face{position:absolute;inset:0;border-radius:inherit;overflow:hidden;color:#fff}
+.f-browse{background:#0a0a0c}
+.f-browse .blob1{position:absolute;left:-30%;top:-12%;width:85%;height:55%;background:var(--lime);border-radius:42% 58% 64% 36%/48% 40% 60% 52%;transform:rotate(-18deg)}
+.f-browse .blob2{position:absolute;right:-30%;bottom:-14%;width:80%;height:42%;background:var(--lime);border-radius:58% 42% 36% 64%/52% 60% 40% 48%;transform:rotate(14deg)}
+.f-browse .shade{position:absolute;inset:6% 8%;background:#0a0a0c;border-radius:40% 30% 36% 44%/30% 34% 40% 36%;filter:blur(10px)}
+.f-browse .label{position:absolute;left:0;right:0;top:46%;text-align:center;font-weight:600;font-size:calc(19*var(--k,1px));line-height:1.25}
+.f-browse .bars{position:absolute;left:50%;top:36%;width:calc(34*var(--k,1px));transform:translateX(-50%) rotate(-8deg)}
+.f-browse .bars i{display:block;height:calc(3*var(--k,1px));background:#fff;border-radius:3px;margin:calc(5*var(--k,1px)) 0}
+.f-browse .bars i+i{width:70%;margin-left:30%;opacity:.7}
+.f-lend{background:radial-gradient(90% 70% at 70% 62%,#3c22ff 0%,#1c0f8a 40%,#08061e 75%),#08061e}
+.f-lend .top{position:absolute;left:6%;right:6%;top:4%;display:flex;justify-content:space-between;align-items:center;font-size:calc(10*var(--k,1px));color:rgba(255,255,255,.75)}
+.f-lend .sq{width:calc(30*var(--k,1px));height:calc(30*var(--k,1px));border-radius:calc(8*var(--k,1px));background:rgba(255,255,255,.12);display:grid;place-items:center}
+.f-lend .row{position:absolute;left:6%;right:6%;top:16%;padding:calc(10*var(--k,1px)) calc(12*var(--k,1px));border-radius:calc(10*var(--k,1px));background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:calc(9*var(--k,1px));color:rgba(255,255,255,.6)}
+.f-lend .row b{display:block;font-weight:500;font-size:calc(13*var(--k,1px));color:#fff;margin-top:2px}
+.f-lend .row:after{content:"+";position:absolute;right:calc(12*var(--k,1px));top:50%;transform:translateY(-50%);font-size:calc(16*var(--k,1px));color:rgba(255,255,255,.6)}
+.f-lend h4,.f-neural h4,.f-ai h4{position:absolute;left:6%;bottom:5%;font-weight:600;font-size:calc(29*var(--k,1px));line-height:1.08;letter-spacing:-.02em}
+.f-ai{background:linear-gradient(180deg,#a68bff 0%,#5a31ff 28%,#1d0d6a 52%,#050409 70%)}
+.f-ai .pill{position:absolute;left:6%;right:6%;top:30%;padding:calc(9*var(--k,1px)) calc(12*var(--k,1px));border-radius:40px;background:rgba(10,8,25,.8);border:1px solid rgba(255,255,255,.16);font-size:calc(10*var(--k,1px));color:rgba(255,255,255,.85);display:flex;justify-content:space-between}
+.f-ai .plus{position:absolute;left:6%;top:4%;width:calc(22*var(--k,1px));height:calc(22*var(--k,1px));border-radius:50%;border:1px solid rgba(255,255,255,.35);display:grid;place-items:center;font-size:calc(13*var(--k,1px))}
+.f-ai h4{font-size:calc(19*var(--k,1px));font-weight:500;bottom:6%}
+.f-neural{background:radial-gradient(70% 45% at 50% 36%,#c9b8ff 0%,#8a63ff 35%,rgba(90,40,255,0) 75%),linear-gradient(180deg,#4a2cff 0%,#3a1ff0 60%,#3820e6 100%)}
+.f-neural .tag{position:absolute;left:6%;top:4%;padding:calc(5*var(--k,1px)) calc(10*var(--k,1px));border-radius:20px;background:rgba(255,255,255,.18);font-size:calc(9.5*var(--k,1px))}
+.f-neural .url{position:absolute;right:6%;top:5%;font-size:calc(9*var(--k,1px));color:rgba(255,255,255,.55)}
+.f-neural .st{position:absolute;left:50%;top:46%;width:calc(58*var(--k,1px));height:calc(58*var(--k,1px));transform:translate(-50%,-50%)}
+.f-neural .dot{position:absolute;left:58%;top:40%;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.8}
+
+/* ---------- white section ---------- */
+#white{z-index:10}
+#marquee{position:absolute;left:0;top:50%;white-space:nowrap;font-weight:400;letter-spacing:-.035em;color:var(--ink-2);will-change:transform;line-height:1}
+#marquee span.o{display:inline-block;width:.2em;height:.2em;border:2px solid #9a9aa4;border-radius:50%;vertical-align:middle;margin:0 .45em;transform:translateY(-.05em)}
+#carousel{position:absolute;left:50%;top:0;transform-style:preserve-3d;z-index:20}
+#carousel .card{position:absolute;left:0;top:0;border-radius:calc(22*var(--u));backface-visibility:visible;box-shadow:0 30px 70px rgba(20,10,80,.22)}
+#explore{position:absolute;left:50%;transform:translateX(-50%);z-index:25;background:#0b0b10;color:#fff;font:600 calc(12.5*var(--u))/1 "Inter Tight",sans-serif;padding:calc(11*var(--u)) calc(18*var(--u));border-radius:calc(7*var(--u));text-decoration:none;opacity:0}
+
+/* ---------- beyond ---------- */
+#beyond{z-index:40;background:#000;color:#fff;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;visibility:hidden}
+#beyond canvas{position:absolute;inset:0;width:100%;height:100%}
+#beyond .tl-glow{position:absolute;left:-6%;top:-14%;width:52%;height:30%;border-radius:50%;background:radial-gradient(closest-side,#b25cff 0%,#7b3cff 40%,rgba(80,30,255,0) 100%);filter:blur(4px);opacity:.95}
+#bText{position:absolute;inset:0}
+.b-big{position:absolute;font-weight:500;letter-spacing:-.05em;line-height:.9;white-space:nowrap}
+.b-big span{display:inline-block;will-change:filter,opacity,transform}
+.b-para{position:absolute;font-weight:500;line-height:1.42;color:#fff}
+.b-para p+p{margin-top:.8em}
+.mini-star{position:absolute;width:calc(22*var(--u));height:calc(22*var(--u));transform:translate(-50%,-50%)}
+#starOutline{position:absolute;left:0;top:0;z-index:41;pointer-events:none;visibility:hidden;transform-origin:0 0}
+
+/* ---------- projects ---------- */
+#projects{z-index:45;visibility:hidden}
+#track{position:absolute;left:0;top:0;height:100%;display:flex;will-change:transform}
+.proj{position:absolute;overflow:hidden;border-radius:calc(4*var(--u))}
+.proj img{width:100%;height:100%;object-fit:cover}
+.proj .meta{position:absolute;left:calc(22*var(--u));top:calc(20*var(--u));font-size:calc(11*var(--u));font-weight:600;color:#fff;display:flex;gap:calc(14*var(--u));text-shadow:0 1px 8px rgba(0,0,30,.4)}
+.proj .meta span:nth-child(3){font-weight:500;opacity:.85}
+.proj h3{position:absolute;left:calc(18*var(--u));bottom:calc(18*var(--u));font-weight:800;letter-spacing:-.065em;line-height:.9;color:#fff;font-size:calc(78*var(--u));text-shadow:0 2px 30px rgba(0,0,40,.35)}
+#projects .shade{position:absolute;inset:0;background:#000}
+
+/* ---------- gallery ---------- */
+#gallery{z-index:50;background:#000;visibility:hidden}
+.gi{position:absolute;left:0;top:0;overflow:hidden;border-radius:calc(3*var(--u));will-change:transform,opacity;box-shadow:6px 6px 0 rgba(255,255,255,.08)}
+.gi img{width:100%;height:100%;object-fit:cover}
+#gallery .bglow{position:absolute;right:-5%;bottom:-12%;width:60%;height:30%;border-radius:50%;background:radial-gradient(closest-side,rgba(170,70,255,.9),rgba(110,40,255,.35) 50%,rgba(0,0,0,0));opacity:0}
+
+/* ---------- CTA ---------- */
+#cta{z-index:55;visibility:hidden;background:var(--bg)}
+#ctaCard{position:absolute;overflow:hidden;background:#24139a}
+#ctaCard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#ctaText{position:absolute;color:#fff}
+#ctaText h2{font-weight:500;letter-spacing:-.045em;line-height:.98;white-space:nowrap}
+#ctaText h2 .l2{color:rgba(205,195,255,.72)}
+#ctaText p{color:rgba(255,255,255,.82);margin-top:.9em}
+#ctaText .btn{margin-top:1.6em}
+#ctaFoot{position:absolute;color:rgba(255,255,255,.55);font-size:11px;letter-spacing:.02em}
+
+@media (max-width:759px){
+  #nav{font-size:12px;white-space:nowrap;top:12px}
+  #nav a:nth-of-type(n+3):not(.cta){display:none}
+  #nav a{padding:8px 11px}
+  #nav .logo{width:30px;height:30px}
+}
+@media (prefers-reduced-motion:reduce){
+  #loader .glow,#loader svg{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="spacer"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="starP" d="M50 0 C55 30 70 45 100 50 C70 55 55 70 50 100 C45 70 30 55 0 50 C30 45 45 30 50 0 Z"/>
+  </defs>
+</svg>
+
+<div id="loader" aria-hidden="true">
+  <div class="glow"></div>
+  <svg viewBox="0 0 100 100"><use href="#starP" fill="#000"/></svg>
+</div>
+
+<main id="stage">
+  <nav id="nav" aria-label="Main">
+    <span class="logo"><svg viewBox="0 0 100 100"><use href="#starP" fill="#111"/></svg></span>
+    <a href="#">Wearable</a><a href="#">Neural</a><a href="#">Programs</a><a href="#">Updates</a><a href="#">Search</a>
+    <a href="#" class="cta">Get Started</a>
+  </nav>
+
+  <!-- white section: marquee + carousel -->
+  <section id="white" class="layer" aria-label="Collection">
+    <div id="marquee"></div>
+    <div id="carousel">
+      <div class="card"><div class="face f-browse"><div class="blob1"></div><div class="blob2"></div><div class="shade"></div><div class="bars"><i></i><i></i></div><div class="label">Browse our<br>templates</div></div></div>
+      <div class="card"><div class="face f-lend"><div class="top"><span class="sq">+</span><span>ledgerly.co</span></div><div class="row">Ledgerly Lending<b>Apply for Loan</b></div><h4>The Ultimate<br>Engine for<br>Business Lending</h4></div></div>
+      <div class="card"><div class="face f-ai"><div class="plus">+</div><div class="pill"><span>+ Analyze impact of landing page…</span><span>➤</span></div><h4>Use AI-based system<br>analysis — all through<br>one intelligent platform.</h4></div></div>
+      <div class="card"><div class="face f-neural"><span class="tag">Neural Core</span><span class="url">lucent.ai</span><svg class="st" viewBox="0 0 100 100"><use href="#starP" fill="#fff"/></svg><i class="dot"></i><h4>Intelligence,<br>beyond limits</h4></div></div>
+    </div>
+    <a id="explore" href="#">Explore the collection</a>
+  </section>
+
+  <!-- hero card -->
+  <section id="heroCard" aria-label="Intro">
+    <div class="pinkglow"></div>
+    <div id="heroInner">
+      <h1 class="h-title" id="hTitle">Prompts that<br><span class="l2">think ahead</span></h1>
+      <div class="h-img" id="hImg"><img src="img/sculpt-blue.webp" alt="" width="800" height="1100"></div>
+      <p class="h-para" id="hPara">Turn engagement into conversions, trends into traffic, and views into revenue. All with a team that knows how to make social media work for you.</p>
+      <div class="h-btns" id="hBtns"><a class="btn" href="#">See Pricing</a><a class="btn w" href="#">Start Journey</a></div>
+      <div class="h-trust" id="hTrust"><span class="av"><i style="background-image:url(img/sculpt-red.webp)"></i><i style="background-image:url(img/sculpt-teal.webp)"></i><i style="background-image:url(img/sculpt-mint.webp)"></i><i style="background-image:url(img/sculpt-ice.webp)"></i><i style="background-image:url(img/streak-a.webp)"></i></span>Trusted by 4000+ creatives</div>
+      <div class="h-line" id="hLine"></div>
+      <p class="h-right" id="hRight">From crafting scroll-stopping content to engineering algorithms we help<br>your brand break through the noise and go viral.</p>
+    </div>
+    <div class="face f-browse" id="morphFace" style="opacity:0"><div class="blob1"></div><div class="blob2"></div><div class="shade"></div><div class="bars"><i></i><i></i></div><div class="label">Browse our<br>templates</div></div>
+  </section>
+
+  <!-- beyond (revealed through a growing star) -->
+  <section id="beyond" class="layer" aria-label="Beyond all limits">
+    <canvas id="sphere"></canvas>
+    <div class="tl-glow" id="tlGlow"></div>
+    <div id="bText">
+      <h2 class="b-big" id="bBeyond"></h2>
+      <h2 class="b-big" id="bLimits" style="text-align:right"></h2>
+      <div class="b-para" id="bPara"><p>Lucent is a neural engine that turns intent into action — anticipating your next move before you make it, across every device you already own.</p><p>One model, every surface: wearable, neural, and beyond. No ceilings, no limits — just intelligence that keeps pace with the way you think.</p></div>
+    </div>
+    <svg class="mini-star" id="miniStar" viewBox="0 0 100 100"><use href="#starP" fill="#fff"/></svg>
+  </section>
+  <svg id="starOutline" viewBox="-4 -4 108 108"><use href="#starP" fill="none" stroke="#fff" stroke-width="1.2"/></svg>
+
+  <!-- projects -->
+  <section id="projects" class="layer" aria-label="Selected work">
+    <div class="shade" id="pShade"></div>
+    <div id="track">
+      <article class="proj" data-w="0.60"><img src="img/arch.webp" alt="Arche de sphères au-dessus des nuages" loading="lazy"><div class="meta"><span>noa ferrel</span><span>2023</span><span>Architecture Design · Website</span></div><h3>Archeon</h3></article>
+      <article class="proj" data-w="0.56"><img src="img/portal.webp" alt="Portail lumineux reflété" loading="lazy"><div class="meta"><span>zumar</span><span>2024</span><span>Web Design &amp; Development</span></div><h3>Zumara</h3></article>
+      <article class="proj" data-w="0.56"><img src="img/dunes.webp" alt="Dunes violettes au crépuscule" loading="lazy"><div class="meta"><span>nova</span><span>2024</span><span>Brand · Motion · Web</span></div><h3>Novae</h3></article>
+    </div>
+  </section>
+
+  <!-- floating gallery -->
+  <section id="gallery" class="layer" aria-label="Gallery">
+    <div class="bglow" id="gGlow"></div>
+  </section>
+
+  <!-- CTA -->
+  <section id="cta" class="layer" aria-label="Get started">
+    <div id="ctaCard"><img src="img/star.webp" alt="Étoile chromée Lucent" loading="lazy">
+      <div id="ctaText"><h2>Build beyond<br><span class="l2">all limits</span></h2><p>Templates, prompts, and tools that think<br>ahead — start shipping faster today.</p><a class="btn w" href="#">Get started</a></div>
+      <div id="ctaFoot">© 2026 Lucent — reproduction d'étude, Obtura Studio</div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, k) => a + (b - a) * k;
+const p = (t, a, b) => clamp((t - a) / (b - a));
+const eIO = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;   // power2.inOut-ish (cubic)
+const eO = x => 1 - Math.pow(1 - x, 3);                                       // power2.out (cubic)
+const eI = x => x * x * x;
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---- timeline: t is "video seconds", 1.0 (hero) → 7.0 (CTA) ---- */
+const T0 = 1.0, T1 = 7.0;
+let VW = 0, VH = 0, U = 1, MOBILE = false, SPX = 1; // SPX: scroll px per t-unit
+
+/* ---- build marquee ---- */
+const words = ['Design that sells', 'Speed without compromise', 'Work that works', 'Built to convert'];
+let mq = ''; for (let i = 0; i < 6; i++) words.forEach(w => mq += `<span>${w}</span><span class="o"></span>`);
+$('#marquee').innerHTML = mq;
+
+/* ---- split big words ---- */
+const split = (el, txt) => { el.innerHTML = txt.split('\n').map(l => [...l].map(c => `<span>${c === ' ' ? '&nbsp;' : c}</span>`).join('')).join('<br>'); return [...el.querySelectorAll('span')]; };
+const lettersB = split($('#bBeyond'), 'Beyond');
+const lettersL = split($('#bLimits'), 'all\nlimits');
+
+/* ---- gallery items: [img, x, y, z, w, h] world units (x,y in design px from center, z depth) ---- */
+const GAL = [
+  ['dunes', -600, -40, 1.25, 300, 440],
+  ['sculpt-teal', 10, -250, 1.9, 120, 150],
+  ['sculpt-ice', 170, -20, 2.6, 110, 140],
+  ['sculpt-red', -40, 300, 2.2, 150, 150],
+  ['streak-b', 560, -30, 1.7, 160, 280],
+  ['sculpt-mint', -420, 460, 2.6, 120, 70],
+  ['streak-a', 260, -80, 3.4, 300, 260],
+  ['sculpt-blue', -300, -170, 4.4, 210, 230],
+  ['sculpt-teal', 520, 160, 4.8, 80, 100],
+  ['streak-a', -520, 340, 4.9, 260, 200],
+  ['sculpt-red', 560, 420, 5.4, 220, 140],
+  ['dunes', -420, -330, 5.6, 200, 120],
+  ['star', 90, 110, 6.0, 420, 290]  // hero item, grows into CTA
+];
+const galEl = $('#gallery');
+const gItems = GAL.map(([src, x, y, z, w, h]) => { const d = document.createElement('div'); d.className = 'gi'; d.innerHTML = `<img src="img/${src}.webp" alt="" loading="lazy" decoding="async">`; galEl.appendChild(d); return { d, x, y, z, w, h }; });
+
+/* ---- sphere particles ---- */
+const cvs = $('#sphere'), ctx = cvs.getContext('2d', { alpha: false });
+let NP = 9000; const P = [];
+function buildParticles() {
+  const done = () => P.sort((a, b) => a.c < b.c ? -1 : a.c > b.c ? 1 : 0);
+  P.length = 0; let s = 11; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const rings = Math.round(Math.sqrt(NP / 1.6)), per = Math.round(NP / rings);
+  for (let i = 0; i < NP; i++) {
+    const ri = i % rings, k = (i / rings) | 0;
+    const u = Math.cos(Math.PI * (ri + .5) / rings), th = (k / per) * Math.PI * 2 + ri * .37 + (r() - .5) * .02, sq = Math.sqrt(1 - u * u);
+    const x = sq * Math.cos(th), y = u, z = sq * Math.sin(th);
+    const bump = 1 + .08 * Math.sin(x * 7 + y * 3) * Math.cos(z * 6 - y * 4);
+    const hue = r();
+    P.push({ x, y, z, b: bump, dx: (r() - .5), dy: (r() - .5), dz: (r() - .5), s: .4 + r() * 1.3, c: hue < .5 ? '#ec82ff' : hue < .82 ? '#ffffff' : '#b078ff', ph: r() * 6.28 });
+  }
+  done();
+}
+buildParticles();
+let DPR = 1;
+function drawSphere(t, now) {
+  const W = cvs.width, H = cvs.height;
+  ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighter';
+  const disp = eIO(p(t, 3.62, 4.1)), fade = 1 - eI(p(t, 3.8, 4.18));
+  if (fade <= 0) return;
+  const R = (lerp(200, 290, eO(p(t, 3.2, 3.62))) + disp * 230) * U * DPR;
+  const cx = W / 2, cy = H * .5 - eO(p(t, 3.9, 4.4)) * H * .25;
+  const rot = now * .00025 + t * 1.4, cr = Math.cos(rot), sr = Math.sin(rot), tilt = .35, ct = Math.cos(tilt), st = Math.sin(tilt);
+  const wob = now * .0012;
+  let lastC = null;
+  for (let i = 0; i < P.length; i++) {
+    const q = P[i];
+    const b = q.b + .03 * Math.sin(wob + q.ph);
+    let x = q.x * b, y = q.y * b, z = q.z * b;
+    let X = x * cr + z * sr, Z = -x * sr + z * cr;
+    let Y = y * ct - Z * st; Z = y * st + Z * ct;
+    const sc = disp * (.25 + .9 * Math.min(1, Math.abs(q.dx * q.dy * 4 + q.dz))); X *= 1 + sc * .55; Y *= 1 + sc * .55; X += q.dx * sc * .45; Y += q.dy * sc * .45; Z += q.dz * sc * .5;
+    const persp = 3 / (3 + Z);
+    const sx = cx + X * R * persp, sy = cy + Y * R * persp;
+    // rim brightness: more visible at silhouette (like the video's shell)
+    const rim = Math.pow(1 - Math.abs(Z), 2.2);
+    const a = clamp((.3 + rim * 1.8) * fade);
+    if (q.c !== lastC) { lastC = q.c; ctx.fillStyle = q.c; }
+    ctx.globalAlpha = a;
+    const sz = (q.s + 1.1) * DPR * U * 1.35 * persp * (1 + disp * .6);
+    ctx.fillRect(sx, sy, sz, sz);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ---- layout (design frame 1440×900, scaled by U) ---- */
+const hero = {}, car = {};
+function layout() {
+  VW = innerWidth; VH = innerHeight; MOBILE = VW < 760;
+  U = Math.min(VW / 1440, VH / 900); if (MOBILE) U = Math.min(VW / 390 * .52, VH / 844 * .9);
+  document.documentElement.style.setProperty('--u', U + 'px');
+  SPX = VH * (MOBILE ? .9 : 1.05);
+  $('#spacer').style.height = (VH + (T1 - T0) * SPX) + 'px';
+  DPR = Math.min(devicePixelRatio || 1, MOBILE ? 1.5 : 2);
+  cvs.width = Math.round(VW * DPR); cvs.height = Math.round(VH * DPR);
+  NP = MOBILE ? 4000 : 9000; if (P.length !== NP) buildParticles();
+
+  // hero card full rect (inset 16 design px)
+  const m = 16 * U;
+  hero.full = { x: m, y: m, w: VW - 2 * m, h: VH - 2 * m };
+  // carousel card
+  const cw = (MOBILE ? 250 : 372) * U * (MOBILE ? 1.6 : 1), ch = cw * 1.62;
+  car.w = cw; car.h = ch; car.cx = VW / 2; car.cy = VH * .515;
+  const cs = $('#carousel'); cs.style.width = cw + 'px'; cs.style.height = ch + 'px';
+  cs.style.top = (car.cy - ch / 2) + 'px'; cs.style.marginLeft = (-cw / 2) + 'px';
+  document.querySelectorAll('#carousel .card').forEach((c, i) => { c.style.width = cw + 'px'; c.style.height = ch + 'px'; c.style.transform = `rotateY(${i * 90}deg) translateZ(${cw * .6}px)`; c.style.setProperty('--k', (cw / 372) + 'px'); });
+  $('#morphFace').style.setProperty('--k', (cw / 372) + 'px');
+  $('#white').style.perspective = (1100 * U) + 'px';
+  $('#explore').style.top = (VH - 64 * U) + 'px';
+  const mqEl = $('#marquee'); mqEl.style.fontSize = (MOBILE ? 54 : 86) * U + 'px'; mqEl.style.marginTop = (-0.5 * (MOBILE ? 54 : 86) * U + 14 * U) + 'px';
+
+  // hero inner content in "inner px" (inner frame = full card size, unscaled)
+  const F = hero.full, k = U;
+  const tt = $('#hTitle');
+  if (!MOBILE) {
+    tt.style.cssText = `left:${40 * k}px;top:${40 * k}px;font-size:${112 * k}px`;
+    $('#hImg').style.cssText = `left:${(F.w - 384 * k) / 2 + 22 * k}px;top:${150 * k}px;width:${384 * k}px;height:${552 * k}px`;
+    $('#hPara').style.cssText = `left:${40 * k}px;top:${570 * k}px;width:${380 * k}px;font-size:${14.5 * k}px`;
+    $('#hBtns').style.cssText = `left:${40 * k}px;top:${666 * k}px`;
+    $('#hTrust').style.cssText = `left:${40 * k}px;bottom:${32 * k}px`;
+    $('#hLine').style.cssText = `left:${(F.w + 384 * k) / 2 + 22 * k}px;right:${40 * k}px;top:${720 * k}px`;
+    $('#hRight').style.cssText = `right:${40 * k}px;bottom:${48 * k}px;font-size:${11.5 * k}px`;
+  } else {
+    tt.style.cssText = `left:${22}px;top:${86}px;font-size:${Math.min(56, VW * .13)}px`;
+    $('#hImg').style.cssText = `left:${F.w * .32}px;top:${F.h * .34}px;width:${F.w * .6}px;height:${F.h * .36}px`;
+    $('#hPara').style.cssText = `left:22px;top:${F.h * .72}px;width:${F.w - 44}px;font-size:14px`;
+    $('#hBtns').style.cssText = `left:22px;top:${F.h * .84}px`;
+    $('#hTrust').style.cssText = `left:22px;bottom:18px`;
+    $('#hLine').style.cssText = 'display:none'; $('#hRight').style.cssText = 'display:none';
+  }
+  $('#heroInner').style.width = F.w + 'px'; $('#heroInner').style.height = F.h + 'px';
+  document.querySelectorAll('.h-btns .btn').forEach(b => { b.style.fontSize = Math.max(12, 13.5 * k) + 'px'; b.style.padding = `${Math.max(9, 11 * k)}px ${Math.max(16, 22 * k)}px`; });
+
+  // beyond texts
+  const bs = MOBILE ? Math.min(84, VW * .2) : 150 * U;
+  $('#bBeyond').style.cssText = `left:${(MOBILE ? 20 : 34 * U)}px;top:${(MOBILE ? 90 : 36 * U)}px;font-size:${bs}px`;
+  $('#bLimits').style.cssText = `right:${(MOBILE ? 20 : 34 * U)}px;top:${MOBILE ? VH * .55 : VH - 360 * U}px;font-size:${bs * (MOBILE ? 1 : 1.12)}px;text-align:right`;
+  $('#bPara').style.cssText = `left:${(MOBILE ? 20 : 40 * U)}px;top:${MOBILE ? VH * .3 : VH - 250 * U}px;width:${MOBILE ? VW - 40 : 470 * U}px;font-size:${MOBILE ? 14 : 15.5 * U}px`;
+
+  // projects geometry
+  const pr = [...document.querySelectorAll('.proj')]; let x = 0; const gap = 14 * U;
+  const ph = VH - (MOBILE ? 150 : 108 * U) - 18 * U;
+  pr.forEach(el => { const w = (MOBILE ? .86 : +el.dataset.w) * VW; el.style.cssText = `left:${x}px;top:0;width:${w}px;height:${ph}px`; el._x = x; el._w = w; x += w + gap; });
+  car.trackW = x; car.ph = ph;
+
+  // CTA text
+  const ct = $('#ctaText');
+  ct.style.cssText = MOBILE ? `left:22px;top:${VH * .2}px;font-size:14px` : `left:${80 * U}px;top:${210 * U}px`;
+  ct.querySelector('h2').style.fontSize = (MOBILE ? Math.min(54, VW * .12) : 104 * U) + 'px';
+  ct.querySelector('p').style.fontSize = (MOBILE ? 14 : 14 * U) + 'px';
+  $('#ctaFoot').style.cssText = `left:${MOBILE ? 22 : 80 * U}px;bottom:${MOBILE ? 22 : 40 * U}px`;
+}
+
+/* ---- keyframe helper: piecewise between keys with easing ---- */
+function keys(t, ks, ease = eIO) {
+  if (t <= ks[0][0]) return ks[0][1];
+  for (let i = 0; i < ks.length - 1; i++) {
+    const [ta, va] = ks[i], [tb, vb] = ks[i + 1];
+    if (t <= tb) { const k = ease((t - ta) / (tb - ta)); return va.map((v, j) => lerp(v, vb[j], k)); }
+  }
+  return ks[ks.length - 1][1];
+}
+const vis = (el, on) => { const v = on ? 'visible' : 'hidden'; if (el._v !== v) { el.style.visibility = v; el._v = v; } };
+
+/* ---- render at timeline t ---- */
+const heroCard = $('#heroCard'), heroInner = $('#heroInner'), morph = $('#morphFace'), nav = $('#nav');
+const carousel = $('#carousel'), cards = [...document.querySelectorAll('#carousel .card')], marquee = $('#marquee'), explore = $('#explore');
+const beyond = $('#beyond'), outline = $('#starOutline'), bPara = $('#bPara'), bText = $('#bText'), miniStar = $('#miniStar'), tlGlow = $('#tlGlow');
+const projects = $('#projects'), track = $('#track'), pShade = $('#pShade');
+const cta = $('#cta'), ctaCard = $('#ctaCard'), ctaText = $('#ctaText'), gGlow = $('#gGlow');
+const neuralStar = cards[3].querySelector('.st');
+const starURL = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 0 C55 30 70 45 100 50 C70 55 55 70 50 100 C45 70 30 55 0 50 C30 45 45 30 50 0 Z"/></svg>');
+beyond.style.webkitMaskImage = beyond.style.maskImage = `url("${starURL}")`;
+
+function render(t, now) {
+  /* nav */
+  const nv = eO(p(t, 1.05, 1.17));
+  nav.style.opacity = nv; nav.style.transform = `translateX(-50%) translateY(${(1 - nv) * -14 * U}px)`;
+
+  /* hero → card morph (1.17 → 1.67) */
+  const F = hero.full;
+  if (t < 1.67) {
+    vis(heroCard, true);
+    const [cx, cy, w, h, rz, rx, ry] = keys(t, [
+      [1.17, [F.x + F.w / 2, F.y + F.h / 2, F.w, F.h, 0, 0, 0]],
+      [1.33, [VW * .53, VH * .48, F.w * .62, F.h * .64, 16, 16, -14]],
+      [1.50, [VW * .49, VH * .52, car.w * 1.25, car.h * 1.05, 27, 10, 18]],
+      [1.67, [car.cx, car.cy, car.w, car.h, 0, 0, 0]]
+    ]);
+    heroCard.style.width = w + 'px'; heroCard.style.height = h + 'px';
+    heroCard.style.borderRadius = lerp(26 * U, 22 * U, p(t, 1.17, 1.5)) + 'px';
+    heroCard.style.transform = `translate(${cx - w / 2}px,${cy - h / 2}px) perspective(${1400 * U}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`;
+    const sc = Math.max(w / F.w, h / F.h);
+    heroInner.style.transform = `translate(${(w - F.w * sc) / 2}px,${(h - F.h * sc) / 2}px) scale(${sc})`;
+    heroInner.style.opacity = 1 - p(t, 1.3, 1.5);
+    morph.style.opacity = eIO(p(t, 1.38, 1.6));
+    heroCard.querySelector('.pinkglow').style.opacity = 1 - p(t, 1.25, 1.45);
+    const bgS = (1 - p(t, 1.2, 1.45));
+    heroCard.style.boxShadow = `0 ${30 * U}px ${80 * U}px rgba(20,10,80,${.18 + (1 - bgS) * .1})`;
+  } else vis(heroCard, false);
+
+  /* white section: marquee + carousel (1.2 → 3.6) */
+  const whiteOn = t > 1.15 && t < 3.85; vis($('#white'), whiteOn);
+  if (whiteOn) {
+    marquee.style.opacity = eO(p(t, 1.3, 1.6));
+    marquee.style.transform = `translate3d(${(-120 - (t - 1.2) * 330) * U}px,0,0)`;
+    vis(carousel, t >= 1.67);
+    const ang = keys(t, [[1.67, [0]], [1.85, [0]], [2.12, [-90]], [2.2, [-90]], [2.47, [-180]], [2.55, [-180]], [2.86, [-270]]])[0];
+    carousel.style.transform = `translateZ(${-car.w * .6}px) rotateY(${ang}deg)`;
+    // neural star turns black + outline when the zoom starts
+    neuralStar.style.opacity = 1 - p(t, 3.1, 3.16);
+    explore.style.opacity = eO(p(t, 1.55, 1.7)) * (1 - p(t, 2.95, 3.1));
+  }
+
+  /* star zoom into "beyond" (3.18 → 3.75) */
+  const zOn = t > 3.1 && t < 4.6; vis(beyond, zOn);
+  if (zOn) {
+    const sz0 = 58 * (car.w / 372); // star size in card
+    const z = p(t, 3.1, 3.52);
+    const size = sz0 * Math.pow(160, eI(z) * .6 + z * .4); // ~exponential growth
+    const sx = car.cx, sy = car.cy - car.h * .04;
+    const m = size >= Math.hypot(VW, VH) * 3.2 ? 'none' : `url("${starURL}")`;
+    beyond.style.webkitMaskImage = beyond.style.maskImage = m;
+    beyond.style.webkitMaskSize = beyond.style.maskSize = `${size}px ${size}px`;
+    beyond.style.webkitMaskPosition = beyond.style.maskPosition = `${sx - size / 2}px ${sy - size / 2}px`;
+    const ol = t < 3.5; vis(outline, ol);
+    if (ol) { const os = size * 1.08; outline.style.width = os + 'px'; outline.style.height = os + 'px'; outline.style.transform = `translate(${sx - os / 2}px,${sy - os / 2}px)`; outline.style.opacity = 1 - p(t, 3.34, 3.48); }
+    miniStar.style.left = sx + 'px'; miniStar.style.top = (sy - eO(p(t, 3.95, 4.45)) * VH * .3) + 'px';
+    // texts
+    lettersB.forEach((s, i) => { const k = eO(p(t, 3.58 + i * .025, 3.86 + i * .025)); s.style.opacity = k; s.style.filter = `blur(${(1 - k) * 18 * U}px)`; s.style.transform = `translateX(${(1 - k) * 30 * U}px)`; });
+    lettersL.forEach((s, i) => { const k = eO(p(t, 3.68 + i * .02, 3.95 + i * .02)); s.style.opacity = k; s.style.filter = `blur(${(1 - k) * 18 * U}px)`; s.style.transform = `translateY(${(1 - k) * 24 * U}px)`; });
+    bPara.style.opacity = eO(p(t, 3.75, 3.92));
+    const up = Math.max(0, t - 4.02) * VH * 1.25;
+    bText.style.transform = `translate3d(0,${-up}px,0)`;
+    tlGlow.style.opacity = eO(p(t, 3.7, 3.9)) * (1 - p(t, 4.55, 4.6));
+    tlGlow.style.transform = `translateY(${-Math.max(0, t - 4.3) * VH * .3}px)`;
+    drawSphere(t, now);
+  } else vis(outline, false);
+
+  /* projects (4.25 → 5.5) */
+  const pOn = t > 4.22 && t < 5.62; vis(projects, pOn);
+  if (pOn) {
+    pShade.style.opacity = p(t, 4.5, 4.6);
+    const topY = keys(t, [[4.22, [VH * 1.02]], [4.5, [VH * .44]], [4.67, [VH - car.ph - 18 * U]]], eO)[0];
+    const tx = (MOBILE ? 12 : 24 * U) - Math.max(0, t - 4.78) * VW * 1.8;
+    track.style.transform = `translate3d(${tx}px,${topY}px,0)`;
+    projects.style.opacity = 1 - p(t, 5.45, 5.6);
+  }
+
+  /* gallery fly-through (5.35 → 6.85) */
+  const gOn = t > 5.32 && t < 6.95; vis(galEl, gOn);
+  if (gOn) {
+    galEl.style.opacity = eO(p(t, 5.32, 5.45));
+    const cam = (t - 5.35) * 4.3; // camera z
+    const f = 1.9;
+    gItems.forEach((g, i) => {
+      const dz = g.z - cam;
+      const last = i === gItems.length - 1;
+      if (dz <= .12 && !last) { g.d.style.opacity = 0; return; }
+      let s = f / Math.max(dz, .12); if (last) s = Math.min(s, (VW - 32 * U) / (g.w * U));
+      let x = VW / 2 + g.x * U * s, y = VH / 2 + g.y * U * s, w = g.w * U * s, h = g.h * U * s;
+      let o = clamp((4.2 - dz) / 1.4) * (last ? 1 : clamp((dz - .12) / .35));
+      if (last) {
+        // star image drifts to center, then expands into the CTA card
+        const k = eIO(p(t, 6.55, 6.85));
+        const m = 16 * U;
+        x = lerp(x, VW / 2, k); y = lerp(y, VH / 2, k); w = lerp(w, VW - 2 * m, k); h = lerp(h, VH - 2 * m, k);
+        o = clamp((5.2 - dz) / 1.2);
+      }
+      g.d.style.opacity = o;
+      g.d.style.width = w + 'px'; g.d.style.height = h + 'px';
+      g.d.style.transform = `translate3d(${x - w / 2}px,${y - h / 2}px,0)`;
+    });
+    gGlow.style.opacity = eO(p(t, 5.4, 5.7)) * (1 - p(t, 6.4, 6.7));
+  }
+
+  /* CTA (6.8 →) */
+  const cOn = t > 6.82; vis(cta, cOn);
+  if (cOn) {
+    const m = 16 * U; ctaCard.style.cssText = `left:${m}px;top:${m}px;width:${VW - 2 * m}px;height:${VH - 2 * m}px;border-radius:${26 * U}px`;
+    const k = eO(p(t, 6.84, 7.0));
+    ctaText.style.opacity = k; ctaText.style.transform = `translateY(${(1 - k) * 24 * U}px)`;
+    $('#ctaFoot').style.opacity = k;
+  }
+}
+
+/* ---- scroll driver (lerped on desktop, native on touch) ---- */
+let target = 0, cur = 0, lastNow = 0, forced = null;
+const touch = matchMedia('(hover: none)').matches;
+const tFromScroll = y => T0 + y / SPX;
+addEventListener('scroll', () => { target = scrollY; }, { passive: true });
+function frame(now) {
+  const dt = Math.min(.1, (now - lastNow) / 1000 || .016); lastNow = now;
+  if (touch || RM) cur = target; else cur += (target - cur) * (1 - Math.pow(1 - .14, dt * 60));
+  if (Math.abs(target - cur) < .3) cur = target;
+  const t = forced != null ? forced : Math.min(T1, tFromScroll(cur));
+  render(t, RM ? 0 : now);
+  requestAnimationFrame(frame);
+}
+layout(); target = cur = scrollY;
+addEventListener('resize', () => { layout(); });
+document.addEventListener('visibilitychange', () => { lastNow = performance.now(); });
+requestAnimationFrame(frame);
+
+/* ---- loader ---- */
+const loader = $('#loader');
+const hide = () => loader.classList.add('out');
+const minT = RM ? 0 : 1500;
+Promise.all([document.fonts.ready, new Promise(r => { const im = $('#hImg img'); im.complete ? r() : (im.onload = im.onerror = r); })])
+  .then(() => setTimeout(hide, Math.max(0, minT - performance.now())));
+
+/* test hook: render a given timeline instant */
+window.__seek = t => { forced = t; render(t, 1000); };
+window.__T = [T0, T1];
+})();
+</script>
+</body>
+</html>
