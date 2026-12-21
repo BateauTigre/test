@@ -134,14 +134,16 @@ function build() {
   let mixer = null;
   new GLTFLoader().loadAsync('models/' + choix[0]).then(g => {
     const p = g.scene;
-    // silhouette sombre, contour bleu-violet (lumière des cartes qui accroche les bords)
-    const sil = new THREE.MeshStandardMaterial({ color: 0x07080f, roughness: 0.6, metalness: 0.1 });
-    sil.onBeforeCompile = sh => {
-      sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        float fr = pow(1. - abs(dot(normalize(vViewPosition), normal)), 2.6);
-        totalEmissiveRadiance += mix(vec3(.22, .42, 1.), vec3(.72, .32, 1.), normal.x * .5 + .5) * fr * 1.5;`);
-    };
-    p.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.material = sil; } });
+    // ses vraies matières, passées en sombre (couleurs ternies et assombries) + léger contour bleu-violet
+    const dark = m => { m.envMapIntensity = 0.25; m.onBeforeCompile = sh => {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        float lum = dot(diffuseColor.rgb, vec3(.299, .587, .114));
+        diffuseColor.rgb = mix(vec3(lum), diffuseColor.rgb, .55) * .42 * vec3(.9, .93, 1.1);`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        float fr = pow(1. - abs(dot(normalize(vViewPosition), normal)), 3.);
+        totalEmissiveRadiance += mix(vec3(.22, .42, 1.), vec3(.72, .32, 1.), normal.x * .5 + .5) * fr * .6;`);
+    }; m.needsUpdate = true; };
+    p.traverse(o => { if (o.isMesh) { o.frustumCulled = false; [].concat(o.material).forEach(dark); } });
     const bone = n => p.getObjectByName('mixamorig' + n) || p.getObjectByName(n);
     const clip = choix[1] && g.animations.find(c => c.name === choix[1]);
     if (clip) { mixer = new THREE.AnimationMixer(p); mixer.clipAction(clip).play(); mixer.update(0); }
