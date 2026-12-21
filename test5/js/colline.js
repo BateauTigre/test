@@ -3,7 +3,7 @@
 // Le défilement pilote la caméra et le logo (aucune animation ne part seule, sauf la chute d'ouverture).
 import * as THREE from 'three';
 import { SVGLoader } from '../../obtura/vendor/three/SVGLoader.js';
-import { openGallery, galState } from './galerie.js?v=27';
+import { openGallery, galState } from './galerie.js?v=28';
 
 const canvas = document.getElementById('gl');
 const MOBILE = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
@@ -984,6 +984,14 @@ function readScroll(dt) {
   progress = clamp01(sCur / Math.max(1, maxScroll()));
 }
 const goTo = p => { wheel.y = p * maxScroll(); wheel.on = true; wheel.free = true; };
+// « Votre projet » / « Devis rapide » : la page de devis, après un voile couleur coucher de soleil
+document.querySelectorAll('[data-devis]').forEach(a => a.addEventListener('click', e => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  const v = document.createElement('div'); v.className = 'devveil'; document.body.appendChild(v);
+  requestAnimationFrame(() => { v.classList.add('on'); setTimeout(() => { location.href = a.href; }, 520); });
+}));
+addEventListener('pageshow', e => { if (e.persisted) document.querySelectorAll('.devveil').forEach(v => v.remove()); });
 document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => {
   e.preventDefault(); if (a.dataset.go === 'projets') openGallery(); else goTo(1); // Projets : la galerie de tous les projets
 }));
