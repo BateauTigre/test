@@ -45,10 +45,11 @@ void main(){
   vec3 col = vec3(0.); float al = 0.;
   // dégradés explicites calculés hors des branches (textures mipmappées, pas d'escalier)
   vec2 g0x = dFdx(c0.xy), g0y = dFdy(c0.xy), g1x = dFdx(c1.xy), g1y = dFdy(c1.xy), g2x = dFdx(c2.xy), g2y = dFdy(c2.xy), g3x = dFdx(c3.xy), g3y = dFdy(c3.xy);
-  if (c0.z > 0.) { vec3 t = textureGrad(uT0, c0.xy, g0x, g0y).rgb; col = mix(col, t, c0.z); al = max(al, c0.z); }
-  if (c1.z > 0.) { vec3 t = textureGrad(uT1, c1.xy, g1x, g1y).rgb; col = mix(col, t, c1.z); al = max(al, c1.z); }
-  if (c2.z > 0.) { vec3 t = textureGrad(uT2, c2.xy, g2x, g2y).rgb; col = mix(col, t, c2.z); al = max(al, c2.z); }
+  // la carte 0 est dessinée en dernier : elle passe devant les autres
   if (c3.z > 0.) { vec3 t = textureGrad(uT3, c3.xy, g3x, g3y).rgb; col = mix(col, t, c3.z); al = max(al, c3.z); }
+  if (c2.z > 0.) { vec3 t = textureGrad(uT2, c2.xy, g2x, g2y).rgb; col = mix(col, t, c2.z); al = max(al, c2.z); }
+  if (c1.z > 0.) { vec3 t = textureGrad(uT1, c1.xy, g1x, g1y).rgb; col = mix(col, t, c1.z); al = max(al, c1.z); }
+  if (c0.z > 0.) { vec3 t = textureGrad(uT0, c0.xy, g0x, g0y).rgb; col = mix(col, t, c0.z); al = max(al, c0.z); }
   o = vec4(col * al, al);   // alpha prémultiplié : le ciel se voit autour
 }`;
 
