@@ -80,13 +80,12 @@ const U = {
   uLogo: { value: new THREE.Vector4(0, CREST.z, 50, 0) },
   uSun: { value: SUN },
   uHaze: { value: SKY.hor.clone().multiplyScalar(0.9) },
-  uChar: { value: new THREE.Vector4(99, 99, 0, 0) },
   uSunC: { value: DAY.sunC.clone() }, uAmb: { value: DAY.amb.clone() }, uSet: { value: 0 },
 };
 
 // bascule de chaque brin : vent (rafales qui voyagent), trace de la souris, onde d'atterrissage, place prise par le logo
 const GLSL_BEND = /* glsl */`
-uniform float uTime; uniform vec2 uWind; uniform sampler2D uField; uniform vec4 uFieldB; uniform vec4 uImpact; uniform vec4 uLogo; uniform vec3 uSun; uniform vec4 uChar;
+uniform float uTime; uniform vec2 uWind; uniform sampler2D uField; uniform vec4 uFieldB; uniform vec4 uImpact; uniform vec4 uLogo; uniform vec3 uSun;
 ${GLSL_NOISE}
 vec2 bendAt(vec2 p, float rnd){
   float g = vnoise(p * 0.16 + uTime * vec2(0.42, -0.18));
@@ -110,8 +109,6 @@ vec2 bendAt(vec2 p, float rnd){
   float ring = exp(-pow((ri - a * 6.0) * 1.3, 2.0)) * exp(-a * 1.0);
   float core = exp(-ri * ri * 0.7) * exp(-a * 1.4);
   b += di / (ri + 0.01) * (ring * 1.5 + core * 1.4) * uImpact.w;
-  vec2 dc = p - uChar.xy; float rc = dot(dc, dc);
-  b += dc * inversesqrt(rc + 0.003) * exp(-rc * 7.0) * uChar.z * 1.3;
   vec2 dl = p - uLogo.xy; vec2 q = vec2(dl.x / 1.0, dl.y / 0.45);
   float fl = exp(-dot(q, q) * 1.5) * uLogo.w;
   b += normalize(vec2(dl.x * 0.4, dl.y) + 1e-4) * fl * 1.5;
@@ -155,8 +152,8 @@ function buildGrass() {
     if (Math.abs(x) > half) continue;
     const near = THREE.MathUtils.clamp((camHero.z - z) / 3, 0, 1);
     iPos[n * 3] = x; iPos[n * 3 + 1] = groundY(x, z) - 0.02; iPos[n * 3 + 2] = z;
-    const dl = Math.min(Math.hypot(x / 1.6, (z - HILL.cz - 0.15) / 1.1), Math.hypot((x - 0.62) / 0.75, (z + 3.9) / 0.9) - 0.35);
-    const tall = (0.32 + Math.random() * 0.34 + 0.12 * Math.sin(x * 0.7) * Math.cos(z * 0.5)) * (0.3 + 0.7 * THREE.MathUtils.smoothstep(dl, 0.6, 2.6));
+    const dl = Math.hypot(x / 1.6, (z - HILL.cz - 0.15) / 1.1);
+    const tall = (0.32 + Math.random() * 0.34 + 0.12 * Math.sin(x * 0.7) * Math.cos(z * 0.5)) * (0.45 + 0.55 * THREE.MathUtils.smoothstep(dl, 0.6, 2.6));
     iData[n * 4] = Math.random() * Math.PI;
     iData[n * 4 + 1] = tall;
     iData[n * 4 + 2] = (0.026 + Math.random() * 0.022) * (0.75 + 0.25 * near) * (1 + Math.max(0, camHero.z - z - 3) * 0.045);
@@ -323,18 +320,22 @@ function buildGround() {
 
 /* ---------------------------------------------------------------- le ciel */
 const skyMat = new THREE.ShaderMaterial({
-  uniforms: { uTop: { value: SKY.top }, uMid: { value: SKY.mid }, uHor: { value: SKY.hor }, uSun: U.uSun, uSet: U.uSet },
+  uniforms: { uTop: { value: SKY.top }, uMid: { value: SKY.mid }, uHor: { value: SKY.hor }, uSun: U.uSun, uSet: U.uSet, uSpace: { value: 0 } },
   side: THREE.BackSide, depthWrite: false, toneMapped: false,
   vertexShader: /* glsl */`varying vec3 vD; void main(){ vD = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }`,
   fragmentShader: /* glsl */`
-    uniform vec3 uTop, uMid, uHor, uSun; uniform float uSet; varying vec3 vD;
+    uniform vec3 uTop, uMid, uHor, uSun; uniform float uSet, uSpace; varying vec3 vD;
     void main(){
       vec3 d = normalize(vD);
       vec3 c = mix(uHor, uMid, smoothstep(-0.02, 0.32, d.y));
       c = mix(c, uTop, smoothstep(0.25, 0.95, d.y));
       c = mix(c, uHor * 1.02, smoothstep(0.0, -0.3, d.y));
       float s = max(dot(d, uSun), 0.0);
-      c += mix(vec3(1.0, 0.95, 0.85), vec3(1.0, 0.62, 0.3), uSet) * (pow(s, mix(600.0, 260.0, uSet)) * 2.0 + pow(s, mix(14.0, 5.0, uSet)) * mix(0.18, 0.55, uSet));
+      c += mix(vec3(1.0, 0.95, 0.85), vec3(1.0, 0.62, 0.3), uSet) * (pow(s, mix(600.0, 260.0, uSet)) * 2.0 + pow(s, mix(14.0, 5.0, uSet)) * mix(0.18, 0.55, uSet)) * (1.0 - uSpace * 0.9);
+      // l'espace : presque noir, un fin liseré bleu-violet au ras de l'horizon (la Terre est en bas)
+      vec3 sp = mix(vec3(0.004, 0.006, 0.018), vec3(0.012, 0.008, 0.03), smoothstep(-0.2, 0.6, d.y));
+      sp += vec3(0.10, 0.16, 0.42) * exp(-abs(d.y + 0.05) * 9.0) * 0.55 + vec3(0.30, 0.12, 0.30) * exp(-abs(d.y + 0.02) * 30.0) * 0.25;
+      c = mix(c, sp, uSpace);
       gl_FragColor = vec4(c, 1.0);
       #include <colorspace_fragment>
     }`,
@@ -481,81 +482,7 @@ scene.add(ground, grass, flowers, logo);
 const LOGO_REST = new THREE.Vector3(0.05, CREST.y + logo.userData.half - 0.06, HILL.cz + 0.15);
 const REST_ROT = new THREE.Euler(-0.05, -0.34, 0.03);
 
-/* ---------------------------------------------------------------- le personnage */
-// Un bonhomme blanc lisse façon « mannequin 3D » (grosse tête ronde sans visage, membres arrondis qui s'affinent,
-// mains et chaussures simples), fait en code : aucun fichier à charger.
-// Tout est piloté par le défilement : il arrive par la droite en marchant, se tourne vers nous et s'assoit contre le logo.
-const charState = { obj: null };
-const J = {}; // articulations
-// capsule qui s'affine : rayon rTop en haut, rBot en bas, extrémités arrondies
-function taper(len, rTop, rBot, sx = 1, sz = 1) {
-  const g = new THREE.CapsuleGeometry(1, len, 8, 16), p = g.attributes.position, h = len / 2;
-  for (let i = 0; i < p.count; i++) {
-    const y = p.getY(i), yc = Math.max(-h, Math.min(h, y)), t = (yc + h) / len, r = rBot + (rTop - rBot) * t;
-    p.setXYZ(i, p.getX(i) * r * sx, yc + (y - yc) * r, p.getZ(i) * r * sz);
-  }
-  g.computeVertexNormals(); return g;
-}
-function buildCharacter() {
-  const mat = new THREE.MeshPhysicalMaterial({ color: 0xf4f3f0, roughness: 0.52, sheen: 0.5, sheenColor: new THREE.Color(0xffffff), clearcoat: 0.15, envMapIntensity: 1.0 });
-  const mesh = (g, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); return m; };
-  const joint = (parent, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
-  const root = new THREE.Group();
-  J.hips = joint(root, 0, 0.64, 0);
-  J.spine = joint(J.hips, 0, 0, 0);
-  J.spine.add(mesh(taper(0.3, 0.105, 0.088, 1, 0.78), 0, 0.2, 0));                 // buste
-  J.neck = joint(J.spine, 0, 0.43, 0);
-  J.neck.add(mesh(taper(0.05, 0.03, 0.036), 0, 0.02, 0));
-  J.neck.add(mesh(new THREE.SphereGeometry(0.2, 40, 28), 0, 0.2, 0.01));            // la grosse tête ronde
-  for (const side of [-1, 1]) {
-    const k = side < 0 ? 'L' : 'R';
-    // bras
-    J['sh' + k] = joint(J.spine, side * 0.13, 0.36, 0);
-    J['sh' + k].add(mesh(taper(0.2, 0.042, 0.032), 0, -0.12, 0));
-    J['el' + k] = joint(J['sh' + k], 0, -0.25, 0);
-    J['el' + k].add(mesh(taper(0.18, 0.032, 0.025), 0, -0.1, 0));
-    const hand = mesh(new THREE.SphereGeometry(1, 16, 12), 0, -0.235, 0.005); hand.scale.set(0.034, 0.055, 0.022); J['el' + k].add(hand);
-    const thumb = mesh(taper(0.025, 0.011, 0.009), -side * 0.03, -0.215, 0.012); thumb.rotation.z = side * 0.6; J['el' + k].add(thumb);
-    // jambes
-    J['th' + k] = joint(J.hips, side * 0.065, 0, 0);
-    J['th' + k].add(mesh(taper(0.24, 0.066, 0.046), 0, -0.15, 0));
-    J['kn' + k] = joint(J['th' + k], 0, -0.31, 0);
-    J['kn' + k].add(mesh(taper(0.24, 0.045, 0.034), 0, -0.15, 0));
-    const shoe = mesh(taper(0.1, 0.045, 0.05, 1.05, 0.8), 0, -0.3, 0.045); shoe.rotation.x = Math.PI / 2; shoe.scale.y = 1; J['kn' + k].add(shoe);
-    J['sh' + k].rotation.z = side * 0.1;
-  }
-  root.traverse(m => { if (m.isMesh) m.frustumCulled = false; });
-  root.scale.setScalar(1.4);
-  root.visible = false; scene.add(root);
-  charState.obj = root;
-}
-buildCharacter();
-// poses : [hanches y, buste, tête, cuisse, genou, épaule, coude]
-const CH_START = new THREE.Vector3(8.2, 0, -3.7), CH_SEAT = new THREE.Vector3(0.62, 0, -4.22);
 const mix = (a, b, t) => a + (b - a) * t;
-function poseCharacter(q) {
-  const C = charState; if (!C.obj) return;
-  const c = clamp01(q / Q_CHAR);
-  C.obj.visible = q > 0.0005;
-  if (!C.obj.visible) { U.uChar.value.set(99, 99, 0, 0); return; }
-  const w = clamp01(c / 0.6), turn = ease(clamp01((c - 0.58) / 0.14)), sit = ease(clamp01((c - 0.7) / 0.27));
-  const x = CH_START.x + (CH_SEAT.x - CH_START.x) * w, z = CH_START.z + (CH_SEAT.z - CH_START.z) * w;
-  C.obj.position.set(x, groundY(x, z) - 0.02, z);
-  C.obj.rotation.y = -Math.PI / 2 * (1 - turn);
-  // marche : une seule phase pour tout le corps, l'amplitude retombe quand il s'arrête
-  const ph = (CH_START.x - x) * (Math.PI * 2 / 1.25), amp = 1 - ease(clamp01((c - 0.52) / 0.08));
-  const sL = Math.sin(ph), sR = Math.sin(ph + Math.PI);
-  const leg = (s0) => -0.42 * s0 * amp, knee = (s0) => Math.max(0, Math.cos(s0 === sL ? ph : ph + Math.PI)) * 0.75 * amp + 0.05;
-  J.hips.position.y = mix(0.64 + Math.abs(Math.cos(ph)) * 0.022 * amp, 0.1, sit);
-  J.spine.rotation.x = mix(-0.06 * amp, 0.3, sit);           // il s'adosse au logo
-  J.neck.rotation.x = mix(0.04, -0.22, sit);
-  J.thL.rotation.x = mix(leg(sL), -1.32, sit); J.thR.rotation.x = mix(leg(sR), -1.18, sit);
-  J.knL.rotation.x = mix(knee(sL), 1.05, sit); J.knR.rotation.x = mix(knee(sR), 0.7, sit);
-  J.thL.rotation.z = mix(0, -0.12, sit); J.thR.rotation.z = mix(0, 0.12, sit);
-  J.shL.rotation.x = mix(0.38 * sR * amp, -0.55, sit); J.shR.rotation.x = mix(0.38 * sL * amp, -0.25, sit);
-  J.elL.rotation.x = mix(-0.35, -0.9, sit); J.elR.rotation.x = mix(-0.35, -0.2, sit);
-  U.uChar.value.set(x, z, 1, 0);
-}
 
 /* ---------------------------------------------------------------- projets */
 const PROJECTS = [
@@ -636,6 +563,7 @@ function frameSetup() {
   Z0 = LOGO_REST.z + 5.8 - cardDist + F1 * SPACING;
   cards.forEach((c, i) => c.position.z = cardZ(i));
   buildKeys();
+  spaceSetup();
 }
 const heroPitch = () => Math.atan2(LOGO_REST.y + 1.0 - camHero.y, camHero.z - LOGO_REST.z) / DEG;
 const F0 = -0.75, F1 = NP - 1 + 0.4;
@@ -705,6 +633,7 @@ const clamp01 = t => Math.min(1, Math.max(0, t));
 // trajet du logo, indépendant de la caméra : c'est la caméra qui le suit du regard
 const _v = new THREE.Vector3();
 function logoTarget(p, out) {
+  if (spT > 0) return spaceLogo(spT, out);
   if (p < 0.035) { out.pos.copy(LOGO_REST); out.rot.copy(REST_ROT); out.vis = true; return out; }
   if (p < 0.17) { // il monte à la verticale, face à nous : la caméra monte avec lui (comme la descente, à l'envers)
     const v = (p - 0.035) / 0.135, ey = 0.5 - 0.5 * Math.cos(Math.PI * v);
@@ -731,6 +660,7 @@ function logoTarget(p, out) {
 }
 const _lt = { pos: new THREE.Vector3(), rot: new THREE.Euler(), vis: true }, _cp = new THREE.Vector3(), _ap = new THREE.Vector3();
 function camTarget(p) {
+  if (spT > 0) return spaceCam(spT);
   if (p > P3[0] && p < P3[1]) return slalom(focusAt(p));
   const T = sampleKeys(p);
   // montée : la caméra suit le logo de près, de la position d'accueil jusqu'au-dessus, puis le laisse partir
@@ -753,12 +683,186 @@ function camTarget(p) {
   return T;
 }
 
+/* ---------------------------------------------------------------- l'espace : les étoiles forment les deux bustes */
+// Après les projets, le logo revient puis monte avec nous dans l'espace. On s'arrête, il s'en va, les étoiles
+// viennent dessiner les bustes de Gabriel et d'Arthur (la souris les pousse comme l'herbe). Au défilement suivant,
+// le logo retombe d'en haut, casse les bustes en passant entre eux et nous ramène jusqu'au-dessus de la colline.
+// Têtes : gabriel.bin = LeePerrySmith (CC BY 3.0), arthur.bin = Marble Bust 01 de Poly Haven (CC0). Pas leurs vrais visages.
+const SPACE_W = 0.32;  // longueur de la partie « espace » (la scène reste à p = 0.85 pendant ce temps)
+const SPACE_Y = 150;   // hauteur où la caméra s'arrête
+let spT = 0;           // 0..1 pendant la partie espace, 0 ailleurs
+const BUST_N = MOBILE ? 26000 : 60000; // points par buste
+const Bc = new THREE.Vector3(), Cs = new THREE.Vector3();
+const trailRT = new THREE.WebGLRenderTarget(192, 120, { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false });
+const bustU = {
+  uT: { value: 0 }, uForm: { value: 0 }, uBreak: { value: 0 }, uAlpha: { value: 0 }, uPR: { value: 1 }, uHead: { value: 0.9 }, uPush: { value: 0 },
+  uFigA: { value: new THREE.Vector3() }, uFigB: { value: new THREE.Vector3() }, uSpin: { value: new THREE.Vector2(0.32, -0.32) },
+  uHit: { value: new THREE.Vector3(0, 99, 0) }, tTrail: { value: trailRT.texture }, uTexel: { value: new THREE.Vector2(1 / 192, 1 / 120) },
+};
+const bustGeo = new THREE.BufferGeometry();
+const busts = (() => {
+  const n = BUST_N * 2, aT = new Float32Array(n * 3), aS = new Float32Array(n * 3), aR = new Float32Array(n * 4), r = rng(11);
+  for (let i = 0; i < n; i++) {
+    // au départ, des étoiles éparpillées devant nous, loin derrière le plan des bustes
+    const z = -8 - Math.pow(r(), 0.7) * 70, sx = r() * 2 - 1, sy = r() * 2 - 1;
+    aS[i * 3] = sx * (-z + 6.4) * 0.95; aS[i * 3 + 1] = sy * (-z + 6.4) * 0.62; aS[i * 3 + 2] = z;
+    aR[i * 4] = r(); aR[i * 4 + 1] = 0.5; aR[i * 4 + 2] = i < BUST_N ? 0 : 1; aR[i * 4 + 3] = r();
+  }
+  bustGeo.setAttribute('position', new THREE.BufferAttribute(aT, 3));
+  bustGeo.setAttribute('aS', new THREE.BufferAttribute(aS, 3));
+  bustGeo.setAttribute('aR', new THREE.BufferAttribute(aR, 4));
+  const m = new THREE.ShaderMaterial({
+    uniforms: bustU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+    vertexShader: /* glsl */`
+      attribute vec3 aS; attribute vec4 aR;
+      uniform float uT, uForm, uBreak, uAlpha, uPR, uHead, uPush; uniform vec3 uFigA, uFigB, uHit; uniform vec2 uSpin, uTexel;
+      uniform sampler2D tTrail;
+      varying float vA;
+      mat3 ry(float a){ float c = cos(a), s = sin(a); return mat3(c,0.,-s, 0.,1.,0., s,0.,c); }
+      float tr(vec2 uv){ return texture2D(tTrail, uv).r; }
+      void main(){
+        float isB = aR.z;
+        vec3 lp = position;                          // yeux en 0, 1 = hauteur de la tête
+        float cut = smoothstep(-1.5, -.95, lp.y);     // le bas du buste se défait en poussière
+        vec3 bp = ry(mix(uSpin.x, uSpin.y, isB) + sin(uT * .23 + isB * 2.) * .1) * (lp * uHead) + mix(uFigA, uFigB, isB);
+        bp.y += sin(uT * .8 + isB * 2.1) * .025;
+        bp.y -= (1. - cut) * fract(uT * .04 + aR.w * 3.) * .9 * uHead;
+        bp.x += (1. - cut) * (aR.x - .5) * .25 * uHead;
+        float b = smoothstep(.08, .9, aR.y); b = pow(b, 1.35) * 1.25 * cut;
+        float m = clamp(uForm * 1.6 - aR.x * .6, 0., 1.); m = m * m * (3. - 2. * m);
+        vec3 swirl = vec3(sin(aR.w * 40. + uT * .6), cos(aR.x * 30. + uT * .5), sin(aR.w * 23. + aR.x * 17.)) * 1.2 * sin(3.14159 * m);
+        vec3 p = mix(aS, bp, m) + swirl;
+        // le logo passe : chaque point part loin de l'impact, les plus proches d'abord
+        vec3 dv = p - uHit; float dl = length(dv);
+        vec3 rj = vec3(fract(aR.x * 91.7), fract(aR.w * 57.3), fract(aR.x * 13.1 + aR.w)) - .5;
+        float br = clamp(uBreak * 1.5 - dl * .16, 0., 1.);
+        p += (dv / max(dl, .001) + rj * 1.1) * (br * (0.9 + 4.5 * aR.w)) + vec3(0., -1.8, 0.) * br * br;
+        vec4 mv = modelViewMatrix * vec4(p, 1.);
+        // la souris : la trace à la place du point sur l'écran, on glisse vers là où elle baisse (comme l'herbe)
+        vec4 cp = projectionMatrix * mv; vec2 uv = cp.xy / cp.w * .5 + .5;
+        float h = tr(uv);
+        vec2 gr = vec2(tr(uv + vec2(uTexel.x * 1.5, 0.)) - tr(uv - vec2(uTexel.x * 1.5, 0.)), tr(uv + vec2(0., uTexel.y * 1.5)) - tr(uv - vec2(0., uTexel.y * 1.5)));
+        float st = smoothstep(.03, .6, h) * uPush * m * (1. - br);
+        float gn = length(gr); vec2 dir = gn > 1e-4 ? -gr / gn : vec2(0.);
+        vec2 jit = vec2(fract(aR.x * 91.7 + aR.w * 7.), fract(aR.w * 57.3 + aR.x * 3.)) - .5;
+        float far = .45 + .9 * aR.x * aR.x;
+        mv.xy += (dir * far + jit * .45) * st * .34;
+        mv.z += st * (aR.w - .3) * .6;
+        gl_Position = projectionMatrix * mv;
+        float tw = .6 + .4 * sin(uT * (1.3 + aR.x * 2.6) + aR.w * 40.);   // les étoiles scintillent
+        vA = mix((.3 + .7 * aR.w * aR.w) * tw, b, m) * uAlpha * (1. - br * br) * (1. + st * .5);
+        gl_PointSize = max(uPR * 1.4 * (1. - m), 1.5 * uPR * (6.4 / -mv.z) * (.65 + .7 * aR.w) * mix(1., .85, m));
+      }`,
+    fragmentShader: /* glsl */`
+      varying float vA;
+      void main(){ float d = length(gl_PointCoord - .5); float a = smoothstep(.5, .15, d) * vA; if (a < .004) discard; gl_FragColor = vec4(vec3(a), 1.); }`,
+  });
+  const pts = new THREE.Points(bustGeo, m); pts.frustumCulled = false; pts.visible = false; pts.renderOrder = 2;
+  scene.add(pts);
+  return pts;
+})();
+async function loadBusts() {
+  const raw = await Promise.all(['data/gabriel.bin', 'data/arthur.bin'].map(u => fetch(u).then(r => r.arrayBuffer())));
+  const aT = bustGeo.attributes.position.array, aR = bustGeo.attributes.aR.array, f = 2.5 / 32767;
+  raw.forEach((b, k) => {
+    const tot = b.byteLength / 7, q = new Int16Array(b, 0, tot * 3), sh = new Uint8Array(b, tot * 6, tot);
+    for (let i = 0; i < BUST_N; i++) {
+      const j = k * BUST_N + i, o = Math.floor(i * tot / BUST_N);
+      aT[j * 3] = q[o * 3] * f; aT[j * 3 + 1] = q[o * 3 + 1] * f; aT[j * 3 + 2] = q[o * 3 + 2] * f;
+      aR[j * 4 + 1] = sh[o] / 255;
+    }
+  });
+  bustGeo.attributes.position.needsUpdate = bustGeo.attributes.aR.needsUpdate = true;
+}
+// étoiles du fond, toujours autour de la caméra
+const starField = (() => {
+  const N = MOBILE ? 1600 : 3200, pos = new Float32Array(N * 3), rr = new Float32Array(N), r = rng(5);
+  for (let i = 0; i < N; i++) {
+    const u = r() * 2 - 1, a = r() * Math.PI * 2, s = Math.sqrt(1 - u * u);
+    pos[i * 3] = s * Math.cos(a) * 900; pos[i * 3 + 1] = u * 900; pos[i * 3 + 2] = s * Math.sin(a) * 900; rr[i] = r();
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aR', new THREE.BufferAttribute(rr, 1));
+  const m = new THREE.ShaderMaterial({
+    uniforms: { uA: bustU.uAlpha, uT: bustU.uT, uPR: bustU.uPR }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+    vertexShader: `attribute float aR; uniform float uA, uT, uPR; varying float vA;
+      void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position.z = gl_Position.w * .9999;
+        vA = uA * (.25 + .75 * aR * aR) * (.65 + .35 * sin(uT * (1. + aR * 2.) + aR * 70.)); gl_PointSize = uPR * (1. + 1.6 * aR * aR); }`,
+    fragmentShader: `varying float vA; void main(){ float d = length(gl_PointCoord - .5); float a = smoothstep(.5, .1, d) * vA; if (a < .004) discard; gl_FragColor = vec4(vec3(a), 1.); }`,
+  });
+  const s = new THREE.Points(g, m); s.frustumCulled = false; s.renderOrder = -9; s.visible = false; scene.add(s);
+  return s;
+})();
+function spaceSetup() { // à chaque redimensionnement : place des bustes et taille selon le cadrage
+  Cs.set(D0.x, SPACE_Y, D0.z).add(OFF0);
+  Bc.set(D0.x, Cs.y - 0.1, D0.z);
+  busts.position.copy(Bc);
+  const wh = 2 * 6.4 * Math.tan(camera.fov * DEG / 2), ww = wh * aspect;
+  const head = Math.min(wh * 0.235, ww / 5.2), gap = Math.min(wh * 0.37, ww * 0.25);
+  bustU.uHead.value = head;
+  bustU.uFigA.value.set(-gap, 0.35 * head + 0.05, 0); bustU.uFigB.value.set(gap, 0.35 * head + 0.05, 0);
+}
+const SP_TOP = 30; // hauteur, au-dessus des bustes, d'où le logo retombe
+function spaceLogo(sp, out) {
+  const L = REST_ROT;
+  if (sp < 0.24) { // il monte à la verticale, face à nous, la caméra monte avec lui
+    const v = sp / 0.24, ey = 0.5 - 0.5 * Math.cos(Math.PI * v);
+    out.pos.set(D0.x, D0.y + (SPACE_Y - D0.y) * ey, D0.z);
+    out.rot.set(L.x + Math.sin(v * Math.PI) * 0.18, L.y - Math.sin(v * Math.PI * 2) * 0.35, L.z - Math.sin(v * Math.PI * 3) * 0.05);
+    out.vis = true; return out;
+  }
+  if (sp < 0.36) { // on s'arrête, il file vers le haut et disparaît
+    const u = (sp - 0.24) / 0.12;
+    out.pos.set(D0.x, SPACE_Y + u * u * 45, D0.z - u * 2);
+    out.rot.set(L.x - u * 0.3, L.y + u * 0.5, L.z); out.vis = true; return out;
+  }
+  if (sp < 0.66) { out.vis = false; return out; }
+  const yh = Bc.y, L2 = REST_ROT;
+  if (sp < 0.78) { // il retombe d'en haut, entre dans le cadre et traverse les bustes en accélérant
+    const w = (sp - 0.66) / 0.12;
+    out.pos.set(D0.x, yh + 9 - 9.5 * Math.pow(w, 1.6), D0.z);
+    out.rot.set(L2.x + (1 - w) * 0.5, L2.y + (1 - w) * 1.2, L2.z + (1 - w) * 0.25); out.vis = true; return out;
+  }
+  if (sp < 0.85) { // les morceaux volent, il continue de tomber sous nos yeux
+    const w = (sp - 0.78) / 0.07;
+    out.pos.set(D0.x, yh - 0.5 - 6 * (w * 0.8 + 0.2 * w * w), D0.z);
+    out.rot.set(L2.x, L2.y, L2.z); out.vis = true; return out;
+  }
+  const w = clamp01((sp - 0.85) / 0.15), e = 1 - (1 - w) * (1 - w), y0 = yh - 6.5;
+  out.pos.set(D0.x, y0 + (D0.y - y0) * e, D0.z);
+  out.rot.set(L2.x + Math.sin(w * Math.PI) * 0.15, L2.y - Math.sin(w * Math.PI) * 0.3, L2.z); out.vis = true; return out;
+}
+const _st = { pos: new THREE.Vector3(), rot: new THREE.Euler(), vis: true }, _sc = new THREE.Vector3();
+function spaceCam(sp) {
+  spaceLogo(sp, _st);
+  const L = _st.pos;
+  if (sp < 0.24) { // collée au logo
+    _sc.copy(L).add(OFF0); const a = aim(_sc, L);
+    return { x: _sc.x, y: _sc.y, z: _sc.z, pitch: a.pitch, yaw: 0, roll: 0 };
+  }
+  const flat = -0.9; // regard des bustes
+  if (sp < 0.78) {
+    let pitch = flat;
+    if (sp < 0.44) { // on le regarde partir, puis on redescend vers les étoiles
+      const a = Math.min(40, aim(Cs, L).pitch), back = ease(clamp01((sp - 0.33) / 0.11));
+      pitch = mix(sp < 0.36 ? a : 40, flat, back);
+    }
+    return { x: Cs.x, y: Cs.y, z: Cs.z, pitch, yaw: 0, roll: 0 };
+  }
+  // il est passé : on le regarde tomber, puis on le suit jusqu'au-dessus de la colline, là où reprend la descente
+  const k = ease(clamp01((sp - 0.83) / 0.08));
+  _sc.copy(L).add(OFF0).lerp(Cs, 1 - k);
+  if (_sc.y > Cs.y) _sc.y = Cs.y;
+  const a = aim(_sc, L);
+  return { x: _sc.x, y: _sc.y, z: _sc.z, pitch: Math.max(-28, a.pitch), yaw: 0, roll: 0 };
+}
+
 /* ---------------------------------------------------------------- défilement */
 // vitesse de défilement bridée (comme test4) : la molette fait avancer la page elle-même, doucement et pas plus
 // vite que VMAX ; la barre, le clavier et le doigt restent natifs mais la scène les suit au plus à VMAX.
 const lenis = null;
 const VMAX = 1.5; // hauteurs d'écran par seconde
-const vmaxNow = () => (typeof sceneP === 'number' && inText(sceneP) ? 0.8 : VMAX); // plus lent quand un texte est à l'écran
+const vmaxNow = () => (typeof sceneP === 'number' && !spT && inText(sceneP) ? 0.8 : VMAX); // plus lent quand un texte est à l'écran
 const maxScroll = () => document.documentElement.scrollHeight - innerHeight;
 let progress = 0, sCur = 0, firstScroll = true, scrollReady = false;
 const wheel = { on: false, y: 0, free: false };
@@ -789,7 +893,7 @@ function readScroll(dt) {
 }
 const goTo = p => { wheel.y = p * maxScroll(); wheel.on = true; wheel.free = true; };
 document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => {
-  e.preventDefault(); goTo(a.dataset.go === 'projets' ? 0.36 * SCENE_END : 1);
+  e.preventDefault(); goTo(a.dataset.go === 'projets' ? rawFromScene(0.325) * SCENE_END : 1);
 }));
 
 /* ---------------------------------------------------------------- souris = vent */
@@ -823,7 +927,7 @@ canvas.addEventListener('click', () => { const c = pickCard(); if (c) open(PROJE
 
 /* ---------------------------------------------------------------- interface */
 const $ = s => document.querySelector(s);
-const letters = [...document.querySelectorAll('.title .l i')];
+const letters = [...document.querySelectorAll('.title:not(.t2) .l i')], letters2 = [...document.querySelectorAll('.title.t2 .l i')]; // OBTURA au début, VOTRE PROJET à la fin
 const kicker = $('.kicker'), feet = [...document.querySelectorAll('.foot')], projUI = $('.proj'), endUI = $('#contact');
 // [côté, début, fin] de chaque texte : jamais deux à l'écran en même temps
 const TX_TIMES = [[0.04, 0.10], [0.105, 0.16], [0.165, 0.225], [0.855, 0.905], [0.91, 0.955]];
@@ -850,14 +954,18 @@ let titleClock = -1;
 function updateUI(p, dt, q) {
   // titre : lettres qui tombent à leur place après l'impact, et repartent vers le haut au premier défilement
   if (titleClock >= 0) titleClock += dt;
-  const leave = clamp01((p - 0.02) / 0.06), back = clamp01((p - 0.968) / 0.025), away = clamp01((q - Q_CHAR) / 0.07);
+  const leave = clamp01((p - 0.02) / 0.06), back = clamp01((p - 0.968) / 0.025), away = clamp01(q / 0.07);
   const atEnd = p > 0.95;
   letters.forEach((l, i) => {
     const tIn = clamp01((titleClock - i * 0.07) / 0.9);
     const k = 1 - Math.pow(1 - tIn, 4); // power4.out
-    let y = (1 - k) * -115;
-    if (!atEnd) y -= ease(clamp01(leave * 1.6 - i * 0.1)) * 115;
-    else y = (1 - ease(clamp01(back * 1.4 - (5 - i) * 0.08))) * -115 - ease(clamp01(away * 1.5 - i * 0.1)) * 115;
+    const y = atEnd ? -115 : (1 - k) * -115 - ease(clamp01(leave * 1.6 - i * 0.1)) * 115;
+    l.style.transform = `translateY(${y.toFixed(2)}%)`;
+  });
+  // à la fin, sur terre : « Votre projet » tombe à la place d'Obtura
+  const n2 = letters2.length;
+  letters2.forEach((l, i) => {
+    const y = atEnd ? (1 - ease(clamp01(back * 1.4 - (n2 - 1 - i) * 0.05))) * -115 - ease(clamp01(away * 1.5 - i * 0.06)) * 115 : -115;
     l.style.transform = `translateY(${y.toFixed(2)}%)`;
   });
   const heroVis = titleClock > 0.5 ? clamp01((titleClock - 0.5) / 0.8) * (1 - leave) : 0;
@@ -875,8 +983,7 @@ function updateUI(p, dt, q) {
     x.k.style.opacity = (f * 0.85).toFixed(3); x.d.style.opacity = (f * 0.92).toFixed(3);
     x.d.style.transform = `translateY(${((1 - f) * 12).toFixed(1)}px)`;
   }
-  // Services : une fois le personnage assis, les cartes montent par-dessus la colline
-  const qc = q; q = clamp01((qc - Q_CHAR) / (1 - Q_CHAR));
+  // Services : après l'atterrissage, les cartes montent par-dessus la colline
   const sv = q > 0;
   servUI.style.visibility = sv ? 'visible' : 'hidden';
   if (sv) {
@@ -905,16 +1012,17 @@ function updateUI(p, dt, q) {
 
 // petites pauses : pendant que chaque texte est affiché, la scène s'arrête un instant (le défilement continue).
 // La page ne s'allonge pas : le reste est à peine resserré pour compenser.
-const HOLDS = [[0.07, 0.03], [0.1325, 0.03], [0.195, 0.03], [0.88, 0.03], [0.9325, 0.03]];
+const HOLDS = [[0.07, 0.03], [0.1325, 0.03], [0.195, 0.03], [0.85, SPACE_W, true], [0.88, 0.03], [0.9325, 0.03]]; // la 4e = l'espace
 const HOLD_SUM = HOLDS.reduce((a, h) => a + h[1], 0);
 function sceneFromRaw(s) {
   let t = s * (1 + HOLD_SUM);
-  for (const [c, w] of HOLDS) { if (t < c) return t; if (t < c + w) return c; t -= w; }
+  spT = 0;
+  for (const [c, w, sp] of HOLDS) { if (t < c) return t; if (t < c + w) { if (sp) spT = Math.max(1e-4, (t - c) / w); return c; } t -= w; }
   return Math.min(1, t);
 }
+const rawFromScene = p => { let t = p; for (const [c, w] of HOLDS) if (p > c) t += w; return t / (1 + HOLD_SUM); };
 const inText = p => TX_TIMES.some(([a, b]) => p > a - 0.01 && p < b + 0.01);
-const SCENE_END = 0.68; // la scène occupe 68 % de la page ; ensuite le personnage, puis les Services
-const Q_CHAR = 0.4;      // part de la fin consacrée au personnage
+const SCENE_END = 0.821; // la scène (avec l'espace) occupe 82 % de la page ; ensuite les Services
 let sceneP = 0;
 
 /* ---------------------------------------------------------------- ouverture : le logo tombe du ciel */
@@ -976,6 +1084,34 @@ function updateField(dt) {
   renderer.setRenderTarget(null);
 }
 renderer.setRenderTarget(fieldRT); renderer.clear(); renderer.setRenderTarget(null);
+// même trace pour les bustes, mais vue de l'écran (coordonnées en hauteurs d'écran)
+const trailStamp = new THREE.Mesh(quad, stampMesh.material.clone());
+trailStamp.frustumCulled = false;
+let trailPrev = null;
+function sizeTrail() {
+  trailRT.setSize(192, Math.max(64, Math.round(192 * innerHeight / innerWidth)));
+  bustU.uTexel.value.set(1 / trailRT.width, 1 / trailRT.height);
+  trailStamp.material.uniforms.uFieldB.value.set(0, 0, innerHeight / innerWidth, 1);
+  renderer.setRenderTarget(trailRT); renderer.clear(); renderer.setRenderTarget(null); trailPrev = null;
+}
+function updateTrail(dt) {
+  renderer.setRenderTarget(trailRT);
+  const ac = renderer.autoClear; renderer.autoClear = false;
+  fadeMesh.material.uniforms.uA.value = dt / 1.5;
+  renderer.render(fadeMesh, fieldCam);
+  const idle = (performance.now() - lastMove) / 1000;
+  if (idle < 0.7) {
+    const u = trailStamp.material.uniforms;
+    u.uB.value.set(mouse.x / innerHeight, 1 - mouse.y / innerHeight);
+    u.uA.value.copy(trailPrev && trailPrev.distanceTo(u.uB.value) < 0.5 ? trailPrev : u.uB.value);
+    u.uR.value = innerWidth < 700 ? 0.11 : 0.085;
+    u.uS.value = 1 - clamp01((idle - 0.3) / 0.4);
+    renderer.render(trailStamp, fieldCam);
+    trailPrev = (trailPrev || new THREE.Vector2()).copy(u.uB.value);
+  } else trailPrev = null;
+  renderer.autoClear = ac;
+  renderer.setRenderTarget(null);
+}
 
 /* ---------------------------------------------------------------- boucle */
 const cam = { x: camHero.x, y: camHero.y + 1.4, z: camHero.z, pitch: 40, yaw: 0, roll: 0 };
@@ -1093,6 +1229,21 @@ function tick(now) {
     s.visible = o > 0.005; s.material.opacity = o;
   }
   sky.position.copy(camera.position);
+  // l'espace : le ciel s'assombrit avec l'altitude, les étoiles apparaissent
+  const spc = ease(clamp01((cy - 72) / 50));
+  skyMat.uniforms.uSpace.value = spc;
+  bustU.uAlpha.value = spc; bustU.uT.value = time; bustU.uPR.value = dpr;
+  starField.visible = busts.visible = spc > 0.002; starField.position.copy(camera.position);
+  if (busts.visible) {
+    const sp = spT;
+    bustU.uForm.value = ease(clamp01((sp - 0.36) / 0.22));
+    bustU.uPush.value = bustU.uForm.value;
+    // cassés quand le logo traverse leur plan (lu sur le logo affiché : ça colle à ce qu'on voit, et ça se répare si on remonte)
+    const fell = sp > 0.6 || (sp === 0 && p > 0.85 && p < 0.9);
+    bustU.uBreak.value = fell && logo.visible ? clamp01((Bc.y + 1.6 - logo.position.y) / 8) : 0;
+    bustU.uHit.value.set(logo.position.x - Bc.x, Math.max(logo.position.y - Bc.y, -3) + 0.4, 0);
+    updateTrail(dt);
+  }
   // coucher de soleil : arrive pendant la redescente, reste à la fin, repart si on remonte
   const sk = ease(clamp01((p - 0.80) / 0.13));
   if (Math.abs(sk - U.uSet.value) > 1e-4 || sk === 0 && U.uSet.value !== 0) {
@@ -1105,7 +1256,6 @@ function tick(now) {
     hemi.intensity = 0.5 + sk * 0.35;
   }
 
-  poseCharacter(q);
   updateUI(p, dt, q);
   if (!(DEBUG && window.__skip)) renderer.render(scene, camera);
 
@@ -1119,6 +1269,7 @@ function tick(now) {
 
 function resize() {
   renderer.setSize(innerWidth, innerHeight, false);
+  sizeTrail();
   frameSetup();
 }
 addEventListener('resize', resize);
@@ -1132,18 +1283,18 @@ document.addEventListener('visibilitychange', () => {
 
 // chargement : textures, compilation de tous les shaders, quelques images de rodage hors écran,
 // mesure de la vitesse de l'appareil pour choisir la définition, puis le rideau se lève et le logo tombe.
-await Promise.race([loadCardTextures(), new Promise(r => setTimeout(r, 9000))]);
+await Promise.race([Promise.all([loadCardTextures(), loadBusts().catch(() => {})]), new Promise(r => setTimeout(r, 9000))]);
 await (document.fonts ? document.fonts.ready : Promise.resolve());
-cards.forEach(c => c.visible = true); if (charState.obj) charState.obj.visible = true;
+cards.forEach(c => c.visible = true); busts.visible = starField.visible = true;
 await renderer.compileAsync(scene, camera).catch(() => {});
 setLoad(0.82);
 { // rodage : on dessine une fois chaque zone (herbe, montée, projets) pour qu'aucune ne saccade la première fois
   const save = camera.position.clone(), rot = camera.rotation.clone();
-  const poses = [[0, camHero.y, camHero.z, heroPitch()], [0, 26, 0, 30], [0, SKY_Y, cardZ(0) + cardDist, 0]];
+  const poses = [[0, camHero.y, camHero.z, heroPitch()], [0, 26, 0, 30], [0, SKY_Y, cardZ(0) + cardDist, 0], [Cs.x, Cs.y, Cs.z, -1]];
   for (const [x, y, z, pt] of poses) { camera.position.set(x, y, z); camera.rotation.set(pt * DEG, 0, 0); camera.updateMatrixWorld(); renderer.render(scene, camera); await nextFrame(); }
   camera.position.copy(save); camera.rotation.copy(rot);
 }
-cards.forEach(c => c.visible = false); if (charState.obj) charState.obj.visible = false;
+cards.forEach(c => c.visible = false); busts.visible = starField.visible = false;
 setLoad(0.9);
 if (!DEBUG) { // banc d'essai : 6 images de l'herbe, chronométrées avec la carte graphique synchronisée
   const gl = renderer.getContext(), px = new Uint8Array(4);
