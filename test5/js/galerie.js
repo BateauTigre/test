@@ -4,6 +4,7 @@
 // Écrit pour Obtura avec Three.js seul ; deuxième petit moteur créé à la première ouverture.
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/loaders/GLTFLoader.js';
+import { mergeGeometries } from '../vendor/utils/BufferGeometryUtils.js';
 
 export const ALL = [
   ['Ndoto', 'Safari, site vitrine', 'ndoto', 'https://gabyaillet.github.io/port/voyage/'],
@@ -83,20 +84,28 @@ function build() {
   const PZ = -4; // la personne s'avance vers le mur : les cartes sont grandes et proches
   const cardGeo = curved(RW, CH, CW);
   const shared = tex.map(t => cardMat(t));
-  const rings = [];
-  for (let j = 0; j < NR; j++) {
-    const g = new THREE.Group(); g.position.y = Y0 + j * DY;
-    g.userData.base = j * STEP * 0.5 + (j % 3) * 0.13;  // quinconce
-    g.userData.spin = j ? (j % 2 ? 1 : -1) * 0.03 : 0;
-    for (let i = 0; i < NA; i++) {
-      const k = (i + j * 5) % NA;
-      const m = new THREE.Mesh(cardGeo, j ? shared[k] : cardMat(tex[k]));
-      m.rotation.y = Math.PI + i * STEP; m.userData.i = k;
-      g.add(m);
-    }
-    scene.add(g); rings.push(g);
+  // l'anneau du bas : 16 cartes séparées (survol, clic, carte choisie qui avance)
+  const bottom = new THREE.Group(); bottom.position.y = Y0; scene.add(bottom);
+  for (let i = 0; i < NA; i++) {
+    const m = new THREE.Mesh(cardGeo, cardMat(tex[i]));
+    m.rotation.y = Math.PI + i * STEP; m.userData.i = i; m.userData.ry = m.rotation.y;
+    bottom.add(m);
   }
-  const bottom = rings[0], bcards = bottom.children;
+  const bcards = bottom.children;
+  // les anneaux du dessus, en quinconce, fusionnés par image : 16 dessins au lieu de ~270 (téléphone)
+  const upper = new THREE.Group(); scene.add(upper);
+  {
+    const parts = tex.map(() => []), mtx = new THREE.Matrix4(), rot = new THREE.Matrix4();
+    for (let j = 1; j < NR; j++) {
+      const base = j * STEP * 0.5 + (j % 3) * 0.13;
+      for (let i = 0; i < NA; i++) {
+        const k = (i + j * 5) % NA;
+        mtx.makeTranslation(0, Y0 + j * DY, 0).multiply(rot.makeRotationY(base + Math.PI + i * STEP));
+        parts[k].push(cardGeo.clone().applyMatrix4(mtx));
+      }
+    }
+    parts.forEach((ps, k) => { const m = new THREE.Mesh(mergeGeometries(ps), shared[k]); m.frustumCulled = false; upper.add(m); });
+  }
   // le sol : une flaque de lumière bleue, la personne au milieu et son ombre
   const lc = document.createElement('canvas'); lc.width = lc.height = 256;
   const lg = lc.getContext('2d'), gr = lg.createRadialGradient(128, 128, 0, 128, 128, 128);
@@ -125,7 +134,14 @@ function build() {
   let mixer = null;
   new GLTFLoader().loadAsync('models/' + choix[0]).then(g => {
     const p = g.scene;
-    p.traverse(o => { if (o.isMesh) { o.frustumCulled = false; if (o.material) o.material.envMapIntensity = 0.4; } });
+    // silhouette sombre, contour bleu-violet (lumière des cartes qui accroche les bords)
+    const sil = new THREE.MeshStandardMaterial({ color: 0x07080f, roughness: 0.6, metalness: 0.1 });
+    sil.onBeforeCompile = sh => {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        float fr = pow(1. - abs(dot(normalize(vViewPosition), normal)), 2.6);
+        totalEmissiveRadiance += mix(vec3(.22, .42, 1.), vec3(.72, .32, 1.), normal.x * .5 + .5) * fr * 1.5;`);
+    };
+    p.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.material = sil; } });
     const bone = n => p.getObjectByName('mixamorig' + n) || p.getObjectByName(n);
     const clip = choix[1] && g.animations.find(c => c.name === choix[1]);
     if (clip) { mixer = new THREE.AnimationMixer(p); mixer.clipAction(clip).play(); mixer.update(0); }
@@ -204,7 +220,7 @@ function build() {
     st.py += ((Math.abs(ptr.y) < 2 ? ptr.y : 0) - st.py) * (1 - Math.exp(-dt * 3));
     camera.rotation.set((pitch + st.py * 3 * land) * Math.PI / 180, yaw - st.px * 0.06 * land, 0);
     camera.updateMatrixWorld();
-    rings.forEach(g => { g.userData.rot = (g.userData.rot || 0) + g.userData.spin * dt; g.rotation.y = g.userData.base + g.userData.rot; });
+    upper.rotation.y += 0.025 * dt; // le puits tourne lentement
     if (breathe) breathe(st.t, dt);
     // les projets passent un par un derrière la personne
     const q = clamp01((s - FALL) / (1 - FALL)), pos = q * (NA - 1);
@@ -213,12 +229,16 @@ function build() {
     bcards.forEach((m, i) => {
       let d = Math.abs(i - pos); d = Math.min(d, NA - d);
       const u = m.material.uniforms;
-      u.uLit.value = 0.45 + 0.55 * Math.max(0, 1 - d * 0.7);
+      const f = land * Math.max(0, 1 - d * 1.2) ** 2;  // 1 = la carte choisie
+      u.uLit.value = 0.3 + 0.75 * Math.max(0, 1 - d * 0.9) ** 1.5;
+      // elle avance vers nous et grandit un peu
+      const ry = m.userData.ry; m.position.set(-Math.sin(ry) * f * 2.2, f * 0.1, -Math.cos(ry) * f * 2.2); m.scale.setScalar(1 + f * 0.12);
+      m.renderOrder = f > 0.5 ? 2 : 0;
       m.userData.h = (m.userData.h || 0) + (((st.hover === m) ? 1 : 0) - (m.userData.h || 0)) * (1 - Math.exp(-dt * 8));
       u.uHover.value = m.userData.h;
       u.uA.value = u.uMap.value.userData.ok ? 1 : 0;
     });
-    for (const m of shared) m.uniforms.uA.value = m.uniforms.uMap.value.userData.ok ? 1 : 0;
+    for (const m of shared) { m.uniforms.uA.value = m.uniforms.uMap.value.userData.ok ? 1 : 0; m.uniforms.uLit.value = 0.7 - 0.38 * land; } // le reste s'assombrit au fond
     // infos du projet en face
     const shown = land > 0.9;
     info.classList.toggle('on', shown);
