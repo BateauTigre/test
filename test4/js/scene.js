@@ -1,13 +1,13 @@
-/* Obtura, test4 : l'accueil d'Obtura (le tambour), puis une seule histoire pilotée par le défilement.
-   1. La carte du centre quitte le tambour (le mouvement de la carte de test3), tombe et devient la face avant d'un cube.
-   2. Le cube (Rubik's métal, d'après « Metal Rubics » d'Originkit) se mélange puis se remet en ordre en tournant ;
-      chaque face porte un écran de projet, une face porte le logo.
+/* Obtura, test4 (3e version) : l'accueil d'Obtura (le tambour), puis une seule histoire pilotée par le défilement.
+   1. Le tambour se déroule à plat comme une pellicule, les écrans voisins s'écartent ; le cadre de l'écran du centre
+      se referme en carré autour de l'image (l'image reste en place, c'est la fenêtre qui change), puis le carré vient au centre.
+   2. Le carré (un prisme à 4 faces, comme dans test3) tourne au-dessus d'un grand texte qui défile ;
+      ses 4 faces sont les 4 services d'Obtura, la dernière porte le logo.
    3. On entre dans le logo : il grandit jusqu'à remplir l'écran (noir), une boule de particules apparaît.
-   4. La boule devient Gabriel et Arthur, en points noir et blanc.
-   5. Les projets (js/projets.js).
+   4. La boule devient Gabriel et Arthur, côte à côte, en points noir et blanc ; la souris écarte les points.
+   5. Les projets (js/projets.js) : carrousel souple piloté par le défilement, puis vol jusqu'à un mur de cartes.
    Tout est rejoué par le défilement, dans les deux sens. La vitesse du défilement est bridée (VMAX). */
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from '../vendor/RoundedBoxGeometry.js';
 
 const $ = id => document.getElementById(id);
 const html = document.documentElement;
@@ -22,23 +22,22 @@ const eI = t => t * t * t;
 const mod = (n, m) => ((n % m) + m) % m;
 const backOut = (t, k = 1.25) => 1 + (k + 1) * Math.pow(t - 1, 3) + k * Math.pow(t - 1, 2);
 
+
 /* ---------- le scénario (en hauteurs d'écran de défilement) ---------- */
 const T = {
-  m0: .06, m1: 1.55,          // la carte tombe et devient la face du cube
-  g0: 1.55, g1: 1.85,         // les cubes se détachent
-  r0: 1.9, r1: 4.75,          // mélange puis remise en ordre
-  c1: 5.0,                    // le cube montre la face du logo
-  z0: 5.15, z1: 6.15,         // on entre dans le logo
-  p0: 6.55, p1: 7.85,         // la boule devient Gabriel, sur son socle
-  sw0: 8.55, sw1: 9.35,       // Gabriel redevient poussière, Arthur se forme
-  pe: 10.25,                  // le socle s'efface, les projets arrivent
+  m0: .06, m1: 1.3,           // le tambour se déroule, le cadre se referme en carré, le carré vient au centre
+  w0: 1.32, w1: 1.85,         // l'écran laisse place au 1er service (volet qui monte)
+  r0: 1.95, r1: 4.45,         // le carré tourne : 4 services
+  z0: 4.6, z1: 5.6,           // on entre dans le logo
+  p0: 5.95, p1: 7.25,         // la boule devient Gabriel et Arthur
+  pe: 8.6,                    // ils s'en vont, les projets arrivent
 };
 window.__T = T;
 const VMAX = 1.7;             // vitesse maximale de défilement : 1,7 hauteur d'écran par seconde
 
 /* ---------- état du défilement (bridé) ---------- */
 let sCur = 0, sTarget = 0, first = true;
-const totalScreens = () => (window.__projEnd || T.pe + 6);
+const totalScreens = () => T.pe + (window.__projEndRel || 6);
 const spacer = $('spacer');
 const sizeSpacer = () => { spacer.style.height = ((totalScreens() + 1) * innerHeight) + 'px'; };
 sizeSpacer();
@@ -87,10 +86,10 @@ function heroProj() {
   drum.st.f = f; drum.st.asp = asp;
   return { sx: f * r.height / VW, sy: f * r.height / VH, ox: (r.left + r.width / 2) / VW * 2 - 1, oy: -((r.top + r.height / 2) / VH * 2 - 1) };
 }
-// le cube : demi-côté HC, face avant à HC du centre ; sa face fait K de la hauteur de l'écran
+// le carré : demi-côté HC, face avant à HC du centre ; sa face fait K de la hauteur de l’écran
 const HC = .3;
 function stageProj() {
-  const K = Math.min(.36, .56 * VW / VH);
+  const K = Math.min(.54, .7 * VW / VH);
   const sy = K * (CZ - HC) / HC;
   return { sx: sy * VH / VW, sy, ox: 0, oy: 0 };
 }
@@ -106,12 +105,6 @@ let texReady = false;
 // la face du logo : blanc, logo noir au centre
 const LOGO_D = 'M44.05,60.02C45.91,59.69 48.38,58.56 51.04,56.82C56.51,53.24 59.91,49.03 61.37,44.05C62.34,40.72 62.28,37.30 61.20,34.38C59.76,30.49 56.86,27.94 52.92,27.11C52.43,27.01 51.94,26.98 50.80,26.98C49.51,26.98 49.20,27.00 48.53,27.15C45.71,27.78 42.74,29.64 40.41,32.24C39.41,33.36 38.41,34.71 36.57,37.47C33.80,41.62 32.93,42.77 31.30,44.40C30.72,44.98 29.95,45.67 29.59,45.94C27.92,47.18 25.94,48.04 23.85,48.44C22.80,48.63 20.15,48.61 19.17,48.39C17.00,47.91 15.41,47.05 14.04,45.63C12.81,44.36 12.07,42.98 11.66,41.23C11.53,40.65 11.50,40.30 11.50,39.26C11.50,37.31 11.80,36.11 12.76,34.20C13.31,33.09 13.87,32.24 14.67,31.27C15.22,30.61 16.62,29.24 17.37,28.62C21.22,25.43 26.52,23.44 32.17,23.06C34.43,22.91 36.33,23.10 39.30,23.77C40.09,23.95 41.01,24.14 41.34,24.19C42.13,24.31 43.68,24.31 44.28,24.19C46.64,23.75 48.40,22.31 49.39,20.03C49.79,19.10 49.95,18.39 49.99,17.26C50.08,15.09 49.52,13.26 48.17,11.23C47.51,10.24 46.06,8.73 45.03,7.95C42.30,5.90 38.86,4.57 34.94,4.04C33.58,3.85 30.19,3.85 28.87,4.04C25.86,4.46 23.29,5.24 20.80,6.51C13.66,10.12 7.60,17.46 4.12,26.70C2.22,31.74 1.57,36.83 2.29,41.05C2.95,44.85 4.64,48.53 7.24,51.80C7.850,52.57 9.79,54.49 10.56,55.09C12.55,56.63 14.51,57.58 16.67,58.07C17.36,58.22 17.63,58.24 19.12,58.24C20.94,58.23 21.48,58.16 22.85,57.76C25.76,56.90 28.250,55.21 30.58,52.51C31.69,51.22 32.58,49.92 34.24,47.19C35.17,45.66 36.54,43.55 37.12,42.77C37.76,41.90 38.86,40.72 39.52,40.18C41.67,38.43 44.18,38.23 45.73,39.68C47.12,40.97 47.31,43.13 46.23,45.36C45.60,46.64 45.10,47.26 42.83,49.53C40.74,51.63 39.93,52.56 39.31,53.64C38.48,55.07 38.21,56.45 38.54,57.62C39.10,59.65 41.14,60.53 44.05,60.02Z';
 const LOGO_FR = .5;   // le logo fait la moitié de la face
-const logoTex = (() => {
-  const S = 2048, c = document.createElement('canvas'); c.width = c.height = S;
-  const g = c.getContext('2d'); g.fillStyle = '#F4F4F2'; g.fillRect(0, 0, S, S);
-  const L = S * LOGO_FR; g.translate((S - L) / 2, (S - L) / 2); g.scale(L / 64, L / 64); g.fillStyle = '#0A0A0A'; g.fill(new Path2D(LOGO_D));
-  const t = new THREE.CanvasTexture(c); t.anisotropy = 8; return t;
-})();
 // le point du logo où l'on entre : le plus épais du tracé (calculé une fois, en unités 0–64)
 const FOCUS = (() => {
   const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
@@ -125,29 +118,39 @@ const FOCUS = (() => {
   return { x: (bi % S + .5) / S * 64, y: (Math.floor(bi / S) + .5) / S * 64, r: best / S * 64 };
 })();
 
-/* ---------- les cartes du tambour (et la carte qui tombe) ---------- */
+
+/* ---------- les cartes : écrans du tambour, puis faces du carré ---------- */
 const cardVS = `
-  attribute vec2 a; uniform float c, pw, ph, flt, w, h; uniform vec4 uvr; varying vec2 vA; varying vec2 vUv; varying float sh;
+  attribute vec2 a; uniform float c, pw, ph, flt, w, h, fx; uniform vec4 uvr; varying vec2 vA; varying vec2 vUv; varying float sh;
   void main(){
     float phi = c + (a.x - .5) * pw;
     vec3 curved = vec3(sin(phi), (a.y - .5) * ph, cos(phi) - 1.);
     curved *= vec3(w / ${W0.toFixed(6)}, h / ph, w / ${W0.toFixed(6)});
-    vec3 flat_ = vec3((a.x - .5) * w, (a.y - .5) * h, 0.);
+    vec3 flat_ = vec3((a.x - .5) * w + fx, (a.y - .5) * h, 0.);   // le tambour déroulé : la carte à plat, à sa place sur la pellicule
     vec3 p = mix(curved, flat_, flt);
     vA = a; vUv = vec2(mix(uvr.x, uvr.z, a.x), mix(uvr.y, uvr.w, a.y));
     sh = 1. - .12 * smoothstep(.3, 1.5, abs(c)) * (1. - flt);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.);
   }`;
 const cardFS = `
-  uniform sampler2D t; uniform float ar, rad, bl, op; varying vec2 vA; varying vec2 vUv; varying float sh;
+  uniform sampler2D t, t2; uniform float ar, rad, bl, op, wp, dim; uniform vec4 uvr; varying vec2 vA; varying vec2 vUv; varying float sh;
   void main(){
     vec2 q = abs(vA - .5) * vec2(ar, 1.); vec2 b = vec2(ar * .5, .5) - rad;
     float d = length(max(q - b, 0.)) - rad;
     float aa = max(fwidth(d) * .9, 1e-4);
     float al = rad > 0. ? 1. - smoothstep(-aa, aa, d + aa) : 1.;
+    // le volet : le service monte depuis le bas, l'écran part vers le haut un peu plus lentement
+    vec2 uv1 = vUv + vec2(0., -wp * .18 * (uvr.w - uvr.y));
     vec3 col = vec3(0.);
-    for (int k = -3; k <= 3; k++) col += texture2D(t, vec2(clamp(vUv.x + float(k) * bl, 0., 1.), vUv.y), -.5).rgb;
-    gl_FragColor = vec4(col / 7. * sh, al * op);
+    for (int k = -3; k <= 3; k++) col += texture2D(t, vec2(clamp(uv1.x + float(k) * bl, 0., 1.), clamp(uv1.y, 0., 1.)), -.5).rgb;
+    col /= 7.;
+    if (wp > 0.) {
+      float e = wp * 1.02;
+      vec3 c2 = texture2D(t2, vec2(vA.x, vA.y + (1. - wp) * .22)).rgb;
+      float m = 1. - smoothstep(e - .003, e + .003, vA.y);
+      col = mix(col * (1. - .45 * smoothstep(0., .5, wp)), c2, m);
+    }
+    gl_FragColor = vec4(col * sh * dim, al * op);
   }`;
 const cardGeo = (() => {
   const S = 48, R = 6, v = [];
@@ -159,224 +162,157 @@ const cardGeo = (() => {
   g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(v.length / 2 * 3), 3));
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 10); return g;
 })();
-const cards = views.map((v, i) => {
+const makeCard = tex => {
   const m = new THREE.ShaderMaterial({
     vertexShader: cardVS, fragmentShader: cardFS, transparent: true, depthTest: false, depthWrite: false,
-    uniforms: { t: { value: texViews[i] }, c: { value: 0 }, pw: { value: PW }, ph: { value: PH }, flt: { value: 0 }, w: { value: W0 }, h: { value: PH },
-      uvr: { value: new THREE.Vector4(0, 0, 1, 1) }, ar: { value: AR0 }, rad: { value: .012 }, bl: { value: 0 }, op: { value: 1 } }
+    uniforms: { t: { value: tex }, t2: { value: blankTex }, c: { value: 0 }, pw: { value: PW }, ph: { value: PH }, flt: { value: 0 }, w: { value: W0 }, h: { value: PH },
+      fx: { value: 0 }, uvr: { value: new THREE.Vector4(0, 0, 1, 1) }, ar: { value: AR0 }, rad: { value: .012 }, bl: { value: 0 }, op: { value: 1 }, wp: { value: 0 }, dim: { value: 1 } }
   });
   const mesh = new THREE.Mesh(cardGeo, m); mesh.frustumCulled = false; scene.add(mesh); return mesh;
-});
+};
+const cards = views.map((v, i) => makeCard(texViews[i]));
 
-/* ---------- le cube ---------- */
-const matcap = (() => {   // métal poli, fabriqué ici (la matcap d'Originkit est chez Framer)
-  const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
-  const g = c.getContext('2d'), im = g.createImageData(S, S), d = im.data;
-  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-    const nx = (x + .5) / S * 2 - 1, ny = -((y + .5) / S * 2 - 1), r2 = nx * nx + ny * ny, i = (y * S + x) * 4;
-    if (r2 > 1) { d[i + 3] = 255; continue; }
-    const nz = Math.sqrt(1 - r2), ry = 2 * nz * ny, rx = 2 * nz * nx;   // reflet de la vue (0,0,1)
-    let e = ry > 0 ? .5 + .45 * Math.pow(ry, .6) : .2 - .14 * Math.pow(-ry, .5);
-    e += .5 * Math.exp(-Math.pow((ry - .06) / .05, 2));                 // ligne d'horizon brillante
-    e += .6 * Math.exp(-((rx + .45) ** 2 + (ry - .55) ** 2) / .03);    // boîte à lumière en haut à gauche
-    e *= .62 + .38 * nz;
-    const v = Math.round(clamp(e) * 255); d[i] = v; d[i + 1] = v; d[i + 2] = Math.min(255, v + 4); d[i + 3] = 255;
-  }
-  g.putImageData(im, 0, 0);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-})();
-const bodyMat = new THREE.MeshMatcapMaterial({ matcap, color: 0x8c8c90 });
-const stickVS = `
-  uniform vec4 uvr; varying vec2 vUv; varying vec2 vA; varying float vF;
-  void main(){ vA = uv; vUv = vec2(mix(uvr.x, uvr.z, uv.x), mix(uvr.y, uvr.w, uv.y));
-    vec3 n = normalize(normalMatrix * normal); vF = n.z;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`;
-const stickFS = `
-  uniform sampler2D t; uniform float rad, gp; varying vec2 vUv; varying vec2 vA; varying float vF;
-  void main(){
-    vec2 q = abs(vA - .5); vec2 b = vec2(.5) - rad; float d = length(max(q - b, 0.)) - rad;
-    float aa = max(fwidth(d) * .9, 1e-4); float al = rad > 0. ? 1. - smoothstep(-aa, aa, d + aa) : 1.;
-    if (al < .01) discard;
-    vec3 col = texture2D(t, vUv, -.5).rgb;
-    float f = clamp(vF, 0., 1.); float shade = mix(.42, 1., pow(f, .7));
-    col *= mix(1., shade, gp);
-    col += vec3(.10) * pow(1. - f, 3.) * gp;   // un peu de brillance sur les faces vues de biais
-    gl_FragColor = vec4(col, 1.);
-  }`;
-const cube = new THREE.Group(); cube.visible = false; scene.add(cube);
-const pivot = new THREE.Group(); cube.add(pivot);
-const third = 2 / 3;
-const FACES = [   // normale, droite, haut (vus de l'extérieur)
-  { n: [1, 0, 0], r: [0, 0, -1], u: [0, 1, 0] }, { n: [-1, 0, 0], r: [0, 0, 1], u: [0, 1, 0] },
-  { n: [0, 1, 0], r: [1, 0, 0], u: [0, 0, -1] }, { n: [0, -1, 0], r: [1, 0, 0], u: [0, 0, 1] },
-  { n: [0, 0, 1], r: [1, 0, 0], u: [0, 1, 0] }, { n: [0, 0, -1], r: [-1, 0, 0], u: [0, 1, 0] }
+/* ---------- les 4 services (faces du carré), dessinés une fois ---------- */
+const SERVICES = [
+  { n: 'Création', l: ['Maquette avant le code', 'Textes et structure des pages', 'Mise en ligne et nom de domaine'] },
+  { n: 'Design', l: ['Palette et typographie', 'Pages pensées pour vos clients', 'Animations sobres'] },
+  { n: 'Développement', l: ['Chargement rapide', 'Adapté à tous les écrans', 'Bases du référencement'] },
+  { n: 'Maintenance', l: ['Mises à jour, corrections, nouvelles pages'] },
 ];
-const V = a => new THREE.Vector3(...a);
-const cubies = [], stickers = [];
-const bodyGeo = new RoundedBoxGeometry(third, third, third, 3, third * .0735);
-const stickGeo = new THREE.PlaneGeometry(1, 1);
-for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) {
-  if (!i && !j && !k) continue;
-  const holder = new THREE.Group();
-  const home = new THREE.Vector3(i * third, j * third, k * third);
-  const body = new THREE.Mesh(bodyGeo, bodyMat); holder.add(body);
-  FACES.forEach((F, fi) => {
-    const n = V(F.n); if (Math.round(home.dot(n) / third) !== 1) return;
-    const r = V(F.r), u = V(F.u);
-    const col = Math.round(home.dot(r) / third) + 1, row = Math.round(home.dot(u) / third) + 1;
-    const mat = new THREE.ShaderMaterial({ vertexShader: stickVS, fragmentShader: stickFS,
-      uniforms: { t: { value: blankTex }, uvr: { value: new THREE.Vector4() }, rad: { value: 0 }, gp: { value: 0 } } });
-    const st = new THREE.Mesh(stickGeo, mat);
-    st.matrixAutoUpdate = false;
-    const basis = new THREE.Matrix4().makeBasis(r, u, n);
-    st.userData = { fi, col, row, basis, n };
-    holder.add(st); stickers.push(st);
-  });
-  holder.userData.home = home;
-  cube.add(holder); cubies.push(holder);
-}
-// quelles faces portent quoi : avant = la carte qui tombe, arrière = le logo, autour = les écrans suivants
-let faceFor = [];
-const SQ = 800 / 1520;  // carré central d'un écran (1520 × 800)
-function assignFaces(cur) {
-  faceFor = [mod(cur + 1, N), mod(cur + 2, N), mod(cur + 3, N), mod(cur + 4, N), cur, -1];
-  for (const st of stickers) {
-    const { fi, col, row } = st.userData, u = st.material.uniforms, v = faceFor[fi];
-    let r = v < 0 ? [0, 0, 1, 1] : [.5 - SQ / 2, 0, .5 + SQ / 2, 1];
-    const cw = (r[2] - r[0]) / 3, ch = (r[3] - r[1]) / 3;
-    u.uvr.value.set(r[0] + cw * col, r[1] + ch * row, r[0] + cw * (col + 1), r[1] + ch * (row + 1));
-    u.t.value = v < 0 ? logoTex : texViews[v];
-  }
-}
-assignFaces(0);
-function setGap(gp) {   // gp : 0 = cubes collés (face lisse), 1 = cubes détachés
-  const sc = 1 - .02 * gp, inset = 1 - .075 * gp;
-  for (const h of cubies) h.children[0].scale.setScalar(1);
-  for (const st of stickers) {
-    const { basis, n } = st.userData;
-    const m = new THREE.Matrix4().copy(basis);
-    m.scale(new THREE.Vector3(third * inset, third * inset, 1));
-    m.setPosition(n.clone().multiplyScalar(third / 2 + .0015));
-    st.matrix.copy(m);
-    st.material.uniforms.rad.value = .09 * gp; st.material.uniforms.gp.value = gp;
-  }
-  for (const h of cubies) h.scale.setScalar(sc);
-}
-// les coups : mélange puis le même chemin à l'envers
-const MOVES = [[1, 1, 1], [0, -1, -1], [2, 1, 1], [1, -1, -1], [0, 1, 1], [2, -1, 1], [1, 0, 1]];
-const SEQ = [...MOVES, ...MOVES.slice().reverse().map(([a, l, d]) => [a, l, -d])];
-const AX = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)];
-const _q = new THREE.Quaternion();
-function applyMoves(prog) {   // prog : nombre de coups joués (décimal)
-  for (const h of cubies) { h.position.copy(h.userData.home); h.quaternion.identity(); }
-  const done = Math.floor(prog), part = prog - done;
-  for (let m = 0; m < Math.min(SEQ.length, done + 1); m++) {
-    const [a, l, d] = SEQ[m], amt = m < done ? 1 : backOut(part);
-    if (m >= done && part <= 0) break;
-    _q.setFromAxisAngle(AX[a], d * Math.PI / 2 * amt);
-    for (const h of cubies) {
-      const c = Math.round(h.position.getComponent(a) / third);
-      if (c !== l) continue;
-      h.position.applyQuaternion(_q); h.quaternion.premultiply(_q);
-      if (m < done) h.position.set(Math.round(h.position.x / third) * third, Math.round(h.position.y / third) * third, Math.round(h.position.z / third) * third);
+const svcTex = SERVICES.map(() => { const t = new THREE.Texture(); t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; return t; });
+function drawServices() {
+  const S = 1024;
+  SERVICES.forEach((sv, k) => {
+    const c = document.createElement('canvas'); c.width = c.height = S;
+    const g = c.getContext('2d'), light = k === 3;
+    const ink = light ? '#0A0A0A' : '#F2F2F0', sub = light ? 'rgba(10,10,10,.5)' : 'rgba(242,242,240,.48)', hair = light ? 'rgba(10,10,10,.16)' : 'rgba(242,242,240,.16)';
+    g.fillStyle = light ? '#F4F4F2' : '#0D0D0E'; g.fillRect(0, 0, S, S);
+    const ls = v => { try { g.letterSpacing = v; } catch (e) {} };
+    g.textBaseline = 'alphabetic';
+    // en haut : numéro et rubrique
+    g.fillStyle = sub; g.font = '500 24px "Inter Tight", sans-serif'; ls('5px');
+    g.fillText(`(0${k + 1})`, 64, 92);
+    g.textAlign = 'right'; g.fillText('SERVICES', S - 64, 92); g.textAlign = 'left'; ls('0px');
+    g.fillStyle = hair; g.fillRect(64, 122, S - 128, 2);
+    // le dessin du milieu, un trait fin par service
+    g.strokeStyle = light ? 'rgba(10,10,10,.55)' : 'rgba(242,242,240,.55)'; g.lineWidth = 2;
+    if (k === 0) {   // une maquette de page
+      const x = 262, y = 230, w = 500, h = 330;
+      g.strokeRect(x, y, w, h); g.beginPath(); g.moveTo(x, y + 36); g.lineTo(x + w, y + 36); g.stroke();
+      [0, 1, 2].forEach(i => { g.beginPath(); g.arc(x + 22 + i * 18, y + 18, 5, 0, 7); g.stroke(); });
+      g.fillStyle = light ? '#0A0A0A' : '#F2F2F0'; g.fillRect(x + 40, y + 84, 250, 22); g.fillRect(x + 40, y + 118, 180, 22);
+      g.fillStyle = sub; g.fillRect(x + 40, y + 162, 140, 8);
+      [0, 1, 2].forEach(i => g.strokeRect(x + 40 + i * 145, y + 206, 125, 92));
+    } else if (k === 1) {   // la lettre et la palette
+      g.fillStyle = ink; g.font = 'italic 400 300px "Instrument Serif", serif'; g.textAlign = 'center';
+      g.fillText('Aa', S / 2 - 70, 520); g.textAlign = 'left';
+      ['#2F45FF', '#7A3CFF', '#FF4F8B', '#FF8A3D'].forEach((col, i) => { g.fillStyle = col; g.beginPath(); g.arc(700, 300 + i * 64, 22, 0, 7); g.fill(); });
+    } else if (k === 2) {   // des lignes de code
+      const rows = [[0, 220, 1], [1, 300, .5], [2, 180, .5], [2, 260, .5], [1, 120, .5], [1, 340, 1], [2, 210, .5], [0, 90, .5]];
+      rows.forEach(([ind, w, a], i) => {
+        g.fillStyle = a === 1 ? ink : sub;
+        const x = 250 + ind * 56, y = 232 + i * 42; g.beginPath(); g.roundRect(x, y, w, 14, 7); g.fill();
+      });
+      g.fillStyle = sub; g.font = '400 24px "Inter Tight", sans-serif'; for (let i = 0; i < 8; i++) g.fillText(String(i + 1).padStart(2, '0'), 196, 247 + i * 42);
+    } else {         // le logo, au centre : c'est par lui qu'on entre
+      const L = S * LOGO_FR; g.save(); g.translate((S - L) / 2, (S - L) / 2); g.scale(L / 64, L / 64); g.fillStyle = '#0A0A0A'; g.fill(new Path2D(LOGO_D)); g.restore();
     }
-  }
-}
-
-/* ---------- le chemin de la carte (repris de test3 : elle pivote en rapetissant, penche à ~27°, puis se pose) ---------- */
-const d2r = Math.PI / 180;
-const KEYS = [   // x, y, z, rx, ry, rz, w, h, flat, proj (0 = tambour, 1 = scène)
-  [0, 0, 1, 0, 0, 0, W0, PH, 0, 0],
-  [.02, -.05, .78, 16 * d2r, -14 * d2r, 16 * d2r, .5, .36, .65, .45],
-  [-.01, -.07, .52, 10 * d2r, 18 * d2r, 27 * d2r, 2 * HC * 1.12, 2 * HC * 1.06, 1, .85],
-  [0, 0, HC, 0, 0, 0, 2 * HC, 2 * HC, 1, 1]
-];
-function cardPose(t) {   // t de 0 à 1, morceaux adoucis comme test3, puis un lissage Catmull-Rom entre les clés
-  const n = KEYS.length - 1, f = t * n, i = Math.min(n - 1, Math.floor(f)), u = eIO(f - i);
-  const p0 = KEYS[Math.max(0, i - 1)], p1 = KEYS[i], p2 = KEYS[i + 1], p3 = KEYS[Math.min(n, i + 2)];
-  return p1.map((_, k) => {
-    const a = p0[k], b = p1[k], c = p2[k], d = p3[k];
-    const m1 = (c - a) * .25, m2 = (d - b) * .25, u2 = u * u, u3 = u2 * u;
-    return (2 * u3 - 3 * u2 + 1) * b + (u3 - 2 * u2 + u) * m1 + (-2 * u3 + 3 * u2) * c + (u3 - u2) * m2;
+    // le titre et ce qu'il comprend
+    g.fillStyle = ink;
+    if (!light) {
+      g.font = '600 92px "Inter Tight", sans-serif'; ls('-3px'); g.fillText(sv.n, 60, 760); ls('0px');
+      g.font = '400 30px "Inter Tight", sans-serif'; g.fillStyle = sub;
+      sv.l.forEach((t, i) => g.fillText(t, 64, 836 + i * 46));
+    } else {
+      g.font = '600 64px "Inter Tight", sans-serif'; ls('-2px'); g.fillText(sv.n, 60, 902); ls('0px');
+      g.font = '400 28px "Inter Tight", sans-serif'; g.fillStyle = sub; g.fillText(sv.l[0], 64, 952);
+      g.textAlign = 'right'; g.fillText('Toujours là après.', S - 64, 952); g.textAlign = 'left';
+    }
+    svcTex[k].image = c; svcTex[k].needsUpdate = true;
   });
 }
+document.fonts.load('600 92px "Inter Tight"').then(() => Promise.all([document.fonts.load('400 30px "Inter Tight"'), document.fonts.load('500 24px "Inter Tight"'), document.fonts.load('italic 400 300px "Instrument Serif"')])).catch(() => {}).then(drawServices);
+// les faces 2 à 4 du carré (la face 1 est l'écran qui vient du tambour)
+const faces = [1, 2, 3].map(k => { const m = makeCard(svcTex[k]); m.visible = false; return m; });
+
+/* ---------- le chemin de la carte : le tambour se déroule, le cadre se referme, le carré vient au centre ---------- */
+const eExpo = t => t <= 0 ? 0 : t >= 1 ? 1 : t < .5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2;
+const SQ = 800 / 1520;   // carré central d'un écran (1520 × 800)
 
 /* ---------- les particules (2e toile, dans la couche noire masquée par le logo) ----------
-   La boule de points devient Gabriel, puis Arthur, posés au-dessus d'un socle à gradins comme les personnages d'igloo.inc :
-   brume, anneau de lumière au-dessus, flèches de part et d'autre, étiquette du nom au pied. Les points gardent leur
-   texture et leur couleur (blanc et gris, lumière calculée à l'avance) ; celui qu'on ne regarde pas devient poussière. */
+   La boule de points devient Gabriel (à gauche) et Arthur (à droite), côte à côte, sans décor.
+   Sous la souris, les points s'écartent : la souris laisse une trace douce dans une petite image (128 px de haut)
+   qui s'efface en une seconde environ ; chaque point lit cette image à sa place sur l'écran et glisse dans le sens
+   où la trace baisse, avec un peu de profondeur et de hasard, puis revient quand la trace s'efface. */
 const beyond = $('beyond'), ptsCv = $('pts');
 const pts = (() => {
   const r2 = new THREE.WebGLRenderer({ canvas: ptsCv, antialias: true, alpha: false, powerPreference: 'high-performance' });
   r2.setClearColor(0x050506, 1);
   r2.outputColorSpace = THREE.SRGBColorSpace;
   const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, .1, 60);
-  sc.fog = new THREE.Fog(0x050506, 7, 17);
-  const LOOK = new THREE.Vector3(0, -.15, 0);
-  cam.position.set(0, .25, 6.4); cam.lookAt(LOOK);
-  /* le décor */
-  const deco = new THREE.Group(); sc.add(deco);
-  const STAGE_Y = -1.62;
-  const fades = [];   // [matériau, opacité de base]
-  const addFade = (m, o) => { m.transparent = true; m.opacity = 0; fades.push([m, o]); return m; };
-  // halo de brume derrière le personnage
-  { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
-    const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128); gr.addColorStop(0, 'rgba(120,124,134,.55)'); gr.addColorStop(.45, 'rgba(60,62,70,.25)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
-    const m = addFade(new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false, blending: THREE.AdditiveBlending, fog: false }), 1);
-    const halo = new THREE.Mesh(new THREE.PlaneGeometry(13, 9), m); halo.position.set(0, .2, -4.5); deco.add(halo); }
-  // le socle : des gradins ronds, bords qui brillent
-  const tierMat = addFade(new THREE.MeshStandardMaterial({ color: 0x1c1d21, metalness: .55, roughness: .38 }), 1);
-  const RADII = [1.0, 1.42, 1.95, 2.6, 3.4, 4.4];
-  RADII.forEach((r, k) => {
-    const h = .085, y = STAGE_Y - k * h;
-    const cyl = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 160, 1), tierMat); cyl.position.y = y - h / 2; deco.add(cyl);
-    const edge = addFade(new THREE.MeshBasicMaterial({ color: 0xe8ecf4, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), .75 - k * .09);
-    const ring = new THREE.Mesh(new THREE.RingGeometry(r - .012, r, 200), edge); ring.rotation.x = -Math.PI / 2; ring.position.y = y + .002; deco.add(ring);
-    const glow = addFade(new THREE.MeshBasicMaterial({ color: 0x8f98ab, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }), .1 - k * .012);
-    const g2 = new THREE.Mesh(new THREE.RingGeometry(r - .09, r + .02, 200), glow); g2.rotation.x = -Math.PI / 2; g2.position.y = y + .003; deco.add(g2);
-  });
-  // le plateau du centre, un peu plus clair
-  { const m = addFade(new THREE.MeshStandardMaterial({ color: 0x3a3c42, metalness: .3, roughness: .5 }), 1);
-    const top = new THREE.Mesh(new THREE.CircleGeometry(.995, 120), m); top.rotation.x = -Math.PI / 2; top.position.y = STAGE_Y + .001; deco.add(top); }
-  // l'anneau de lumière au-dessus
-  const ringTop = new THREE.Group(); ringTop.position.set(0, 2.55, -.4); deco.add(ringTop);
-  [[2.3, .012, .9], [2.3, .06, .14], [2.3, .16, .05]].forEach(([R, t, o]) => {
-    const m = addFade(new THREE.MeshBasicMaterial({ color: 0xf2f4f8, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }), o);
-    const tor = new THREE.Mesh(new THREE.TorusGeometry(R, t, 12, 200), m); tor.rotation.x = Math.PI / 2; ringTop.add(tor);
-  });
-  sc.add(new THREE.HemisphereLight(0xb8c0d0, 0x020202, 1.1));
-  const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(-2, 4, 3); sc.add(key);
-  const under = new THREE.PointLight(0xdfe6f5, 6, 6, 2); under.position.set(0, STAGE_Y + .6, .6); sc.add(under);
+  const LOOK = new THREE.Vector3(0, -.1, 0);
+  cam.position.set(0, .1, 6.4); cam.lookAt(LOOK);
+
+  /* la trace de la souris */
+  const tc = document.createElement('canvas'), tg = tc.getContext('2d');
+  const touchTex = new THREE.CanvasTexture(tc); touchTex.minFilter = touchTex.magFilter = THREE.LinearFilter; touchTex.generateMipmaps = false;
+  const trail = { x: -1, y: -1, px: -1, py: -1, on: false, energy: 0 };
+  addEventListener('pointermove', e => { trail.x = e.clientX; trail.y = e.clientY; trail.on = true; }, { passive: true });
+  document.addEventListener('pointerleave', () => { trail.on = false; });
+  addEventListener('blur', () => { trail.on = false; });
+  function sizeTrail() {
+    tc.width = 192; tc.height = Math.max(64, Math.round(192 * VH / VW));
+    tg.fillStyle = '#000'; tg.fillRect(0, 0, tc.width, tc.height); trail.px = -1;
+  }
+  function stepTrail(dt, live) {
+    const W = tc.width, H = tc.height;
+    tg.globalCompositeOperation = 'source-over';
+    tg.fillStyle = `rgba(0,0,0,${(1 - Math.pow(.945, dt * 60)).toFixed(4)})`; tg.fillRect(0, 0, W, H);
+    if (live && trail.on && trail.x >= 0) {
+      const x = trail.x / VW * W, y = trail.y / VH * H;
+      const px = trail.px < 0 ? x : trail.px, py = trail.px < 0 ? y : trail.py;
+      const d = Math.hypot(x - px, y - py), sp = d / Math.max(dt, .001) / H;   // vitesse en hauteurs d'image par seconde
+      trail.energy += (Math.min(1, .35 + sp * .35) - trail.energy) * Math.min(1, dt * 8);
+      const R = H * .1 * (VW < 760 ? 1.25 : 1), n = Math.max(1, Math.ceil(d / (R * .25)));
+      for (let i = 1; i <= n; i++) {
+        const cx = px + (x - px) * i / n, cy = py + (y - py) * i / n;
+        const gr = tg.createRadialGradient(cx, cy, 0, cx, cy, R);
+        const a = (.16 + .3 * trail.energy) / Math.sqrt(n);
+        gr.addColorStop(0, `rgba(255,255,255,${a.toFixed(3)})`); gr.addColorStop(.45, `rgba(255,255,255,${(a * .55).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        tg.fillStyle = gr; tg.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+      }
+      trail.px = x; trail.py = y;
+    } else trail.px = -1;
+    touchTex.needsUpdate = true;
+  }
 
   /* les points */
-  const per = touchDev ? 26000 : 70000;
+  const per = touchDev ? 30000 : 70000;
   const geo = new THREE.BufferGeometry();
-  const n = per * 2, aS = new Float32Array(n * 3), aT = new Float32Array(n * 3), aD = new Float32Array(n * 3), aR = new Float32Array(n * 4), raw = [null, null];
+  const n = per * 2, aS = new Float32Array(n * 3), aT = new Float32Array(n * 3), aR = new Float32Array(n * 4), raw = [null, null];
   let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   for (let i = 0; i < n; i++) {   // la boule : des anneaux de latitude (comme la sphère de test3)
     const ring = i % 75, th = (ring + .5) / 75 * Math.PI, ph = rnd() * Math.PI * 2;
     aS[i * 3] = Math.sin(th) * Math.cos(ph); aS[i * 3 + 1] = Math.cos(th); aS[i * 3 + 2] = Math.sin(th) * Math.sin(ph);
-    // poussière : une coque large autour du socle
-    const a = rnd() * Math.PI * 2, rr = 1.6 + Math.pow(rnd(), .7) * 4.2;
-    aD[i * 3] = Math.cos(a) * rr; aD[i * 3 + 1] = -1.4 + rnd() * 4.2; aD[i * 3 + 2] = Math.sin(a) * rr - 1.2;
     aR[i * 4] = rnd(); aR[i * 4 + 1] = .5; aR[i * 4 + 2] = i < per ? 0 : 1; aR[i * 4 + 3] = rnd();
   }
   geo.setAttribute('position', new THREE.BufferAttribute(aT, 3));
   geo.setAttribute('aS', new THREE.BufferAttribute(aS, 3));
-  geo.setAttribute('aD', new THREE.BufferAttribute(aD, 3));
   geo.setAttribute('aR', new THREE.BufferAttribute(aR, 4));
   const U = { uT: { value: 0 }, uMorph: { value: 0 }, uR: { value: 1 }, uDisp: { value: 0 }, uSize: { value: 1.5 }, uRot: { value: 0 },
-    uAlpha: { value: 0 }, uPR: { value: 1 }, uW: { value: new THREE.Vector2(1, 0) }, uSpin: { value: 0 }, uFig: { value: new THREE.Vector3() },
-    uHead: { value: 1 }, uLeave: { value: 0 } };
+    uAlpha: { value: 0 }, uPR: { value: 1 }, uHead: { value: 1 }, uLeave: { value: 0 }, uPush: { value: 0 },
+    uFigA: { value: new THREE.Vector3() }, uFigB: { value: new THREE.Vector3() }, uSpin: { value: new THREE.Vector2() },
+    tTouch: { value: touchTex }, uTexel: { value: new THREE.Vector2(1 / 192, 1 / 108) } };
   const mat = new THREE.ShaderMaterial({
     uniforms: U, transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `
-      attribute vec3 aS, aD; attribute vec4 aR;
-      uniform float uT, uMorph, uR, uDisp, uSize, uRot, uAlpha, uPR, uLeave, uSpin, uHead; uniform vec2 uW; uniform vec3 uFig;
+      attribute vec3 aS; attribute vec4 aR;
+      uniform float uT, uMorph, uR, uDisp, uSize, uRot, uAlpha, uPR, uLeave, uHead, uPush; uniform vec3 uFigA, uFigB; uniform vec2 uSpin, uTexel;
+      uniform sampler2D tTouch;
       varying float vA;
       mat3 ry(float a){ float c = cos(a), s = sin(a); return mat3(c,0.,-s, 0.,1.,0., s,0.,c); }
       mat3 rx(float a){ float c = cos(a), s = sin(a); return mat3(1.,0.,0., 0.,c,s, 0.,-s,c); }
+      float tr(vec2 uv){ return texture2D(tTouch, uv).r; }
       void main(){
         vec3 s = aS;
         float bump = 1. + .035 * sin(7. * s.x + 3. * s.y) * cos(6. * s.z - 4. * s.y);
@@ -385,74 +321,80 @@ const pts = (() => {
         sp += (vec3(fract(aR.x * 91.7), fract(aR.w * 57.3), fract(aR.x * 13.1 + aR.w)) - .5) * uDisp * .45 * uR;
         float zf = sp.z / max(uR, .001);
         float aSph = clamp(.3 + 1.8 * pow(1. - abs(zf), 2.2), 0., 1.) * (zf > 0. ? 1. : .55);
-        // le buste (coordonnées en « hauteur de tête »), qui pivote doucement sur lui-même
+        // les bustes, chacun à sa place, qui pivotent doucement sur eux-mêmes
+        float isB = aR.z;
         vec3 lp = position;                         // yeux en 0, 1 = hauteur de la tête
         float cut = smoothstep(-1.5, -.95, lp.y);    // le bas du buste se défait en poussière
-        vec3 bp = ry(uSpin) * (lp * uHead) + uFig;
-        bp.y += sin(uT * .8) * .03;
-        bp.y -= (1. - cut) * fract(uT * .04 + aR.w * 3.) * .9;
-        bp.x += (1. - cut) * (aR.x - .5) * .25;
-        // la poussière qui flotte autour
-        vec3 dp = aD + vec3(sin(uT * .13 + aR.w * 6.28) * .25, fract(uT * .012 + aR.x) * 1.2 - .6, cos(uT * .11 + aR.x * 6.28) * .25);
-        float w = aR.z < .5 ? uW.x : uW.y;
-        float k = clamp(w * 1.45 - aR.x * .45, 0., 1.); k = k * k * (3. - 2. * k);
-        vec3 swirl2 = vec3(sin(aR.w * 31. + uT * .5), cos(aR.x * 23. + uT * .4), sin(aR.x * 17. + aR.w * 9.)) * .6 * sin(3.14159 * k);
-        vec3 tp = mix(dp, bp, k) + swirl2;
-        float b = smoothstep(.08, .9, aR.y); b = pow(b, 1.35) * 1.25 * mix(.0, 1., cut);
-        float aT_ = mix(.16, b, k);
+        vec3 bp = ry(mix(uSpin.x, uSpin.y, isB)) * (lp * uHead) + mix(uFigA, uFigB, isB);
+        bp.y += sin(uT * .8 + isB * 2.1) * .025;
+        bp.y -= (1. - cut) * fract(uT * .04 + aR.w * 3.) * .9 * uHead;
+        bp.x += (1. - cut) * (aR.x - .5) * .25 * uHead;
+        float b = smoothstep(.08, .9, aR.y); b = pow(b, 1.35) * 1.25 * cut;
         float m = clamp(uMorph * 1.5 - aR.x * .5, 0., 1.); m = m * m * (3. - 2. * m);
         vec3 swirl = vec3(sin(aR.w * 40. + uT * .6), cos(aR.x * 30. + uT * .5), sin(aR.w * 23. + aR.x * 17.)) * .55 * sin(3.14159 * m);
-        vec3 p = mix(sp, tp, m) + swirl;
+        vec3 p = mix(sp, bp, m) + swirl;
         float lv = clamp(uLeave * 1.6 - (1. - aR.x) * .6, 0., 1.); lv = lv * lv;
         p.y += lv * 3.6; p.x += (aR.w - .5) * lv * 1.4;
         vec4 mv = modelViewMatrix * vec4(p, 1.);
+        // la souris : on lit la trace à la place du point sur l'écran, on glisse vers là où elle baisse
+        vec4 cp = projectionMatrix * mv; vec2 uv = cp.xy / cp.w * .5 + .5;
+        float h = tr(uv);
+        vec2 gr = vec2(tr(uv + vec2(uTexel.x * 1.5, 0.)) - tr(uv - vec2(uTexel.x * 1.5, 0.)), tr(uv + vec2(0., uTexel.y * 1.5)) - tr(uv - vec2(0., uTexel.y * 1.5)));
+        float st = smoothstep(.03, .55, h) * uPush * m;
+        float gn = length(gr);
+        vec2 dir = gn > 1e-4 ? -gr / gn : vec2(0.);
+        vec2 jit = vec2(fract(aR.x * 91.7 + aR.w * 7.), fract(aR.w * 57.3 + aR.x * 3.)) - .5;
+        float far = .45 + .9 * aR.x * aR.x;          // certains points vont plus loin que d'autres
+        mv.xy += (dir * far + jit * .45) * st * .32;
+        mv.z += st * (aR.w - .3) * .6;
         gl_Position = projectionMatrix * mv;
-        vA = mix(aSph * .75, aT_, m) * uAlpha * (1. - lv);
-        gl_PointSize = uSize * uPR * (6.4 / -mv.z) * (.65 + .7 * aR.w) * mix(1., mix(1.25, .8, k), m);
+        vA = mix(aSph * .75, b, m) * uAlpha * (1. - lv) * (1. + st * .5);
+        gl_PointSize = uSize * uPR * (6.4 / -mv.z) * (.65 + .7 * aR.w) * mix(1., .85, m);
       }`,
     fragmentShader: `
       varying float vA;
       void main(){ float d = length(gl_PointCoord - .5); float a = smoothstep(.5, .15, d) * vA; if (a < .004) discard; gl_FragColor = vec4(vec3(a), 1.); }`
   });
-  const points = new THREE.Points(geo, mat); points.frustumCulled = false; points.renderOrder = 10; sc.add(points);
+  const points = new THREE.Points(geo, mat); points.frustumCulled = false; sc.add(points);
   const load = (url, k) => fetch(url).then(r => r.arrayBuffer()).then(b => {
     const tot = b.byteLength / 7, q = new Int16Array(b, 0, tot * 3), sh = new Uint8Array(b, tot * 6, tot);
     raw[k] = { q, sh, tot };
   });
   const ready = Promise.all([load('data/gabriel.bin', 0), load('data/arthur.bin', 1)]).then(() => layout());
-  let lay = null;
+  let lay = null, filled = false;
+  const _v = new THREE.Vector3();
   function layout() {
     const asp = VW / VH;
-    // assez large pour le socle, même sur un téléphone en hauteur
-    cam.fov = Math.max(30, 2 * Math.atan(4.2 / 2 / 6.4 / asp) * 180 / Math.PI); cam.aspect = asp; cam.updateProjectionMatrix();
-    const wh = 2 * 6.4 * Math.tan(cam.fov / 2 * Math.PI / 180);
-    U.uHead.value = .92; U.uFig.value.set(0, .42, 0);
-    lay = { wh, ww: wh * asp };
-    if (!raw[0] || !raw[1]) return;
+    cam.fov = 30; cam.aspect = asp; cam.updateProjectionMatrix();
+    const wh = 2 * 6.4 * Math.tan(15 * Math.PI / 180), ww = wh * asp;
+    // deux bustes côte à côte : on règle la taille pour qu'ils tiennent dans la largeur
+    const head = Math.min(.82, ww / 5.2), gap = Math.min(1.25, ww * .25);
+    U.uHead.value = head;
+    U.uFigA.value.set(-gap, .35 * head + .05, 0); U.uFigB.value.set(gap, .35 * head + .05, 0);
+    U.uTexel.value.set(1 / 192, 1 / Math.max(64, Math.round(192 * VH / VW)));
+    lay = { wh, ww, head, gap };
+    if (!raw[0] || !raw[1] || filled) return;
     const f = 2.5 / 32767;
     for (let k = 0; k < 2; k++) {
-      const { q, sh } = raw[k];
+      const { q, sh, tot } = raw[k];
       for (let i = 0; i < per; i++) {
-        const j = k * per + i;
-        aT[j * 3] = q[i * 3] * f; aT[j * 3 + 1] = q[i * 3 + 1] * f; aT[j * 3 + 2] = q[i * 3 + 2] * f;
-        aR[j * 4 + 1] = sh[i] / 255;
+        const j = k * per + i, o = Math.floor(i * tot / per);   // sur téléphone, un point sur deux ou trois
+        aT[j * 3] = q[o * 3] * f; aT[j * 3 + 1] = q[o * 3 + 1] * f; aT[j * 3 + 2] = q[o * 3 + 2] * f;
+        aR[j * 4 + 1] = sh[o] / 255;
       }
     }
+    filled = true;
     geo.attributes.position.needsUpdate = true; geo.attributes.aR.needsUpdate = true;
   }
   return {
-    U, ready, layout, get lay() { return lay; },
-    resize() { r2.setPixelRatio(Math.min(devicePixelRatio || 1, touchDev ? 1.5 : 2)); r2.setSize(VW, VH, false); U.uPR.value = r2.getPixelRatio(); layout(); },
-    deco(o, rise) {   // le décor apparaît dans la brume
-      fades.forEach(([m, b]) => { m.opacity = b * o; m.visible = o > .002; });
-      deco.position.y = -(1 - rise) * .6;
-    },
-    look(mx, my) { cam.position.set(mx * .35, .25 - my * .15, 6.4); cam.lookAt(LOOK); },
+    U, ready, layout, get lay() { return lay; }, stepTrail,
+    // où mettre le nom : sous chaque buste, en pixels
+    labelAt(k) { const f = k ? U.uFigB.value : U.uFigA.value; _v.set(f.x, f.y - 1.62 * U.uHead.value, 0).project(cam); return { x: (_v.x * .5 + .5) * VW, y: (-_v.y * .5 + .5) * VH }; },
+    resize() { r2.setPixelRatio(Math.min(devicePixelRatio || 1, touchDev ? 1.5 : 2)); r2.setSize(VW, VH, false); U.uPR.value = r2.getPixelRatio(); sizeTrail(); layout(); },
     render() { r2.render(sc, cam); }
   };
 })();
 function layoutPeople() { if (pts) pts.layout(); }
-
 
 /* ---------- masque du logo (la couche noire n'est visible qu'à travers le logo, qui grandit) ---------- */
 const LOGO_URL = `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='${LOGO_D}'/></svg>`)}")`;
@@ -461,30 +403,16 @@ beyond.style.webkitMaskRepeat = beyond.style.maskRepeat = 'no-repeat';
 
 /* ---------- textes ---------- */
 const heroEls = [$('hero-mark'), document.querySelector('.hero .cap'), document.querySelector('.hero .m-lead')];
-const who = $('who');
-// les textes du cube : chaque lettre arrive floue puis nette, et repart vers le haut
-const CT = [[2.0, 2.85], [2.95, 3.8], [3.9, 4.75]];
-const cubeTxt = [...document.querySelectorAll('#cubetxt .ct')].map(el => {
-  const big = el.querySelector('.big'), t = big.textContent; big.textContent = ''; big.setAttribute('aria-label', t);
-  const L = [];
-  t.split(' ').forEach((w, wi) => {   // un mot ne se coupe jamais
-    if (wi) big.appendChild(document.createTextNode(' '));
-    const ws = document.createElement('span'); ws.className = 'w'; ws.setAttribute('aria-hidden', 'true'); big.appendChild(ws);
-    [...w].forEach(ch => { const sp = document.createElement('span'); sp.textContent = ch; ws.appendChild(sp); L.push(sp); });
-  });
-  return { el, L, lab: el.querySelector('.xs') };
-});
-const PEOPLE = [{ name: 'Gabriel', role: 'Design · code' }, { name: 'Arthur', role: 'Co-fondateur' }];
-const tag = $('tag'), tagName = $('tag-name'), tagRole = $('tag-role'), tagNum = $('tag-num');
-// les flèches : vont à l'autre personne
-const goPerson = k => { const t = k ? (T.sw1 + T.pe - .3) / 2 : (T.p1 + T.sw0) / 2; scrollTo({ top: t * innerHeight, behavior: 'smooth' }); };
-$('who-prev').addEventListener('click', () => goPerson(0)); $('who-next').addEventListener('click', () => goPerson(1));
+// le grand texte qui défile derrière le carré
+const marquee = $('marquee');
+{ const words = ['Sur mesure', 'Rapide et léger', 'Toujours là après', 'Création', 'Design', 'Développement', 'Maintenance'];
+  let h = ''; for (let i = 0; i < 3; i++) words.forEach(w => h += `<span>${w}</span><i></i>`);
+  marquee.querySelector('.mq').innerHTML = h; }
+const duo = $('duo'), names = [...document.querySelectorAll('#duo .nm')];
 
 /* ---------- boucle ---------- */
-const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
-addEventListener('pointermove', e => { mouse.x = e.clientX / VW * 2 - 1; mouse.y = e.clientY / VH * 2 - 1; }, { passive: true });
 let lastNow = 0, lastCur = -1, frames = 0;
-const _e = new THREE.Euler(), _m = new THREE.Matrix4();
+const XAX = new THREE.Vector3(1, 0, 0);
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = lastNow ? Math.min(.1, (now - lastNow) / 1000) : 0; lastNow = now;
@@ -501,68 +429,78 @@ function frame(now) {
   html.classList.toggle('scrolled', s > .015);
   const time = now / 1000;
 
-  /* 0–1 : le tambour, puis la carte qui tombe */
+  /* 0–1,3 : le tambour se déroule, le cadre se referme en carré, le carré vient au centre */
   const hp = heroProj(), sp = stageProj();
   const mt = seg(s, T.m0, T.m1);
   const cur = drum.current();
-  if (cur !== lastCur && mt <= 0) { assignFaces(cur); lastCur = cur; }
-  const pose = cardPose(mt), pj = eIO(pose[9]);
-  setProj(lerp(hp.sx, sp.sx, pj), lerp(hp.sy, sp.sy, pj), lerp(hp.ox, sp.ox, pj), lerp(hp.oy, sp.oy, pj));
-  const fadeOthers = seg(s, T.m0, T.m0 + .45);
-  const landed = s >= T.m1;
+  if (mt <= 0) lastCur = cur;
+  const ci = lastCur < 0 ? cur : lastCur;
+  const unroll = eIO(seg(mt, 0, .42));                  // le tambour devient une pellicule à plat
+  const spread = eExpo(seg(mt, .2, .78));                // les voisins s'écartent
+  const close = eExpo(seg(mt, .14, .6));                 // le cadre se referme autour de l'image
+  const move = eExpo(seg(mt, .42, 1));                   // le carré vient au centre, à sa taille
+  setProj(lerp(hp.sx, sp.sx, move), lerp(hp.sy, sp.sy, move), lerp(hp.ox, sp.ox, move), lerp(hp.oy, sp.oy, move));
+  // le carré qui tourne (après la pose)
+  let rot = 0;
+  if (s > T.r0) {
+    const u = seg(s, T.r0, T.r1) * 3, k = Math.min(2, Math.floor(u)), f = clamp((u - k) / .72);
+    rot = -(k + eIO(f)) * Math.PI / 2;
+    if (u >= 3) rot = -1.5 * Math.PI;
+  }
+  const tilt = reduce ? 0 : Math.sin(-rot * 2) * .045;   // un souffle de profondeur pendant la rotation
+  const wipe = eIO(seg(s, T.w0, T.w1));
   cards.forEach((m, i) => {
     const u = m.material.uniforms;
     let c = (mod(i - drum.pos + N / 2, N) - N / 2) * STEP;
-    const isCur = i === cur && mt > 0;
-    u.bl.value = drum.blur;
-    if (isCur) {
-      c = 0; u.c.value = 0;
-      const [x, y, z, rx, ry, rz, w, h, fl] = pose;
-      m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.scale.setScalar(1);
-      u.w.value = w; u.h.value = h; u.flt.value = fl;
-      const ar = w / h; u.ar.value = ar;
-      const uw = Math.min(1, ar / 1.9); u.uvr.value.set(.5 - uw / 2, 0, .5 + uw / 2, 1);
-      u.rad.value = .012 * (1 - clamp(mt * 1.15)) ;
-      u.op.value = 1; m.renderOrder = 100; m.visible = !landed;
+    u.bl.value = drum.blur * (1 - unroll);
+    u.flt.value = unroll; u.dim.value = 1;
+    if (i === ci && mt > 0) {
+      // la carte du centre : à plat, le cadre se referme (l'image ne bouge pas), puis elle vient au centre
+      u.c.value = 0; u.fx.value = 0;
+      const h = lerp(PH, 2 * HC, move), ar = lerp(AR0, 1, close), z = lerp(1, HC, move);
+      const w = h * ar;
+      u.w.value = w; u.h.value = h; u.ar.value = ar;
+      const uw = Math.min(1, ar / 1.9);   // pleine hauteur : seule la largeur visible change, l'image reste en place
+      u.uvr.value.set(.5 - uw / 2, 0, .5 + uw / 2, 1);
+      u.rad.value = .012 * (1 - close);
+      u.wp.value = wipe; u.t2.value = svcTex[0];
+      // sur le carré : la face avant
+      const a = rot;
+      m.position.set(Math.sin(a) * z, 0, Math.cos(a) * z); m.rotation.set(tilt, a, 0, 'XYZ');
+      m.position.applyAxisAngle(XAX, tilt);
+      u.dim.value = .45 + .55 * Math.max(0, Math.cos(a));
+      u.op.value = 1; m.renderOrder = 100; m.visible = Math.cos(a) > -.05;
     } else {
-      u.c.value = c; m.position.set(0, -fadeOthers * .12 * (1 + Math.abs(c)), 1); m.rotation.set(0, 0, 0);
-      u.w.value = W0; u.h.value = PH; u.flt.value = 0; u.ar.value = AR0; u.uvr.value.set(0, 0, 1, 1); u.rad.value = .012;
-      u.op.value = 1 - fadeOthers; m.renderOrder = -Math.abs(c) * 10;
-      m.visible = Math.abs(c) < 1.62 && fadeOthers < 1;
+      u.c.value = c; u.wp.value = 0;
+      const out = Math.sign(c) * spread * (.9 + Math.abs(c) * .5);
+      u.fx.value = (c + out) * unroll;
+      m.position.set(0, 0, 1); m.rotation.set(0, 0, 0);
+      u.w.value = W0; u.h.value = PH; u.ar.value = AR0; u.uvr.value.set(0, 0, 1, 1); u.rad.value = .012;
+      const edge = 1 - unroll * clamp((Math.abs(c) - 1.25) / .35);
+      u.op.value = (1 - eO(seg(mt, .22, .62))) * edge; m.renderOrder = -Math.abs(c) * 10;
+      m.visible = (Math.abs(c) < 1.62 || unroll > 0) && u.op.value > .001;
     }
+  });
+  // les 3 autres faces du carré
+  faces.forEach((m, j) => {
+    const u = m.material.uniforms, a = rot + (j + 1) * Math.PI / 2, cosA = Math.cos(a);
+    m.visible = s > T.w1 - .05 && s < T.z1 + .2 && cosA > -.05;
+    if (!m.visible) return;
+    u.c.value = 0; u.fx.value = 0; u.flt.value = 1; u.bl.value = 0; u.w.value = u.h.value = 2 * HC; u.ar.value = 1; u.rad.value = 0;
+    u.uvr.value.set(0, 0, 1, 1); u.wp.value = 0; u.op.value = 1; u.dim.value = .45 + .55 * Math.max(0, cosA);
+    m.position.set(Math.sin(a) * HC, 0, Math.cos(a) * HC); m.rotation.set(tilt, a, 0, 'XYZ');
+    m.position.applyAxisAngle(XAX, tilt);
+    m.renderOrder = 100 + cosA;
   });
   { const k = eO(seg(s, .02, .42));
     heroEls.forEach(el => { if (!el) return; el.style.opacity = k ? (1 - k).toFixed(3) : ''; el.style.transform = k ? `translateY(${(-k * 30).toFixed(1)}px)` : ''; el.style.visibility = k >= 1 ? 'hidden' : ''; }); }
 
-  /* 1–5 : le cube */
-  cube.visible = landed && s < T.z1 + .2;
-  if (cube.visible) {
-    setGap(eIO(seg(s, T.g0, T.g1)) * (1 - eIO(seg(s, T.r1 + .05, T.c1))));
-    const moves = seg(s, T.r0, T.r1) * SEQ.length * 1.0;
-    applyMoves(moves);
-    const tp = eIO(seg(s, T.m1, T.c1));
-    const wob = Math.sin(tp * Math.PI) * (reduce ? 0 : 1);
-    _e.set(Math.sin(tp * Math.PI) * .55 + Math.sin(time * .7) * .05 * wob, tp * 3 * Math.PI + Math.sin(time * .5) * .06 * wob, Math.sin(tp * Math.PI) * .22);
-    cube.quaternion.setFromEuler(_e);
-    cube.scale.setScalar(HC);
-  }
+  // le texte qui défile derrière
+  { const o = eO(seg(s, T.m0 + .5, T.m1)) * (1 - seg(s, T.z0 + .4, T.z1));
+    marquee.style.visibility = o > 0 ? 'visible' : 'hidden';
+    if (o > 0) { marquee.style.opacity = o.toFixed(3); marquee.firstElementChild.style.transform = `translate3d(${(-(s - T.m0) * .42 * VW - (reduce ? 0 : time * 12)).toFixed(1)}px,0,0)`; } }
 
-  cubeTxt.forEach((c, k) => {
-    const [a, b] = CT[k], tin = seg(s, a, a + .35), tout = seg(s, b - .3, b);
-    const vis = tin > 0 && tout < 1;
-    c.el.style.visibility = vis ? 'visible' : 'hidden';
-    if (!vis) return;
-    c.lab.style.opacity = (eO(tin) * (1 - tout)).toFixed(3);
-    c.L.forEach((sp, i) => {
-      const ti = eO(clamp((tin - i * .03) / .55)), to = eIO(clamp((tout - i * .02) / .6));
-      sp.style.opacity = (ti * (1 - to)).toFixed(3);
-      const bl = (1 - ti) * 12 + to * 10;
-      sp.style.filter = bl > .05 ? `blur(${bl.toFixed(1)}px)` : 'none';
-      sp.style.transform = `translate3d(0, ${((1 - ti) * 26 - to * 30).toFixed(1)}px, 0)`;
-    });
-  });
-
-  /* 5–6 : on entre dans le logo */
+  /* 4,6–5,6 : le logo grandit et avale l'écran */
   const zt = seg(s, T.z0, T.z1);
   let Z = 1;
   if (zt > 0) {
@@ -571,9 +509,8 @@ function frame(now) {
     const L = 2 * half * LOGO_FR, lx = VW / 2 - L / 2, ly = VH / 2 - L / 2;
     const fx = lx + FOCUS.x / 64 * L, fy = ly + FOCUS.y / 64 * L;
     const need = Math.hypot(Math.max(fx, VW - fx), Math.max(fy, VH - fy)) / (FOCUS.r / 64 * L) * 1.05;
-    Z = Math.pow(need, .62 * eI(zt) + .38 * zt);
-    const nfx = fx / VW * 2 - 1, nfy = -(fy / VH * 2 - 1);
-    setProj(sp.sx * Z, sp.sy * Z, nfx * (1 - Z), nfy * (1 - Z));
+    // comme l'étoile de test3 : le carré ne bouge pas, seul le logo grandit (autour de son point le plus épais) jusqu'à avaler l'écran
+    Z = Math.pow(need, .6 * eI(zt) + .4 * zt);
     const full = Z >= need * .999;
     beyond.style.visibility = 'visible';
     if (full) { beyond.style.webkitMaskImage = beyond.style.maskImage = 'none'; }
@@ -589,7 +526,7 @@ function frame(now) {
 
   if (cv.style.visibility !== 'hidden') renderer.render(scene, camera);
 
-  /* 6–10 : la boule, puis Gabriel, puis Arthur, sur le socle */
+  /* 5,6–8,6 : la boule, puis Gabriel et Arthur côte à côte */
   if (zt > 0 && s < T.pe + 1.2) {
     const U = pts.U;
     U.uT.value = time;
@@ -599,26 +536,20 @@ function frame(now) {
     U.uRot.value = (reduce ? 0 : time * .25) + s * 1.4;
     U.uDisp.value = eIO(seg(s, T.p0 - .3, T.p0 + .3)) * (1 - seg(s, T.p0 + .2, T.p1));
     U.uMorph.value = eIO(seg(s, T.p0, T.p1));
-    const sw = eIO(seg(s, T.sw0, T.sw1));
-    U.uW.value.set(1 - sw, sw);
     U.uAlpha.value = grow * lerp(VW < 760 ? .9 : .7, 1.05, U.uMorph.value);
-    U.uSize.value = lerp(VW < 760 ? 1.5 : 1.55, VW < 760 ? 1.6 : 1.5, U.uMorph.value);
-    mouse.sx += (mouse.x - mouse.sx) * Math.min(1, dt * 2.5); mouse.sy += (mouse.y - mouse.sy) * Math.min(1, dt * 2.5);
-    U.uSpin.value = reduce ? 0 : Math.sin(time * .32) * .42 + mouse.sx * .35;
+    U.uSize.value = lerp(VW < 760 ? 1.5 : 1.55, VW < 760 ? 1.45 : 1.4, U.uMorph.value);
+    U.uSpin.value.set(reduce ? .25 : .28 + Math.sin(time * .3) * .16, reduce ? -.25 : -.28 + Math.sin(time * .3 + 1.7) * .16);
     U.uLeave.value = eIO(seg(s, T.pe - .1, T.pe + .9));
-    const dOn = eIO(seg(s, T.p0 + .3, T.p1)) * (1 - eIO(seg(s, T.pe - .2, T.pe + .6)));
-    pts.deco(dOn, eO(seg(s, T.p0 + .3, T.p1 + .2)));
-    pts.look(reduce ? 0 : mouse.sx, reduce ? 0 : mouse.sy);
+    U.uPush.value = reduce ? 0 : 1;
+    pts.stepTrail(dt, s > T.p0 + .5 && s < T.pe);
     pts.render();
-    // l'interface façon igloo : flèches, étiquette du nom, textes en fond
-    const hud = eO(seg(s, T.p1 - .3, T.p1 + .2)) * (1 - eIO(seg(s, T.pe - .3, T.pe + .2)));
-    who.style.visibility = hud > 0 ? 'visible' : 'hidden';
-    who.style.opacity = hud.toFixed(3);
-    const cur = sw < .5 ? 0 : 1, flip = Math.abs(sw - .5) * 2;   // l'étiquette change au milieu du passage
-    if (who.dataset.cur !== String(cur)) { who.dataset.cur = String(cur); tagName.textContent = PEOPLE[cur].name; tagRole.textContent = PEOPLE[cur].role; tagNum.textContent = `0${cur + 1} / 02`; }
-    tag.style.opacity = (.15 + .85 * flip).toFixed(3);
-    tag.style.setProperty('--sh', ((1 - flip) * 6).toFixed(1) + 'px');
-  } else who.style.visibility = 'hidden';
+    const nm = eO(seg(s, T.p1 - .35, T.p1 + .1)) * (1 - eIO(seg(s, T.pe - .4, T.pe)));
+    duo.style.visibility = nm > 0 ? 'visible' : 'hidden';
+    if (nm > 0) {
+      duo.style.opacity = nm.toFixed(3);
+      names.forEach((el, k) => { const p = pts.labelAt(k); el.style.transform = `translate3d(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px, 0) translate(-50%, 0)`; });
+    }
+  } else duo.style.visibility = 'hidden';
 
   if (window.__projets) window.__projets(s, dt, time);
   frames++;
