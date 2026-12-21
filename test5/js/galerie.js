@@ -3,6 +3,7 @@
 // puis les projets défilent un par un derrière elle, devant la caméra. Clic sur une carte = ouvrir le site.
 // Écrit pour Obtura avec Three.js seul ; deuxième petit moteur créé à la première ouverture.
 import * as THREE from 'three';
+import { GLTFLoader } from '../vendor/loaders/GLTFLoader.js';
 
 export const ALL = [
   ['Ndoto', 'Safari, site vitrine', 'ndoto', 'https://gabyaillet.github.io/port/voyage/'],
@@ -31,6 +32,7 @@ const root = document.querySelector('.gal'), cv = root.querySelector('canvas');
 const tip = root.querySelector('.gtip'), tipName = tip.querySelector('b'), tipCat = tip.querySelector('small');
 const info = root.querySelector('.ginfo'), infoN = info.querySelector('.n'), infoName = info.querySelector('h3'), infoCat = info.querySelector('.c'), infoA = info.querySelector('a');
 const hint = root.querySelector('.ghint');
+const PERSON_YAW = Math.PI;
 const clamp01 = t => Math.min(1, Math.max(0, t));
 const ease = t => t * t * (3 - 2 * t);
 const smooth = (a, b, t) => ease(clamp01((t - a) / (b - a)));
@@ -72,34 +74,28 @@ function build() {
         #include <colorspace_fragment>
       }`,
   });
-  const curved = (r, h, theta) => new THREE.CylinderGeometry(r, r, h, 24, 1, true, -theta / 2, theta);
+  const curved = (r, h, theta) => new THREE.CylinderGeometry(r, r, h, 20, 1, true, -theta / 2, theta);
 
-  // le puits : des anneaux de cartes, de plus en plus haut
-  const RW = 4.6, rings = [];
-  const NR = MOBILE ? 11 : 14, RING_DY = 2.1, PER = 8;
-  let n = 0;
+  // le puits : des anneaux tous pareils, 16 cartes chacun (tous les projets), posés en quinconce.
+  // L'anneau du bas, à hauteur des yeux, est le même que les autres : c'est lui qui tourne au défilement.
+  const RW = 4.6, STEP = Math.PI * 2 / NA, CH = 1.0, CW = STEP * 0.88, DY = 1.24, Y0 = 2.1;
+  const NR = MOBILE ? 16 : 22;
+  const cardGeo = curved(RW, CH, CW);
+  const shared = tex.map(t => cardMat(t));
+  const rings = [];
   for (let j = 0; j < NR; j++) {
-    const g = new THREE.Group(); g.position.y = 3.6 + j * RING_DY; g.rotation.y = j * 0.41;
-    const h = 1.35, th = (h * 1.6) / RW;
-    for (let i = 0; i < PER; i++) {
-      if ((i + j) % 5 === 4) continue; // quelques trous, comme sur la référence
-      const k = (n++ * 5) % NA;
-      const m = new THREE.Mesh(curved(RW, h, th), cardMat(tex[k]));
-      m.rotation.y = i * Math.PI * 2 / PER; m.position.y = Math.sin(i * 1.7 + j) * 0.25;
+    const g = new THREE.Group(); g.position.y = Y0 + j * DY;
+    g.userData.base = j * STEP * 0.5 + (j % 3) * 0.13;  // quinconce
+    g.userData.spin = j ? (j % 2 ? 1 : -1) * 0.03 : 0;
+    for (let i = 0; i < NA; i++) {
+      const k = (i + j * 5) % NA;
+      const m = new THREE.Mesh(cardGeo, j ? shared[k] : cardMat(tex[k]));
+      m.rotation.y = Math.PI + i * STEP; m.userData.i = k;
       g.add(m);
     }
-    g.userData.spin = (j % 2 ? 1 : -1) * (0.02 + 0.015 * (j % 3));
     scene.add(g); rings.push(g);
   }
-  // au fond : l'anneau des projets, à hauteur des yeux, qui tourne au défilement
-  const RB = 5.4, STEP = Math.PI * 2 / NA, BH = MOBILE ? 1.25 : 1.45;
-  const bottom = new THREE.Group(); bottom.position.y = 2.35; scene.add(bottom);
-  const bcards = ALL.map((p, i) => {
-    const m = new THREE.Mesh(curved(RB, BH, BH * 1.6 / RB), cardMat(tex[i]));
-    // la carte i est en face de nous (côté -z) quand l'anneau a tourné de i pas
-    m.rotation.y = Math.PI + i * STEP; m.userData.i = i;
-    bottom.add(m); return m;
-  });
+  const bottom = rings[0], bcards = bottom.children;
   // le sol : une flaque de lumière bleue, la personne au milieu et son ombre
   const lc = document.createElement('canvas'); lc.width = lc.height = 256;
   const lg = lc.getContext('2d'), gr = lg.createRadialGradient(128, 128, 0, 128, 128, 128);
@@ -110,21 +106,50 @@ function build() {
   floor.rotation.x = -Math.PI / 2; scene.add(floor);
   const shc = document.createElement('canvas'); shc.width = shc.height = 128;
   const sg = shc.getContext('2d'), sgr = sg.createRadialGradient(64, 64, 0, 64, 64, 64);
-  sgr.addColorStop(0, 'rgba(0,0,10,.8)'); sgr.addColorStop(1, 'rgba(0,0,10,0)'); sg.fillStyle = sgr; sg.fillRect(0, 0, 128, 128);
+  sgr.addColorStop(0, 'rgba(0,0,10,.85)'); sgr.addColorStop(1, 'rgba(0,0,10,0)'); sg.fillStyle = sgr; sg.fillRect(0, 0, 128, 128);
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shc), transparent: true, depthWrite: false }));
-  shadow.rotation.x = -Math.PI / 2; shadow.scale.set(0.7, 1.6, 1); shadow.position.set(0, 0.005, 0.55); scene.add(shadow);
-  const body = new THREE.MeshStandardMaterial({ color: 0x0b0d16, roughness: 0.6, metalness: 0.1 });
-  const person = new THREE.Group();
-  const add = (g, x, y, z, rx = 0, rz = 0) => { const m = new THREE.Mesh(g, body); m.position.set(x, y, z); m.rotation.set(rx, 0, rz); person.add(m); };
-  add(new THREE.CapsuleGeometry(0.17, 0.5, 6, 12), 0, 1.18, 0);              // manteau
-  add(new THREE.SphereGeometry(0.11, 16, 12), 0, 1.62, 0);                  // tête
-  add(new THREE.CapsuleGeometry(0.065, 0.62, 4, 8), -0.08, 0.42, 0, 0, 0.03); // jambes
-  add(new THREE.CapsuleGeometry(0.065, 0.62, 4, 8), 0.08, 0.42, 0.04, 0.08, -0.03);
-  add(new THREE.CapsuleGeometry(0.05, 0.5, 4, 8), -0.22, 1.1, 0, 0, 0.12);  // bras
-  add(new THREE.CapsuleGeometry(0.05, 0.5, 4, 8), 0.22, 1.1, 0, 0, -0.12);
-  person.scale.setScalar(0.95); scene.add(person);
-  const spot = new THREE.SpotLight(0x6f9bff, 40, 20, 0.5, 0.8); spot.position.set(0, 9, 0); spot.target = person; scene.add(spot);
-  scene.add(new THREE.HemisphereLight(0x3050a0, 0x000000, 0.6));
+  shadow.rotation.x = -Math.PI / 2; shadow.scale.set(0.8, 1.9, 1); shadow.position.set(0, 0.005, 0.7); scene.add(shadow);
+  // la personne : un vrai modèle humain (Michelle, Mixamo, des exemples de Three.js), debout, de dos.
+  // Le modèle est livré bras en croix : on baisse les bras une fois au chargement, puis elle respire doucement.
+  let breathe = null;
+  const _q = new THREE.Quaternion(), _pq = new THREE.Quaternion(), _wq = new THREE.Quaternion(), _ax = new THREE.Vector3();
+  function turnWorld(bone, ax, ang) { // tourne un os autour d'un axe du monde
+    bone.updateWorldMatrix(true, false);
+    bone.parent.getWorldQuaternion(_pq); bone.getWorldQuaternion(_wq);
+    _q.setFromAxisAngle(_ax.copy(ax).normalize(), ang);
+    bone.quaternion.copy(_pq.invert().multiply(_q).multiply(_wq));
+    bone.updateWorldMatrix(false, true);
+  }
+  new GLTFLoader().loadAsync('models/personne.glb').then(g => {
+    const p = g.scene;
+    p.traverse(o => { if (o.isMesh) { o.frustumCulled = false; if (o.material) o.material.envMapIntensity = 0.4; } });
+    const bone = n => p.getObjectByName('mixamorig' + n);
+    const Z = new THREE.Vector3(0, 0, 1), X = new THREE.Vector3(1, 0, 0);
+    const L = bone('LeftArm'), Rr = bone('RightArm');
+    if (L && Rr) {
+      p.updateMatrixWorld(true);
+      // côté gauche du personnage : vers +x ou -x selon le modèle, on le lit sur la main
+      const hand = new THREE.Vector3(); bone('LeftHand').getWorldPosition(hand);
+      const s = Math.sign(hand.x) || 1;
+      turnWorld(L, Z, -s * 1.3); turnWorld(Rr, Z, s * 1.3);
+      turnWorld(bone('LeftForeArm'), X, -0.25); turnWorld(bone('RightForeArm'), X, -0.25);
+      turnWorld(L, X, -0.08); turnWorld(Rr, X, -0.08);
+    }
+    p.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(p), h = box.max.y - box.min.y;
+    p.scale.setScalar(1.7 / h); p.position.y = -box.min.y * 1.7 / h;
+    p.rotation.y = PERSON_YAW; // elle regarde les projets, dos à nous
+    scene.add(p);
+    const sp = bone('Spine1'), hd = bone('Head');
+    const q0 = sp ? sp.quaternion.clone() : null, h0 = hd ? hd.quaternion.clone() : null;
+    breathe = t => {
+      if (sp) { sp.quaternion.copy(q0); sp.rotateX(Math.sin(t * 1.6) * 0.015); }
+      if (hd) { hd.quaternion.copy(h0); hd.rotateY(Math.sin(t * 0.37) * 0.06); hd.rotateX(-0.12); } // elle lève un peu les yeux vers les projets
+    };
+  }).catch(() => {});
+  const spot = new THREE.SpotLight(0x7aa4ff, 60, 22, 0.42, 0.85, 1.2); spot.position.set(0, 10, 0.6); spot.target.position.set(0, 0, 0); scene.add(spot, spot.target);
+  const rim = new THREE.DirectionalLight(0x9db8ff, 0.9); rim.position.set(0, 3, -5); scene.add(rim); // liseré : la lumière des cartes devant lui
+  scene.add(new THREE.HemisphereLight(0x3a5fc0, 0x050510, 0.5));
 
   const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(9, 9);
   const st = { target: 0, cur: 0, hover: null, t: 0, px: 0, py: 0, drag: null, active: -1, idle: 0 };
@@ -160,21 +185,22 @@ function build() {
     const s = REDUCED ? Math.max(FALL, st.cur / L) : st.cur / L;
     // la chute : au centre du puits, tête en bas, en tournant un peu ; on se redresse en arrivant au niveau de la personne
     const f = clamp01(s / FALL), e = 1 - Math.pow(1 - f, 2.2);
-    const top = 3.6 + NR * RING_DY + 4;
+    const top = Y0 + NR * DY + 3;
     const land = smooth(0.55, 1, f);
-    const camY = top + (2.3 - top) * e;
-    camera.position.set(0, camY, (MOBILE ? 5.0 : 4.6) * land);
-    const pitch = -88 + 82 * Math.pow(land, 1.3);
+    const camY = top + (2.25 - top) * e;
+    camera.position.set(0, camY, (MOBILE ? 3.9 : 3.6) * land);
+    const pitch = -88 + 81 * Math.pow(land, 1.3);
     const yaw = (1 - e) * 1.4;
     // au fond, le regard suit un peu la souris
     st.px += ((Math.abs(ptr.x) < 2 ? ptr.x : 0) - st.px) * (1 - Math.exp(-dt * 3));
     st.py += ((Math.abs(ptr.y) < 2 ? ptr.y : 0) - st.py) * (1 - Math.exp(-dt * 3));
     camera.rotation.set((pitch + st.py * 3 * land) * Math.PI / 180, yaw - st.px * 0.06 * land, 0);
     camera.updateMatrixWorld();
-    rings.forEach(g => { g.rotation.y += g.userData.spin * dt; });
+    rings.forEach(g => { g.userData.rot = (g.userData.rot || 0) + g.userData.spin * dt; g.rotation.y = g.userData.base + g.userData.rot; });
+    if (breathe) breathe(st.t);
     // les projets passent un par un derrière la personne
     const q = clamp01((s - FALL) / (1 - FALL)), pos = q * (NA - 1);
-    bottom.rotation.y = -pos * STEP;
+    bottom.rotation.y = -pos * STEP; // l'anneau du bas : la carte du projet « pos » passe devant nous
     const act = Math.round(pos);
     bcards.forEach((m, i) => {
       let d = Math.abs(i - pos); d = Math.min(d, NA - d);
@@ -184,7 +210,7 @@ function build() {
       u.uHover.value = m.userData.h;
       u.uA.value = u.uMap.value.userData.ok ? 1 : 0;
     });
-    for (const g of rings) for (const m of g.children) m.material.uniforms.uA.value = m.material.uniforms.uMap.value.userData.ok ? 1 : 0;
+    for (const m of shared) m.uniforms.uA.value = m.uniforms.uMap.value.userData.ok ? 1 : 0;
     // infos du projet en face
     const shown = land > 0.9;
     info.classList.toggle('on', shown);
