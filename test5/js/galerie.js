@@ -121,9 +121,7 @@ function build() {
     bone.quaternion.copy(_pq.invert().multiply(_q).multiply(_wq));
     bone.updateWorldMatrix(false, true);
   }
-  // ?perso=xbot | avatar | soldat pour comparer d'autres modèles (Michelle par défaut)
-  const PERSOS = { michelle: ['personne.glb', null, Math.PI], xbot: ['xbot.glb', 'idle', Math.PI], avatar: ['avatar.glb', null, Math.PI], soldat: ['soldat.glb', 'Idle', 0] };
-  const choix = PERSOS[new URLSearchParams(location.search).get('perso')] || PERSOS.michelle;
+  const choix = ['personne.glb', null, Math.PI]; // Michelle, choisie par gab
   let mixer = null;
   new GLTFLoader().loadAsync('models/' + choix[0]).then(g => {
     const p = g.scene;
