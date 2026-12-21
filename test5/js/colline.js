@@ -33,7 +33,7 @@ let dprMax = DEBUG ? 1 : Math.min(devicePixelRatio || 1, MOBILE ? 1.35 : 1.75);
 let dpr = dprMax;
 renderer.setPixelRatio(dpr);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.0;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
@@ -41,7 +41,7 @@ const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.05, 2
 camera.rotation.order = 'YXZ';
 
 const SUN = new THREE.Vector3(-0.5, 0.72, 0.48).normalize();
-const SKY = { top: new THREE.Color('#0b3db8'), mid: new THREE.Color('#2a78e4'), hor: new THREE.Color('#a9d6f7') };
+const SKY = { top: new THREE.Color('#0630a6'), mid: new THREE.Color('#1a63d6'), hor: new THREE.Color('#86c0f0') };
 
 /* ---------------------------------------------------------------- la colline */
 // Une calotte de sphère (rayon 30 m) avec de petites bosses : la même formule sert au JS (pied des brins) et au GPU.
@@ -82,7 +82,7 @@ vec2 bendAt(vec2 p, float rnd){
   for (int i = 0; i < ${TRAIL}; i++) {
     vec4 m = uTrail[i];
     vec2 d = p - m.xy; float r2 = dot(d, d);
-    b += d * inversesqrt(r2 + 0.002) * m.w * exp(-r2 * 2.4) * 1.55;
+    b += d * inversesqrt(r2 + 0.002) * m.w * exp(-r2 * m.z) * 1.6;
   }
   vec2 di = p - uImpact.xy; float ri = length(di); float a = uImpact.z;
   float ring = exp(-pow((ri - a * 6.0) * 1.3, 2.0)) * exp(-a * 1.0);
@@ -173,7 +173,7 @@ function buildGrass() {
       void main(){
         vec3 V = normalize(cameraPosition - vW);
         vec3 N = normalize(vN); if (dot(N, V) < 0.0) N = -N;
-        vec3 base = vec3(0.012, 0.035, 0.006), mid = vec3(0.06, 0.17, 0.018), tip = vec3(0.30, 0.52, 0.06);
+        vec3 base = vec3(0.006, 0.02, 0.004), mid = vec3(0.03, 0.105, 0.012), tip = vec3(0.15, 0.36, 0.03);
         vec3 col = mix(base, mid, smoothstep(0.0, 0.45, vT));
         col = mix(col, tip, smoothstep(0.35, 1.0, vT));
         col *= 0.72 + 0.5 * vRand;
@@ -184,10 +184,10 @@ function buildGrass() {
         float spec = pow(max(dot(reflect(-uSun, N), V), 0.0), 20.0) * 0.12 * vT;
         float ao = mix(0.22, 1.0, pow(vT, 0.75));
         float sh = (1.0 - vShadow) * (1.0 - vCloud);
-        vec3 sunC = vec3(1.0, 0.94, 0.82) * 2.7, skyC = vec3(0.30, 0.45, 0.80) * 0.6;
+        vec3 sunC = vec3(1.0, 0.93, 0.78) * 2.6, skyC = vec3(0.22, 0.36, 0.70) * 0.5;
         vec3 c = col * (sunC * diff * sh + skyC) * ao + col * trans * vec3(1.0, 1.0, 0.45) * 1.6 * sh + spec * sunC * sh;
         float dist = length(cameraPosition - vW);
-        c = mix(c, uHaze, smoothstep(9.0, 30.0, dist) * 0.3);
+        c = mix(c, uHaze, smoothstep(12.0, 40.0, dist) * 0.15);
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -248,7 +248,7 @@ function buildFlowers() {
         c *= 0.75 + 0.45 * (1.0 - r);
         c = mix(c, vec3(0.95, 0.45, 0.02), smoothstep(0.24, 0.1, r));
         c *= 1.0 - vShadow * 0.7;
-        gl_FragColor = vec4(c * 1.35, 1.0);
+        gl_FragColor = vec4(c * 1.1, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -279,15 +279,15 @@ function buildGround() {
       void main(){
         float n = vnoise(vW.xz * 0.45) * 0.5 + vnoise(vW.xz * 3.0) * 0.3 + vnoise(vW.xz * 18.0) * 0.2;
         float strands = vnoise(vec2(vW.x * 60.0, vW.z * 9.0));
-        vec3 col = mix(vec3(0.02, 0.06, 0.01), vec3(0.11, 0.25, 0.03), n * 0.7 + strands * 0.3);
+        vec3 col = mix(vec3(0.008, 0.03, 0.005), vec3(0.06, 0.16, 0.018), n * 0.7 + strands * 0.3);
         float dist = length(cameraPosition - vW);
         // loin de la zone d'herbe, le sol prend la teinte des pointes
-        col = mix(col, vec3(0.20, 0.40, 0.05) * (0.7 + 0.5 * n), smoothstep(10.0, 18.0, dist));
+        col = mix(col, vec3(0.11, 0.27, 0.025) * (0.7 + 0.5 * n), smoothstep(10.0, 18.0, dist));
         float diff = max(dot(normalize(vN), uSun), 0.0) * 0.8 + 0.2;
         vec3 c = col * (vec3(1.0, 0.94, 0.82) * 2.4 * diff + vec3(0.3, 0.45, 0.8) * 0.5);
         float cs = vnoise(vW.xz * 0.06 + uTime * vec2(0.05, -0.02)) * 0.65 + vnoise(vW.xz * 0.15 + uTime * vec2(0.08, -0.03)) * 0.35;
         c *= 1.0 - smoothstep(0.5, 0.78, cs) * 0.4;
-        c = mix(c, uHaze, smoothstep(12.0, 45.0, dist) * 0.45);
+        c = mix(c, uHaze, smoothstep(14.0, 50.0, dist) * 0.3);
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -523,23 +523,33 @@ function slalom(f) {
   const x = X * 0.78;
   return { x, y: Y + 0.1, z, pitch: -0.8, yaw: -Math.atan2(X - x, cardDist) / DEG, roll: dX * 0.9 };
 }
-let KEYS;
+let KEYS, D0 = new THREE.Vector3(), OFF0 = new THREE.Vector3(0, 1.3, 6.4), OFFH = new THREE.Vector3();
+// vise un point : renvoie tangage et lacet (degrés) depuis une position
+function aim(from, to) {
+  const dx = to.x - from.x, dy = to.y - from.y, dz = to.z - from.z;
+  return { pitch: Math.atan2(dy, Math.hypot(dx, dz)) / DEG, yaw: Math.atan2(-dx, -dz) / DEG };
+}
 function buildKeys() {
   const H = { x: camHero.x, y: camHero.y, z: camHero.z, pitch: heroPitch(), yaw: 0, roll: 0 };
   const S = slalom(F0), E = slalom(F1);
+  D0.set(E.x, SKY_Y + 0.2, E.z - 5.8);
+  OFFH.copy(camHero).sub(LOGO_REST);
+  const up = { x: 0, y: camHero.y + 0.6, z: camHero.z - 0.4 };
+  const a1 = aim(up, new THREE.Vector3().copy(LOGO_REST).add(new THREE.Vector3(0, 4.2 + LOGO_AIM_UP, -0.4)));
+  const C0 = new THREE.Vector3().copy(D0).add(OFF0), a2 = aim(C0, D0);
   KEYS = [
     [0.000, H],
     [0.035, H],
-    [0.165, { x: 0, y: camHero.y + 0.55, z: camHero.z - 0.4, pitch: 33, yaw: 0, roll: 0 }],
+    [0.165, { ...up, pitch: a1.pitch, yaw: 0, roll: 0 }],
     [0.225, { x: S.x * 0.4, y: 26, z: (camHero.z + S.z) / 2, pitch: 34, yaw: 0, roll: -2 }],
     [0.300, S],
     [0.800, E],
-    [0.850, { ...E, pitch: 6, roll: 0, yaw: 0 }],
-    [0.905, { x: E.x * 0.4, y: 30, z: (E.z + camHero.z) * 0.45, pitch: -36, yaw: 0, roll: 2 }],
+    [0.850, { x: C0.x, y: C0.y, z: C0.z, pitch: a2.pitch, yaw: a2.yaw, roll: 0 }],
     [0.965, H],
     [1.000, H],
   ];
 }
+const LOGO_AIM_UP = 0.35;
 // interpolation cubique monotone (pas de dépassement), canal par canal
 const CH = ['x', 'y', 'z', 'pitch', 'yaw', 'roll'];
 function sampleKeys(p) {
@@ -564,42 +574,56 @@ function sampleKeys(p) {
 }
 const P3 = [0.30, 0.80];
 const focusAt = p => F0 + (F1 - F0) * THREE.MathUtils.clamp((p - P3[0]) / (P3[1] - P3[0]), 0, 1);
-function camTarget(p) {
-  if (p > P3[0] && p < P3[1]) return slalom(focusAt(p));
-  return sampleKeys(p);
-}
-
 /* ---------------------------------------------------------------- le logo selon le défilement */
 const ease = t => t * t * (3 - 2 * t);
 const clamp01 = t => Math.min(1, Math.max(0, t));
-const _f = new THREE.Vector3(), _e = new THREE.Euler(0, 0, 0, 'YXZ');
-function logoTarget(p, cam, out) {
-  // renvoie position + rotation (x, y, z) + visible
+// trajet du logo, indépendant de la caméra : c'est la caméra qui le suit du regard
+const _v = new THREE.Vector3();
+function logoTarget(p, out) {
   if (p < 0.035) { out.pos.copy(LOGO_REST); out.rot.copy(REST_ROT); out.vis = true; return out; }
-  if (p < 0.165) {
+  if (p < 0.165) { // il monte doucement, face à nous
     const u = ease((p - 0.035) / 0.13);
-    out.pos.copy(LOGO_REST).add(_f.set(0, u * 4.4, -u * 0.6));
-    out.rot.set(REST_ROT.x - u * 0.25, REST_ROT.y + u * Math.PI * 0.55, REST_ROT.z + u * 0.1); out.vis = true; return out;
+    out.pos.copy(LOGO_REST).add(_v.set(0, u * 4.2, -u * 0.4));
+    out.rot.set(REST_ROT.x - u * 0.12, REST_ROT.y + u * 0.42, REST_ROT.z + u * 0.04); out.vis = true; return out;
   }
-  if (p < 0.26) {
-    const u = (p - 0.165) / 0.095;
-    out.pos.copy(LOGO_REST).add(_f.set(0, 4.4 + u * u * 70, -0.6 - u * 6));
-    out.rot.set(REST_ROT.x - 0.25 - u * 0.4, REST_ROT.y + Math.PI * 0.55 + u * 2.2, REST_ROT.z + 0.1); out.vis = true; return out;
+  if (p < 0.25) { // on ne le suit plus : il file vers le haut
+    const u = (p - 0.165) / 0.085;
+    out.pos.copy(LOGO_REST).add(_v.set(0, 4.2 + u * u * 46, -0.4 - u * 3));
+    out.rot.set(REST_ROT.x - 0.12 - u * 0.35, REST_ROT.y + 0.42 + u * 0.6, REST_ROT.z + 0.04); out.vis = true; return out;
   }
   if (p < 0.80) { out.vis = false; return out; }
-  // redescente devant les projets puis jusqu'à l'herbe
-  _e.set(cam.pitch * DEG, cam.yaw * DEG, 0);
-  const fwd = _f.set(0, 0, -1).applyEuler(_e);
-  const anchor = new THREE.Vector3(cam.x, cam.y, cam.z).addScaledVector(fwd, 5.2);
-  const spin = (1 - clamp01((p - 0.80) / 0.165));
-  if (p < 0.85) {
+  if (p < 0.85) { // il revient d'en haut, devant les projets
     const u = ease((p - 0.80) / 0.05);
-    anchor.y += (1 - u) * 6.5 + 0.15;
+    out.pos.copy(D0).add(_v.set(0, (1 - u) * 7, 0));
+    out.rot.set(REST_ROT.x + (1 - u) * 0.3, REST_ROT.y + 0.5 - u * 0.5 + (1 - u) * 0.8, REST_ROT.z); out.vis = true; return out;
   }
-  const v = clamp01((p - 0.915) / 0.05);
-  out.pos.copy(anchor).lerp(LOGO_REST, v * v);
-  out.rot.set(REST_ROT.x + spin * 0.3, REST_ROT.y + spin * spin * Math.PI * 2.4, REST_ROT.z - spin * 0.2);
+  // il redescend jusqu'à l'herbe, toujours face à nous, avec un léger balancement
+  const v = clamp01((p - 0.85) / 0.112), e = ease(v), ey = 0.5 - 0.5 * Math.cos(Math.PI * v);
+  out.pos.set(D0.x + (LOGO_REST.x - D0.x) * e, D0.y + (LOGO_REST.y - D0.y) * ey, D0.z + (LOGO_REST.z - D0.z) * e);
+  out.rot.set(REST_ROT.x + Math.sin(v * Math.PI) * 0.18, REST_ROT.y + Math.sin(v * Math.PI * 2) * 0.35, REST_ROT.z + Math.sin(v * Math.PI * 3) * 0.05);
   out.vis = true; return out;
+}
+const _lt = { pos: new THREE.Vector3(), rot: new THREE.Euler(), vis: true }, _cp = new THREE.Vector3(), _ap = new THREE.Vector3();
+function camTarget(p) {
+  if (p > P3[0] && p < P3[1]) return slalom(focusAt(p));
+  const T = sampleKeys(p);
+  // montée : la caméra garde le logo dans le cadre
+  if (p > 0.035 && p < 0.2) {
+    logoTarget(p, _lt);
+    const w = clamp01((p - 0.035) / 0.012) * (1 - clamp01((p - 0.165) / 0.035));
+    const off = 1.0 + (LOGO_AIM_UP - 1.0) * clamp01((p - 0.035) / 0.13);
+    const a = aim(_cp.set(T.x, T.y, T.z), _ap.copy(_lt.pos).add(_v.set(0, off, 0)));
+    T.pitch += (a.pitch - T.pitch) * w;
+  }
+  // descente : la caméra suit le logo de près, un peu au-dessus, jusqu'à la position d'accueil
+  if (p >= 0.85 && p < 0.965) {
+    logoTarget(p, _lt);
+    const v = ease(clamp01((p - 0.85) / 0.112));
+    _cp.copy(OFF0).lerp(OFFH, v).add(_lt.pos);
+    const a = aim(_cp, _ap.copy(_lt.pos).add(_v.set(0, (LOGO_REST.y + 1.0 - LOGO_REST.y) * v, 0)));
+    Object.assign(T, { x: _cp.x, y: _cp.y, z: _cp.z, pitch: a.pitch, yaw: a.yaw * (1 - v), roll: 0 });
+  }
+  return T;
 }
 
 /* ---------------------------------------------------------------- défilement */
@@ -624,7 +648,7 @@ const _o = new THREE.Vector3(), _d = new THREE.Vector3(), _c = new THREE.Vector3
 function hitHill() {
   ray.setFromCamera(mouseN, camera);
   _o.copy(ray.ray.origin).sub(_c); _d.copy(ray.ray.direction);
-  const b = _o.dot(_d), c = _o.lengthSq() - (HILL.R + 0.25) ** 2, disc = b * b - c;
+  const b = _o.dot(_d), c = _o.lengthSq() - (HILL.R + 0.32) ** 2, disc = b * b - c;
   if (disc < 0) return null;
   const t = -b - Math.sqrt(disc); if (t < 0) return null;
   return ray.ray.at(t, new THREE.Vector3());
@@ -632,13 +656,13 @@ function hitHill() {
 addEventListener('pointermove', e => {
   mouseN.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   mouse.set(e.clientX, e.clientY);
-  if (camera.position.y > 20) return;
+  if (camera.position.y > 20 || e.pointerType === 'touch' && !e.isPrimary) return;
   const now = performance.now();
   if (now - lastTrail < 28) return;
   const h = hitHill(); if (!h) return;
   const prev = trail[trail.length - 1];
   if (prev && Math.hypot(prev.x - h.x, prev.z - h.z) < 0.12) { prev.t = now; return; }
-  lastTrail = now; trail.push({ x: h.x, z: h.z, t: now });
+  lastTrail = now; const dist = h.distanceTo(camera.position); trail.push({ x: h.x, z: h.z, t: now, k: 2.4 / Math.pow(0.75 + dist * 0.05, 2) });
   if (trail.length > TRAIL) trail.shift();
 }, { passive: true });
 
@@ -752,7 +776,7 @@ function tick(now) {
     if (intro.landed && intro.t > FALL_T + 1.2) intro.done = true;
   } else {
     for (const c of CH) cam[c] += (T[c] - cam[c]) * k;
-    logoTarget(p, cam, lt);
+    logoTarget(p, lt);
     if (lt.vis) {
       const kl = 1 - Math.exp(-dt * 9);
       logoCur.pos.lerp(lt.pos, kl);
@@ -761,9 +785,9 @@ function tick(now) {
   }
   logo.visible = lt.vis;
   // nouvel atterrissage à la fin du défilement
-  const airborne = logoCur.pos.y - LOGO_REST.y > 0.45;
-  if (intro.done && wasAirborne && !airborne && p > 0.9) land(0.85);
-  if (airborne) wasAirborne = true; else if (logoCur.pos.y - LOGO_REST.y < 0.05) wasAirborne = false;
+  const airborne = logoCur.pos.y - LOGO_REST.y > 0.06;
+  if (intro.done && wasAirborne && !airborne && p > 0.9) { land(0.85); wasAirborne = false; }
+  if (logoCur.pos.y - LOGO_REST.y > 0.6) wasAirborne = true;
 
   // ressort de l'atterrissage (c'est nous qui nous posons)
   for (let st = Math.ceil(dt / (1 / 240)), h = dt / st; st > 0; st--) { // pas fixes : stable même si une image traîne
@@ -789,7 +813,7 @@ function tick(now) {
   const tNow = performance.now();
   for (let i = 0; i < TRAIL; i++) {
     const tr = trail[trail.length - 1 - i], v = U.uTrail.value[i];
-    if (tr) { const age = (tNow - tr.t) / 1000; v.set(tr.x, tr.z, 0, Math.exp(-age * 1.3) * 1.0); }
+    if (tr) { const age = (tNow - tr.t) / 1000; v.set(tr.x, tr.z, tr.k, Math.exp(-age * 1.1) * 1.1); }
     else v.set(999, 999, 0, 0);
   }
   U.uImpact.value.set(LOGO_REST.x, LOGO_REST.z, impact.age, impact.strength);
