@@ -14,17 +14,27 @@ let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: !MOBILE, powerPreference: 'high-performance', preserveDrawingBuffer: DEBUG });
 } catch (e) { console.warn('WebGL indisponible, affiche seule', e); }
-if (renderer) start();
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+scrollTo(0, 0);
+const loaderEl = document.getElementById('loader'), loaderPct = document.getElementById('lpct');
+let shownPct = 0;
+function setLoad(v) { // progression du chargement, toujours croissante
+  shownPct = Math.max(shownPct, v);
+  if (loaderEl) { loaderEl.style.setProperty('--p', shownPct.toFixed(3)); loaderPct.textContent = String(Math.round(shownPct * 100)).padStart(2, '0'); }
+}
+const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
+if (renderer) start().catch(e => { console.error(e); document.documentElement.classList.add('no-gl'); });
+else document.documentElement.classList.add('no-gl');
 
-function start() {
+async function start() {
+let ready = false;
+setLoad(0.04);
 let dprMax = DEBUG ? 1 : Math.min(devicePixelRatio || 1, MOBILE ? 1.35 : 1.75);
 let dpr = dprMax;
 renderer.setPixelRatio(dpr);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.shadowMap.enabled = !MOBILE;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.05, 2000);
@@ -84,6 +94,11 @@ vec2 bendAt(vec2 p, float rnd){
   return b;
 }
 // ombre du logo au sol : elle se resserre et fonce quand il s'approche
+// ombres des nuages qui glissent sur la colline
+float cloudShade(vec3 wp){
+  float n = vnoise(wp.xz * 0.06 + uTime * vec2(0.05, -0.02)) * 0.65 + vnoise(wp.xz * 0.15 + uTime * vec2(0.08, -0.03)) * 0.35;
+  return smoothstep(0.5, 0.78, n) * 0.55;
+}
 float logoShadow(vec3 wp){
   vec2 c = uLogo.xy - uSun.xz / uSun.y * (uLogo.z + 0.8);
   vec2 d = (wp.xz - c) / vec2(0.95 + uLogo.z * 0.15, 0.55 + uLogo.z * 0.12);
@@ -120,7 +135,7 @@ function buildGrass() {
     const tall = (0.32 + Math.random() * 0.34 + 0.12 * Math.sin(x * 0.7) * Math.cos(z * 0.5)) * (0.45 + 0.55 * THREE.MathUtils.smoothstep(dl, 0.6, 2.6));
     iData[n * 4] = Math.random() * Math.PI;
     iData[n * 4 + 1] = tall;
-    iData[n * 4 + 2] = (0.026 + Math.random() * 0.022) * (0.75 + 0.25 * near) * (1 + Math.max(0, -z + HILL.cz) * 0.02);
+    iData[n * 4 + 2] = (0.026 + Math.random() * 0.022) * (0.75 + 0.25 * near) * (1 + Math.max(0, camHero.z - z - 3) * 0.045);
     iData[n * 4 + 3] = Math.random();
     n++;
   }
@@ -132,7 +147,7 @@ function buildGrass() {
     vertexShader: /* glsl */`
       ${GLSL_BEND}
       attribute vec3 aBlade; attribute vec3 iPos; attribute vec4 iData;
-      varying float vT; varying vec3 vN; varying vec3 vW; varying float vRand; varying float vShadow; varying float vPatch;
+      varying float vT; varying vec3 vN; varying vec3 vW; varying float vRand; varying float vShadow; varying float vPatch; varying float vCloud;
       void main(){
         float ang = iData.x, h = iData.y, w = iData.z, rnd = iData.w, t = aBlade.y;
         vec2 W2 = vec2(cos(ang), sin(ang));
@@ -148,12 +163,13 @@ function buildGrass() {
         vN = normalize(N + Wv * aBlade.x * 0.5);
         vT = t; vW = p; vRand = rnd;
         vShadow = logoShadow(p);
+        vCloud = cloudShade(iPos);
         vPatch = vnoise(iPos.xz * 0.45) * 0.6 + vnoise(iPos.xz * 1.7) * 0.4;
         gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
       }`,
     fragmentShader: /* glsl */`
       uniform vec3 uSun; uniform vec3 uHaze;
-      varying float vT; varying vec3 vN; varying vec3 vW; varying float vRand; varying float vShadow; varying float vPatch;
+      varying float vT; varying vec3 vN; varying vec3 vW; varying float vRand; varying float vShadow; varying float vPatch; varying float vCloud;
       void main(){
         vec3 V = normalize(cameraPosition - vW);
         vec3 N = normalize(vN); if (dot(N, V) < 0.0) N = -N;
@@ -167,7 +183,7 @@ function buildGrass() {
         float trans = pow(max(dot(-V, uSun), 0.0), 3.0) * vT;
         float spec = pow(max(dot(reflect(-uSun, N), V), 0.0), 20.0) * 0.12 * vT;
         float ao = mix(0.22, 1.0, pow(vT, 0.75));
-        float sh = 1.0 - vShadow;
+        float sh = (1.0 - vShadow) * (1.0 - vCloud);
         vec3 sunC = vec3(1.0, 0.94, 0.82) * 2.7, skyC = vec3(0.30, 0.45, 0.80) * 0.6;
         vec3 c = col * (sunC * diff * sh + skyC) * ao + col * trans * vec3(1.0, 1.0, 0.45) * 1.6 * sh + spec * sunC * sh;
         float dist = length(cameraPosition - vW);
@@ -257,7 +273,7 @@ function buildGround() {
       varying vec3 vW; varying vec3 vN;
       void main(){ vW = (modelMatrix * vec4(position, 1.0)).xyz; vN = normal; gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.0); }`,
     fragmentShader: /* glsl */`
-      uniform vec3 uSun; uniform vec3 uHaze; uniform vec4 uLogo;
+      uniform vec3 uSun; uniform vec3 uHaze; uniform vec4 uLogo; uniform float uTime;
       ${GLSL_NOISE}
       varying vec3 vW; varying vec3 vN;
       void main(){
@@ -269,6 +285,8 @@ function buildGround() {
         col = mix(col, vec3(0.20, 0.40, 0.05) * (0.7 + 0.5 * n), smoothstep(10.0, 18.0, dist));
         float diff = max(dot(normalize(vN), uSun), 0.0) * 0.8 + 0.2;
         vec3 c = col * (vec3(1.0, 0.94, 0.82) * 2.4 * diff + vec3(0.3, 0.45, 0.8) * 0.5);
+        float cs = vnoise(vW.xz * 0.06 + uTime * vec2(0.05, -0.02)) * 0.65 + vnoise(vW.xz * 0.15 + uTime * vec2(0.08, -0.03)) * 0.35;
+        c *= 1.0 - smoothstep(0.5, 0.78, cs) * 0.4;
         c = mix(c, uHaze, smoothstep(12.0, 45.0, dist) * 0.45);
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
@@ -339,7 +357,8 @@ function cloudTexture(seed) {
   g.putImageData(img, 0, 0);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-const cloudTex = [1, 2, 3, 4].map(cloudTexture);
+const cloudTex = [];
+for (let k = 1; k <= 4; k++) { await nextFrame(); cloudTex.push(cloudTexture(k)); setLoad(0.08 + k * 0.07); }
 const clouds = [];
 let zone = 'hero';
 function cloud(x, y, z, w, k, fade = 6) {
@@ -364,7 +383,7 @@ function cloud(x, y, z, w, k, fade = 6) {
 const sunLight = new THREE.DirectionalLight(0xfff2dc, 3.1);
 sunLight.position.copy(SUN).multiplyScalar(12).add(CREST);
 sunLight.target.position.copy(CREST);
-sunLight.castShadow = !MOBILE;
+
 sunLight.shadow.mapSize.set(1024, 1024);
 Object.assign(sunLight.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 1, far: 30 });
 sunLight.shadow.bias = -0.0005; sunLight.shadow.normalBias = 0.02;
@@ -404,7 +423,6 @@ function buildLogo() {
   const face = new THREE.MeshPhysicalMaterial({ color: 0xf5f3ef, roughness: 0.36, clearcoat: 1, clearcoatRoughness: 0.12, sheen: 0.4, sheenColor: new THREE.Color(0xdfe8ff), envMapIntensity: 1.35 });
   const edge = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.14, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.25 });
   const mesh = new THREE.Mesh(geo, [face, edge]);
-  mesh.castShadow = mesh.receiveShadow = !MOBILE;
   geo.computeBoundingBox();
   const pivot = new THREE.Group(); pivot.add(mesh);
   pivot.userData.half = (geo.boundingBox.max.y - geo.boundingBox.min.y) / 2;
@@ -470,13 +488,14 @@ PROJECTS.forEach((p, i) => {
   mesh.visible = false;
   scene.add(mesh); cards.push(mesh);
 });
-let texturesAsked = false;
 function loadCardTextures() {
-  if (texturesAsked) return; texturesAsked = true;
-  PROJECTS.forEach((p, i) => texLoader.load(`img/${p[2]}.webp`, t => {
+  let n = 0;
+  return Promise.all(PROJECTS.map((p, i) => new Promise(res => texLoader.load(`img/${p[2]}.webp`, t => {
     t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     cards[i].material.uniforms.map.value = t; cards[i].material.uniforms.uHas.value = 1;
-  }));
+    renderer.initTexture(t); // envoyée à la carte graphique maintenant, pas au premier passage
+    setLoad(0.4 + (++n / NP) * 0.3); res();
+  }, undefined, () => res()))));
 }
 
 /* ---------------------------------------------------------------- script de la caméra */
@@ -587,6 +606,7 @@ function logoTarget(p, cam, out) {
 let lenis = null;
 if (!MOBILE && !REDUCED && window.Lenis) {
   lenis = new window.Lenis({ lerp: 0.085, wheelMultiplier: 0.9 });
+  lenis.stop();
 }
 const maxScroll = () => document.documentElement.scrollHeight - innerHeight;
 let progress = 0;
@@ -677,7 +697,7 @@ function updateUI(p, dt) {
 }
 
 /* ---------------------------------------------------------------- ouverture : le logo tombe du ciel */
-const intro = { t: REDUCED ? 99 : -0.35, done: REDUCED, landed: REDUCED };
+const intro = { t: REDUCED ? 99 : -0.85, done: REDUCED, landed: REDUCED };
 const FALL_T = 1.55, FALL_H = 15;
 const impact = { age: 99, strength: 0 };
 const spring = { y: 0, v: 0, pitch: 0, pv: 0 };
@@ -782,7 +802,6 @@ function tick(now) {
   const low = camera.position.y < 30;
   grass.visible = flowers.visible = ground.visible = low;
   const high = camera.position.y > 38;
-  if (high) loadCardTextures();
   const f = focusAt(p);
   cards.forEach((c, i) => {
     c.visible = high;
@@ -830,18 +849,45 @@ addEventListener('resize', resize);
 resize();
 
 document.addEventListener('visibilitychange', () => {
+  if (!ready || DEBUG) return;
   if (document.hidden) renderer.setAnimationLoop(null);
   else { last = performance.now(); renderer.setAnimationLoop(tick); }
 });
 
-// compile tout avant la première image (cartes comprises), puis fondu de l'affiche vers la 3D
+// chargement : textures, compilation de tous les shaders, quelques images de rodage hors écran,
+// mesure de la vitesse de l'appareil pour choisir la définition, puis le rideau se lève et le logo tombe.
+await Promise.race([loadCardTextures(), new Promise(r => setTimeout(r, 9000))]);
+await (document.fonts ? document.fonts.ready : Promise.resolve());
 cards.forEach(c => c.visible = true);
-renderer.compileAsync(scene, camera).catch(() => {}).then(() => {
-  cards.forEach(c => c.visible = false);
-  last = performance.now();
-  canvas.classList.add('on');
-  if (DEBUG) { window.__tick = t => tick(t); window.__state = { intro, cam, logoCur }; window.__ready = true; }
-  else renderer.setAnimationLoop(tick);
-});
-if ('requestIdleCallback' in window) requestIdleCallback(() => setTimeout(loadCardTextures, 2500));
+await renderer.compileAsync(scene, camera).catch(() => {});
+setLoad(0.82);
+{ // rodage : on dessine une fois chaque zone (herbe, montée, projets) pour qu'aucune ne saccade la première fois
+  const save = camera.position.clone(), rot = camera.rotation.clone();
+  const poses = [[0, camHero.y, camHero.z, heroPitch()], [0, 26, 0, 30], [0, SKY_Y, cardZ(0) + cardDist, 0]];
+  for (const [x, y, z, pt] of poses) { camera.position.set(x, y, z); camera.rotation.set(pt * DEG, 0, 0); camera.updateMatrixWorld(); renderer.render(scene, camera); await nextFrame(); }
+  camera.position.copy(save); camera.rotation.copy(rot);
+}
+cards.forEach(c => c.visible = false);
+setLoad(0.9);
+if (!DEBUG) { // banc d'essai : 6 images de l'herbe, chronométrées avec la carte graphique synchronisée
+  const gl = renderer.getContext(), px = new Uint8Array(4);
+  camera.position.copy(camHero); camera.rotation.set(heroPitch() * DEG, 0, 0); camera.updateMatrixWorld();
+  const t0 = performance.now();
+  for (let i = 0; i < 6; i++) { renderer.render(scene, camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); }
+  const ms = (performance.now() - t0) / 6;
+  if (ms > 38) { dpr = Math.min(dpr, 0.85); grass.geometry.instanceCount = Math.round(BLADES * 0.5); }
+  else if (ms > 20) { dpr = Math.min(dpr, 1.1); grass.geometry.instanceCount = Math.round(BLADES * 0.72); }
+  else if (ms > 12) dpr = Math.min(dpr, 1.35);
+  renderer.setPixelRatio(dpr);
+}
+setLoad(1);
+await new Promise(r => setTimeout(r, 250));
+scrollTo(0, 0); if (lenis) lenis.scrollTo(0, { immediate: true });
+document.documentElement.classList.add('loaded');
+if (lenis) lenis.start();
+canvas.classList.add('on');
+ready = true;
+last = performance.now();
+if (DEBUG) { window.__tick = t => tick(t); window.__state = { intro, cam, logoCur }; window.__ready = true; }
+else renderer.setAnimationLoop(tick);
 }
