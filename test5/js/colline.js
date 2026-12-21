@@ -440,17 +440,20 @@ let envDay, envSet, envSpace;
 {
   const env = new THREE.Scene();
   env.add(new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), skyMat));
-  const gr = new THREE.Mesh(new THREE.CircleGeometry(100, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.06, 0.16, 0.02) }));
+  const gr = new THREE.Mesh(new THREE.CircleGeometry(100, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.09, 0.1, 0.08) })); // sol neutre : pas de liseré vert sur la laque
   gr.rotation.x = -Math.PI / 2; gr.position.y = -2; env.add(gr);
   const sunM = new THREE.MeshBasicMaterial({ color: new THREE.Color(30, 27, 22) });
   const sun = new THREE.Mesh(new THREE.SphereGeometry(6, 16, 8), sunM); env.add(sun);
+  // grande boîte à lumière douce, haute et devant : la face avant du logo garde un reflet blanc au lieu d'un gris plat
+  const soft = new THREE.Mesh(new THREE.PlaneGeometry(70, 34), new THREE.MeshBasicMaterial({ color: new THREE.Color(2.0, 2.0, 1.95), side: THREE.DoubleSide }));
+  soft.position.set(-15, 38, 75); soft.lookAt(0, 0, 0); env.add(soft);
   const pm = new THREE.PMREMGenerator(renderer);
   setLook(0); sun.position.copy(SUN).multiplyScalar(80);
   envDay = pm.fromScene(env, 0.03).texture;
-  setLook(1); sun.position.copy(SUN).multiplyScalar(80); sunM.color.setRGB(30, 15, 6); gr.material.color.setRGB(0.05, 0.08, 0.02);
+  setLook(1); sun.position.copy(SUN).multiplyScalar(80); sunM.color.setRGB(30, 15, 6); gr.material.color.setRGB(0.08, 0.07, 0.07); soft.material.color.setRGB(1.6, 1.3, 1.15);
   envSet = pm.fromScene(env, 0.03).texture;
   // l'espace : plus de sol vert (sinon la laque garde des reflets d'herbe), un sol bleu nuit et la lumière du soleil
-  setLook(0.3); skyMat.uniforms.uSpace.value = 1; gr.material.color.setRGB(0.02, 0.03, 0.08); sunM.color.setRGB(26, 25, 24); sun.position.copy(SUN).multiplyScalar(80);
+  soft.material.color.setRGB(0.7, 0.72, 0.8); setLook(0.3); skyMat.uniforms.uSpace.value = 1; gr.material.color.setRGB(0.02, 0.03, 0.08); sunM.color.setRGB(26, 25, 24); sun.position.copy(SUN).multiplyScalar(80);
   const rim = new THREE.Mesh(new THREE.PlaneGeometry(60, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 0.55, 0.9), side: THREE.DoubleSide }));
   rim.position.set(0, 10, -80); env.add(rim);
   envSpace = pm.fromScene(env, 0.03).texture;
@@ -1120,7 +1123,7 @@ const SCENE_END = 0.829; // la scène (avec l'espace) occupe 83 % de la page ; e
 let sceneP = 0;
 
 /* ---------------------------------------------------------------- ouverture : le logo tombe du ciel */
-const intro = { t: REDUCED ? 99 : -0.6, done: REDUCED, landed: REDUCED };
+const intro = { t: REDUCED ? 99 : -0.9, done: REDUCED, landed: REDUCED };
 const FALL_T = 1.9, FALL_H = 4.5;
 const impact = { age: 99, strength: 0 };
 const spring = { y: 0, v: 0, pitch: 0, pv: 0 };
@@ -1240,7 +1243,7 @@ function tick(now) {
     lt.rot.set(REST_ROT.x + Math.sin(u * Math.PI) * 0.18, REST_ROT.y + Math.sin(u * Math.PI * 2) * 0.35, REST_ROT.z + Math.sin(u * Math.PI * 3) * 0.05);
     lt.vis = true;
     if (u >= 1 && !intro.landed) { intro.landed = true; land(0.45); }
-    _cp.copy(OFF0).lerp(OFFH, e).add(lt.pos);
+    _cp.copy(camHero); _cp.y += 1.4 * (1 - e);
     const a = aim(_cp, _ap.copy(lt.pos).add(_v.set(0, 1.0 * e, 0)));
     cam.x = _cp.x; cam.y = _cp.y; cam.z = _cp.z;
     cam.pitch = a.pitch; cam.yaw = 0; cam.roll = 0;
