@@ -335,7 +335,9 @@ const skyMat = new THREE.ShaderMaterial({
       // l'espace : presque noir, un fin liseré bleu-violet au ras de l'horizon (la Terre est en bas)
       vec3 sp = mix(vec3(0.004, 0.006, 0.018), vec3(0.012, 0.008, 0.03), smoothstep(-0.2, 0.6, d.y));
       sp += vec3(0.10, 0.16, 0.42) * exp(-abs(d.y + 0.05) * 9.0) * 0.55 + vec3(0.30, 0.12, 0.30) * exp(-abs(d.y + 0.02) * 30.0) * 0.25;
-      c = mix(c, sp, uSpace);
+      // passage par un violet rosé (comme un crépuscule) au lieu d'un mélange terne orange + nuit
+      c = mix(c, c * 0.45 + vec3(0.20, 0.09, 0.26), smoothstep(0.0, 0.45, uSpace));
+      c = mix(c, sp, smoothstep(0.25, 1.0, uSpace));
       gl_FragColor = vec4(c, 1.0);
       #include <colorspace_fragment>
     }`,
@@ -416,6 +418,7 @@ Object.assign(sunLight.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, 
 sunLight.shadow.bias = -0.0005; sunLight.shadow.normalBias = 0.02;
 scene.add(sunLight, sunLight.target);
 const hemi = new THREE.HemisphereLight(0x9cc7ff, 0x3a6a1a, 0.5); scene.add(hemi);
+const HEMI_GROUND = new THREE.Color(0x3a6a1a), HEMI_GROUND_SPACE = new THREE.Color(0x10142e);
 const HEMI_DAY = new THREE.Color(0x9cc7ff), HEMI_SET = new THREE.Color(0xd89ab8), LIGHT_DAY = new THREE.Color(0xfff2dc), LIGHT_SET = new THREE.Color(0xffa060);
 
 // environnement : le même ciel + un sol vert, filtré une fois pour le jour et une fois pour le coucher
@@ -433,7 +436,7 @@ function setLook(k) {
   U.uSunC.value.copy(L.sunC); U.uAmb.value.copy(L.amb);
   U.uHaze.value.copy(SKY.hor).multiplyScalar(0.9); U.uSet.value = k;
 }
-let envDay, envSet;
+let envDay, envSet, envSpace;
 {
   const env = new THREE.Scene();
   env.add(new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), skyMat));
@@ -446,6 +449,12 @@ let envDay, envSet;
   envDay = pm.fromScene(env, 0.03).texture;
   setLook(1); sun.position.copy(SUN).multiplyScalar(80); sunM.color.setRGB(30, 15, 6); gr.material.color.setRGB(0.05, 0.08, 0.02);
   envSet = pm.fromScene(env, 0.03).texture;
+  // l'espace : plus de sol vert (sinon la laque garde des reflets d'herbe), un sol bleu nuit et la lumière du soleil
+  setLook(0.3); skyMat.uniforms.uSpace.value = 1; gr.material.color.setRGB(0.02, 0.03, 0.08); sunM.color.setRGB(26, 25, 24); sun.position.copy(SUN).multiplyScalar(80);
+  const rim = new THREE.Mesh(new THREE.PlaneGeometry(60, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.5, 0.55, 0.9), side: THREE.DoubleSide }));
+  rim.position.set(0, 10, -80); env.add(rim);
+  envSpace = pm.fromScene(env, 0.03).texture;
+  skyMat.uniforms.uSpace.value = 0;
   setLook(0);
   scene.environment = envDay;
   pm.dispose();
@@ -633,6 +642,7 @@ const clamp01 = t => Math.min(1, Math.max(0, t));
 // trajet du logo, indépendant de la caméra : c'est la caméra qui le suit du regard
 const _v = new THREE.Vector3();
 function logoTarget(p, out) {
+  out.scale = 1;
   if (spT > 0) return spaceLogo(spT, out);
   if (p < 0.035) { out.pos.copy(LOGO_REST); out.rot.copy(REST_ROT); out.vis = true; return out; }
   if (p < 0.17) { // il monte à la verticale, face à nous : la caméra monte avec lui (comme la descente, à l'envers)
@@ -688,7 +698,7 @@ function camTarget(p) {
 // viennent dessiner les bustes de Gabriel et d'Arthur (la souris les pousse comme l'herbe). Au défilement suivant,
 // le logo retombe d'en haut, casse les bustes en passant entre eux et nous ramène jusqu'au-dessus de la colline.
 // Têtes : gabriel.bin = LeePerrySmith (CC BY 3.0), arthur.bin = Marble Bust 01 de Poly Haven (CC0). Pas leurs vrais visages.
-const SPACE_W = 0.32;  // longueur de la partie « espace » (la scène reste à p = 0.85 pendant ce temps)
+const SPACE_W = 0.42;  // longueur de la partie « espace » (la scène reste à p = 0.85 pendant ce temps)
 const SPACE_Y = 150;   // hauteur où la caméra s'arrête
 let spT = 0;           // 0..1 pendant la partie espace, 0 ailleurs
 const BUST_N = MOBILE ? 26000 : 60000; // points par buste
@@ -704,8 +714,14 @@ const busts = (() => {
   const n = BUST_N * 2, aT = new Float32Array(n * 3), aS = new Float32Array(n * 3), aR = new Float32Array(n * 4), r = rng(11);
   for (let i = 0; i < n; i++) {
     // au départ, des étoiles éparpillées devant nous, loin derrière le plan des bustes
-    const z = -8 - Math.pow(r(), 0.7) * 70, sx = r() * 2 - 1, sy = r() * 2 - 1;
-    aS[i * 3] = sx * (-z + 6.4) * 0.95; aS[i * 3 + 1] = sy * (-z + 6.4) * 0.62; aS[i * 3 + 2] = z;
+    // partout autour (surtout devant et au-dessus) : pas de bande qui s'arrête net quand on lève les yeux
+    if (r() < 0.75) { // la plupart dans le champ de vision (un peu plus large, et plus haut) : on les voit venir
+      const z = -14 - Math.pow(r(), 0.8) * 60, d = -z + 6.4;
+      aS[i * 3] = (r() * 2 - 1) * d * 0.95; aS[i * 3 + 1] = (r() * 1.5 - 0.5) * d * 0.6; aS[i * 3 + 2] = z;
+    } else {
+      const u = r() * 2 - 1, a = r() * Math.PI * 2, sq = Math.sqrt(1 - u * u), rad = 16 + Math.pow(r(), 0.8) * 70;
+      aS[i * 3] = sq * Math.cos(a) * rad; aS[i * 3 + 1] = u * rad; aS[i * 3 + 2] = sq * Math.sin(a) * rad;
+    }
     aR[i * 4] = r(); aR[i * 4 + 1] = 0.5; aR[i * 4 + 2] = i < BUST_N ? 0 : 1; aR[i * 4 + 3] = r();
   }
   bustGeo.setAttribute('position', new THREE.BufferAttribute(aT, 3));
@@ -731,7 +747,8 @@ const busts = (() => {
         float b = smoothstep(.08, .9, aR.y); b = pow(b, 1.35) * 1.25 * cut;
         float m = clamp(uForm * 1.6 - aR.x * .6, 0., 1.); m = m * m * (3. - 2. * m);
         vec3 swirl = vec3(sin(aR.w * 40. + uT * .6), cos(aR.x * 30. + uT * .5), sin(aR.w * 23. + aR.x * 17.)) * 1.2 * sin(3.14159 * m);
-        vec3 p = mix(aS, bp, m) + swirl;
+        float mm = 1. - pow(1. - m, 3.);               // elles approchent vite, puis le visage se resserre doucement
+        vec3 p = mix(aS, bp, mm) + swirl * (1. - m) * 1.6;
         // le logo passe : chaque point part loin de l'impact, les plus proches d'abord
         vec3 dv = p - uHit; float dl = length(dv);
         vec3 rj = vec3(fract(aR.x * 91.7), fract(aR.w * 57.3), fract(aR.x * 13.1 + aR.w)) - .5;
@@ -750,8 +767,8 @@ const busts = (() => {
         mv.z += st * (aR.w - .3) * .6;
         gl_Position = projectionMatrix * mv;
         float tw = .6 + .4 * sin(uT * (1.3 + aR.x * 2.6) + aR.w * 40.);   // les étoiles scintillent
-        vA = mix((.3 + .7 * aR.w * aR.w) * tw, b, m) * uAlpha * (1. - br * br) * (1. + st * .5);
-        gl_PointSize = max(uPR * 1.4 * (1. - m), 1.5 * uPR * (6.4 / -mv.z) * (.65 + .7 * aR.w) * mix(1., .85, m));
+        vA = mix((.3 + .7 * aR.w * aR.w) * tw, max(b, .35 * (1. - m)), m) * uAlpha * (1. - br * br) * (1. + st * .5);
+        gl_PointSize = min(4. * uPR, max(uPR * 1.4 * (1. - m), 1.5 * uPR * (6.4 / -mv.z) * (.65 + .7 * aR.w) * mix(1., .85, m)));
       }`,
     fragmentShader: /* glsl */`
       varying float vA;
@@ -805,34 +822,36 @@ function spaceSetup() { // à chaque redimensionnement : place des bustes et tai
 const SP_TOP = 30; // hauteur, au-dessus des bustes, d'où le logo retombe
 function spaceLogo(sp, out) {
   const L = REST_ROT;
+  out.scale = 1;
   if (sp < 0.24) { // il monte à la verticale, face à nous, la caméra monte avec lui
     const v = sp / 0.24, ey = 0.5 - 0.5 * Math.cos(Math.PI * v);
     out.pos.set(D0.x, D0.y + (SPACE_Y - D0.y) * ey, D0.z);
     out.rot.set(L.x + Math.sin(v * Math.PI) * 0.18, L.y - Math.sin(v * Math.PI * 2) * 0.35, L.z - Math.sin(v * Math.PI * 3) * 0.05);
     out.vis = true; return out;
   }
-  if (sp < 0.36) { // on s'arrête, il file vers le haut et disparaît
-    const u = (sp - 0.24) / 0.12;
-    out.pos.set(D0.x, SPACE_Y + u * u * 45, D0.z - u * 2);
-    out.rot.set(L.x - u * 0.3, L.y + u * 0.5, L.z); out.vis = true; return out;
+  if (sp < 0.38) { // on s'arrête, il s'éloigne vers le haut et le fond, de plus en plus petit, jusqu'à n'être plus qu'une étoile
+    const u = (sp - 0.24) / 0.14, e = ease(u);
+    out.pos.set(D0.x, SPACE_Y + 1.5 * e + 16 * Math.pow(u, 1.4), D0.z - 150 * Math.pow(u, 1.7));
+    out.rot.set(L.x - e * 0.5, L.y + e * 1.4, L.z + e * 0.2); out.vis = u < 0.995; out.scale = 1 - 0.85 * Math.pow(u, 3); return out;
   }
-  if (sp < 0.66) { out.vis = false; return out; }
+  if (sp < 0.70) { out.vis = false; return out; }
+  out.scale = 1;
   const yh = Bc.y, L2 = REST_ROT;
-  if (sp < 0.78) { // il retombe d'en haut, entre dans le cadre et traverse les bustes en accélérant
-    const w = (sp - 0.66) / 0.12;
+  if (sp < 0.80) { // il retombe d'en haut, entre dans le cadre et traverse les bustes en accélérant
+    const w = (sp - 0.70) / 0.10;
     out.pos.set(D0.x, yh + 9 - 9.5 * Math.pow(w, 1.6), D0.z);
     out.rot.set(L2.x + (1 - w) * 0.5, L2.y + (1 - w) * 1.2, L2.z + (1 - w) * 0.25); out.vis = true; return out;
   }
-  if (sp < 0.85) { // les morceaux volent, il continue de tomber sous nos yeux
-    const w = (sp - 0.78) / 0.07;
+  if (sp < 0.86) { // les morceaux volent, il continue de tomber sous nos yeux
+    const w = (sp - 0.80) / 0.06;
     out.pos.set(D0.x, yh - 0.5 - 6 * (w * 0.8 + 0.2 * w * w), D0.z);
     out.rot.set(L2.x, L2.y, L2.z); out.vis = true; return out;
   }
-  const w = clamp01((sp - 0.85) / 0.15), e = 1 - (1 - w) * (1 - w), y0 = yh - 6.5;
+  const w = clamp01((sp - 0.86) / 0.14), e = 1 - (1 - w) * (1 - w), y0 = yh - 6.5;
   out.pos.set(D0.x, y0 + (D0.y - y0) * e, D0.z);
   out.rot.set(L2.x + Math.sin(w * Math.PI) * 0.15, L2.y - Math.sin(w * Math.PI) * 0.3, L2.z); out.vis = true; return out;
 }
-const _st = { pos: new THREE.Vector3(), rot: new THREE.Euler(), vis: true }, _sc = new THREE.Vector3();
+const _st = { pos: new THREE.Vector3(), rot: new THREE.Euler(), vis: true }, _st2 = { pos: new THREE.Vector3(), rot: new THREE.Euler(), vis: true }, _sc = new THREE.Vector3();
 function spaceCam(sp) {
   spaceLogo(sp, _st);
   const L = _st.pos;
@@ -841,20 +860,21 @@ function spaceCam(sp) {
     return { x: _sc.x, y: _sc.y, z: _sc.z, pitch: a.pitch, yaw: 0, roll: 0 };
   }
   const flat = -0.9; // regard des bustes
-  if (sp < 0.78) {
+  if (sp < 0.80) {
     let pitch = flat;
-    if (sp < 0.44) { // on le regarde partir, puis on redescend vers les étoiles
-      const a = Math.min(40, aim(Cs, L).pitch), back = ease(clamp01((sp - 0.33) / 0.11));
-      pitch = mix(sp < 0.36 ? a : 40, flat, back);
+    if (sp < 0.46) { // on le regarde partir, puis on redescend vers les étoiles
+      const Le = sp < 0.379 ? L : spaceLogo(0.379, _st2).pos;
+      const a = Math.min(30, aim(Cs, Le).pitch), back = ease(clamp01((sp - 0.37) / 0.09));
+      pitch = mix(a, flat, back);
     }
     return { x: Cs.x, y: Cs.y, z: Cs.z, pitch, yaw: 0, roll: 0 };
   }
   // il est passé : on le regarde tomber, puis on le suit jusqu'au-dessus de la colline, là où reprend la descente
-  const k = ease(clamp01((sp - 0.83) / 0.08));
+  const k = ease(clamp01((sp - 0.83) / 0.09));
   _sc.copy(L).add(OFF0).lerp(Cs, 1 - k);
   if (_sc.y > Cs.y) _sc.y = Cs.y;
   const a = aim(_sc, L);
-  return { x: _sc.x, y: _sc.y, z: _sc.z, pitch: Math.max(-28, a.pitch), yaw: 0, roll: 0 };
+  return { x: _sc.x, y: _sc.y, z: _sc.z, pitch: Math.max(-60, a.pitch), yaw: 0, roll: 0 };
 }
 
 /* ---------------------------------------------------------------- défilement */
@@ -1022,7 +1042,7 @@ function sceneFromRaw(s) {
 }
 const rawFromScene = p => { let t = p; for (const [c, w] of HOLDS) if (p > c) t += w; return t / (1 + HOLD_SUM); };
 const inText = p => TX_TIMES.some(([a, b]) => p > a - 0.01 && p < b + 0.01);
-const SCENE_END = 0.821; // la scène (avec l'espace) occupe 82 % de la page ; ensuite les Services
+const SCENE_END = 0.8305; // la scène (avec l'espace) occupe 83 % de la page ; ensuite les Services
 let sceneP = 0;
 
 /* ---------------------------------------------------------------- ouverture : le logo tombe du ciel */
@@ -1116,7 +1136,7 @@ function updateTrail(dt) {
 /* ---------------------------------------------------------------- boucle */
 const cam = { x: camHero.x, y: camHero.y + 1.4, z: camHero.z, pitch: 40, yaw: 0, roll: 0 };
 const lt = { pos: new THREE.Vector3(), rot: new THREE.Euler(), vis: true };
-const logoCur = { pos: LOGO_REST.clone().add(new THREE.Vector3(0, FALL_H, 0)), rot: new THREE.Euler() };
+const logoCur = { pos: LOGO_REST.clone().add(new THREE.Vector3(0, FALL_H, 0)), rot: new THREE.Euler(), s: 1 };
 let lastP = 0, wasAirborne = false, vel = 0, time = 0;
 let last = performance.now();
 const frameTimes = [];
@@ -1158,8 +1178,8 @@ function tick(now) {
     for (const c of CH) cam[c] += (T[c] - cam[c]) * k;
     logoTarget(p, lt);
     if (lt.vis) {
-      const kl = k;
-      logoCur.pos.lerp(lt.pos, kl);
+      const kl = logo.visible ? k : 1; // il réapparaît directement à sa place, sans traverser le ciel
+      logoCur.pos.lerp(lt.pos, kl); logoCur.s += ((lt.scale ?? 1) - logoCur.s) * kl;
       logoCur.rot.set(logoCur.rot.x + (lt.rot.x - logoCur.rot.x) * kl, logoCur.rot.y + (lt.rot.y - logoCur.rot.y) * kl, logoCur.rot.z + (lt.rot.z - logoCur.rot.z) * kl);
     }
   }
@@ -1185,7 +1205,7 @@ function tick(now) {
   camera.rotation.set((cam.pitch + spring.pitch - my * 1.4 * look) * DEG, (cam.yaw - mx * 2.2 * look) * DEG, cam.roll * DEG);
 
   logo.position.copy(logoCur.pos); logo.position.y += bounce;
-  logo.rotation.copy(logoCur.rot);
+  logo.rotation.copy(logoCur.rot); logo.scale.setScalar(logoCur.s);
   if (impact.age < 1.5) logo.rotation.z += Math.sin(impact.age * 16) * Math.exp(-impact.age * 4.5) * 0.06 * impact.strength;
 
   // uniformes de l'herbe
@@ -1222,37 +1242,41 @@ function tick(now) {
 
   // nuages : fondus près de la caméra pour qu'on les traverse sans à-coup
   const cy = camera.position.y;
+  const spc0 = ease(clamp01((cy - 72) / 50));
   const zoneVis = { hero: 1, ascent: clamp01((cy - 2) / 6), floor: clamp01((cy - 12) / 12) };
   for (const s of clouds) {
     const d = s.position.distanceTo(camera.position);
-    const o = clamp01((d - s.userData.fade * 0.4) / s.userData.fade) * zoneVis[s.userData.zone];
+    const o = clamp01((d - s.userData.fade * 0.4) / s.userData.fade) * zoneVis[s.userData.zone] * (1 - clamp01(spc0 * 2.2)); // pas de nuage dans l'espace
     s.visible = o > 0.005; s.material.opacity = o;
+    if (s.visible) s.material.color.copy(LOOK.cloud).multiplyScalar(1 - 0.72 * spc0); // plus sombres sous le ciel noir
   }
   sky.position.copy(camera.position);
   // l'espace : le ciel s'assombrit avec l'altitude, les étoiles apparaissent
-  const spc = ease(clamp01((cy - 72) / 50));
+  const spc = spc0;
   skyMat.uniforms.uSpace.value = spc;
+  const envWant = spc > 0.35 ? envSpace : (U.uSet.value > 0.5 ? envSet : envDay);
+  if (scene.environment !== envWant) scene.environment = envWant;
+  hemi.groundColor.lerpColors(HEMI_GROUND, HEMI_GROUND_SPACE, spc);
   bustU.uAlpha.value = spc; bustU.uT.value = time; bustU.uPR.value = dpr;
   starField.visible = busts.visible = spc > 0.002; starField.position.copy(camera.position);
   if (busts.visible) {
     const sp = spT;
-    bustU.uForm.value = ease(clamp01((sp - 0.36) / 0.22));
+    bustU.uForm.value = clamp01((sp - 0.34) / 0.32); // lent : les étoiles mettent du temps à venir
     bustU.uPush.value = bustU.uForm.value;
     // cassés quand le logo traverse leur plan (lu sur le logo affiché : ça colle à ce qu'on voit, et ça se répare si on remonte)
-    const fell = sp > 0.6 || (sp === 0 && p > 0.85 && p < 0.9);
+    const fell = sp > 0.68 || (sp === 0 && p > 0.85 && p < 0.9);
     bustU.uBreak.value = fell && logo.visible ? clamp01((Bc.y + 1.6 - logo.position.y) / 8) : 0;
     bustU.uHit.value.set(logo.position.x - Bc.x, Math.max(logo.position.y - Bc.y, -3) + 0.4, 0);
     updateTrail(dt);
   }
   // coucher de soleil : arrive pendant la redescente, reste à la fin, repart si on remonte
-  const sk = ease(clamp01((p - 0.80) / 0.13));
+  // (l'espace le fait avancer : on en ressort déjà au coucher, sans passer par un ciel terne)
+  const sk = spT > 0 ? 0.31 + 0.39 * ease(spT) : p < 0.85 ? ease(clamp01((p - 0.80) / 0.13)) : 0.7 + 0.3 * ease(clamp01((p - 0.85) / 0.08));
   if (Math.abs(sk - U.uSet.value) > 1e-4 || sk === 0 && U.uSet.value !== 0) {
     setLook(sk);
     sunLight.position.copy(SUN).multiplyScalar(12).add(CREST);
     sunLight.color.lerpColors(LIGHT_DAY, LIGHT_SET, sk); sunLight.intensity = 3.1 - sk * 0.9;
     hemi.color.lerpColors(HEMI_DAY, HEMI_SET, sk);
-    scene.environment = sk > 0.5 ? envSet : envDay;
-    for (const c of clouds) c.material.color.copy(LOOK.cloud);
     hemi.intensity = 0.5 + sk * 0.35;
   }
 
