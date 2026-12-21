@@ -1121,7 +1121,7 @@ let sceneP = 0;
 
 /* ---------------------------------------------------------------- ouverture : le logo tombe du ciel */
 const intro = { t: REDUCED ? 99 : -0.85, done: REDUCED, landed: REDUCED };
-const FALL_T = 1.55, FALL_H = 15;
+const FALL_T = 3.4, FALL_H = 10;
 const impact = { age: 99, strength: 0 };
 const spring = { y: 0, v: 0, pitch: 0, pv: 0 };
 function land(strength = 1) {
@@ -1233,19 +1233,17 @@ function tick(now) {
   const T = zoomCam(camTarget(p), dt);
 
   if (!intro.done) {
-    // chute : la caméra descend avec le logo et le suit du regard, puis encaisse l'atterrissage
-    const u = clamp01(intro.t / FALL_T);
-    const fall = u * u;
-    lt.pos.copy(LOGO_REST); lt.pos.y += FALL_H * (1 - fall);
-    lt.rot.set(REST_ROT.x + (1 - u) * 0.9, REST_ROT.y + (1 - u) * (1 - u) * Math.PI * 3, REST_ROT.z + (1 - u) * 0.5);
+    // arrivée calme, comme la redescente : le logo descend doucement face à nous, la caméra descend avec lui
+    // (de tout près au-dessus jusqu'à la position d'accueil) et il se pose en douceur dans l'herbe
+    const u = clamp01(intro.t / FALL_T), ey = 0.5 - 0.5 * Math.cos(Math.PI * u), e = ease(u);
+    lt.pos.copy(LOGO_REST); lt.pos.y += FALL_H * (1 - ey);
+    lt.rot.set(REST_ROT.x + Math.sin(u * Math.PI) * 0.18, REST_ROT.y + Math.sin(u * Math.PI * 2) * 0.35, REST_ROT.z + Math.sin(u * Math.PI * 3) * 0.05);
     lt.vis = true;
-    if (u >= 1 && !intro.landed) { intro.landed = true; land(1); }
-    const look = Math.atan2(lt.pos.y + 0.4 - T.y, T.z - lt.pos.z) / DEG;
-    const c = ease(u);
-    cam.x = T.x; cam.z = T.z;
-    cam.y = T.y + (1 - c) * 1.1;
-    cam.pitch = Math.max(T.pitch, look * (1 - c * 0.15));
-    cam.yaw = 0; cam.roll = 0;
+    if (u >= 1 && !intro.landed) { intro.landed = true; land(0.45); }
+    _cp.copy(OFF0).lerp(OFFH, e).add(lt.pos);
+    const a = aim(_cp, _ap.copy(lt.pos).add(_v.set(0, 1.0 * e, 0)));
+    cam.x = _cp.x; cam.y = _cp.y; cam.z = _cp.z;
+    cam.pitch = a.pitch; cam.yaw = 0; cam.roll = 0;
     logoCur.pos.copy(lt.pos); logoCur.rot.copy(lt.rot);
     if (intro.landed && intro.t > FALL_T + 1.2) intro.done = true;
   } else {
