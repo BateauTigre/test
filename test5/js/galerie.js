@@ -72,22 +72,22 @@ function build() {
   const st = { travel: 0, vel: 0, k: 0, hover: null, t: 0, px: 0, py: 0, drag: null };
   function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.fov = camera.aspect < 0.8 ? 62 : 50; camera.updateProjectionMatrix(); }
   addEventListener('resize', () => { if (galState.open) resize(); });
-  root.addEventListener('wheel', e => { e.preventDefault(); st.vel += Math.max(-60, Math.min(60, e.deltaY * (e.deltaMode === 1 ? 30 : 1))) * 0.0016; }, { passive: false });
+  root.addEventListener('wheel', e => { e.preventDefault(); st.vel += Math.max(-120, Math.min(120, e.deltaY * (e.deltaMode === 1 ? 30 : 1))) * 0.01; }, { passive: false });
   root.addEventListener('pointermove', e => {
     ptr.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
     tip.style.transform = `translate(${e.clientX + 18}px, ${e.clientY + 18}px)`;
-    if (st.drag) { const dy = e.clientY - st.drag.y; st.vel += -dy * 0.0035; st.drag.y = e.clientY; if (Math.abs(e.clientY - st.drag.y0) > 8) st.drag.moved = true; }
+    if (st.drag) { const dy = e.clientY - st.drag.y; st.vel += -dy * 0.02; st.drag.y = e.clientY; if (Math.abs(e.clientY - st.drag.y0) > 8) st.drag.moved = true; }
   });
   root.addEventListener('pointerdown', e => { if (e.target === cv) st.drag = { y: e.clientY, y0: e.clientY, moved: false }; });
   addEventListener('pointerup', () => { setTimeout(() => { st.drag = null; }, 0); });
   cv.addEventListener('click', () => { if (st.drag && st.drag.moved) return; if (st.hover) open(ALL[st.hover.userData.k][3], '_blank', 'noopener'); });
-  addEventListener('keydown', e => { if (!galState.open) return; if (e.key === 'ArrowDown' || e.key === 'PageDown') st.vel += 0.25; if (e.key === 'ArrowUp' || e.key === 'PageUp') st.vel -= 0.25; });
+  addEventListener('keydown', e => { if (!galState.open) return; if (e.key === 'ArrowDown' || e.key === 'PageDown') st.vel += 2.5; if (e.key === 'ArrowUp' || e.key === 'PageUp') st.vel -= 2.5; });
   let last = 0;
   function frame(now) {
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016); last = now; st.t += dt;
     st.k += ((galState.open ? 1 : 0) - st.k) * (1 - Math.exp(-dt * 3));
     // avance : dérive lente + élan de la molette, amorti
-    st.vel *= Math.exp(-dt * 2.2);
+    st.vel = Math.max(-14, Math.min(14, st.vel)) * Math.exp(-dt * 2.4);
     st.travel += (st.vel + (REDUCED ? 0 : 0.55)) * dt * 1;
     st.px += (ptr.x * (Math.abs(ptr.x) < 2 ? 1 : 0) - st.px) * (1 - Math.exp(-dt * 3));
     st.py += (ptr.y * (Math.abs(ptr.y) < 2 ? 1 : 0) - st.py) * (1 - Math.exp(-dt * 3));
