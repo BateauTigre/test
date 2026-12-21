@@ -30,7 +30,7 @@ a{color:inherit;text-decoration:none}
 #gl.hover{cursor:pointer}
 
 /* la page ne sert qu'à donner de la longueur au défilement : tout est piloté par sa position */
-.track{position:relative;z-index:2;height:1900vh;pointer-events:none}
+.track{position:relative;z-index:2;height:2000vh;pointer-events:none}
 
 .ui{position:fixed;inset:0;z-index:3;pointer-events:none}
 .ui::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(5,25,70,.22));pointer-events:none}
@@ -75,6 +75,30 @@ a{color:inherit;text-decoration:none}
 .end p{font-size:clamp(1.05rem,1.5vw,1.3rem);font-weight:500;letter-spacing:-.02em;margin-bottom:1rem}
 .end a{display:inline-block;padding:.95rem 1.6rem;border-radius:99px;background:var(--grad);color:#fff;font-weight:600;letter-spacing:-.01em;box-shadow:0 10px 30px rgba(40,30,120,.3)}
 
+
+/* l'espace : prénoms sous les bustes, et la présentation quand on zoome sur l'un d'eux */
+.bn{position:absolute;left:0;top:0;transform:translate(-50%,0);visibility:hidden;text-align:center}
+.bn button{font:inherit;color:#fff;background:none;border:0;cursor:pointer;padding:.4rem .8rem;text-shadow:0 1px 16px rgba(10,10,40,.6)}
+.bn b{display:block;font-weight:600;font-size:clamp(1.3rem,2vw,1.9rem);letter-spacing:-.035em;line-height:1}
+.bn small{display:block;margin-top:.45rem;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;opacity:.7}
+.bn button::after{content:"";display:block;height:1px;margin:.55rem auto 0;width:0;background:currentColor;transition:width .5s cubic-bezier(.16,1,.3,1)}
+.bn button:hover::after,.bn button:focus-visible::after{width:100%}
+.bio{position:absolute;top:50%;width:min(27rem,34vw);visibility:hidden;opacity:0;color:#fff;text-shadow:0 1px 18px rgba(10,10,40,.5)}
+.bio.r{right:clamp(18px,5vw,84px)} .bio.l{left:clamp(18px,5vw,84px)}
+.bio .k{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;opacity:.8;margin-bottom:1rem}
+.bio h2{font-weight:600;font-size:clamp(2.8rem,5vw,5rem);line-height:.95;letter-spacing:-.05em}
+.bio .role{margin-top:.8rem;font-size:.95rem;opacity:.75}
+.bio .d{margin-top:1.3rem;font-size:clamp(.98rem,1.15vw,1.1rem);line-height:1.55}
+.bio .act{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin-top:1.8rem}
+.bio .pf{display:inline-block;padding:.9rem 1.5rem;border-radius:99px;background:var(--grad);color:#fff;font-weight:600;box-shadow:0 10px 30px rgba(40,30,120,.35)}
+.bio .pf[aria-disabled="true"]{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);box-shadow:none;pointer-events:none}
+.bio .back{font:inherit;color:#fff;background:none;border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:.85rem 1.3rem;cursor:pointer}
+@media (max-width:700px){
+  .bio{top:auto;bottom:0;left:0!important;right:0!important;width:auto;padding:4rem 18px clamp(18px,4vh,40px);background:linear-gradient(transparent,rgba(8,8,30,.75) 45%)}
+  .bio h2{font-size:2.6rem}
+  .bn b{font-size:1.1rem}
+  .bn small{display:none}
+}
 .credit{position:fixed;z-index:3;right:12px;bottom:6px;font-size:.62rem;opacity:0}
 
 
@@ -173,6 +197,12 @@ html:not(.loaded) body{overflow:hidden}
   <section class="tx l"><p class="k">(02) Services</p><h2><span class="m"><span>Du premier croquis</span></span><span class="m"><span>à la mise en ligne.</span></span></h2><p class="d">Création, design, développement et maintenance, au même endroit.</p></section>
   <section class="tx r"><p class="k">(03) Qui sommes-nous</p><h2><span class="m"><span>Deux personnes,</span></span><span class="m"><span>un seul studio.</span></span></h2><p class="d">Gabriel et Arthur dessinent, codent et suivent chaque site.</p></section>
   <section class="tx l"><p class="k">(04) Travaillez avec nous</p><h2><span class="m"><span>Retour sur terre :</span></span><span class="m"><span>parlons de vous.</span></span></h2><p class="d">Racontez-nous votre projet, on en discute ensemble.</p></section>
+
+
+  <div class="bn" data-who="0"><button type="button"><b>Gabriel</b><small>Voir sa présentation</small></button></div>
+  <div class="bn" data-who="1"><button type="button"><b>Arthur</b><small>Voir sa présentation</small></button></div>
+  <aside class="bio r" aria-hidden="true"><p class="k">(03) Qui sommes-nous</p><h2></h2><p class="role"></p><p class="d"></p>
+    <div class="act"><a class="pf" target="_blank" rel="noopener">Voir son portfolio</a><button type="button" class="back">Retour</button></div></aside>
 
   <section class="proj" aria-live="polite">
     <p class="label"><b>(01)</b>Projets</p>

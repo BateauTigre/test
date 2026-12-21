@@ -698,7 +698,7 @@ function camTarget(p) {
 // viennent dessiner les bustes de Gabriel et d'Arthur (la souris les pousse comme l'herbe). Au défilement suivant,
 // le logo retombe d'en haut, casse les bustes en passant entre eux et nous ramène jusqu'au-dessus de la colline.
 // Têtes : gabriel.bin = LeePerrySmith (CC BY 3.0), arthur.bin = Marble Bust 01 de Poly Haven (CC0). Pas leurs vrais visages.
-const SPACE_W = 0.42;  // longueur de la partie « espace » (la scène reste à p = 0.85 pendant ce temps)
+const SPACE_W = 0.5;  // longueur de la partie « espace » (la scène reste à p = 0.85 pendant ce temps)
 const SPACE_Y = 150;   // hauteur où la caméra s'arrête
 let spT = 0;           // 0..1 pendant la partie espace, 0 ailleurs
 const BUST_N = MOBILE ? 26000 : 60000; // points par buste
@@ -834,20 +834,20 @@ function spaceLogo(sp, out) {
     out.pos.set(D0.x, SPACE_Y + 1.5 * e + 16 * Math.pow(u, 1.4), D0.z - 150 * Math.pow(u, 1.7));
     out.rot.set(L.x - e * 0.5, L.y + e * 1.4, L.z + e * 0.2); out.vis = u < 0.995; out.scale = 1 - 0.85 * Math.pow(u, 3); return out;
   }
-  if (sp < 0.70) { out.vis = false; return out; }
+  if (sp < 0.74) { out.vis = false; return out; }
   out.scale = 1;
   const yh = Bc.y, L2 = REST_ROT;
-  if (sp < 0.80) { // il retombe d'en haut, entre dans le cadre et traverse les bustes en accélérant
-    const w = (sp - 0.70) / 0.10;
+  if (sp < 0.83) { // il retombe d'en haut, entre dans le cadre et traverse les bustes en accélérant
+    const w = (sp - 0.74) / 0.09;
     out.pos.set(D0.x, yh + 9 - 9.5 * Math.pow(w, 1.6), D0.z);
     out.rot.set(L2.x + (1 - w) * 0.5, L2.y + (1 - w) * 1.2, L2.z + (1 - w) * 0.25); out.vis = true; return out;
   }
-  if (sp < 0.86) { // les morceaux volent, il continue de tomber sous nos yeux
-    const w = (sp - 0.80) / 0.06;
+  if (sp < 0.88) { // les morceaux volent, il continue de tomber sous nos yeux
+    const w = (sp - 0.83) / 0.05;
     out.pos.set(D0.x, yh - 0.5 - 6 * (w * 0.8 + 0.2 * w * w), D0.z);
     out.rot.set(L2.x, L2.y, L2.z); out.vis = true; return out;
   }
-  const w = clamp01((sp - 0.86) / 0.14), e = 1 - (1 - w) * (1 - w), y0 = yh - 6.5;
+  const w = clamp01((sp - 0.88) / 0.12), e = 1 - (1 - w) * (1 - w), y0 = yh - 6.5;
   out.pos.set(D0.x, y0 + (D0.y - y0) * e, D0.z);
   out.rot.set(L2.x + Math.sin(w * Math.PI) * 0.15, L2.y - Math.sin(w * Math.PI) * 0.3, L2.z); out.vis = true; return out;
 }
@@ -860,7 +860,7 @@ function spaceCam(sp) {
     return { x: _sc.x, y: _sc.y, z: _sc.z, pitch: a.pitch, yaw: 0, roll: 0 };
   }
   const flat = -0.9; // regard des bustes
-  if (sp < 0.80) {
+  if (sp < 0.83) {
     let pitch = flat;
     if (sp < 0.46) { // on le regarde partir, puis on redescend vers les étoiles
       const Le = sp < 0.379 ? L : spaceLogo(0.379, _st2).pos;
@@ -870,11 +870,80 @@ function spaceCam(sp) {
     return { x: Cs.x, y: Cs.y, z: Cs.z, pitch, yaw: 0, roll: 0 };
   }
   // il est passé : on le regarde tomber, puis on le suit jusqu'au-dessus de la colline, là où reprend la descente
-  const k = ease(clamp01((sp - 0.83) / 0.09));
+  const k = ease(clamp01((sp - 0.86) / 0.08));
   _sc.copy(L).add(OFF0).lerp(Cs, 1 - k);
   if (_sc.y > Cs.y) _sc.y = Cs.y;
   const a = aim(_sc, L);
   return { x: _sc.x, y: _sc.y, z: _sc.z, pitch: Math.max(-60, a.pitch), yaw: 0, roll: 0 };
+}
+
+/* ---------------------------------------------------------------- présentations : clic sur un buste ou un prénom */
+// Textes et liens PROVISOIRES : à remplacer par ceux de Gabriel et d'Arthur.
+const PEOPLE = [
+  { name: 'Gabriel', role: 'Cofondateur · design et développement', text: 'Étudiant ingénieur en informatique à Nantes. Il dessine les sites d’Obtura et les code, de la première idée jusqu’à la 3D.', link: 'https://gabyaillet.github.io/port/' },
+  { name: 'Arthur', role: 'Cofondateur · développement et suivi', text: 'Texte provisoire : la présentation d’Arthur arrive bientôt.', link: '' },
+];
+const bnEls = [...document.querySelectorAll('.bn')], bioEl = document.querySelector('.bio');
+const zoom = { who: -1, shown: 0, k: 0, y0: 0 };
+let hoverBust = -1;
+const bioReady = () => spT > 0.58 && spT < 0.74 && bustU.uBreak.value < 0.01;
+function openBio(i) {
+  if (!bioReady()) return;
+  const P = PEOPLE[i];
+  zoom.who = zoom.shown = i; zoom.y0 = scrollY;
+  bioEl.className = 'bio ' + (i ? 'l' : 'r');
+  bioEl.querySelector('h2').textContent = P.name;
+  bioEl.querySelector('.role').textContent = P.role;
+  bioEl.querySelector('.d').textContent = P.text;
+  const a = bioEl.querySelector('.pf');
+  if (P.link) { a.href = P.link; a.textContent = 'Voir son portfolio'; a.removeAttribute('aria-disabled'); a.tabIndex = 0; }
+  else { a.removeAttribute('href'); a.textContent = 'Portfolio bientôt en ligne'; a.setAttribute('aria-disabled', 'true'); a.tabIndex = -1; }
+  bioEl.setAttribute('aria-hidden', 'false');
+}
+function closeBio() { zoom.who = -1; bioEl.setAttribute('aria-hidden', 'true'); }
+bnEls.forEach(el => el.querySelector('button').addEventListener('click', () => openBio(+el.dataset.who)));
+bioEl.querySelector('.back').addEventListener('click', closeBio);
+addEventListener('keydown', e => { if (e.key === 'Escape') closeBio(); });
+// la caméra va tout près du buste choisi, qui se range d'un côté ; la présentation prend l'autre
+const _zh = new THREE.Vector3(), _zc = new THREE.Vector3();
+function zoomCam(T, dt) {
+  if (zoom.who >= 0 && (!bioReady() || Math.abs(scrollY - zoom.y0) > 60)) closeBio();
+  zoom.k += ((zoom.who >= 0 ? 1 : 0) - zoom.k) * (1 - Math.exp(-dt * 2.4));
+  if (zoom.k < 0.001) return T;
+  const i = zoom.shown, f = i ? bustU.uFigB.value : bustU.uFigA.value, hd = bustU.uHead.value, mob = aspect < 0.8;
+  _zh.copy(Bc).add(f); _zh.y += 0.1 * hd;
+  _zc.set(_zh.x + (mob ? 0 : (i ? -0.95 : 0.95) * hd), _zh.y - (mob ? 1.0 : 0.2) * hd, _zh.z + (mob ? 4.6 : 3.2) * hd);
+  const e = zoom.k * zoom.k * (3 - 2 * zoom.k);
+  return { x: mix(T.x, _zc.x, e), y: mix(T.y, _zc.y, e), z: mix(T.z, _zc.z, e), pitch: mix(T.pitch, -1.5, e), yaw: mix(T.yaw, 0, e), roll: mix(T.roll, 0, e) };
+}
+// prénoms sous les bustes, survol des bustes, apparition de la présentation
+const _bp = new THREE.Vector3(), _be = new THREE.Vector3(), bustBox = [null, null];
+function toPx(v) { v.project(camera); return { x: (v.x * 0.5 + 0.5) * innerWidth, y: (-v.y * 0.5 + 0.5) * innerHeight }; }
+function updateBustUI() {
+  camera.updateMatrixWorld();
+  const formed = busts.visible ? clamp01((bustU.uForm.value - 0.82) / 0.14) * (1 - clamp01(bustU.uBreak.value * 20)) : 0;
+  const a = formed * (1 - clamp01(zoom.k * 2.5));
+  hoverBust = -1;
+  bnEls.forEach((el, i) => {
+    el.style.visibility = a > 0.01 ? 'visible' : 'hidden';
+    if (formed <= 0) { bustBox[i] = null; return; }
+    const f = i ? bustU.uFigB.value : bustU.uFigA.value, hd = bustU.uHead.value;
+    const n = toPx(_bp.copy(Bc).add(f).add(_be.set(0, -1.55 * hd, 0)));
+    el.style.opacity = a.toFixed(3);
+    el.style.transform = `translate(-50%, ${((1 - a) * 12).toFixed(1)}px) translate(${n.x.toFixed(1)}px, ${n.y.toFixed(1)}px)`;
+    el.style.left = el.style.top = '0';
+    // zone cliquable : la tête et les épaules
+    const c = toPx(_bp.copy(Bc).add(f).add(_be.set(0, -0.3 * hd, 0)));
+    const e = toPx(_bp.copy(Bc).add(f).add(_be.set(0.95 * hd, 0.95 * hd, 0)));
+    bustBox[i] = { x: c.x, y: c.y, rx: Math.abs(e.x - c.x), ry: Math.abs(e.y - c.y) };
+    const b = bustBox[i], dx = (mouse.x - b.x) / b.rx, dy = (mouse.y - b.y) / b.ry;
+    if (a > 0.5 && dx * dx + dy * dy < 1) hoverBust = i;
+  });
+  const bv = clamp01((zoom.k - 0.5) / 0.4) * (zoom.who >= 0 ? 1 : clamp01(zoom.k * 1.5));
+  bioEl.style.visibility = bv > 0.01 ? 'visible' : 'hidden';
+  bioEl.style.opacity = bv.toFixed(3);
+  bioEl.style.transform = `translateY(calc(${innerWidth <= 700 ? '0%' : '-50%'} + ${((1 - bv) * 24).toFixed(1)}px))`;
+  if (busts.visible) canvas.classList.toggle('hover', hoverBust >= 0 && zoom.who < 0 || !!hovered);
 }
 
 /* ---------------------------------------------------------------- défilement */
@@ -891,6 +960,7 @@ if (!REDUCED) addEventListener('wheel', e => {
   if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
   e.preventDefault();
   if (!scrollReady) return;
+  if (zoom.who >= 0 || zoom.k > 0.05) { closeBio(); return; } // zoom sur un buste : la molette fait juste revenir
   const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1;
   if (!wheel.on || wheel.free) { wheel.y = scrollY; wheel.on = true; wheel.free = false; }
   // pas de réserve : la molette ne peut pas prendre plus d'une petite avance sur la page, sinon ce qu'on a
@@ -943,7 +1013,11 @@ function pickCard() {
   const hit = ray.intersectObjects(cards.filter(c => c.visible), false)[0];
   return hit ? hit.object : null;
 }
-canvas.addEventListener('click', () => { const c = pickCard(); if (c) open(PROJECTS[c.userData.i][3], '_blank', 'noopener'); });
+canvas.addEventListener('click', () => {
+  if (hoverBust >= 0 && zoom.who < 0) { openBio(hoverBust); return; }
+  if (zoom.who >= 0) { closeBio(); return; }
+  const c = pickCard(); if (c) open(PROJECTS[c.userData.i][3], '_blank', 'noopener');
+});
 
 /* ---------------------------------------------------------------- interface */
 const $ = s => document.querySelector(s);
@@ -1042,7 +1116,7 @@ function sceneFromRaw(s) {
 }
 const rawFromScene = p => { let t = p; for (const [c, w] of HOLDS) if (p > c) t += w; return t / (1 + HOLD_SUM); };
 const inText = p => TX_TIMES.some(([a, b]) => p > a - 0.01 && p < b + 0.01);
-const SCENE_END = 0.8305; // la scène (avec l'espace) occupe 83 % de la page ; ensuite les Services
+const SCENE_END = 0.829; // la scène (avec l'espace) occupe 83 % de la page ; ensuite les Services
 let sceneP = 0;
 
 /* ---------------------------------------------------------------- ouverture : le logo tombe du ciel */
@@ -1156,7 +1230,7 @@ function tick(now) {
     intro.t += dt;
   }
   const k = 1 - Math.exp(-dt * 8);
-  const T = camTarget(p);
+  const T = zoomCam(camTarget(p), dt);
 
   if (!intro.done) {
     // chute : la caméra descend avec le logo et le suit du regard, puis encaisse l'atterrissage
@@ -1261,10 +1335,10 @@ function tick(now) {
   starField.visible = busts.visible = spc > 0.002; starField.position.copy(camera.position);
   if (busts.visible) {
     const sp = spT;
-    bustU.uForm.value = clamp01((sp - 0.34) / 0.32); // lent : les étoiles mettent du temps à venir
+    bustU.uForm.value = clamp01((sp - 0.33) / 0.29); // lent : les étoiles mettent du temps à venir
     bustU.uPush.value = bustU.uForm.value;
     // cassés quand le logo traverse leur plan (lu sur le logo affiché : ça colle à ce qu'on voit, et ça se répare si on remonte)
-    const fell = sp > 0.68 || (sp === 0 && p > 0.85 && p < 0.9);
+    const fell = sp > 0.72 || (sp === 0 && p > 0.85 && p < 0.9);
     bustU.uBreak.value = fell && logo.visible ? clamp01((Bc.y + 1.6 - logo.position.y) / 8) : 0;
     bustU.uHit.value.set(logo.position.x - Bc.x, Math.max(logo.position.y - Bc.y, -3) + 0.4, 0);
     updateTrail(dt);
@@ -1281,6 +1355,7 @@ function tick(now) {
   }
 
   updateUI(p, dt, q);
+  updateBustUI();
   if (!(DEBUG && window.__skip)) renderer.render(scene, camera);
 
   // qualité adaptative : on baisse la définition si ça rame
@@ -1338,6 +1413,6 @@ document.documentElement.classList.add('loaded');
 canvas.classList.add('on');
 ready = true;
 last = performance.now();
-if (DEBUG) { window.__tick = t => tick(t); window.__state = { intro, cam, logoCur }; window.__dbg = () => JSON.stringify({ h: hitHill(), lastMove, now: performance.now(), m: mouseN, cy: camera.position.y }); window.__field = () => { const b = new Uint8Array(256 * 160 * 4); renderer.readRenderTargetPixels(fieldRT, 0, 0, 256, 160, b); let m = 0, n = 0; for (let i = 0; i < b.length; i += 4) { m = Math.max(m, b[i]); if (b[i] > 20) n++; } return [m, n]; }; window.__ready = true; }
+if (DEBUG) { window.__tick = t => tick(t); window.__openBio = i => openBio(i); window.__state = { intro, cam, logoCur }; window.__dbg = () => JSON.stringify({ h: hitHill(), lastMove, now: performance.now(), m: mouseN, cy: camera.position.y }); window.__field = () => { const b = new Uint8Array(256 * 160 * 4); renderer.readRenderTargetPixels(fieldRT, 0, 0, 256, 160, b); let m = 0, n = 0; for (let i = 0; i < b.length; i += 4) { m = Math.max(m, b[i]); if (b[i] > 20) n++; } return [m, n]; }; window.__ready = true; }
 else renderer.setAnimationLoop(tick);
 }
