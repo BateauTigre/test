@@ -1120,8 +1120,8 @@ const SCENE_END = 0.829; // la scène (avec l'espace) occupe 83 % de la page ; e
 let sceneP = 0;
 
 /* ---------------------------------------------------------------- ouverture : le logo tombe du ciel */
-const intro = { t: REDUCED ? 99 : -0.85, done: REDUCED, landed: REDUCED };
-const FALL_T = 3.4, FALL_H = 10;
+const intro = { t: REDUCED ? 99 : -0.6, done: REDUCED, landed: REDUCED };
+const FALL_T = 1.9, FALL_H = 4.5;
 const impact = { age: 99, strength: 0 };
 const spring = { y: 0, v: 0, pitch: 0, pv: 0 };
 function land(strength = 1) {
