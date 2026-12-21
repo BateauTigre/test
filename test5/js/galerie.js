@@ -78,8 +78,9 @@ function build() {
 
   // le puits : des anneaux tous pareils, 16 cartes chacun (tous les projets), posés en quinconce.
   // L'anneau du bas, à hauteur des yeux, est le même que les autres : c'est lui qui tourne au défilement.
-  const RW = 4.6, STEP = Math.PI * 2 / NA, CH = 1.0, CW = STEP * 0.88, DY = 1.24, Y0 = 2.1;
-  const NR = MOBILE ? 16 : 22;
+  const RW = 7, STEP = Math.PI * 2 / NA, CH = 1.5, CW = STEP * 0.88, DY = 1.85, Y0 = 2.3;
+  const NR = MOBILE ? 14 : 18;
+  const PZ = -4; // la personne s'avance vers le mur : les cartes sont grandes et proches
   const cardGeo = curved(RW, CH, CW);
   const shared = tex.map(t => cardMat(t));
   const rings = [];
@@ -102,13 +103,13 @@ function build() {
   gr.addColorStop(0, 'rgba(120,170,255,1)'); gr.addColorStop(0.35, 'rgba(45,95,230,.75)'); gr.addColorStop(0.75, 'rgba(15,30,90,.25)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
   lg.fillStyle = gr; lg.fillRect(0, 0, 256, 256);
   const lt = new THREE.CanvasTexture(lc); lt.colorSpace = THREE.SRGBColorSpace;
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(RW, 64), new THREE.MeshBasicMaterial({ map: lt, transparent: true, depthWrite: false }));
-  floor.rotation.x = -Math.PI / 2; scene.add(floor);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(4.6, 64), new THREE.MeshBasicMaterial({ map: lt, transparent: true, depthWrite: false }));
+  floor.rotation.x = -Math.PI / 2; floor.position.z = PZ; scene.add(floor);
   const shc = document.createElement('canvas'); shc.width = shc.height = 128;
   const sg = shc.getContext('2d'), sgr = sg.createRadialGradient(64, 64, 0, 64, 64, 64);
   sgr.addColorStop(0, 'rgba(0,0,10,.85)'); sgr.addColorStop(1, 'rgba(0,0,10,0)'); sg.fillStyle = sgr; sg.fillRect(0, 0, 128, 128);
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shc), transparent: true, depthWrite: false }));
-  shadow.rotation.x = -Math.PI / 2; shadow.scale.set(0.8, 1.9, 1); shadow.position.set(0, 0.005, 0.7); scene.add(shadow);
+  shadow.rotation.x = -Math.PI / 2; shadow.scale.set(0.8, 1.9, 1); shadow.position.set(0, 0.005, PZ + 0.7); scene.add(shadow);
   // la personne : un vrai modèle humain (Michelle, Mixamo, des exemples de Three.js), debout, de dos.
   // Le modèle est livré bras en croix : on baisse les bras une fois au chargement, puis elle respire doucement.
   let breathe = null;
@@ -120,34 +121,43 @@ function build() {
     bone.quaternion.copy(_pq.invert().multiply(_q).multiply(_wq));
     bone.updateWorldMatrix(false, true);
   }
-  new GLTFLoader().loadAsync('models/personne.glb').then(g => {
+  // ?perso=xbot | avatar | soldat pour comparer d'autres modèles (Michelle par défaut)
+  const PERSOS = { michelle: ['personne.glb', null, Math.PI], xbot: ['xbot.glb', 'idle', Math.PI], avatar: ['avatar.glb', null, Math.PI], soldat: ['soldat.glb', 'Idle', 0] };
+  const choix = PERSOS[new URLSearchParams(location.search).get('perso')] || PERSOS.michelle;
+  let mixer = null;
+  new GLTFLoader().loadAsync('models/' + choix[0]).then(g => {
     const p = g.scene;
     p.traverse(o => { if (o.isMesh) { o.frustumCulled = false; if (o.material) o.material.envMapIntensity = 0.4; } });
-    const bone = n => p.getObjectByName('mixamorig' + n);
-    const Z = new THREE.Vector3(0, 0, 1), X = new THREE.Vector3(1, 0, 0);
+    const bone = n => p.getObjectByName('mixamorig' + n) || p.getObjectByName(n);
+    const clip = choix[1] && g.animations.find(c => c.name === choix[1]);
+    if (clip) { mixer = new THREE.AnimationMixer(p); mixer.clipAction(clip).play(); mixer.update(0); }
     const L = bone('LeftArm'), Rr = bone('RightArm');
-    if (L && Rr) {
+    if (!clip && L && Rr) {
+      // bras le long du corps, quelle que soit la pose livrée (croix ou A)
       p.updateMatrixWorld(true);
-      // côté gauche du personnage : vers +x ou -x selon le modèle, on le lit sur la main
-      const hand = new THREE.Vector3(); bone('LeftHand').getWorldPosition(hand);
-      const s = Math.sign(hand.x) || 1;
-      turnWorld(L, Z, -s * 1.3); turnWorld(Rr, Z, s * 1.3);
-      turnWorld(bone('LeftForeArm'), X, -0.25); turnWorld(bone('RightForeArm'), X, -0.25);
-      turnWorld(L, X, -0.08); turnWorld(Rr, X, -0.08);
+      const a = new THREE.Vector3(), b = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1);
+      for (const [up, fo] of [[L, bone('LeftForeArm')], [Rr, bone('RightForeArm')]]) {
+        up.getWorldPosition(a); fo.getWorldPosition(b); b.sub(a);
+        const out = Math.sign(b.x) || 1;
+        const cur = Math.atan2(b.y, b.x), want = Math.atan2(-1, out * 0.22);
+        turnWorld(up, Z, want - cur);
+        turnWorld(fo, new THREE.Vector3(1, 0, 0), -0.25);
+      }
     }
     p.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(p), h = box.max.y - box.min.y;
-    p.scale.setScalar(1.7 / h); p.position.y = -box.min.y * 1.7 / h;
-    p.rotation.y = PERSON_YAW; // elle regarde les projets, dos à nous
+    p.scale.setScalar(1.7 / h); p.position.y = -box.min.y * 1.7 / h; p.position.z = PZ;
+    p.rotation.y = choix[2]; // regarde les projets, dos à nous
     scene.add(p);
     const sp = bone('Spine1'), hd = bone('Head');
     const q0 = sp ? sp.quaternion.clone() : null, h0 = hd ? hd.quaternion.clone() : null;
-    breathe = t => {
+    breathe = (t, dt) => {
+      if (mixer) { mixer.update(dt); return; }
       if (sp) { sp.quaternion.copy(q0); sp.rotateX(Math.sin(t * 1.6) * 0.015); }
-      if (hd) { hd.quaternion.copy(h0); hd.rotateY(Math.sin(t * 0.37) * 0.06); hd.rotateX(-0.12); } // elle lève un peu les yeux vers les projets
+      if (hd) { hd.quaternion.copy(h0); hd.rotateY(Math.sin(t * 0.37) * 0.06); hd.rotateX(-0.12); }
     };
   }).catch(() => {});
-  const spot = new THREE.SpotLight(0x7aa4ff, 60, 22, 0.42, 0.85, 1.2); spot.position.set(0, 10, 0.6); spot.target.position.set(0, 0, 0); scene.add(spot, spot.target);
+  const spot = new THREE.SpotLight(0x7aa4ff, 60, 22, 0.42, 0.85, 1.2); spot.position.set(0, 10, PZ + 0.6); spot.target.position.set(0, 0, PZ); scene.add(spot, spot.target);
   const rim = new THREE.DirectionalLight(0x9db8ff, 0.9); rim.position.set(0, 3, -5); scene.add(rim); // liseré : la lumière des cartes devant lui
   scene.add(new THREE.HemisphereLight(0x3a5fc0, 0x050510, 0.5));
 
@@ -188,7 +198,7 @@ function build() {
     const top = Y0 + NR * DY + 3;
     const land = smooth(0.55, 1, f);
     const camY = top + (2.25 - top) * e;
-    camera.position.set(0, camY, (MOBILE ? 3.9 : 3.6) * land);
+    camera.position.set(0, camY, PZ + (MOBILE ? 3.6 : 3.1) * land); // on tombe juste au-dessus d’elle
     const pitch = -88 + 81 * Math.pow(land, 1.3);
     const yaw = (1 - e) * 1.4;
     // au fond, le regard suit un peu la souris
@@ -197,7 +207,7 @@ function build() {
     camera.rotation.set((pitch + st.py * 3 * land) * Math.PI / 180, yaw - st.px * 0.06 * land, 0);
     camera.updateMatrixWorld();
     rings.forEach(g => { g.userData.rot = (g.userData.rot || 0) + g.userData.spin * dt; g.rotation.y = g.userData.base + g.userData.rot; });
-    if (breathe) breathe(st.t);
+    if (breathe) breathe(st.t, dt);
     // les projets passent un par un derrière la personne
     const q = clamp01((s - FALL) / (1 - FALL)), pos = q * (NA - 1);
     bottom.rotation.y = -pos * STEP; // l'anneau du bas : la carte du projet « pos » passe devant nous
