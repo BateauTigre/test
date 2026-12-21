@@ -3,6 +3,7 @@
 // Le défilement pilote la caméra et le logo (aucune animation ne part seule, sauf la chute d'ouverture).
 import * as THREE from 'three';
 import { SVGLoader } from '../../obtura/vendor/three/SVGLoader.js';
+import { GLTFLoader } from '../vendor/loaders/GLTFLoader.js';
 
 const canvas = document.getElementById('gl');
 const MOBILE = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
@@ -80,12 +81,13 @@ const U = {
   uLogo: { value: new THREE.Vector4(0, CREST.z, 50, 0) },
   uSun: { value: SUN },
   uHaze: { value: SKY.hor.clone().multiplyScalar(0.9) },
+  uChar: { value: new THREE.Vector4(99, 99, 0, 0) },
   uSunC: { value: DAY.sunC.clone() }, uAmb: { value: DAY.amb.clone() }, uSet: { value: 0 },
 };
 
 // bascule de chaque brin : vent (rafales qui voyagent), trace de la souris, onde d'atterrissage, place prise par le logo
 const GLSL_BEND = /* glsl */`
-uniform float uTime; uniform vec2 uWind; uniform sampler2D uField; uniform vec4 uFieldB; uniform vec4 uImpact; uniform vec4 uLogo; uniform vec3 uSun;
+uniform float uTime; uniform vec2 uWind; uniform sampler2D uField; uniform vec4 uFieldB; uniform vec4 uImpact; uniform vec4 uLogo; uniform vec3 uSun; uniform vec4 uChar;
 ${GLSL_NOISE}
 vec2 bendAt(vec2 p, float rnd){
   float g = vnoise(p * 0.16 + uTime * vec2(0.42, -0.18));
@@ -109,6 +111,8 @@ vec2 bendAt(vec2 p, float rnd){
   float ring = exp(-pow((ri - a * 6.0) * 1.3, 2.0)) * exp(-a * 1.0);
   float core = exp(-ri * ri * 0.7) * exp(-a * 1.4);
   b += di / (ri + 0.01) * (ring * 1.5 + core * 1.4) * uImpact.w;
+  vec2 dc = p - uChar.xy; float rc = dot(dc, dc);
+  b += dc * inversesqrt(rc + 0.003) * exp(-rc * 7.0) * uChar.z * 1.3;
   vec2 dl = p - uLogo.xy; vec2 q = vec2(dl.x / 1.0, dl.y / 0.45);
   float fl = exp(-dot(q, q) * 1.5) * uLogo.w;
   b += normalize(vec2(dl.x * 0.4, dl.y) + 1e-4) * fl * 1.5;
@@ -152,7 +156,7 @@ function buildGrass() {
     if (Math.abs(x) > half) continue;
     const near = THREE.MathUtils.clamp((camHero.z - z) / 3, 0, 1);
     iPos[n * 3] = x; iPos[n * 3 + 1] = groundY(x, z) - 0.02; iPos[n * 3 + 2] = z;
-    const dl = Math.hypot(x / 1.6, (z - HILL.cz - 0.15) / 1.1);
+    const dl = Math.min(Math.hypot(x / 1.6, (z - HILL.cz - 0.15) / 1.1), Math.hypot((x - 0.7) / 0.8, (z + 3.95) / 0.8));
     const tall = (0.32 + Math.random() * 0.34 + 0.12 * Math.sin(x * 0.7) * Math.cos(z * 0.5)) * (0.45 + 0.55 * THREE.MathUtils.smoothstep(dl, 0.6, 2.6));
     iData[n * 4] = Math.random() * Math.PI;
     iData[n * 4 + 1] = tall;
@@ -478,6 +482,50 @@ scene.add(ground, grass, flowers, logo);
 const LOGO_REST = new THREE.Vector3(0.05, CREST.y + logo.userData.half - 0.06, HILL.cz + 0.15);
 const REST_ROT = new THREE.Euler(-0.05, -0.34, 0.03);
 
+/* ---------------------------------------------------------------- le personnage */
+// « Robot Expressive » de Tomás Laulhé (CC0), animations Walking / Idle / Sitting.
+// Tout est piloté par le défilement : il arrive par la droite en marchant, se tourne vers nous et s'assoit contre le logo.
+const CHAR_H = 1.45;
+const creditEl = document.getElementById('credit');
+const charState = { obj: null, mixer: null, act: {} };
+function loadCharacter() {
+  return new Promise(res => new GLTFLoader().load('models/robot.glb', g => {
+    const o = g.scene;
+    o.traverse(m => { if (m.isMesh) { m.frustumCulled = false; if (m.material) m.material.envMapIntensity = 0.9; } });
+    const box = new THREE.Box3().setFromObject(o);
+    o.scale.setScalar(CHAR_H / (box.max.y - box.min.y));
+    const mixer = new THREE.AnimationMixer(o);
+    for (const c of g.animations) charState.act[c.name] = mixer.clipAction(c);
+    for (const n of ['Walking', 'Idle', 'Sitting']) { const a = charState.act[n]; a.play(); a.paused = true; a.setEffectiveWeight(0); }
+    charState.act.Sitting.clampWhenFinished = true; charState.act.Sitting.setLoop(THREE.LoopOnce);
+    charState.obj = o; charState.mixer = mixer;
+    o.visible = false; scene.add(o); res();
+  }, undefined, () => res()));
+}
+const CH_START = new THREE.Vector3(8.2, 0, -3.7), CH_SEAT = new THREE.Vector3(0.7, 0, -3.95);
+function poseCharacter(q) {
+  const C = charState; if (!C.obj) return;
+  const c = clamp01(q / Q_CHAR);
+  C.obj.visible = q > 0.0005;
+  creditEl.style.opacity = C.obj.visible ? 0.7 : 0;
+  if (!C.obj.visible) { U.uChar.value.set(99, 99, 0, 0); return; }
+  const w = clamp01(c / 0.6), turn = ease(clamp01((c - 0.58) / 0.14)), sit = ease(clamp01((c - 0.7) / 0.27));
+  const x = CH_START.x + (CH_SEAT.x - CH_START.x) * w, z = CH_START.z + (CH_SEAT.z - CH_START.z) * w;
+  C.obj.position.set(x, groundY(x, z) - 0.02, z);
+  C.obj.rotation.y = -Math.PI / 2 * (1 - turn);
+  const { Walking, Idle, Sitting } = C.act;
+  const walking = w < 1 ? 1 : 0;
+  Walking.time = ((CH_START.x - x) * 0.92) % Walking.getClip().duration;
+  Sitting.time = sit * Sitting.getClip().duration;
+  Idle.time = (c * 6) % Idle.getClip().duration;
+  const ws = clamp01(1 - (c - 0.55) / 0.06);
+  Walking.setEffectiveWeight(ws);
+  Sitting.setEffectiveWeight(sit > 0 ? 1 : 0);
+  Idle.setEffectiveWeight(sit > 0 ? 0 : 1 - ws);
+  C.mixer.update(0);
+  U.uChar.value.set(x, z, 1, 0);
+}
+
 /* ---------------------------------------------------------------- projets */
 const PROJECTS = [
   ['Noa Ellsworth', 'Portrait en points, portfolio', 'noa', 'https://gabyaillet.github.io/port/point/'],
@@ -704,7 +752,7 @@ function readScroll(dt) {
 }
 const goTo = p => { wheel.y = p * maxScroll(); wheel.on = true; };
 document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => {
-  e.preventDefault(); goTo(a.dataset.go === 'projets' ? 0.36 : 1);
+  e.preventDefault(); goTo(a.dataset.go === 'projets' ? 0.36 * SCENE_END : 1);
 }));
 
 /* ---------------------------------------------------------------- souris = vent */
@@ -740,8 +788,10 @@ canvas.addEventListener('click', () => { const c = pickCard(); if (c) open(PROJE
 const $ = s => document.querySelector(s);
 const letters = [...document.querySelectorAll('.title .l i')];
 const kicker = $('.kicker'), feet = [...document.querySelectorAll('.foot')], projUI = $('.proj'), endUI = $('#contact');
-const growUI = $('.grow'), growLines = [...document.querySelectorAll('.grow h2 .m span')], growItems = [...document.querySelectorAll('.grow li')], growK = $('.grow .k');
-document.querySelectorAll('.grow a:not([data-go])').forEach(a => a.addEventListener('click', e => e.preventDefault())); // pages à venir
+// [côté, début, fin] de chaque texte : jamais deux à l'écran en même temps
+const TX_TIMES = [[0.04, 0.10], [0.105, 0.16], [0.165, 0.225], [0.855, 0.905], [0.91, 0.955]];
+const txs = [...document.querySelectorAll('.tx')].map((el, i) => ({ el, lines: [...el.querySelectorAll('h2 .m span')], k: el.querySelector('.k'), d: el.querySelector('.d'), t: TX_TIMES[i] }));
+const servUI = $('.serv'), servHead = [...document.querySelectorAll('.serv .sh .m span')], servK = $('.serv .sh .k'), servCards = [...document.querySelectorAll('.sc')];
 const reel = $('#reel'), pnum = $('#pnum'), pcat = $('#pcat'), plink = $('#plink');
 let reelIdx = -1;
 const reelItems = PROJECTS.map(p => { const d = document.createElement('div'); d.textContent = p[0]; d.style.transform = 'translateY(110%)'; reel.appendChild(d); return d; });
@@ -759,40 +809,65 @@ function setProject(i) {
 }
 let titleIn = 0;      // 0..1 : arrivée des lettres après l'atterrissage (temps)
 let titleClock = -1;
-function updateUI(p, dt) {
+function updateUI(p, dt, q) {
   // titre : lettres qui tombent à leur place après l'impact, et repartent vers le haut au premier défilement
   if (titleClock >= 0) titleClock += dt;
-  const leave = clamp01((p - 0.02) / 0.06), back = clamp01((p - 0.968) / 0.025);
+  const leave = clamp01((p - 0.02) / 0.06), back = clamp01((p - 0.968) / 0.025), away = clamp01((q - Q_CHAR) / 0.07);
   const atEnd = p > 0.95;
   letters.forEach((l, i) => {
     const tIn = clamp01((titleClock - i * 0.07) / 0.9);
     const k = 1 - Math.pow(1 - tIn, 4); // power4.out
     let y = (1 - k) * -115;
     if (!atEnd) y -= ease(clamp01(leave * 1.6 - i * 0.1)) * 115;
-    else y = (1 - ease(clamp01(back * 1.4 - (5 - i) * 0.08))) * -115;
+    else y = (1 - ease(clamp01(back * 1.4 - (5 - i) * 0.08))) * -115 - ease(clamp01(away * 1.5 - i * 0.1)) * 115;
     l.style.transform = `translateY(${y.toFixed(2)}%)`;
   });
   const heroVis = titleClock > 0.5 ? clamp01((titleClock - 0.5) / 0.8) * (1 - leave) : 0;
   kicker.style.opacity = heroVis; feet.forEach(f => f.style.opacity = heroVis);
-  // « Grandissez avec nous » : arrive quand le logo commence à monter, repart avant les projets
-  const gin = clamp01((p - 0.035) / 0.05), gout = clamp01((p - 0.235) / 0.04);
-  growUI.style.visibility = gin > 0 && gout < 1 ? 'visible' : 'hidden';
-  if (gin > 0 && gout < 1) {
-    growK.style.opacity = (gin * (1 - gout) * 0.8).toFixed(3);
-    growLines.forEach((l, i) => { const k = ease(clamp01(gin * 1.4 - i * 0.18)), o = ease(clamp01(gout * 1.4 - i * 0.12));
-      l.style.transform = `translateY(${((1 - k) * 105 - o * 105).toFixed(2)}%)`; });
-    const act = Math.min(3, Math.max(0, Math.floor((p - 0.07) / 0.04)));
-    growItems.forEach((li, i) => { const k = ease(clamp01(gin * 1.6 - 0.3 - i * 0.12)), o = ease(clamp01(gout * 1.6 - i * 0.1));
-      li.style.opacity = (k * (1 - o)).toFixed(3); li.style.transform = `translateY(${((1 - k) * 18 - o * 18).toFixed(1)}px)`;
-      li.classList.toggle('on', i === act); });
+  // textes alternés : chacun entre (lignes qui montent d'un masque), reste, puis repart vers le haut
+  for (const x of txs) {
+    const [a, b] = x.t, R = 0.016;
+    const tin = clamp01((p - a) / R), tout = clamp01((p - (b - R)) / R);
+    const vis = tin > 0 && tout < 1;
+    x.el.style.visibility = vis ? 'visible' : 'hidden';
+    if (!vis) continue;
+    x.lines.forEach((l, i) => { const k = ease(clamp01(tin * 1.35 - i * 0.2)), o = ease(clamp01(tout * 1.35 - i * 0.15));
+      l.style.transform = `translateY(${((1 - k) * 108 - o * 108).toFixed(2)}%)`; });
+    const f = ease(clamp01(tin * 1.5 - 0.35)) * (1 - ease(clamp01(tout * 1.5)));
+    x.k.style.opacity = (f * 0.85).toFixed(3); x.d.style.opacity = (f * 0.92).toFixed(3);
+    x.d.style.transform = `translateY(${((1 - f) * 12).toFixed(1)}px)`;
+  }
+  // Services : une fois le personnage assis, les cartes montent par-dessus la colline
+  const qc = q; q = clamp01((qc - Q_CHAR) / (1 - Q_CHAR));
+  const sv = q > 0;
+  servUI.style.visibility = sv ? 'visible' : 'hidden';
+  if (sv) {
+    servUI.style.setProperty('--o', clamp01(q / 0.15).toFixed(3));
+    servK.style.opacity = (ease(clamp01((q - 0.04) / 0.12)) * 0.85).toFixed(3);
+    servHead.forEach((l, i) => { const k = ease(clamp01((q - 0.02 - i * 0.04) / 0.14)); l.style.transform = `translateY(${((1 - k) * 108).toFixed(2)}%)`; });
+    const deck = innerWidth <= 700;
+    servCards.forEach((c, i) => {
+      const k = ease(clamp01((q - 0.12 - i * (deck ? 0.15 : 0.09)) / 0.24));
+      if (deck) { // téléphone : les cartes s'empilent comme un paquet
+        const above = servCards.slice(i + 1).reduce((s, _, j) => s + ease(clamp01((q - 0.12 - (i + 1 + j) * 0.15) / 0.24)), 0);
+        c.style.transform = `translateY(${((1 - k) * 75 + i * 1.8).toFixed(2)}vh) scale(${(1 - above * 0.04).toFixed(3)})`;
+      } else c.style.transform = `translateY(${((1 - k) * 70).toFixed(2)}vh) rotate(${((1 - k) * (i % 2 ? 4 : -4)).toFixed(2)}deg)`;
+      c.style.opacity = clamp01(k * 3).toFixed(3);
+      if (deck) { const above = servCards.slice(i + 1).reduce((s, _, j) => s + ease(clamp01((q - 0.12 - (i + 1 + j) * 0.15) / 0.24)), 0);
+        for (const el of c.children) el.style.opacity = (1 - clamp01(above * 1.6)).toFixed(3); } // la carte recouverte s'efface
+    });
   }
   // projets
   const pv = clamp01((p - 0.29) / 0.03) * (1 - clamp01((p - 0.79) / 0.03));
   projUI.style.opacity = pv; projUI.style.visibility = pv > 0.01 ? 'visible' : 'hidden';
   if (pv > 0) setProject(THREE.MathUtils.clamp(Math.round(focusAt(p)), 0, NP - 1));
-  const ev = clamp01((p - 0.975) / 0.02);
+  const ev = clamp01((q - 0.82) / 0.1);
   endUI.style.opacity = ev; endUI.style.visibility = ev > 0.01 ? 'visible' : 'hidden';
 }
+
+const SCENE_END = 0.68; // la scène occupe 68 % de la page ; ensuite le personnage, puis les Services
+const Q_CHAR = 0.4;      // part de la fin consacrée au personnage
+let sceneP = 0;
 
 /* ---------------------------------------------------------------- ouverture : le logo tombe du ciel */
 const intro = { t: REDUCED ? 99 : -0.85, done: REDUCED, landed: REDUCED };
@@ -803,7 +878,7 @@ function land(strength = 1) {
   impact.age = 0; impact.strength = strength;
   spring.v -= 0.95 * strength; spring.pv -= 9 * strength;
   if (titleClock < 0) titleClock = 0;
-  else if (progress > 0.95) titleClock = Math.max(titleClock, 2); // lettres déjà là
+  else if (sceneP > 0.95) titleClock = Math.max(titleClock, 2); // lettres déjà là
 }
 if (REDUCED) { titleClock = 5; }
 
@@ -867,7 +942,8 @@ function tick(now) {
   if (DEBUG && window.__fixedDt) dt = window.__fixedDt;
   time += dt;
   readScroll(dt);
-  const p = DEBUG && window.__p != null ? window.__p : progress;
+  const pr = DEBUG && window.__p != null ? window.__p : progress;
+  const p = Math.min(1, pr / SCENE_END), q = clamp01((pr - SCENE_END) / (1 - SCENE_END)); sceneP = p;
   vel += ((p - lastP) / Math.max(dt, 1e-3) - vel) * 0.15; lastP = p;
 
   // --- ouverture
@@ -981,7 +1057,8 @@ function tick(now) {
     hemi.intensity = 0.5 + sk * 0.35;
   }
 
-  updateUI(p, dt);
+  poseCharacter(q);
+  updateUI(p, dt, q);
   if (!(DEBUG && window.__skip)) renderer.render(scene, camera);
 
   // qualité adaptative : on baisse la définition si ça rame
@@ -1007,9 +1084,9 @@ document.addEventListener('visibilitychange', () => {
 
 // chargement : textures, compilation de tous les shaders, quelques images de rodage hors écran,
 // mesure de la vitesse de l'appareil pour choisir la définition, puis le rideau se lève et le logo tombe.
-await Promise.race([loadCardTextures(), new Promise(r => setTimeout(r, 9000))]);
+await Promise.race([Promise.all([loadCardTextures(), loadCharacter()]), new Promise(r => setTimeout(r, 12000))]);
 await (document.fonts ? document.fonts.ready : Promise.resolve());
-cards.forEach(c => c.visible = true);
+cards.forEach(c => c.visible = true); if (charState.obj) charState.obj.visible = true;
 await renderer.compileAsync(scene, camera).catch(() => {});
 setLoad(0.82);
 { // rodage : on dessine une fois chaque zone (herbe, montée, projets) pour qu'aucune ne saccade la première fois
@@ -1018,7 +1095,7 @@ setLoad(0.82);
   for (const [x, y, z, pt] of poses) { camera.position.set(x, y, z); camera.rotation.set(pt * DEG, 0, 0); camera.updateMatrixWorld(); renderer.render(scene, camera); await nextFrame(); }
   camera.position.copy(save); camera.rotation.copy(rot);
 }
-cards.forEach(c => c.visible = false);
+cards.forEach(c => c.visible = false); if (charState.obj) charState.obj.visible = false;
 setLoad(0.9);
 if (!DEBUG) { // banc d'essai : 6 images de l'herbe, chronométrées avec la carte graphique synchronisée
   const gl = renderer.getContext(), px = new Uint8Array(4);

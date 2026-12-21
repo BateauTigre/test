@@ -30,7 +30,7 @@ a{color:inherit;text-decoration:none}
 #gl.hover{cursor:pointer}
 
 /* la page ne sert qu'à donner de la longueur au défilement : tout est piloté par sa position */
-.track{position:relative;z-index:2;height:1150vh;pointer-events:none}
+.track{position:relative;z-index:2;height:1700vh;pointer-events:none}
 
 .ui{position:fixed;inset:0;z-index:3;pointer-events:none}
 .ui::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(5,25,70,.22));pointer-events:none}
@@ -68,7 +68,7 @@ a{color:inherit;text-decoration:none}
 .meta a{display:inline-block;margin-top:.5rem;padding:.65rem 1.1rem;border-radius:99px;background:rgba(255,255,255,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-weight:500;border:1px solid rgba(255,255,255,.35)}
 
 /* fin */
-.end{position:absolute;left:clamp(18px,3vw,44px);bottom:clamp(18px,4vh,40px);max-width:22rem;text-align:left;opacity:0;visibility:hidden}
+.end{position:absolute;right:clamp(18px,4.5vw,72px);top:clamp(78px,13vh,140px);max-width:22rem;text-align:right;opacity:0;visibility:hidden}
 .end{text-shadow:0 1px 14px rgba(0,30,0,.6)}
 .end p{font-size:clamp(1.05rem,1.5vw,1.3rem);font-weight:500;letter-spacing:-.02em;margin-bottom:1rem}
 .end a{display:inline-block;padding:.95rem 1.6rem;border-radius:99px;background:var(--grad);color:#fff;font-weight:600;letter-spacing:-.01em;box-shadow:0 10px 30px rgba(40,30,120,.3)}
@@ -76,23 +76,32 @@ a{color:inherit;text-decoration:none}
 .credit{position:fixed;z-index:3;right:12px;bottom:6px;font-size:.62rem;opacity:0}
 
 
-/* « Grandissez avec nous » : apparaît quand le logo monte, sommaire du site */
-.grow{position:absolute;left:clamp(18px,4vw,64px);top:50%;transform:translateY(-50%);width:min(34rem,36vw);visibility:hidden;text-shadow:0 1px 18px rgba(10,40,120,.3)}
-.grow .k{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;opacity:.8;margin-bottom:1rem}
-.grow h2{font-weight:600;font-size:clamp(2.4rem,4.4vw,4.6rem);line-height:.98;letter-spacing:-.045em;margin-bottom:clamp(1.4rem,4vh,2.6rem)}
-.grow h2 .m{display:block;overflow:hidden;padding-bottom:.06em}
-.grow h2 .m span{display:block;will-change:transform}
-.grow ol{list-style:none;border-top:1px solid rgba(255,250,240,.35)}
-.grow li{border-bottom:1px solid rgba(255,250,240,.35);will-change:transform,opacity}
-.grow li a{display:grid;grid-template-columns:2.6rem 1fr auto;align-items:baseline;padding:.95rem 0;pointer-events:auto}
-.grow li .n{font-size:.78rem;opacity:.7;font-variant-numeric:tabular-nums}
-.grow li .t{font-size:clamp(1.05rem,1.35vw,1.3rem);font-weight:500;letter-spacing:-.02em;transition:opacity .5s}
-.grow li .ar{opacity:.0;transition:opacity .5s,transform .6s cubic-bezier(.16,1,.3,1);transform:translateX(-6px)}
-.grow li .d{grid-column:2/4;font-size:.92rem;line-height:1.45;opacity:0;max-height:0;overflow:hidden;transition:max-height .7s cubic-bezier(.16,1,.3,1),opacity .6s,margin .7s cubic-bezier(.16,1,.3,1)}
-.grow li.on .d{opacity:.85;max-height:4.5em;margin-top:.45rem}
-.grow li.on .ar,.grow li a:hover .ar{opacity:1;transform:none}
-.grow li:not(.on) .t{opacity:.72}
-.grow li a:hover .t{opacity:1}
+
+/* textes qui alternent à gauche et à droite pendant la montée et la descente : un seul à la fois */
+.tx{position:absolute;top:50%;transform:translateY(-50%);width:min(30rem,31vw);visibility:hidden;text-shadow:0 1px 18px rgba(10,30,90,.32)}
+.tx.l{left:clamp(18px,4.5vw,72px)}
+.tx.r{right:clamp(18px,4.5vw,72px);text-align:right}
+.tx .k{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;margin-bottom:1rem}
+.tx h2{font-weight:600;font-size:clamp(2.3rem,4.2vw,4.4rem);line-height:.98;letter-spacing:-.045em;margin-bottom:1.1rem}
+.tx h2 .m{display:block;overflow:hidden;padding-bottom:.07em}
+.tx h2 .m span{display:block;will-change:transform}
+.tx .d{font-size:clamp(.98rem,1.15vw,1.1rem);line-height:1.5;max-width:24rem}
+.tx.r .d{margin-left:auto}
+
+/* Services : les cartes montent par-dessus la colline, translucides pour laisser voir le fond */
+.serv{position:absolute;inset:0;visibility:hidden}
+.serv::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(25,12,50,.28),rgba(25,12,50,.05) 40%,rgba(25,12,50,.35));opacity:var(--o,0)}
+.serv .sh{position:absolute;left:clamp(18px,4.5vw,72px);top:clamp(78px,13vh,140px);text-shadow:0 1px 18px rgba(30,10,60,.35)}
+.serv .sh .k{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;margin-bottom:.9rem}
+.serv .sh h2{font-weight:600;font-size:clamp(2.2rem,4vw,4.2rem);line-height:.98;letter-spacing:-.045em}
+.serv .sh h2 .m{display:block;overflow:hidden;padding-bottom:.07em}
+.serv .sh h2 .m span{display:block}
+.cards{position:absolute;left:clamp(18px,4.5vw,72px);right:clamp(18px,4.5vw,72px);bottom:clamp(70px,13vh,130px);display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.2vw,18px)}
+.sc{position:relative;min-height:clamp(250px,40vh,400px);padding:clamp(18px,1.8vw,28px);border-radius:22px;background:rgba(255,248,240,.13);border:1px solid rgba(255,245,235,.38);
+  -webkit-backdrop-filter:blur(14px) saturate(1.25);backdrop-filter:blur(14px) saturate(1.25);box-shadow:0 20px 50px rgba(40,10,60,.18);display:flex;flex-direction:column;will-change:transform}
+.sc .n{font-size:.78rem;opacity:.75;font-variant-numeric:tabular-nums}
+.sc h3{margin-top:auto;font-weight:600;font-size:clamp(1.5rem,2.2vw,2.2rem);letter-spacing:-.04em;line-height:1}
+.sc p{margin-top:.7rem;font-size:.95rem;line-height:1.45;opacity:.9}
 
 /* chargement : tout est préparé derrière ce rideau, puis il se lève et le logo tombe */
 #loader{position:fixed;inset:0;z-index:20;background:#F4F3F2;color:#212121;display:grid;place-items:center;
@@ -113,12 +122,15 @@ html:not(.loaded) body{overflow:hidden}
   .top nav a:first-child{display:none}
   .foot{max-width:15rem;font-size:.85rem}
   .foot.r{display:none}
-  .grow{top:clamp(64px,10vh,90px);transform:none;width:auto;right:18px}
-  .grow h2{font-size:1.9rem;margin-bottom:.8rem}
-  .grow .k{margin-bottom:.6rem}
-  .grow li a{padding:.42rem 0}
-  .grow li .t{font-size:1rem}
-  .grow li .d{display:none}
+  .tx{top:clamp(70px,11vh,100px);transform:none;width:auto;left:18px;right:18px}
+  .tx h2{font-size:2.1rem;margin-bottom:.7rem}
+  .tx .k{margin-bottom:.6rem}
+  .tx .d{font-size:.92rem;max-width:17rem}
+  .cards{display:block;bottom:auto;top:27vh;height:52vh}
+  .end{top:auto;bottom:22px;left:18px;right:18px;text-align:left}
+  .sc{position:absolute;left:0;right:0;top:0;height:44vh;min-height:0;-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(160deg,rgba(70,34,92,.86),rgba(44,22,70,.9))}
+  .serv .sh{top:clamp(66px,10vh,90px)}
+  .serv .sh h2{font-size:2rem}
   .proj{flex-direction:column;align-items:flex-start}
   .meta{text-align:left}
   .reel{flex:none;width:100%}
@@ -152,21 +164,26 @@ html:not(.loaded) body{overflow:hidden}
 
   <p class="foot l"><small>Obtura Studio</small>Des sites sur mesure pour les entreprises, dessinés et suivis à deux.</p>
 
-  <section class="grow" aria-label="Sommaire">
-    <p class="k">Obtura Studio</p>
-    <h2><span class="m"><span>Grandissez</span></span><span class="m"><span>avec nous.</span></span></h2>
-    <ol>
-      <li><a href="#projets" data-go="projets"><span class="n">01</span><span class="t">Projets</span><span class="ar">→</span><span class="d">Sites vitrines, portfolios et expériences en 3D, en ligne et suivis.</span></a></li>
-      <li><a href="#services"><span class="n">02</span><span class="t">Services</span><span class="ar">→</span><span class="d">Création, design, développement et maintenance de votre site.</span></a></li>
-      <li><a href="#qui-sommes-nous"><span class="n">03</span><span class="t">Qui sommes-nous</span><span class="ar">→</span><span class="d">Gabriel et Arthur : un studio à deux, à Nantes.</span></a></li>
-      <li><a href="#contact" data-go="contact"><span class="n">04</span><span class="t">Travaillez avec nous</span><span class="ar">→</span><span class="d">Parlez-nous de votre projet, on en discute ensemble.</span></a></li>
-    </ol>
-  </section>
+  <section class="tx l"><p class="k">Obtura Studio</p><h2><span class="m"><span>Grandissez</span></span><span class="m"><span>avec nous.</span></span></h2><p class="d">Un studio web à Nantes, à deux, pour faire monter votre marque.</p></section>
+  <section class="tx r"><p class="k">(01) Projets</p><h2><span class="m"><span>Des sites qui</span></span><span class="m"><span>se voient de loin.</span></span></h2><p class="d">Sites vitrines, portfolios et expériences en 3D, en ligne et suivis.</p></section>
+  <section class="tx l"><p class="k">(02) Services</p><h2><span class="m"><span>Du premier croquis</span></span><span class="m"><span>à la mise en ligne.</span></span></h2><p class="d">Création, design, développement et maintenance, au même endroit.</p></section>
+  <section class="tx r"><p class="k">(03) Qui sommes-nous</p><h2><span class="m"><span>Deux personnes,</span></span><span class="m"><span>un seul studio.</span></span></h2><p class="d">Gabriel et Arthur dessinent, codent et suivent chaque site.</p></section>
+  <section class="tx l"><p class="k">(04) Travaillez avec nous</p><h2><span class="m"><span>Retour sur terre :</span></span><span class="m"><span>parlons de vous.</span></span></h2><p class="d">Racontez-nous votre projet, on en discute ensemble.</p></section>
 
   <section class="proj" aria-live="polite">
     <p class="label"><b>(01)</b>Projets</p>
     <div class="reel" id="reel"></div>
     <div class="meta"><span class="n" id="pnum">01 / 09</span><br><span id="pcat"></span><br><a id="plink" href="#" target="_blank" rel="noopener">Voir le site ↗</a></div>
+  </section>
+
+  <section class="serv" aria-label="Services">
+    <div class="sh"><p class="k">(02) Services</p><h2><span class="m"><span>Tout pour faire</span></span><span class="m"><span>grandir votre site.</span></span></h2></div>
+    <div class="cards">
+      <article class="sc"><span class="n">01</span><h3>Création</h3><p>Un site sur mesure, pensé pour votre métier, du premier croquis à la mise en ligne.</p></article>
+      <article class="sc"><span class="n">02</span><h3>Design</h3><p>Une identité claire et des pages qui donnent envie de rester.</p></article>
+      <article class="sc"><span class="n">03</span><h3>Développement</h3><p>Rapide, accessible, animé quand il le faut, lisible sur tous les écrans.</p></article>
+      <article class="sc"><span class="n">04</span><h3>Maintenance</h3><p>On reste là après : mises à jour, sauvegardes et petites évolutions.</p></article>
+    </div>
   </section>
 
   <section class="end" id="contact">
@@ -175,6 +192,7 @@ html:not(.loaded) body{overflow:hidden}
   </section>
 </div>
 
+<p class="credit" id="credit">Personnage : Robot Expressive, Tomás Laulhé (CC0)</p>
 <div class="track" aria-hidden="true"></div>
 
 <script type="importmap">{"imports":{"three":"../obtura/vendor/three/three.module.min.js"}}</script>
