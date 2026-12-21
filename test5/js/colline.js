@@ -373,10 +373,12 @@ function cloud(x, y, z, w, k, fade = 6) {
   for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; cloud(Math.cos(a) * 120, -32 + R() * 6, Math.sin(a) * 120 - 20, 90 + R() * 50, i); }
   zone = 'ascent';
   // traversée pendant la montée
-  for (let i = 0; i < 14; i++) cloud((R() - 0.5) * 34, 14 + R() * 30, -4 - R() * 26, 16 + R() * 18, i);
+  for (let i = 0; i < 16; i++) { const z = 10 + R() * 55, x = (R() < 0.5 ? -1 : 1) * (6 + R() * 14); cloud(x, 14 + R() * 30, z, 16 + R() * 18, i); }
   zone = 'floor';
   // plancher de nuages sous les projets
-  for (let i = 0; i < 46; i++) cloud((R() - 0.5) * 120, 47 + R() * 5, 20 - R() * 120, 30 + R() * 34, i, 10);
+  for (let n = 0, i = 0; n < 46 && i < 400; i++) { const x = (R() - 0.5) * 120, z = 85 - R() * 120;
+    if (Math.hypot(x, z + 3) < 16) continue; // trou au-dessus de la colline : on redescend sans traverser un nuage
+    cloud(x, 46 + R() * 5, z, 30 + R() * 34, n++, 10); }
 }
 
 /* ---------------------------------------------------------------- éclairage et reflets */
@@ -449,7 +451,8 @@ const PROJECTS = [
 const NP = PROJECTS.length;
 const SKY_Y = 60, CARD_W = 3.3, CARD_H = CARD_W * 538 / 1024, SPACING = 7.5, CARD_X = 1.75;
 const cardX = i => (i % 2 ? 1 : -1) * CARD_X;
-const cardZ = f => -10 - f * SPACING;
+let Z0 = 57; // recalculé au redimensionnement : la dernière carte finit au-dessus de la colline
+const cardZ = f => Z0 - f * SPACING;
 const cardY = i => SKY_Y + 0.28 * Math.sin(i * 2.1);
 const cards = [];
 const cardGeo = new THREE.PlaneGeometry(CARD_W, CARD_H, 32, 16);
@@ -509,6 +512,8 @@ function frameSetup() {
   camera.aspect = aspect; camera.updateProjectionMatrix();
   const tanH = Math.tan(camera.fov * DEG / 2) * aspect;
   cardDist = Math.max(6.2, (CARD_W * 1.18 / 2) / tanH);
+  Z0 = LOGO_REST.z + 5.8 - cardDist + F1 * SPACING;
+  cards.forEach((c, i) => c.position.z = cardZ(i));
   buildKeys();
 }
 const heroPitch = () => Math.atan2(LOGO_REST.y + 1.0 - camHero.y, camHero.z - LOGO_REST.z) / DEG;
@@ -627,15 +632,34 @@ function camTarget(p) {
 }
 
 /* ---------------------------------------------------------------- défilement */
-let lenis = null;
-if (!MOBILE && !REDUCED && window.Lenis) {
-  lenis = new window.Lenis({ lerp: 0.085, wheelMultiplier: 0.9 });
-  lenis.stop();
-}
+// vitesse de défilement bridée (comme test4) : la molette fait avancer la page elle-même, doucement et pas plus
+// vite que VMAX ; la barre, le clavier et le doigt restent natifs mais la scène les suit au plus à VMAX.
+const lenis = null;
+const VMAX = 1.5; // hauteurs d'écran par seconde
 const maxScroll = () => document.documentElement.scrollHeight - innerHeight;
-let progress = 0;
-function readScroll() { progress = clamp01((lenis ? lenis.scroll : scrollY) / Math.max(1, maxScroll())); }
-const goTo = p => { const y = p * maxScroll(); lenis ? lenis.scrollTo(y, { duration: 2.4 }) : scrollTo({ top: y, behavior: 'smooth' }); };
+let progress = 0, sCur = 0, firstScroll = true, scrollReady = false;
+const wheel = { on: false, y: 0 };
+if (!REDUCED) addEventListener('wheel', e => {
+  if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  e.preventDefault();
+  if (!scrollReady) return;
+  const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1;
+  if (!wheel.on) { wheel.y = scrollY; wheel.on = true; }
+  wheel.y = Math.max(0, Math.min(maxScroll(), wheel.y + Math.max(-260, Math.min(260, e.deltaY * unit))));
+}, { passive: false });
+function readScroll(dt) {
+  const VH = innerHeight;
+  if (wheel.on) {
+    const y = scrollY, d = wheel.y - y;
+    if (Math.abs(d) < 0.5) { scrollTo(0, wheel.y); wheel.on = false; }
+    else scrollTo(0, y + Math.max(-VMAX * VH * dt, Math.min(VMAX * VH * dt, d * (1 - Math.pow(1 - 0.12, dt * 60)))));
+  }
+  const target = scrollY;
+  if (firstScroll || REDUCED) { sCur = target; firstScroll = false; }
+  else { const lim = VMAX * VH * dt; sCur += Math.max(-lim, Math.min(lim, (target - sCur) * (1 - Math.pow(1 - 0.16, dt * 60)))); }
+  progress = clamp01(sCur / Math.max(1, maxScroll()));
+}
+const goTo = p => { wheel.y = p * maxScroll(); wheel.on = true; };
 document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => {
   e.preventDefault(); goTo(a.dataset.go === 'projets' ? 0.36 : 1);
 }));
@@ -745,8 +769,7 @@ function tick(now) {
   let dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (DEBUG && window.__fixedDt) dt = window.__fixedDt;
   time += dt;
-  if (lenis) lenis.raf(now);
-  readScroll();
+  readScroll(dt);
   const p = DEBUG && window.__p != null ? window.__p : progress;
   vel += ((p - lastP) / Math.max(dt, 1e-3) - vel) * 0.15; lastP = p;
 
@@ -755,7 +778,7 @@ function tick(now) {
     if (p > 0.03) { intro.done = intro.landed = true; titleClock = Math.max(titleClock, 3); }
     intro.t += dt;
   }
-  const k = 1 - Math.exp(-dt * (MOBILE ? 6 : 6.5));
+  const k = 1 - Math.exp(-dt * 8);
   const T = camTarget(p);
 
   if (!intro.done) {
@@ -778,7 +801,7 @@ function tick(now) {
     for (const c of CH) cam[c] += (T[c] - cam[c]) * k;
     logoTarget(p, lt);
     if (lt.vis) {
-      const kl = 1 - Math.exp(-dt * 9);
+      const kl = k;
       logoCur.pos.lerp(lt.pos, kl);
       logoCur.rot.set(logoCur.rot.x + (lt.rot.x - logoCur.rot.x) * kl, logoCur.rot.y + (lt.rot.y - logoCur.rot.y) * kl, logoCur.rot.z + (lt.rot.z - logoCur.rot.z) * kl);
     }
@@ -906,9 +929,8 @@ if (!DEBUG) { // banc d'essai : 6 images de l'herbe, chronométrées avec la car
 }
 setLoad(1);
 await new Promise(r => setTimeout(r, 250));
-scrollTo(0, 0); if (lenis) lenis.scrollTo(0, { immediate: true });
+scrollTo(0, 0); sCur = 0; scrollReady = true;
 document.documentElement.classList.add('loaded');
-if (lenis) lenis.start();
 canvas.classList.add('on');
 ready = true;
 last = performance.now();
