@@ -1048,6 +1048,7 @@ function setProject(i) {
 }
 let titleIn = 0;      // 0..1 : arrivée des lettres après l'atterrissage (temps)
 let titleClock = -1;
+let endClock = 0;
 function updateUI(p, dt, q) {
   // titre : lettres qui tombent à leur place après l'impact, et repartent vers le haut au premier défilement
   if (titleClock >= 0) titleClock += dt;
@@ -1061,8 +1062,12 @@ function updateUI(p, dt, q) {
   });
   // à la fin, sur terre : « Votre projet » tombe à la place d'Obtura
   const n2 = letters2.length;
+  // les lettres tombent au rythme du temps (pas du défilement) une fois le logo posé, puis repartent doucement
+  endClock = atEnd && back > 0.3 ? endClock + dt : Math.max(0, endClock - dt * 3);
+  const away2 = clamp01(q / 0.16);
   letters2.forEach((l, i) => {
-    const y = atEnd ? (1 - ease(clamp01(back * 1.4 - (n2 - 1 - i) * 0.05))) * -115 - ease(clamp01(away * 1.5 - i * 0.06)) * 115 : -115;
+    const k = 1 - Math.pow(1 - clamp01((endClock - i * 0.07) / 1.0), 4);
+    const y = atEnd ? (1 - k) * -115 - ease(clamp01(away2 * 1.3 - i * 0.03)) * 115 : -115;
     l.style.transform = `translateY(${y.toFixed(2)}%)`;
   });
   const heroVis = titleClock > 0.5 ? clamp01((titleClock - 0.5) / 0.8) * (1 - leave) : 0;
@@ -1109,7 +1114,7 @@ function updateUI(p, dt, q) {
 
 // petites pauses : pendant que chaque texte est affiché, la scène s'arrête un instant (le défilement continue).
 // La page ne s'allonge pas : le reste est à peine resserré pour compenser.
-const HOLDS = [[0.07, 0.03], [0.1325, 0.03], [0.195, 0.03], [0.85, SPACE_W, true], [0.88, 0.03], [0.9325, 0.03]]; // la 4e = l'espace
+const HOLDS = [[0.07, 0.03], [0.1325, 0.03], [0.195, 0.03], [0.85, SPACE_W, true], [0.88, 0.03], [0.9325, 0.03], [0.985, 0.1]]; // la dernière : « Votre projet » reste à l'écran // la 4e = l'espace
 const HOLD_SUM = HOLDS.reduce((a, h) => a + h[1], 0);
 function sceneFromRaw(s) {
   let t = s * (1 + HOLD_SUM);
@@ -1119,7 +1124,7 @@ function sceneFromRaw(s) {
 }
 const rawFromScene = p => { let t = p; for (const [c, w] of HOLDS) if (p > c) t += w; return t / (1 + HOLD_SUM); };
 const inText = p => TX_TIMES.some(([a, b]) => p > a - 0.01 && p < b + 0.01);
-const SCENE_END = 0.829; // la scène (avec l'espace) occupe 83 % de la page ; ensuite les Services
+const SCENE_END = 0.8376; // la scène (avec l'espace) occupe 83 % de la page ; ensuite les Services
 let sceneP = 0;
 
 /* ---------------------------------------------------------------- ouverture : le logo tombe du ciel */
