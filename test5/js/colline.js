@@ -720,7 +720,8 @@ const busts = (() => {
     // partout autour (surtout devant et au-dessus) : pas de bande qui s'arrête net quand on lève les yeux
     if (r() < 0.75) { // la plupart dans le champ de vision (un peu plus large, et plus haut) : on les voit venir
       const z = -14 - Math.pow(r(), 0.8) * 60, d = -z + 6.4;
-      aS[i * 3] = (r() * 2 - 1) * d * 0.95; aS[i * 3 + 1] = (r() * 1.5 - 0.5) * d * 0.6; aS[i * 3 + 2] = z;
+      const g = (r() + r() + r() + r()) / 2 - 1; // en cloche : pas de bord net
+      aS[i * 3] = (r() * 2 - 1) * d * 1.1; aS[i * 3 + 1] = (0.2 + g * 1.1) * d * 0.6; aS[i * 3 + 2] = z;
     } else {
       const u = r() * 2 - 1, a = r() * Math.PI * 2, sq = Math.sqrt(1 - u * u), rad = 16 + Math.pow(r(), 0.8) * 70;
       aS[i * 3] = sq * Math.cos(a) * rad; aS[i * 3 + 1] = u * rad; aS[i * 3 + 2] = sq * Math.sin(a) * rad;
@@ -804,7 +805,7 @@ const starField = (() => {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aR', new THREE.BufferAttribute(rr, 1));
   const m = new THREE.ShaderMaterial({
-    uniforms: { uA: bustU.uAlpha, uT: bustU.uT, uPR: bustU.uPR }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+    uniforms: { uA: { value: 0 }, uT: bustU.uT, uPR: bustU.uPR }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
     vertexShader: `attribute float aR; uniform float uA, uT, uPR; varying float vA;
       void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position.z = gl_Position.w * .9999;
         vA = uA * (.25 + .75 * aR * aR) * (.65 + .35 * sin(uT * (1. + aR * 2.) + aR * 70.)); gl_PointSize = uPR * (1. + 1.6 * aR * aR); }`,
@@ -1337,7 +1338,8 @@ function tick(now) {
   const envWant = spc > 0.35 ? envSpace : (U.uSet.value > 0.5 ? envSet : envDay);
   if (scene.environment !== envWant) scene.environment = envWant;
   hemi.groundColor.lerpColors(HEMI_GROUND, HEMI_GROUND_SPACE, spc);
-  bustU.uAlpha.value = spc; bustU.uT.value = time; bustU.uPR.value = dpr;
+  bustU.uAlpha.value = spc * ease(clamp01((cy - (Cs.y - 45)) / 38)); // les étoiles des bustes n'apparaissent qu'en haut : pas de nappe vue d'en dessous
+  starField.material.uniforms.uA.value = spc; bustU.uT.value = time; bustU.uPR.value = dpr;
   starField.visible = busts.visible = spc > 0.002; starField.position.copy(camera.position);
   if (busts.visible) {
     const sp = spT;
