@@ -3,7 +3,6 @@
 // Le défilement pilote la caméra et le logo (aucune animation ne part seule, sauf la chute d'ouverture).
 import * as THREE from 'three';
 import { SVGLoader } from '../../obtura/vendor/three/SVGLoader.js';
-import { GLTFLoader } from '../vendor/loaders/GLTFLoader.js';
 
 const canvas = document.getElementById('gl');
 const MOBILE = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
@@ -156,7 +155,7 @@ function buildGrass() {
     if (Math.abs(x) > half) continue;
     const near = THREE.MathUtils.clamp((camHero.z - z) / 3, 0, 1);
     iPos[n * 3] = x; iPos[n * 3 + 1] = groundY(x, z) - 0.02; iPos[n * 3 + 2] = z;
-    const dl = Math.min(Math.hypot(x / 1.6, (z - HILL.cz - 0.15) / 1.1), Math.hypot((x - 0.7) / 0.8, (z + 3.95) / 0.8));
+    const dl = Math.min(Math.hypot(x / 1.6, (z - HILL.cz - 0.15) / 1.1), Math.hypot((x - 0.62) / 0.75, (z + 4.1) / 0.7) - 0.35);
     const tall = (0.32 + Math.random() * 0.34 + 0.12 * Math.sin(x * 0.7) * Math.cos(z * 0.5)) * (0.45 + 0.55 * THREE.MathUtils.smoothstep(dl, 0.6, 2.6));
     iData[n * 4] = Math.random() * Math.PI;
     iData[n * 4 + 1] = tall;
@@ -483,46 +482,61 @@ const LOGO_REST = new THREE.Vector3(0.05, CREST.y + logo.userData.half - 0.06, H
 const REST_ROT = new THREE.Euler(-0.05, -0.34, 0.03);
 
 /* ---------------------------------------------------------------- le personnage */
-// « Robot Expressive » de Tomás Laulhé (CC0), animations Walking / Idle / Sitting.
+// Un bonhomme presque en bâtons, noir laqué, fait en code (aucun fichier à charger).
 // Tout est piloté par le défilement : il arrive par la droite en marchant, se tourne vers nous et s'assoit contre le logo.
-const CHAR_H = 1.45;
-const creditEl = document.getElementById('credit');
-const charState = { obj: null, mixer: null, act: {} };
-function loadCharacter() {
-  return new Promise(res => new GLTFLoader().load('models/robot.glb', g => {
-    const o = g.scene;
-    o.traverse(m => { if (m.isMesh) { m.frustumCulled = false; if (m.material) m.material.envMapIntensity = 0.9; } });
-    const box = new THREE.Box3().setFromObject(o);
-    o.scale.setScalar(CHAR_H / (box.max.y - box.min.y));
-    const mixer = new THREE.AnimationMixer(o);
-    for (const c of g.animations) charState.act[c.name] = mixer.clipAction(c);
-    for (const n of ['Walking', 'Idle', 'Sitting']) { const a = charState.act[n]; a.play(); a.paused = true; a.setEffectiveWeight(0); }
-    charState.act.Sitting.clampWhenFinished = true; charState.act.Sitting.setLoop(THREE.LoopOnce);
-    charState.obj = o; charState.mixer = mixer;
-    o.visible = false; scene.add(o); res();
-  }, undefined, () => res()));
+const charState = { obj: null };
+const J = {}; // articulations
+function buildCharacter() {
+  const mat = new THREE.MeshPhysicalMaterial({ color: 0x1c1c1e, roughness: 0.38, clearcoat: 0.7, clearcoatRoughness: 0.2, envMapIntensity: 1.1 });
+  const R0 = 0.03; // épaisseur des bâtons
+  const stick = (len, r = R0) => { const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 4, 10), mat); m.position.y = -len / 2; return m; };
+  const joint = (parent, x, y, z, len, r) => { const g = new THREE.Group(); g.position.set(x, y, z); if (len) g.add(stick(len, r)); parent.add(g); return g; };
+  const root = new THREE.Group();
+  J.hips = joint(root, 0, 0.86, 0);
+  // buste : un bâton qui monte depuis les hanches
+  J.spine = joint(J.hips, 0, 0, 0);
+  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.46, 4, 10), mat); torso.position.y = 0.25; J.spine.add(torso);
+  J.neck = joint(J.spine, 0, 0.52, 0);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.105, 24, 16), mat); head.position.y = 0.14; J.neck.add(head);
+  for (const side of [-1, 1]) {
+    const k = side < 0 ? 'L' : 'R';
+    J['sh' + k] = joint(J.spine, side * 0.13, 0.47, 0, 0.29);
+    J['el' + k] = joint(J['sh' + k], 0, -0.31, 0, 0.27);
+    J['th' + k] = joint(J.hips, side * 0.085, 0, 0, 0.41);
+    J['kn' + k] = joint(J['th' + k], 0, -0.43, 0, 0.4);
+    J['sh' + k].rotation.z = side * 0.12;
+  }
+  // épaules : un petit bâton horizontal
+  const sh = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.26, 4, 10), mat); sh.rotation.z = Math.PI / 2; sh.position.y = 0.47; J.spine.add(sh);
+  root.traverse(m => { if (m.isMesh) m.frustumCulled = false; });
+  root.visible = false; scene.add(root);
+  charState.obj = root;
 }
-const CH_START = new THREE.Vector3(8.2, 0, -3.7), CH_SEAT = new THREE.Vector3(0.7, 0, -3.95);
+buildCharacter();
+// poses : [hanches y, buste, tête, cuisse, genou, épaule, coude]
+const CH_START = new THREE.Vector3(8.2, 0, -3.7), CH_SEAT = new THREE.Vector3(0.62, 0, -4.22);
+const mix = (a, b, t) => a + (b - a) * t;
 function poseCharacter(q) {
   const C = charState; if (!C.obj) return;
   const c = clamp01(q / Q_CHAR);
   C.obj.visible = q > 0.0005;
-  creditEl.style.opacity = C.obj.visible ? 0.7 : 0;
   if (!C.obj.visible) { U.uChar.value.set(99, 99, 0, 0); return; }
   const w = clamp01(c / 0.6), turn = ease(clamp01((c - 0.58) / 0.14)), sit = ease(clamp01((c - 0.7) / 0.27));
   const x = CH_START.x + (CH_SEAT.x - CH_START.x) * w, z = CH_START.z + (CH_SEAT.z - CH_START.z) * w;
   C.obj.position.set(x, groundY(x, z) - 0.02, z);
   C.obj.rotation.y = -Math.PI / 2 * (1 - turn);
-  const { Walking, Idle, Sitting } = C.act;
-  const walking = w < 1 ? 1 : 0;
-  Walking.time = ((CH_START.x - x) * 0.92) % Walking.getClip().duration;
-  Sitting.time = sit * Sitting.getClip().duration;
-  Idle.time = (c * 6) % Idle.getClip().duration;
-  const ws = clamp01(1 - (c - 0.55) / 0.06);
-  Walking.setEffectiveWeight(ws);
-  Sitting.setEffectiveWeight(sit > 0 ? 1 : 0);
-  Idle.setEffectiveWeight(sit > 0 ? 0 : 1 - ws);
-  C.mixer.update(0);
+  // marche : une seule phase pour tout le corps, l'amplitude retombe quand il s'arrête
+  const ph = (CH_START.x - x) * (Math.PI * 2 / 1.25), amp = 1 - ease(clamp01((c - 0.52) / 0.08));
+  const sL = Math.sin(ph), sR = Math.sin(ph + Math.PI);
+  const leg = (s0) => -0.42 * s0 * amp, knee = (s0) => Math.max(0, Math.cos(s0 === sL ? ph : ph + Math.PI)) * 0.75 * amp + 0.05;
+  J.hips.position.y = mix(0.86 + Math.abs(Math.cos(ph)) * 0.025 * amp, 0.1, sit);
+  J.spine.rotation.x = mix(-0.06 * amp, 0.3, sit);           // il s'adosse au logo
+  J.neck.rotation.x = mix(0.04, -0.22, sit);
+  J.thL.rotation.x = mix(leg(sL), -1.32, sit); J.thR.rotation.x = mix(leg(sR), -1.18, sit);
+  J.knL.rotation.x = mix(knee(sL), 1.05, sit); J.knR.rotation.x = mix(knee(sR), 0.7, sit);
+  J.thL.rotation.z = mix(0, -0.12, sit); J.thR.rotation.z = mix(0, 0.12, sit);
+  J.shL.rotation.x = mix(0.38 * sR * amp, -0.55, sit); J.shR.rotation.x = mix(0.38 * sL * amp, -0.25, sit);
+  J.elL.rotation.x = mix(-0.35, -0.9, sit); J.elR.rotation.x = mix(-0.35, -0.2, sit);
   U.uChar.value.set(x, z, 1, 0);
 }
 
@@ -727,6 +741,7 @@ function camTarget(p) {
 // vite que VMAX ; la barre, le clavier et le doigt restent natifs mais la scène les suit au plus à VMAX.
 const lenis = null;
 const VMAX = 1.5; // hauteurs d'écran par seconde
+const vmaxNow = () => (typeof sceneP === 'number' && inText(sceneP) ? 0.8 : VMAX); // plus lent quand un texte est à l'écran
 const maxScroll = () => document.documentElement.scrollHeight - innerHeight;
 let progress = 0, sCur = 0, firstScroll = true, scrollReady = false;
 const wheel = { on: false, y: 0 };
@@ -743,11 +758,11 @@ function readScroll(dt) {
   if (wheel.on) {
     const y = scrollY, d = wheel.y - y;
     if (Math.abs(d) < 0.5) { scrollTo(0, wheel.y); wheel.on = false; }
-    else scrollTo(0, y + Math.max(-VMAX * VH * dt, Math.min(VMAX * VH * dt, d * (1 - Math.pow(1 - 0.12, dt * 60)))));
+    else { const vm = vmaxNow(); scrollTo(0, y + Math.max(-vm * VH * dt, Math.min(vm * VH * dt, d * (1 - Math.pow(1 - 0.12, dt * 60))))); }
   }
   const target = scrollY;
   if (firstScroll || REDUCED) { sCur = target; firstScroll = false; }
-  else { const lim = VMAX * VH * dt; sCur += Math.max(-lim, Math.min(lim, (target - sCur) * (1 - Math.pow(1 - 0.16, dt * 60)))); }
+  else { const lim = vmaxNow() * VH * dt; sCur += Math.max(-lim, Math.min(lim, (target - sCur) * (1 - Math.pow(1 - 0.16, dt * 60)))); }
   progress = clamp01(sCur / Math.max(1, maxScroll()));
 }
 const goTo = p => { wheel.y = p * maxScroll(); wheel.on = true; };
@@ -791,6 +806,7 @@ const kicker = $('.kicker'), feet = [...document.querySelectorAll('.foot')], pro
 // [côté, début, fin] de chaque texte : jamais deux à l'écran en même temps
 const TX_TIMES = [[0.04, 0.10], [0.105, 0.16], [0.165, 0.225], [0.855, 0.905], [0.91, 0.955]];
 const txs = [...document.querySelectorAll('.tx')].map((el, i) => ({ el, lines: [...el.querySelectorAll('h2 .m span')], k: el.querySelector('.k'), d: el.querySelector('.d'), t: TX_TIMES[i] }));
+const TILT = [-4, 2.5, -2, 4.5], LIFT = [1.5, -1, 2, -0.5], TILT_M = [-3, 2.5, -2, 3]; // cartes penchées, chacune un peu différemment
 const servUI = $('.serv'), servHead = [...document.querySelectorAll('.serv .sh .m span')], servK = $('.serv .sh .k'), servCards = [...document.querySelectorAll('.sc')];
 const reel = $('#reel'), pnum = $('#pnum'), pcat = $('#pcat'), plink = $('#plink');
 let reelIdx = -1;
@@ -850,8 +866,8 @@ function updateUI(p, dt, q) {
       const k = ease(clamp01((q - 0.12 - i * (deck ? 0.15 : 0.09)) / 0.24));
       if (deck) { // téléphone : les cartes s'empilent comme un paquet
         const above = servCards.slice(i + 1).reduce((s, _, j) => s + ease(clamp01((q - 0.12 - (i + 1 + j) * 0.15) / 0.24)), 0);
-        c.style.transform = `translateY(${((1 - k) * 75 + i * 1.8).toFixed(2)}vh) scale(${(1 - above * 0.04).toFixed(3)})`;
-      } else c.style.transform = `translateY(${((1 - k) * 70).toFixed(2)}vh) rotate(${((1 - k) * (i % 2 ? 4 : -4)).toFixed(2)}deg)`;
+        c.style.transform = `translateY(${((1 - k) * 75 + i * 1.8).toFixed(2)}vh) rotate(${(TILT_M[i] + (1 - k) * 6 * Math.sign(TILT_M[i])).toFixed(2)}deg) scale(${(1 - above * 0.04).toFixed(3)})`;
+      } else c.style.transform = `translateY(${((1 - k) * 70 + LIFT[i]).toFixed(2)}vh) rotate(${(TILT[i] + (1 - k) * 8 * Math.sign(TILT[i])).toFixed(2)}deg)`;
       c.style.opacity = clamp01(k * 3).toFixed(3);
       if (deck) { const above = servCards.slice(i + 1).reduce((s, _, j) => s + ease(clamp01((q - 0.12 - (i + 1 + j) * 0.15) / 0.24)), 0);
         for (const el of c.children) el.style.opacity = (1 - clamp01(above * 1.6)).toFixed(3); } // la carte recouverte s'efface
@@ -865,6 +881,16 @@ function updateUI(p, dt, q) {
   endUI.style.opacity = ev; endUI.style.visibility = ev > 0.01 ? 'visible' : 'hidden';
 }
 
+// petites pauses : pendant que chaque texte est affiché, la scène s'arrête un instant (le défilement continue).
+// La page ne s'allonge pas : le reste est à peine resserré pour compenser.
+const HOLDS = [[0.07, 0.03], [0.1325, 0.03], [0.195, 0.03], [0.88, 0.03], [0.9325, 0.03]];
+const HOLD_SUM = HOLDS.reduce((a, h) => a + h[1], 0);
+function sceneFromRaw(s) {
+  let t = s * (1 + HOLD_SUM);
+  for (const [c, w] of HOLDS) { if (t < c) return t; if (t < c + w) return c; t -= w; }
+  return Math.min(1, t);
+}
+const inText = p => TX_TIMES.some(([a, b]) => p > a - 0.01 && p < b + 0.01);
 const SCENE_END = 0.68; // la scène occupe 68 % de la page ; ensuite le personnage, puis les Services
 const Q_CHAR = 0.4;      // part de la fin consacrée au personnage
 let sceneP = 0;
@@ -943,7 +969,7 @@ function tick(now) {
   time += dt;
   readScroll(dt);
   const pr = DEBUG && window.__p != null ? window.__p : progress;
-  const p = Math.min(1, pr / SCENE_END), q = clamp01((pr - SCENE_END) / (1 - SCENE_END)); sceneP = p;
+  const p = sceneFromRaw(Math.min(1, pr / SCENE_END)), q = clamp01((pr - SCENE_END) / (1 - SCENE_END)); sceneP = p;
   vel += ((p - lastP) / Math.max(dt, 1e-3) - vel) * 0.15; lastP = p;
 
   // --- ouverture
@@ -1084,7 +1110,7 @@ document.addEventListener('visibilitychange', () => {
 
 // chargement : textures, compilation de tous les shaders, quelques images de rodage hors écran,
 // mesure de la vitesse de l'appareil pour choisir la définition, puis le rideau se lève et le logo tombe.
-await Promise.race([Promise.all([loadCardTextures(), loadCharacter()]), new Promise(r => setTimeout(r, 12000))]);
+await Promise.race([loadCardTextures(), new Promise(r => setTimeout(r, 9000))]);
 await (document.fonts ? document.fonts.ready : Promise.resolve());
 cards.forEach(c => c.visible = true); if (charState.obj) charState.obj.visible = true;
 await renderer.compileAsync(scene, camera).catch(() => {});
