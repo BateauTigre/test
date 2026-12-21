@@ -3,7 +3,8 @@
 // Le défilement pilote la caméra et le logo (aucune animation ne part seule, sauf la chute d'ouverture).
 import * as THREE from 'three';
 import { SVGLoader } from '../../obtura/vendor/three/SVGLoader.js';
-import { openGallery, galState } from './galerie.js?v=28';
+import { openGallery, galState } from './galerie.js?v=29';
+import { createLiquid } from './liquide.js?v=29';
 
 const canvas = document.getElementById('gl');
 const MOBILE = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
@@ -700,7 +701,7 @@ function camTarget(p) {
 // Têtes : gabriel.bin = LeePerrySmith (CC BY 3.0), arthur.bin = Marble Bust 01 de Poly Haven (CC0). Pas leurs vrais visages.
 const SPACE_W = 0.5;  // longueur de la partie « espace » (la scène reste à p = 0.85 pendant ce temps)
 const SPACE_Y = 150;   // hauteur où la caméra s'arrête
-let spT = 0;           // 0..1 pendant la partie espace, 0 ailleurs
+let spT = 0, svT = 0; // svT : 0..1 pendant les Services (pause dans la redescente)           // 0..1 pendant la partie espace, 0 ailleurs
 const BUST_N = MOBILE ? 26000 : 60000; // points par buste
 const Bc = new THREE.Vector3(), Cs = new THREE.Vector3();
 const trailRT = new THREE.WebGLRenderTarget(192, 120, { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false });
@@ -952,7 +953,7 @@ function updateBustUI() {
 // vite que VMAX ; la barre, le clavier et le doigt restent natifs mais la scène les suit au plus à VMAX.
 const lenis = null;
 const VMAX = 1.5; // hauteurs d'écran par seconde
-const vmaxNow = () => (typeof sceneP === 'number' && !spT && inText(sceneP) ? 0.8 : VMAX); // plus lent quand un texte est à l'écran
+const vmaxNow = () => (typeof sceneP === 'number' && !spT && !svT && inText(sceneP) ? 0.8 : VMAX); // plus lent quand un texte est à l'écran
 const maxScroll = () => document.documentElement.scrollHeight - innerHeight;
 let progress = 0, sCur = 0, firstScroll = true, scrollReady = false;
 const wheel = { on: false, y: 0, free: false };
@@ -1037,7 +1038,10 @@ const kicker = $('.kicker'), feet = [...document.querySelectorAll('.foot')], pro
 const TX_TIMES = [[0.04, 0.10], [0.105, 0.16], [0.165, 0.225], [0.855, 0.905], [0.91, 0.955]];
 const txs = [...document.querySelectorAll('.tx')].map((el, i) => ({ el, lines: [...el.querySelectorAll('h2 .m span')], k: el.querySelector('.k'), d: el.querySelector('.d'), t: TX_TIMES[i] }));
 const TILT = [-4, 2.5, -2, 4.5], LIFT = [1.5, -1, 2, -0.5], TILT_M = [-3, 2.5, -2, 3]; // cartes penchées, chacune un peu différemment
-const servUI = $('.serv'), servHead = [...document.querySelectorAll('.serv .sh .m span')], servK = $('.serv .sh .k'), servCards = [...document.querySelectorAll('.sc')];
+const servUI = $('.serv'), servK = $('.serv .sh .k'), servSub = $('.serv .sh .sub'), servSh = $('.serv .sh'), servCards = [...document.querySelectorAll('.sc')];
+const servPh = servCards.map(c => c.querySelector('.ph')), servImgs = servCards.map(c => c.querySelector('img'));
+const cardsEl = $('.serv .cards'), liqCv = $('.serv .liq'), wm = $('.serv .wm'), wmLetters = [...wm.querySelectorAll('i')];
+let liquid = null, servSwept = false;
 const reel = $('#reel'), pnum = $('#pnum'), pcat = $('#pcat'), plink = $('#plink');
 let reelIdx = -1;
 const reelItems = PROJECTS.map(p => { const d = document.createElement('div'); d.textContent = p[0]; d.style.transform = 'translateY(110%)'; reel.appendChild(d); return d; });
@@ -1071,7 +1075,7 @@ function updateUI(p, dt, q) {
   const n2 = letters2.length;
   // les lettres tombent au rythme du temps (pas du défilement) une fois le logo posé, puis repartent doucement
   endClock = atEnd && back > 0.3 ? endClock + dt : Math.max(0, endClock - dt * 3);
-  const away2 = clamp01(q / 0.16);
+  const away2 = 0; // « Votre projet » reste : c'est la fin
   letters2.forEach((l, i) => {
     const k = 1 - Math.pow(1 - clamp01((endClock - i * 0.07) / 1.0), 4);
     const y = atEnd ? (1 - k) * -115 - ease(clamp01(away2 * 1.3 - i * 0.03)) * 115 : -115;
@@ -1092,46 +1096,56 @@ function updateUI(p, dt, q) {
     x.k.style.opacity = (f * 0.85).toFixed(3); x.d.style.opacity = (f * 0.92).toFixed(3);
     x.d.style.transform = `translateY(${((1 - f) * 12).toFixed(1)}px)`;
   }
-  // Services : après l'atterrissage, les cartes montent par-dessus la colline
-  const sv = q > 0;
+  // Services, pendant la redescente : les photos montent, se posent (passage liquide automatique), puis repartent vers le haut
+  const sv = svT > 0;
   servUI.style.visibility = sv ? 'visible' : 'hidden';
   if (sv) {
-    servUI.style.setProperty('--o', clamp01(q / 0.15).toFixed(3));
-    servK.style.opacity = (ease(clamp01((q - 0.04) / 0.12)) * 0.85).toFixed(3);
-    servHead.forEach((l, i) => { const k = ease(clamp01((q - 0.02 - i * 0.04) / 0.14)); l.style.transform = `translateY(${((1 - k) * 108).toFixed(2)}%)`; });
-    const deck = innerWidth <= 700;
+    const inn = clamp01(svT / 0.26), out = clamp01((svT - 0.8) / 0.18);
+    servUI.style.setProperty('--o', (ease(clamp01(svT / 0.08)) * (1 - ease(clamp01((svT - 0.9) / 0.1)))).toFixed(3));
+    const hv = ease(clamp01(inn * 1.6)) * (1 - ease(out));
+    servK.style.opacity = (hv * 0.85).toFixed(3); servSub.style.opacity = hv.toFixed(3);
+    servSh.style.transform = `translateY(${((1 - ease(clamp01(inn * 1.6))) * 14 - ease(out) * 30).toFixed(1)}px)`;
+    const alphas = [];
     servCards.forEach((c, i) => {
-      const k = ease(clamp01((q - 0.12 - i * (deck ? 0.15 : 0.09)) / 0.24));
-      if (deck) { // téléphone : les cartes s'empilent comme un paquet
-        const above = servCards.slice(i + 1).reduce((s, _, j) => s + ease(clamp01((q - 0.12 - (i + 1 + j) * 0.15) / 0.24)), 0);
-        c.style.transform = `translateY(${((1 - k) * 75 + i * 1.8).toFixed(2)}vh) rotate(${(TILT_M[i] + (1 - k) * 6 * Math.sign(TILT_M[i])).toFixed(2)}deg) scale(${(1 - above * 0.04).toFixed(3)})`;
-      } else c.style.transform = `translateY(${((1 - k) * 70 + LIFT[i]).toFixed(2)}vh) rotate(${(TILT[i] + (1 - k) * 8 * Math.sign(TILT[i])).toFixed(2)}deg)`;
-      c.style.opacity = clamp01(k * 3).toFixed(3);
-      if (deck) { const above = servCards.slice(i + 1).reduce((s, _, j) => s + ease(clamp01((q - 0.12 - (i + 1 + j) * 0.15) / 0.24)), 0);
-        for (const el of c.children) el.style.opacity = (1 - clamp01(above * 1.6)).toFixed(3); } // la carte recouverte s'efface
+      const k = ease(clamp01((inn - i * 0.1) / 0.6)), o = ease(clamp01((out - (3 - i) * 0.08) / 0.7));
+      c.style.transform = `translateY(${((1 - k) * 70 - o * 80).toFixed(2)}vh)`;
+      const a = clamp01(k * 2.5) * (1 - clamp01(o * 2.5)); alphas.push(a);
+      c.style.opacity = a.toFixed(3);
     });
-  }
+    wmLetters.forEach((l, i) => { const k = ease(clamp01((inn - 0.35 - i * 0.03) / 0.4)), o = ease(clamp01((out - i * 0.02) / 0.6));
+      l.style.transform = `translateY(${((1 - k) * 0.12 - o * 0.5).toFixed(3)}em)`; l.style.opacity = (k * (1 - o)).toFixed(3); });
+    // le moteur liquide : rectangles réels des photos, à chaque image
+    if (!liquid) liquid = createLiquid(liqCv, servImgs, { reduced: REDUCED });
+    const rects = servPh.map(e => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+    // le mot géant se pose au milieu de la 1re rangée de photos (position de repos, sans le décalage d'entrée)
+    wm.style.top = (cardsEl.getBoundingClientRect().top + servPh[0].offsetHeight / 2) + 'px';
+    if (DEBUG) window.__liq = liquid;
+    liquid.active = inn >= 1 && out <= 0;
+    liquid.frame(rects, alphas, 14);
+    if (liquid.active && liquid.ok && !servSwept) { servSwept = true; liquid.sweep(); } // un passage liquide automatique à l'arrivée
+  } else servSwept = false;
   // projets
   const pv = clamp01((p - 0.29) / 0.03) * (1 - clamp01((p - 0.79) / 0.03));
   projUI.style.opacity = pv; projUI.style.visibility = pv > 0.01 ? 'visible' : 'hidden';
   if (pv > 0) setProject(THREE.MathUtils.clamp(Math.round(focusAt(p)), 0, NP - 1));
-  const ev = clamp01((q - 0.82) / 0.1);
+  const ev = atEnd ? ease(clamp01((endClock - 1.2) / 0.7)) : 0; // le contact arrive juste après « Votre projet »
   endUI.style.opacity = ev; endUI.style.visibility = ev > 0.01 ? 'visible' : 'hidden';
 }
 
 // petites pauses : pendant que chaque texte est affiché, la scène s'arrête un instant (le défilement continue).
 // La page ne s'allonge pas : le reste est à peine resserré pour compenser.
-const HOLDS = [[0.07, 0.03], [0.1325, 0.03], [0.195, 0.03], [0.85, SPACE_W, true], [0.88, 0.03], [0.9325, 0.03], [0.985, 0.1]]; // la dernière : « Votre projet » reste à l'écran // la 4e = l'espace
+const SERV_W = 0.25; // longueur des Services, pendant la redescente (entre « Qui sommes-nous » et « Travaillez avec nous »)
+const HOLDS = [[0.07, 0.03], [0.1325, 0.03], [0.195, 0.03], [0.85, SPACE_W, true], [0.88, 0.03], [0.9075, SERV_W, 'sv'], [0.9325, 0.03], [0.985, 0.1]]; // la dernière : « Votre projet » reste à l'écran // la 4e = l'espace
 const HOLD_SUM = HOLDS.reduce((a, h) => a + h[1], 0);
 function sceneFromRaw(s) {
   let t = s * (1 + HOLD_SUM);
-  spT = 0;
-  for (const [c, w, sp] of HOLDS) { if (t < c) return t; if (t < c + w) { if (sp) spT = Math.max(1e-4, (t - c) / w); return c; } t -= w; }
+  spT = 0; svT = 0;
+  for (const [c, w, sp] of HOLDS) { if (t < c) return t; if (t < c + w) { if (sp === true) spT = Math.max(1e-4, (t - c) / w); else if (sp) svT = Math.max(1e-4, (t - c) / w); return c; } t -= w; }
   return Math.min(1, t);
 }
 const rawFromScene = p => { let t = p; for (const [c, w] of HOLDS) if (p > c) t += w; return t / (1 + HOLD_SUM); };
 const inText = p => TX_TIMES.some(([a, b]) => p > a - 0.01 && p < b + 0.01);
-const SCENE_END = 0.8376; // la scène (avec l'espace) occupe 83 % de la page ; ensuite les Services
+const SCENE_END = 0.9573; // la scène (espace et Services compris) occupe 96 % de la page ; ensuite le contact de fin
 let sceneP = 0;
 
 /* ---------------------------------------------------------------- ouverture : le logo tombe du ciel */

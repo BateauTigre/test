@@ -74,7 +74,7 @@ a{color:inherit;text-decoration:none}
 .meta a{display:inline-block;margin-top:.5rem;padding:.65rem 1.1rem;border-radius:99px;background:rgba(255,255,255,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-weight:500;border:1px solid rgba(255,255,255,.35)}
 
 /* fin */
-.end{position:absolute;right:clamp(18px,4.5vw,72px);top:clamp(78px,13vh,140px);max-width:22rem;text-align:right;opacity:0;visibility:hidden}
+.end{position:absolute;right:clamp(18px,4.5vw,72px);bottom:clamp(28px,7vh,72px);max-width:22rem;text-align:right;opacity:0;visibility:hidden}
 .end{text-shadow:0 1px 14px rgba(0,30,0,.6)}
 .end p{font-size:clamp(1.05rem,1.5vw,1.3rem);font-weight:500;letter-spacing:-.02em;margin-bottom:1rem}
 .end a{display:inline-block;padding:.95rem 1.6rem;border-radius:99px;background:var(--grad);color:#fff;font-weight:600;letter-spacing:-.01em;box-shadow:0 10px 30px rgba(40,30,120,.3)}
@@ -147,20 +147,29 @@ html.gal-open,html.gal-open body{overflow:hidden}
 .tx .d{font-size:clamp(.98rem,1.15vw,1.1rem);line-height:1.5;max-width:24rem}
 .tx.r .d{margin-left:auto}
 
-/* Services : les cartes montent par-dessus la colline, translucides pour laisser voir le fond */
-.serv{position:absolute;inset:0;visibility:hidden}
-.serv::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(25,12,50,.28),rgba(25,12,50,.05) 40%,rgba(25,12,50,.35));opacity:var(--o,0)}
+/* Services, pendant la redescente : quatre photos qui fondent comme un liquide sous la souris (js/liquide.js) */
+.serv{position:absolute;inset:0;visibility:hidden;--g:clamp(12px,2vw,34px);--cw:min(calc((100vw - 2 * clamp(18px,4.5vw,72px) - 3 * var(--g)) / 4),36vh);--ph:calc(var(--cw) * 1.27)}
+.serv::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(25,12,50,.45),rgba(25,12,50,.2) 45%,rgba(25,12,50,.5));opacity:var(--o,0)}
+.serv .liq{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
+.serv .liq.on{opacity:1}
 .serv .sh{position:absolute;left:clamp(18px,4.5vw,72px);top:clamp(78px,13vh,140px);text-shadow:0 1px 18px rgba(30,10,60,.35)}
-.serv .sh .k{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;margin-bottom:.9rem}
-.serv .sh h2{font-weight:600;font-size:clamp(2.2rem,4vw,4.2rem);line-height:.98;letter-spacing:-.045em}
-.serv .sh h2 .m{display:block;overflow:hidden;padding-bottom:.07em}
-.serv .sh h2 .m span{display:block}
-.cards{position:absolute;left:clamp(18px,4.5vw,72px);right:clamp(18px,4.5vw,72px);bottom:clamp(70px,13vh,130px);display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(10px,1.2vw,18px)}
-.sc{position:relative;min-height:clamp(250px,40vh,400px);padding:clamp(18px,1.8vw,28px);border-radius:22px;background:rgba(255,248,240,.13);border:1px solid rgba(255,245,235,.38);
-  -webkit-backdrop-filter:blur(14px) saturate(1.25);backdrop-filter:blur(14px) saturate(1.25);box-shadow:0 20px 50px rgba(40,10,60,.18);display:flex;flex-direction:column;will-change:transform}
-.sc .n{font-size:.78rem;opacity:.75;font-variant-numeric:tabular-nums}
-.sc h3{margin-top:auto;font-weight:600;font-size:clamp(1.5rem,2.2vw,2.2rem);letter-spacing:-.04em;line-height:1}
-.sc p{margin-top:.7rem;font-size:.95rem;line-height:1.45;opacity:.9}
+.serv .sh .k{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;margin-bottom:.5rem}
+.serv .sh .sub{font-size:clamp(1rem,1.3vw,1.2rem);font-weight:500;letter-spacing:-.02em}
+.cards{position:absolute;left:0;right:0;top:calc(50% - var(--ph) / 2 - 2vh);display:grid;grid-template-columns:repeat(4,var(--cw));gap:var(--g);justify-content:center}
+.sc{will-change:transform}
+.sc .ph{height:var(--ph);border-radius:14px;overflow:hidden}
+.sc .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.liq.on ~ .cards .ph img{opacity:0}
+.sc .tt{display:flex;align-items:baseline;gap:.6rem;margin-top:.9rem;text-shadow:0 1px 14px rgba(30,10,60,.45)}
+.sc .tt .n{font-size:.72rem;opacity:.7;font-variant-numeric:tabular-nums;letter-spacing:.1em}
+.sc .tt b{font-weight:600;font-size:clamp(1.2rem,1.7vw,1.7rem);letter-spacing:-.04em;line-height:1}
+.sc .d{margin-top:.45rem;font-size:.9rem;line-height:1.4;opacity:.85;max-width:20rem;text-shadow:0 1px 12px rgba(30,10,60,.45)}
+/* le mot géant posé sur les photos : il s'inverse en direct sur ce qu'il recouvre */
+.wm{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);display:flex;align-items:baseline;gap:.05em;white-space:nowrap;color:#fff;mix-blend-mode:difference;pointer-events:none;user-select:none;
+  font-size:min(calc((var(--cw) * 4 + var(--g) * 3) * .2),calc(var(--ph) * .62));line-height:1;font-weight:400;letter-spacing:-.04em}
+.wm i{display:block;font-style:normal;will-change:transform}
+.wm .si{font-style:italic}
+.wm .se{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-size:1.12em;letter-spacing:0}
 
 /* chargement : tout est préparé derrière ce rideau, puis il se lève et le logo tombe */
 #loader{position:fixed;inset:0;z-index:20;background:#F4F3F2;color:#212121;display:grid;place-items:center;
@@ -185,11 +194,14 @@ html:not(.loaded) body{overflow:hidden}
   .tx h2{font-size:2.1rem;margin-bottom:.7rem}
   .tx .k{margin-bottom:.6rem}
   .tx .d{font-size:.92rem;max-width:17rem}
-  .cards{display:block;bottom:auto;top:27vh;height:52vh}
   .end{top:auto;bottom:22px;left:18px;right:18px;text-align:left}
-  .sc{position:absolute;left:0;right:0;top:0;height:44vh;min-height:0;-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(160deg,rgba(70,34,92,.86),rgba(44,22,70,.9))}
+  .serv{--g:12px;--cw:min(calc((100vw - 48px) / 2),26vh);--ph:calc(var(--cw) * 1.12)}
+  .cards{grid-template-columns:repeat(2,var(--cw));row-gap:18px;top:calc(50% - var(--ph) - 40px)}
+  .sc .tt{margin-top:.55rem}
+  .sc .tt b{font-size:1.1rem}
+  .sc .d{font-size:.74rem;margin-top:.25rem;line-height:1.3}
+  .wm{font-size:24vw}
   .serv .sh{top:clamp(66px,10vh,90px)}
-  .serv .sh h2{font-size:2rem}
   .proj{flex-direction:column;align-items:flex-start}
   .meta{text-align:left}
   .reel{flex:none;width:100%}
@@ -250,13 +262,15 @@ html:not(.loaded) body{overflow:hidden}
   </section>
 
   <section class="serv" aria-label="Services">
-    <div class="sh"><p class="k">(02) Services</p><h2><span class="m"><span>Tout pour faire</span></span><span class="m"><span>grandir votre site.</span></span></h2></div>
+    <canvas class="liq" aria-hidden="true"></canvas>
+    <div class="sh"><p class="k">(02) Services</p><p class="sub">Tout pour faire grandir votre site.</p></div>
     <div class="cards">
-      <article class="sc"><span class="n">01</span><h3>Création</h3><p>Un site sur mesure, pensé pour votre métier, du premier croquis à la mise en ligne.</p></article>
-      <article class="sc"><span class="n">02</span><h3>Design</h3><p>Une identité claire et des pages qui donnent envie de rester.</p></article>
-      <article class="sc"><span class="n">03</span><h3>Développement</h3><p>Rapide, accessible, animé quand il le faut, lisible sur tous les écrans.</p></article>
-      <article class="sc"><span class="n">04</span><h3>Maintenance</h3><p>On reste là après : mises à jour, sauvegardes et petites évolutions.</p></article>
+      <article class="sc"><div class="ph"><img src="img/ndoto.webp" alt="Le site Ndoto, un éléphant dans la savane"></div><p class="tt"><span class="n">01</span><b>Création</b></p><p class="d">Un site sur mesure, pensé pour votre métier, du premier croquis à la mise en ligne.</p></article>
+      <article class="sc"><div class="ph"><img src="img/boitenoire.webp" alt="Le site Boîte Noire, une affiche sur fond noir"></div><p class="tt"><span class="n">02</span><b>Design</b></p><p class="d">Une identité claire et des pages qui donnent envie de rester.</p></article>
+      <article class="sc"><div class="ph"><img src="img/vantar2.webp" alt="Le site VANTA R, une voiture rouge en 3D"></div><p class="tt"><span class="n">03</span><b>Développement</b></p><p class="d">Rapide, accessible, animé quand il le faut, lisible sur tous les écrans.</p></article>
+      <article class="sc"><div class="ph"><img src="img/grenat.webp" alt="Le site Grenat, des bijoux portés"></div><p class="tt"><span class="n">04</span><b>Maintenance</b></p><p class="d">On reste là après : mises à jour, sauvegardes et petites évolutions.</p></article>
     </div>
+    <p class="wm" aria-hidden="true"><i class="si">s</i><i>e</i><i class="se">r</i><i>v</i><i class="si">i</i><i>c</i><i class="se">e</i><i>s</i></p>
   </section>
 
   <section class="end" id="contact">
@@ -269,6 +283,6 @@ html:not(.loaded) body{overflow:hidden}
 <div class="track" aria-hidden="true"></div>
 
 <script type="importmap">{"imports":{"three":"../obtura/vendor/three/three.module.min.js"}}</script>
-<script type="module" src="js/colline.js?v=28"></script>
+<script type="module" src="js/colline.js?v=29"></script>
 </body>
 </html>
