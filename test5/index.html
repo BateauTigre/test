@@ -147,65 +147,28 @@ html.gal-open,html.gal-open body{overflow:hidden}
 .tx .d{font-size:clamp(.98rem,1.15vw,1.1rem);line-height:1.5;max-width:24rem}
 .tx.r .d{margin-left:auto}
 
-/* Services, pendant la redescente : 4 photos qui fondent comme un liquide (js/liquide.js).
-   Trois compositions à comparer : ?services=1 (une à la fois), 2 (collage dans le ciel), 3 (quatre colonnes pleine hauteur).
-   Les cartes sont placées en JS à chaque image (left/top/largeur/hauteur). */
-.serv{position:absolute;inset:0;visibility:hidden}
-.serv::before{content:"";position:absolute;inset:0;opacity:var(--o,0);pointer-events:none}
-.serv.d1::before{background:linear-gradient(90deg,rgba(18,10,46,.62),rgba(18,10,46,.25) 45%,transparent 70%)}
-.serv.d2::before{background:linear-gradient(180deg,rgba(18,10,46,.25),transparent 35%,transparent 70%,rgba(18,10,46,.3))}
+/* Services, pendant la redescente : quatre colonnes pleine hauteur (bandes sur téléphone) dont les photos
+   fondent comme un liquide sous la souris (js/liquide.js). Les cartes sont placées en JS à chaque image. */
+.serv{position:absolute;inset:0;visibility:hidden;--r:0px}
 .serv .liq{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
 .serv .liq.on{opacity:1}
 .serv .liq.on ~ .cards .ph img{opacity:0}
-.serv .sh{position:absolute;left:clamp(18px,4.5vw,72px);top:clamp(78px,13vh,140px);text-shadow:0 1px 18px rgba(30,10,60,.35);z-index:2}
+.serv .sh{position:absolute;left:clamp(18px,4.5vw,72px);top:clamp(78px,13vh,140px);text-shadow:0 1px 18px rgba(10,6,30,.6);z-index:2}
 .serv .sh .k{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500}
 .serv .sc{position:absolute;left:0;top:0;will-change:transform}
-.serv .sc .ph{border-radius:var(--r,16px);overflow:hidden}
+.serv .sc .ph{border-radius:var(--r);overflow:hidden}
 .serv .sc .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.serv .cap{text-shadow:0 1px 14px rgba(30,10,60,.5)}
-.serv .cap .n{font-size:.72rem;letter-spacing:.14em;opacity:.75;font-variant-numeric:tabular-nums}
-.serv .cap b{display:block;font-weight:600;letter-spacing:-.04em;line-height:1}
-.serv .cap p{line-height:1.4;opacity:.88}
-.serv .big{display:none}
-/* 1 : une à la fois */
-.serv.d1 .cap{display:none}
-.serv.d1 .big{display:block;position:absolute;left:clamp(18px,4.5vw,72px);top:50%;transform:translateY(-50%);width:min(38vw,34rem);text-shadow:0 2px 24px rgba(20,8,50,.45)}
-.serv.d1 .big .n{font-size:.8rem;letter-spacing:.22em;opacity:.75;font-variant-numeric:tabular-nums}
-.serv.d1 .big h3{margin-top:1rem;font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;color:#FFF3DC;font-size:clamp(3.4rem,7.4vw,8rem);line-height:1;letter-spacing:.005em;overflow:hidden;padding-top:.08em;white-space:nowrap}
-.serv.d1 .big h3 span{display:block;transition:transform .7s cubic-bezier(.16,1,.3,1),opacity .5s}
-.serv.d1 .big .d{margin-top:1.2rem;font-size:clamp(1rem,1.25vw,1.2rem);line-height:1.5;max-width:26rem;opacity:.92}
-.serv.d1 .big .dots{display:flex;gap:.5rem;margin-top:2rem}
-.serv.d1 .big .dots i{width:34px;height:3px;border-radius:2px;background:rgba(255,250,240,.3);transition:background .4s}
-.serv.d1 .big .dots i.on{background:#FFF3DC}
-/* 2 : collage dans le ciel */
-.serv.d2 .cap{margin-top:.8rem;max-width:17rem}
-.serv.d2 .cap b{font-size:clamp(1.15rem,1.6vw,1.6rem);margin-top:.25rem}
-.serv.d2 .cap p{font-size:.86rem;margin-top:.35rem}
-.serv.d2 .ttl{display:block;position:absolute;left:clamp(18px,4.5vw,72px);bottom:clamp(20px,5vh,56px);font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-size:clamp(3.6rem,9vw,9.5rem);line-height:.9;letter-spacing:-.02em;color:#FFF3DC;text-shadow:0 .04em .2em rgba(40,10,70,.3);pointer-events:none}
-/* 3 : quatre colonnes pleine hauteur */
-.serv.d3{--r:0px}
-.serv.d3 .sh{display:none}
-.serv.d3 .sc .shade{position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(transparent,rgba(10,6,28,.72));pointer-events:none}
-.serv.d3 .cap{position:absolute;left:clamp(16px,1.8vw,30px);right:clamp(16px,1.8vw,30px);bottom:clamp(22px,5vh,56px)}
-.serv.d3 .cap .n{display:block;font-family:"Anton",Impact,sans-serif;font-size:clamp(3rem,6vw,6.4rem);letter-spacing:0;opacity:1;color:#FFF3DC;line-height:1}
-.serv.d3 .cap b{font-size:clamp(1.3rem,2vw,2.1rem);margin-top:.6rem}
-.serv.d3 .cap p{font-size:.88rem;margin-top:.5rem;max-width:18rem}
-.serv:not(.d3) .shade{display:none}
-.serv:not(.d2) .ttl{display:none}
+.serv .sc .shade{position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(transparent,rgba(10,6,28,.72));pointer-events:none}
+.serv .cap{position:absolute;left:clamp(16px,1.8vw,30px);right:clamp(16px,1.8vw,30px);bottom:clamp(22px,5vh,56px);text-shadow:0 1px 14px rgba(30,10,60,.5)}
+.serv .cap .n{display:block;font-family:"Anton",Impact,sans-serif;font-size:clamp(3rem,6vw,6.4rem);color:#FFF3DC;line-height:1}
+.serv .cap b{display:block;font-weight:600;letter-spacing:-.04em;line-height:1;font-size:clamp(1.3rem,2vw,2.1rem);margin-top:.6rem}
+.serv .cap p{line-height:1.4;opacity:.88;font-size:.88rem;margin-top:.5rem;max-width:18rem}
 @media (max-width:700px){
-  .serv.d1::before{background:linear-gradient(0deg,rgba(18,10,46,.7),rgba(18,10,46,.2) 45%,transparent 60%)}
-  .serv.d1 .big{top:auto;bottom:clamp(18px,4vh,40px);transform:none;width:auto;right:18px}
-  .serv.d1 .big h3{font-size:3.1rem;margin-top:.5rem}
-  .serv.d1 .big .d{font-size:.9rem;margin-top:.6rem}
-  .serv.d1 .big .dots{margin-top:1rem}
-  .serv.d2 .cap b{font-size:1rem}
-  .serv.d2 .cap p{display:none}
-  .serv.d2 .ttl{top:clamp(92px,13vh,120px);bottom:auto;font-size:15vw}
-  .serv.d2 .sh{top:clamp(66px,10vh,90px)}
-  .serv.d3 .cap{bottom:14px;display:flex;align-items:baseline;gap:.7rem}
-  .serv.d3 .cap .n{font-size:2.2rem}
-  .serv.d3 .cap b{margin-top:0;font-size:1.25rem}
-  .serv.d3 .cap p{display:none}
+  .serv .sh{display:none}
+  .serv .cap{bottom:14px;display:flex;align-items:baseline;gap:.7rem}
+  .serv .cap .n{font-size:2.2rem}
+  .serv .cap b{margin-top:0;font-size:1.25rem}
+  .serv .cap p{display:none}
 }
 
 /* chargement : tout est préparé derrière ce rideau, puis il se lève et le logo tombe */
@@ -291,7 +254,7 @@ html:not(.loaded) body{overflow:hidden}
     <div class="meta"><span class="n" id="pnum">01 / 09</span><br><span id="pcat"></span><br><a id="plink" href="#" target="_blank" rel="noopener">Voir le site ↗</a></div>
   </section>
 
-  <section class="serv d1" aria-label="Services">
+  <section class="serv" aria-label="Services">
     <canvas class="liq" aria-hidden="true"></canvas>
     <div class="sh"><p class="k">(02) Services</p></div>
     <div class="cards">
@@ -300,8 +263,6 @@ html:not(.loaded) body{overflow:hidden}
       <article class="sc"><div class="ph"><img src="img/vantar2.webp" alt="Le site VANTA R, une voiture rouge en 3D"></div><div class="shade"></div><div class="cap"><span class="n">03</span><b>Développement</b><p>Rapide, accessible, animé quand il le faut, lisible sur tous les écrans.</p></div></article>
       <article class="sc"><div class="ph"><img src="img/ville-2cv.webp" alt="Le site Bienvenue, une petite ville en 3D"></div><div class="shade"></div><div class="cap"><span class="n">04</span><b>Maintenance</b><p>On reste là après : mises à jour, sauvegardes et petites évolutions.</p></div></article>
     </div>
-    <div class="big" aria-hidden="true"><p class="n">01 / 04</p><h3><span>Création</span></h3><p class="d"></p><div class="dots"><i class="on"></i><i></i><i></i><i></i></div></div>
-    <p class="ttl" aria-hidden="true">Ce qu’on fait.</p>
   </section>
 
   <section class="end" id="contact">
@@ -314,6 +275,6 @@ html:not(.loaded) body{overflow:hidden}
 <div class="track" aria-hidden="true"></div>
 
 <script type="importmap">{"imports":{"three":"../obtura/vendor/three/three.module.min.js"}}</script>
-<script type="module" src="js/colline.js?v=32"></script>
+<script type="module" src="js/colline.js?v=33"></script>
 </body>
 </html>

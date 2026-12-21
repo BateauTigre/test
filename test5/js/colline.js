@@ -3,8 +3,8 @@
 // Le défilement pilote la caméra et le logo (aucune animation ne part seule, sauf la chute d'ouverture).
 import * as THREE from 'three';
 import { SVGLoader } from '../../obtura/vendor/three/SVGLoader.js';
-import { openGallery, galState } from './galerie.js?v=32';
-import { createLiquid } from './liquide.js?v=32';
+import { openGallery, galState } from './galerie.js?v=33';
+import { createLiquid } from './liquide.js?v=33';
 
 const canvas = document.getElementById('gl');
 const MOBILE = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
@@ -1035,65 +1035,21 @@ const $ = s => document.querySelector(s);
 const letters = [...document.querySelectorAll('.title:not(.t2) .l i')], letters2 = [...document.querySelectorAll('.title.t2 .l i')]; // OBTURA au début, VOTRE PROJET à la fin
 const kicker = $('.kicker'), feet = [...document.querySelectorAll('.foot')], projUI = $('.proj'), endUI = $('#contact');
 // [côté, début, fin] de chaque texte : jamais deux à l'écran en même temps
-const TX_TIMES = [[0.04, 0.10], [0.105, 0.16], [0.165, 0.225], [0.855, 0.905], [0.91, 0.955]];
+const TX_TIMES = [[0.04, 0.10], [0.105, 0.16], [0.165, 0.225], [0.855, 0.905], [0.922, 0.96]];
 const txs = [...document.querySelectorAll('.tx')].map((el, i) => ({ el, lines: [...el.querySelectorAll('h2 .m span')], k: el.querySelector('.k'), d: el.querySelector('.d'), t: TX_TIMES[i] }));
 const TILT = [-4, 2.5, -2, 4.5], LIFT = [1.5, -1, 2, -0.5], TILT_M = [-3, 2.5, -2, 3]; // cartes penchées, chacune un peu différemment
 const servUI = $('.serv'), servK = $('.serv .sh .k'), servCards = [...document.querySelectorAll('.sc')];
-// trois compositions à comparer : ?services=1 (une à la fois), 2 (collage dans le ciel), 3 (colonnes pleine hauteur)
-const SERV_DIR = ['1', '2', '3'].includes(new URLSearchParams(location.search).get('services')) ? +new URLSearchParams(location.search).get('services') : 1;
-servUI.classList.remove('d1'); servUI.classList.add('d' + SERV_DIR);
-const servBig = $('.serv .big'), bigN = servBig.querySelector('.n'), bigH = servBig.querySelector('h3'), bigD = servBig.querySelector('.d'), bigDots = [...servBig.querySelectorAll('.dots i')], servTtl = $('.serv .ttl');
-const SERV_TXT = servCards.map(c => [c.querySelector('.cap b').textContent, c.querySelector('.cap p').textContent]);
-let bigIdx = -1;
-const SERV_LAYOUT = {
-  // 1 : une seule grande carte à la fois, les suivantes attendent derrière, à droite ; grand nom à gauche
-  1: (W, H, mob, inn, out) => {
-    const fr = clamp01((svT - 0.14) / 0.68) * 3, fi = Math.min(2, Math.floor(fr)), f = fi + ease(clamp01((fr - fi - 0.25) / 0.5));
-    const bh = mob ? H * 0.46 : Math.min(H * 0.7, W * 0.62), bw = bh * 0.78;
-    const cx = mob ? W * 0.44 : W * 0.66, cy = mob ? H * 0.4 : H * 0.53;
-    const lift = (1 - ease(inn)) * H * 0.8 + ease(out) * -H * 0.9;
-    const cards = [0, 1, 2, 3].map(i => {
-      const s = i - f;
-      if (s < 0) { const h = bh, w = bw; return { x: cx - w / 2, y: cy - h / 2 + s * H * 0.95 + lift, w, h, o: clamp01(1 + s * 1.4) * (1 - ease(out)) }; }
-      const k = 1 - 0.17 * s, h = bh * k, w = bw * k;
-      return { x: cx - w / 2 + s * bw * (mob ? 0.3 : 0.42), y: cy - h / 2 + lift, w, h, o: clamp01(3.2 - s) * clamp01(ease(inn) * 3 - s * 0.4) };
-    });
-    return { cards, radius: 18, text: () => {
-      const k = Math.min(3, Math.round(f));
-      servBig.style.opacity = (ease(inn) * (1 - ease(out))).toFixed(3);
-      servBig.style.transform = `${mob ? '' : 'translateY(-50%) '}translateY(${((1 - ease(inn)) * 40 - ease(out) * 60).toFixed(1)}px)`;
-      if (k !== bigIdx) {
-        bigIdx = k; bigN.textContent = `0${k + 1} / 04`; bigD.textContent = SERV_TXT[k][1];
-        bigH.innerHTML = `<span style="transform:translateY(105%)">${SERV_TXT[k][0]}</span>`;
-        const avail = servBig.clientWidth || W * 0.38; bigH.style.fontSize = Math.min(mob ? 50 : W * 0.074, avail / (SERV_TXT[k][0].length * 0.5)) + 'px'; // le nom tient toujours sur une ligne
-        requestAnimationFrame(() => { const sp = bigH.firstChild; if (sp) sp.style.transform = 'none'; });
-        bigDots.forEach((d, j) => d.classList.toggle('on', j === k));
-      }
-    } };
-  },
-  // 2 : collage dans le ciel, des cartes de tailles différentes qui flottent à des hauteurs différentes
-  2: (W, H, mob, inn, out) => {
-    const SL = mob ? [[0.05, 0.30, 0.44], [0.55, 0.36, 0.38], [0.08, 0.62, 0.36], [0.53, 0.68, 0.42]]
-                   : [[0.07, 0.19, 0.19], [0.31, 0.12, 0.135], [0.53, 0.27, 0.2], [0.79, 0.15, 0.135]];
-    const SP = [0.5, 1.1, 0.75, 1.3]; // vitesses de flottement
-    const cards = SL.map(([x, y, w], i) => {
-      const ww = w * W, hh = ww * 1.25;
-      const k = ease(clamp01((inn - i * 0.1) / 0.6)), o = ease(clamp01((out - (3 - i) * 0.07) / 0.7));
-      const drift = (0.5 - svT) * H * 0.22 * SP[i];
-      return { x: x * W, y: y * H + drift + (1 - k) * H * 0.7 - o * H * 0.9, w: ww, h: hh, o: clamp01(k * 2) * (1 - clamp01(o * 2)) };
-    });
-    return { cards, radius: 12, text: () => { servTtl.style.opacity = (ease(clamp01(inn * 1.4 - 0.3)) * (1 - ease(out))).toFixed(3); servTtl.style.transform = `translateY(${((1 - ease(inn)) * 60 - ease(out) * 80).toFixed(1)}px)`; } };
-  },
-  // 3 : quatre colonnes pleine hauteur (ou quatre bandes sur téléphone) qui montent comme des rideaux
-  3: (W, H, mob, inn, out) => {
-    const cards = [0, 1, 2, 3].map(i => {
-      const k = ease(clamp01((inn - i * 0.12) / 0.6)), o = ease(clamp01((out - i * 0.08) / 0.7));
-      const r = mob ? { x: 0, y: i * H / 4, w: W, h: H / 4 - 2 } : { x: i * W / 4 + 1, y: 0, w: W / 4 - 2, h: H };
-      return { ...r, y: r.y + (1 - k) * H - o * H, o: 1 };
-    });
-    return { cards, radius: 0 };
-  },
-};
+// Services en quatre colonnes pleine hauteur (quatre bandes sur téléphone), choisies par gab parmi 3 essais.
+// Elles montent comme des rideaux ; à la sortie, la redescente reprend pendant qu'elles s'en vont (le logo ressort en mouvement).
+const SERV_EXIT = 0.0175; // longueur de la sortie, en scène (p 0.9075 → 0.925)
+function servLayout(W, H, mob, inn, out) {
+  return [0, 1, 2, 3].map(i => {
+    const k = ease(clamp01((inn - i * 0.12) / 0.6));
+    const o = ease(clamp01((out - (mob ? i * 0.05 : Math.abs(i - 1.5) * 0.06)) / 0.82)); // ordinateur : le milieu part avant les bords ; téléphone : de haut en bas
+    const r = mob ? { x: 0, y: i * H / 4, w: W, h: H / 4 - 2 } : { x: i * W / 4 + 1, y: 0, w: W / 4 - 2, h: H };
+    return { ...r, y: r.y + (1 - k) * H - o * H * 1.05, o: 1 };
+  });
+}
 const servPh = servCards.map(c => c.querySelector('.ph')), servImgs = servCards.map(c => c.querySelector('img'));
 const liqCv = $('.serv .liq');
 let liquid = null, servSwept = false;
@@ -1151,29 +1107,28 @@ function updateUI(p, dt, q) {
     x.k.style.opacity = (f * 0.85).toFixed(3); x.d.style.opacity = (f * 0.92).toFixed(3);
     x.d.style.transform = `translateY(${((1 - f) * 12).toFixed(1)}px)`;
   }
-  // Services, pendant la redescente : 3 compositions (?services=1, 2, 3), les cartes sont placées ici à chaque image
-  const sv = svT > 0;
+  // Services, pendant la redescente : les colonnes montent pendant la pause, puis repartent vers le haut
+  // pendant que la redescente reprend (p 0.9075 → 0.925)
+  const exitT = svT > 0 ? 0 : clamp01((p - 0.9075) / SERV_EXIT);
+  const sv = svT > 0 || (p > 0.9075 && exitT < 1);
   servUI.style.visibility = sv ? 'visible' : 'hidden';
   if (sv) {
     const W = innerWidth, H = innerHeight, mob = W <= 700;
-    const inn = clamp01(svT / 0.14), out = clamp01((svT - 0.86) / 0.14);
-    servUI.style.setProperty('--o', (ease(inn) * (1 - ease(out))).toFixed(3));
-    servK.style.opacity = (ease(inn) * (1 - ease(out)) * 0.85).toFixed(3);
-    const L = SERV_LAYOUT[SERV_DIR](W, H, mob, inn, out);
+    const inn = svT > 0 ? clamp01(svT / 0.2) : 1, out = exitT;
+    servK.style.opacity = (ease(inn) * (1 - ease(clamp01(out * 3))) * 0.85).toFixed(3);
+    const cards = servLayout(W, H, mob, inn, out);
     const alphas = [], rects = [];
     servCards.forEach((c, i) => {
-      const r = L.cards[i];
+      const r = cards[i];
       c.style.transform = `translate(${r.x.toFixed(1)}px,${r.y.toFixed(1)}px)`;
       c.style.width = r.w.toFixed(1) + 'px';
       servPh[i].style.height = r.h.toFixed(1) + 'px';
-      c.style.opacity = r.o.toFixed(3);
       alphas.push(r.o); rects.push({ x: r.x, y: r.y, w: r.w, h: r.h });
     });
-    if (L.text) L.text();
     if (!liquid) liquid = createLiquid(liqCv, servImgs, { reduced: REDUCED });
     if (DEBUG) window.__liq = liquid;
     liquid.active = inn >= 1 && out <= 0;
-    liquid.frame(rects, alphas, L.radius);
+    liquid.frame(rects, alphas, 0);
     if (liquid.active && liquid.ok && !servSwept) { servSwept = true; liquid.sweep(); } // un passage liquide automatique à l'arrivée
   } else servSwept = false;
   // projets
