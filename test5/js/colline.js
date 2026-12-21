@@ -3,8 +3,8 @@
 // Le défilement pilote la caméra et le logo (aucune animation ne part seule, sauf la chute d'ouverture).
 import * as THREE from 'three';
 import { SVGLoader } from '../../obtura/vendor/three/SVGLoader.js';
-import { openGallery, galState } from './galerie.js?v=29';
-import { createLiquid } from './liquide.js?v=29';
+import { openGallery, galState } from './galerie.js?v=30';
+import { createLiquid } from './liquide.js?v=30';
 
 const canvas = document.getElementById('gl');
 const MOBILE = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
@@ -1117,8 +1117,8 @@ function updateUI(p, dt, q) {
     // le moteur liquide : rectangles réels des photos, à chaque image
     if (!liquid) liquid = createLiquid(liqCv, servImgs, { reduced: REDUCED });
     const rects = servPh.map(e => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
-    // le mot géant se pose au milieu de la 1re rangée de photos (position de repos, sans le décalage d'entrée)
-    wm.style.top = (cardsEl.getBoundingClientRect().top + servPh[0].offsetHeight / 2) + 'px';
+    // le mot géant se pose sous les cartes
+    wm.style.top = (cardsEl.getBoundingClientRect().top + cardsEl.offsetHeight + innerHeight * 0.025) + 'px';
     if (DEBUG) window.__liq = liquid;
     liquid.active = inn >= 1 && out <= 0;
     liquid.frame(rects, alphas, 14);
