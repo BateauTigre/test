@@ -59,11 +59,16 @@ float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
   return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y); }
 `;
 
-const TRAIL = 12;
+// trace de la souris : un petit champ (256×160) peint vu du dessus sur la zone d'herbe.
+// Chaque image on y trace le segment parcouru par le curseur, et le champ s'efface doucement :
+// l'herbe se couche en continu le long du geste et se relève toute seule, sans à-coups.
+const FIELD = { x0: -15, x1: 15, z0: -11.5, z1: 6 };
+const fieldRT = new THREE.WebGLRenderTarget(256, 160, { depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false });
 const U = {
   uTime: { value: 0 },
   uWind: { value: new THREE.Vector2(0.55, -0.25) },
-  uTrail: { value: Array.from({ length: TRAIL }, () => new THREE.Vector4(999, 999, 0, 0)) },
+  uField: { value: fieldRT.texture },
+  uFieldB: { value: new THREE.Vector4(FIELD.x0, FIELD.z0, 1 / (FIELD.x1 - FIELD.x0), 1 / (FIELD.z1 - FIELD.z0)) },
   uImpact: { value: new THREE.Vector4(0, CREST.z, 99, 0) },
   uLogo: { value: new THREE.Vector4(0, CREST.z, 50, 0) },
   uSun: { value: SUN },
@@ -72,17 +77,25 @@ const U = {
 
 // bascule de chaque brin : vent (rafales qui voyagent), trace de la souris, onde d'atterrissage, place prise par le logo
 const GLSL_BEND = /* glsl */`
-uniform float uTime; uniform vec2 uWind; uniform vec4 uTrail[${TRAIL}]; uniform vec4 uImpact; uniform vec4 uLogo; uniform vec3 uSun;
+uniform float uTime; uniform vec2 uWind; uniform sampler2D uField; uniform vec4 uFieldB; uniform vec4 uImpact; uniform vec4 uLogo; uniform vec3 uSun;
 ${GLSL_NOISE}
 vec2 bendAt(vec2 p, float rnd){
   float g = vnoise(p * 0.16 + uTime * vec2(0.42, -0.18));
   float g2 = vnoise(p * 0.8 + uTime * vec2(1.1, -0.5));
   vec2 b = uWind * (0.25 + 1.05 * g * g) + uWind * 0.35 * (g2 - 0.5);
   b += vec2(sin(uTime * 2.1 + rnd * 31.0), cos(uTime * 1.7 + rnd * 17.0)) * 0.03;
-  for (int i = 0; i < ${TRAIL}; i++) {
-    vec4 m = uTrail[i];
-    vec2 d = p - m.xy; float r2 = dot(d, d);
-    b += d * inversesqrt(r2 + 0.002) * m.w * exp(-r2 * m.z) * 1.6;
+  vec2 fuv = (p - uFieldB.xy) * uFieldB.zw;
+  if (fuv.x > 0.0 && fuv.x < 1.0 && fuv.y > 0.0 && fuv.y < 1.0) {
+    float f = texture2D(uField, fuv).r;
+    if (f > 0.002) {
+      vec2 e = vec2(2.5 / 256.0, 2.5 / 160.0);
+      vec2 g = vec2(texture2D(uField, fuv + vec2(e.x, 0.0)).r - texture2D(uField, fuv - vec2(e.x, 0.0)).r,
+                    texture2D(uField, fuv + vec2(0.0, e.y)).r - texture2D(uField, fuv - vec2(0.0, e.y)).r);
+      float gl = length(g);
+      vec2 dir = gl > 0.004 ? -g / gl : normalize(uWind);
+      f = f * f * (3.0 - 2.0 * f);
+      b += dir * f * 1.75;
+    }
   }
   vec2 di = p - uImpact.xy; float ri = length(di); float a = uImpact.z;
   float ring = exp(-pow((ri - a * 6.0) * 1.3, 2.0)) * exp(-a * 1.0);
@@ -665,7 +678,7 @@ document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', 
 }));
 
 /* ---------------------------------------------------------------- souris = vent */
-const trail = []; let lastTrail = 0;
+let lastMove = -1e9;
 const mouse = new THREE.Vector2(innerWidth / 2, innerHeight / 2), mouseN = new THREE.Vector2();
 const ray = new THREE.Raycaster();
 const _o = new THREE.Vector3(), _d = new THREE.Vector3(), _c = new THREE.Vector3(0, HILL.cy, HILL.cz);
@@ -680,14 +693,7 @@ function hitHill() {
 addEventListener('pointermove', e => {
   mouseN.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   mouse.set(e.clientX, e.clientY);
-  if (camera.position.y > 20 || e.pointerType === 'touch' && !e.isPrimary) return;
-  const now = performance.now();
-  if (now - lastTrail < 28) return;
-  const h = hitHill(); if (!h) return;
-  const prev = trail[trail.length - 1];
-  if (prev && Math.hypot(prev.x - h.x, prev.z - h.z) < 0.12) { prev.t = now; return; }
-  lastTrail = now; const dist = h.distanceTo(camera.position); trail.push({ x: h.x, z: h.z, t: now, k: 2.4 / Math.pow(0.75 + dist * 0.05, 2) });
-  if (trail.length > TRAIL) trail.shift();
+  if (e.pointerType !== 'touch' || e.isPrimary) lastMove = performance.now();
 }, { passive: true });
 
 /* clic et survol des cartes */
@@ -756,6 +762,53 @@ function land(strength = 1) {
   else if (progress > 0.95) titleClock = Math.max(titleClock, 2); // lettres déjà là
 }
 if (REDUCED) { titleClock = 5; }
+
+/* ---------------------------------------------------------------- champ de la souris */
+const fieldCam = new THREE.Camera();
+const quad = new THREE.PlaneGeometry(2, 2);
+const fadeMesh = new THREE.Mesh(quad, new THREE.ShaderMaterial({
+  uniforms: { uA: { value: 0 } }, depthTest: false, depthWrite: false,
+  blending: THREE.CustomBlending, blendEquation: THREE.ReverseSubtractEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
+  vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0.0, 1.0); }',
+  fragmentShader: 'uniform float uA; void main(){ gl_FragColor = vec4(uA); }',
+}));
+const stampMesh = new THREE.Mesh(quad, new THREE.ShaderMaterial({
+  uniforms: { uA: { value: new THREE.Vector2() }, uB: { value: new THREE.Vector2() }, uR: { value: 0.6 }, uS: { value: 1 }, uFieldB: U.uFieldB },
+  depthTest: false, depthWrite: false,
+  blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+  fragmentShader: `uniform vec2 uA, uB; uniform float uR, uS; uniform vec4 uFieldB; varying vec2 vUv;
+    void main(){
+      vec2 p = uFieldB.xy + vUv / uFieldB.zw;
+      vec2 ab = uB - uA; float h = clamp(dot(p - uA, ab) / max(dot(ab, ab), 1e-5), 0.0, 1.0);
+      float d = length(p - uA - ab * h);
+      gl_FragColor = vec4(exp(-d * d / (uR * uR)) * uS);
+    }`,
+}));
+fadeMesh.frustumCulled = stampMesh.frustumCulled = false;
+let stampPrev = null;
+function updateField(dt) {
+  renderer.setRenderTarget(fieldRT);
+  const ac = renderer.autoClear; renderer.autoClear = false;
+  fadeMesh.material.uniforms.uA.value = dt / 1.5; // se relève en 1,5 s environ
+  renderer.render(fadeMesh, fieldCam);
+  const idle = (performance.now() - lastMove) / 1000;
+  camera.updateMatrixWorld();
+  const h = camera.position.y < 20 && idle < 0.7 ? hitHill() : null;
+  if (h) {
+    const dist = h.distanceTo(camera.position);
+    const u = stampMesh.material.uniforms;
+    u.uB.value.set(h.x, h.z);
+    u.uA.value.copy(stampPrev && stampPrev.distanceTo(u.uB.value) < 3 ? stampPrev : u.uB.value);
+    u.uR.value = 0.5 + dist * 0.035;
+    u.uS.value = 1 - clamp01((idle - 0.3) / 0.4);
+    renderer.render(stampMesh, fieldCam);
+    stampPrev = (stampPrev || new THREE.Vector2()).copy(u.uB.value);
+  } else stampPrev = null;
+  renderer.autoClear = ac;
+  renderer.setRenderTarget(null);
+}
+renderer.setRenderTarget(fieldRT); renderer.clear(); renderer.setRenderTarget(null);
 
 /* ---------------------------------------------------------------- boucle */
 const cam = { x: camHero.x, y: camHero.y + 1.4, z: camHero.z, pitch: 40, yaw: 0, roll: 0 };
@@ -834,11 +887,7 @@ function tick(now) {
   // uniformes de l'herbe
   U.uTime.value = time;
   const tNow = performance.now();
-  for (let i = 0; i < TRAIL; i++) {
-    const tr = trail[trail.length - 1 - i], v = U.uTrail.value[i];
-    if (tr) { const age = (tNow - tr.t) / 1000; v.set(tr.x, tr.z, tr.k, Math.exp(-age * 1.1) * 1.1); }
-    else v.set(999, 999, 0, 0);
-  }
+  if (grass.visible || camera.position.y < 30) updateField(dt);
   U.uImpact.value.set(LOGO_REST.x, LOGO_REST.z, impact.age, impact.strength);
   const hAbove = Math.max(0, logo.position.y - LOGO_REST.y);
   U.uLogo.value.set(logo.position.x, logo.position.z, logo.visible ? hAbove : 50, logo.visible ? clamp01(1 - hAbove / 0.5) : 0);
@@ -934,6 +983,6 @@ document.documentElement.classList.add('loaded');
 canvas.classList.add('on');
 ready = true;
 last = performance.now();
-if (DEBUG) { window.__tick = t => tick(t); window.__state = { intro, cam, logoCur }; window.__ready = true; }
+if (DEBUG) { window.__tick = t => tick(t); window.__state = { intro, cam, logoCur }; window.__dbg = () => JSON.stringify({ h: hitHill(), lastMove, now: performance.now(), m: mouseN, cy: camera.position.y }); window.__field = () => { const b = new Uint8Array(256 * 160 * 4); renderer.readRenderTargetPixels(fieldRT, 0, 0, 256, 160, b); let m = 0, n = 0; for (let i = 0; i < b.length; i += 4) { m = Math.max(m, b[i]); if (b[i] > 20) n++; } return [m, n]; }; window.__ready = true; }
 else renderer.setAnimationLoop(tick);
 }
