@@ -115,7 +115,16 @@ a{color:inherit;text-decoration:none}
 .gtip b{display:block;font-weight:600;font-size:1.05rem;letter-spacing:-.02em}
 .gtip small{display:block;font-size:.75rem;opacity:.7;margin-top:.15rem}
 html.gal-open,html.gal-open body{overflow:hidden}
-@media (max-width:700px){.gal .gtitle{bottom:3.2rem;font-size:2rem}}
+.gal .ginfo{position:absolute;left:clamp(18px,3vw,44px);bottom:clamp(54px,8vh,90px);opacity:0;transform:translateY(16px);transition:opacity .6s,transform .8s cubic-bezier(.16,1,.3,1);pointer-events:none}
+.gal .ginfo.on{opacity:1;transform:none}
+.gal .ginfo.on a{pointer-events:auto}
+.gal .ginfo .n{font-size:.78rem;letter-spacing:.2em;opacity:.6;font-variant-numeric:tabular-nums}
+.gal .ginfo h3{margin-top:.5rem;font-weight:600;font-size:clamp(2.2rem,4.6vw,4.4rem);letter-spacing:-.05em;line-height:1}
+.gal .ginfo .c{margin-top:.5rem;font-size:.95rem;opacity:.7}
+.gal .ginfo a{display:inline-block;margin-top:1.1rem;padding:.8rem 1.3rem;border-radius:99px;background:var(--grad);color:#fff;font-weight:600}
+.gal .ginfo.swap h3,.gal .ginfo.swap .c{animation:gswap .7s cubic-bezier(.16,1,.3,1)}
+@keyframes gswap{from{opacity:0;transform:translateY(.4em)}to{opacity:1;transform:none}}
+@media (max-width:700px){.gal .ginfo{bottom:3.4rem}.gal .ginfo h3{font-size:2.2rem}}
 .credit{position:fixed;z-index:3;right:12px;bottom:6px;font-size:.62rem;opacity:0}
 
 
@@ -190,8 +199,8 @@ html:not(.loaded) body{overflow:hidden}
 <div class="gal" aria-hidden="true" role="dialog" aria-label="Tous les projets">
   <canvas aria-hidden="true"></canvas>
   <div class="ghead"><p><b>(01)</b>Tous les projets · 16</p><button type="button" class="gclose">Fermer</button></div>
-  <p class="gtitle">Tous nos projets.</p>
-  <p class="ghint">Défilez pour avancer · cliquez pour ouvrir</p>
+  <div class="ginfo"><p class="n"></p><h3></h3><p class="c"></p><a target="_blank" rel="noopener">Ouvrir le site</a></div>
+  <p class="ghint">Défilez pour descendre</p>
   <div class="gtip"><b></b><small></small></div>
 </div>
 <div class="poster" aria-hidden="true"></div>
@@ -252,6 +261,6 @@ html:not(.loaded) body{overflow:hidden}
 <div class="track" aria-hidden="true"></div>
 
 <script type="importmap">{"imports":{"three":"../obtura/vendor/three/three.module.min.js"}}</script>
-<script type="module" src="js/colline.js?v=20"></script>
+<script type="module" src="js/colline.js?v=21"></script>
 </body>
 </html>
