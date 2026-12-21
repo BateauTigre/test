@@ -42,7 +42,19 @@ const totalScreens = () => T.pe + (window.__projEndRel || 6);
 const spacer = $('spacer');
 const sizeSpacer = () => { spacer.style.height = ((totalScreens() + 1) * innerHeight) + 'px'; };
 sizeSpacer();
-window.__seek = s => { sTarget = sCur = s; scrollTo(0, s * innerHeight); };
+window.__seek = s => { sTarget = sCur = s; wheel.on = false; scrollTo(0, s * innerHeight); };
+/* La molette (ordinateur) : c'est la page elle-même qui avance doucement et pas plus vite que VMAX,
+   pour que la barre de défilement et la scène restent ensemble (avant, la page partait loin et la scène
+   mettait plusieurs secondes à rattraper). La barre de défilement, le clavier et le doigt restent natifs. */
+const wheel = { on: false, y: 0 };
+if (!reduce && !touchDev) addEventListener('wheel', e => {
+  if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || html.classList.contains('lock')) return;
+  e.preventDefault();
+  const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1;
+  if (!wheel.on) { wheel.y = scrollY; wheel.on = true; }
+  const max = document.documentElement.scrollHeight - innerHeight;
+  wheel.y = Math.max(0, Math.min(max, wheel.y + Math.max(-300, Math.min(300, e.deltaY * unit))));
+}, { passive: false });
 
 /* ---------- le tambour (contrôleur dans carousel.js) ---------- */
 const views = ObturaScreens.views, N = views.length;
@@ -407,7 +419,13 @@ const XAX = new THREE.Vector3(1, 0, 0);
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = lastNow ? Math.min(.1, (now - lastNow) / 1000) : 0; lastNow = now;
-  // défilement bridé
+  // la molette : la page avance vers sa cible, doucement et pas plus vite que VMAX
+  if (wheel.on) {
+    const y = scrollY, d = wheel.y - y;
+    if (Math.abs(d) < .5) { scrollTo(0, wheel.y); wheel.on = false; }
+    else scrollTo(0, y + clamp(d * (1 - Math.pow(1 - .12, dt * 60)), -VMAX * VH * dt, VMAX * VH * dt));
+  }
+  // défilement bridé (barre de défilement, clavier, doigt)
   sTarget = scrollY / VH;
   if (first || reduce) { sCur = sTarget; first = false; }
   else {
