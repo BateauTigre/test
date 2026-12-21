@@ -155,8 +155,8 @@ function buildGrass() {
     if (Math.abs(x) > half) continue;
     const near = THREE.MathUtils.clamp((camHero.z - z) / 3, 0, 1);
     iPos[n * 3] = x; iPos[n * 3 + 1] = groundY(x, z) - 0.02; iPos[n * 3 + 2] = z;
-    const dl = Math.min(Math.hypot(x / 1.6, (z - HILL.cz - 0.15) / 1.1), Math.hypot((x - 0.62) / 0.75, (z + 4.1) / 0.7) - 0.35);
-    const tall = (0.32 + Math.random() * 0.34 + 0.12 * Math.sin(x * 0.7) * Math.cos(z * 0.5)) * (0.45 + 0.55 * THREE.MathUtils.smoothstep(dl, 0.6, 2.6));
+    const dl = Math.min(Math.hypot(x / 1.6, (z - HILL.cz - 0.15) / 1.1), Math.hypot((x - 0.62) / 0.75, (z + 3.9) / 0.9) - 0.35);
+    const tall = (0.32 + Math.random() * 0.34 + 0.12 * Math.sin(x * 0.7) * Math.cos(z * 0.5)) * (0.3 + 0.7 * THREE.MathUtils.smoothstep(dl, 0.6, 2.6));
     iData[n * 4] = Math.random() * Math.PI;
     iData[n * 4 + 1] = tall;
     iData[n * 4 + 2] = (0.026 + Math.random() * 0.022) * (0.75 + 0.25 * near) * (1 + Math.max(0, camHero.z - z - 3) * 0.045);
@@ -482,33 +482,50 @@ const LOGO_REST = new THREE.Vector3(0.05, CREST.y + logo.userData.half - 0.06, H
 const REST_ROT = new THREE.Euler(-0.05, -0.34, 0.03);
 
 /* ---------------------------------------------------------------- le personnage */
-// Un bonhomme presque en bâtons, noir laqué, fait en code (aucun fichier à charger).
+// Un bonhomme blanc lisse façon « mannequin 3D » (grosse tête ronde sans visage, membres arrondis qui s'affinent,
+// mains et chaussures simples), fait en code : aucun fichier à charger.
 // Tout est piloté par le défilement : il arrive par la droite en marchant, se tourne vers nous et s'assoit contre le logo.
 const charState = { obj: null };
 const J = {}; // articulations
+// capsule qui s'affine : rayon rTop en haut, rBot en bas, extrémités arrondies
+function taper(len, rTop, rBot, sx = 1, sz = 1) {
+  const g = new THREE.CapsuleGeometry(1, len, 8, 16), p = g.attributes.position, h = len / 2;
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i), yc = Math.max(-h, Math.min(h, y)), t = (yc + h) / len, r = rBot + (rTop - rBot) * t;
+    p.setXYZ(i, p.getX(i) * r * sx, yc + (y - yc) * r, p.getZ(i) * r * sz);
+  }
+  g.computeVertexNormals(); return g;
+}
 function buildCharacter() {
-  const mat = new THREE.MeshPhysicalMaterial({ color: 0x1c1c1e, roughness: 0.38, clearcoat: 0.7, clearcoatRoughness: 0.2, envMapIntensity: 1.1 });
-  const R0 = 0.03; // épaisseur des bâtons
-  const stick = (len, r = R0) => { const m = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 4, 10), mat); m.position.y = -len / 2; return m; };
-  const joint = (parent, x, y, z, len, r) => { const g = new THREE.Group(); g.position.set(x, y, z); if (len) g.add(stick(len, r)); parent.add(g); return g; };
+  const mat = new THREE.MeshPhysicalMaterial({ color: 0xf4f3f0, roughness: 0.52, sheen: 0.5, sheenColor: new THREE.Color(0xffffff), clearcoat: 0.15, envMapIntensity: 1.0 });
+  const mesh = (g, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(g, mat); m.position.set(x, y, z); return m; };
+  const joint = (parent, x, y, z) => { const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g); return g; };
   const root = new THREE.Group();
-  J.hips = joint(root, 0, 0.86, 0);
-  // buste : un bâton qui monte depuis les hanches
+  J.hips = joint(root, 0, 0.64, 0);
   J.spine = joint(J.hips, 0, 0, 0);
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.46, 4, 10), mat); torso.position.y = 0.25; J.spine.add(torso);
-  J.neck = joint(J.spine, 0, 0.52, 0);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.105, 24, 16), mat); head.position.y = 0.14; J.neck.add(head);
+  J.spine.add(mesh(taper(0.3, 0.105, 0.088, 1, 0.78), 0, 0.2, 0));                 // buste
+  J.neck = joint(J.spine, 0, 0.43, 0);
+  J.neck.add(mesh(taper(0.05, 0.03, 0.036), 0, 0.02, 0));
+  J.neck.add(mesh(new THREE.SphereGeometry(0.2, 40, 28), 0, 0.2, 0.01));            // la grosse tête ronde
   for (const side of [-1, 1]) {
     const k = side < 0 ? 'L' : 'R';
-    J['sh' + k] = joint(J.spine, side * 0.13, 0.47, 0, 0.29);
-    J['el' + k] = joint(J['sh' + k], 0, -0.31, 0, 0.27);
-    J['th' + k] = joint(J.hips, side * 0.085, 0, 0, 0.41);
-    J['kn' + k] = joint(J['th' + k], 0, -0.43, 0, 0.4);
-    J['sh' + k].rotation.z = side * 0.12;
+    // bras
+    J['sh' + k] = joint(J.spine, side * 0.13, 0.36, 0);
+    J['sh' + k].add(mesh(taper(0.2, 0.042, 0.032), 0, -0.12, 0));
+    J['el' + k] = joint(J['sh' + k], 0, -0.25, 0);
+    J['el' + k].add(mesh(taper(0.18, 0.032, 0.025), 0, -0.1, 0));
+    const hand = mesh(new THREE.SphereGeometry(1, 16, 12), 0, -0.235, 0.005); hand.scale.set(0.034, 0.055, 0.022); J['el' + k].add(hand);
+    const thumb = mesh(taper(0.025, 0.011, 0.009), -side * 0.03, -0.215, 0.012); thumb.rotation.z = side * 0.6; J['el' + k].add(thumb);
+    // jambes
+    J['th' + k] = joint(J.hips, side * 0.065, 0, 0);
+    J['th' + k].add(mesh(taper(0.24, 0.066, 0.046), 0, -0.15, 0));
+    J['kn' + k] = joint(J['th' + k], 0, -0.31, 0);
+    J['kn' + k].add(mesh(taper(0.24, 0.045, 0.034), 0, -0.15, 0));
+    const shoe = mesh(taper(0.1, 0.045, 0.05, 1.05, 0.8), 0, -0.3, 0.045); shoe.rotation.x = Math.PI / 2; shoe.scale.y = 1; J['kn' + k].add(shoe);
+    J['sh' + k].rotation.z = side * 0.1;
   }
-  // épaules : un petit bâton horizontal
-  const sh = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.26, 4, 10), mat); sh.rotation.z = Math.PI / 2; sh.position.y = 0.47; J.spine.add(sh);
   root.traverse(m => { if (m.isMesh) m.frustumCulled = false; });
+  root.scale.setScalar(1.4);
   root.visible = false; scene.add(root);
   charState.obj = root;
 }
@@ -529,7 +546,7 @@ function poseCharacter(q) {
   const ph = (CH_START.x - x) * (Math.PI * 2 / 1.25), amp = 1 - ease(clamp01((c - 0.52) / 0.08));
   const sL = Math.sin(ph), sR = Math.sin(ph + Math.PI);
   const leg = (s0) => -0.42 * s0 * amp, knee = (s0) => Math.max(0, Math.cos(s0 === sL ? ph : ph + Math.PI)) * 0.75 * amp + 0.05;
-  J.hips.position.y = mix(0.86 + Math.abs(Math.cos(ph)) * 0.025 * amp, 0.1, sit);
+  J.hips.position.y = mix(0.64 + Math.abs(Math.cos(ph)) * 0.022 * amp, 0.1, sit);
   J.spine.rotation.x = mix(-0.06 * amp, 0.3, sit);           // il s'adosse au logo
   J.neck.rotation.x = mix(0.04, -0.22, sit);
   J.thL.rotation.x = mix(leg(sL), -1.32, sit); J.thR.rotation.x = mix(leg(sR), -1.18, sit);
@@ -744,28 +761,33 @@ const VMAX = 1.5; // hauteurs d'écran par seconde
 const vmaxNow = () => (typeof sceneP === 'number' && inText(sceneP) ? 0.8 : VMAX); // plus lent quand un texte est à l'écran
 const maxScroll = () => document.documentElement.scrollHeight - innerHeight;
 let progress = 0, sCur = 0, firstScroll = true, scrollReady = false;
-const wheel = { on: false, y: 0 };
+const wheel = { on: false, y: 0, free: false };
+let vmS = VMAX; // vitesse max lissée : pas de saut brusque entre 0,8 et 1,5 écran/s
 if (!REDUCED) addEventListener('wheel', e => {
   if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
   e.preventDefault();
   if (!scrollReady) return;
   const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? innerHeight : 1;
-  if (!wheel.on) { wheel.y = scrollY; wheel.on = true; }
-  wheel.y = Math.max(0, Math.min(maxScroll(), wheel.y + Math.max(-260, Math.min(260, e.deltaY * unit))));
+  if (!wheel.on || wheel.free) { wheel.y = scrollY; wheel.on = true; wheel.free = false; }
+  // pas de réserve : la molette ne peut pas prendre plus d'une petite avance sur la page, sinon ce qu'on a
+  // poussé pendant un texte (vitesse réduite) partirait d'un coup à la fin du texte
+  const lead = 0.35 * innerHeight;
+  wheel.y = Math.max(0, Math.min(maxScroll(), scrollY + lead, Math.max(scrollY - lead, wheel.y + Math.max(-260, Math.min(260, e.deltaY * unit)))));
 }, { passive: false });
 function readScroll(dt) {
   const VH = innerHeight;
+  vmS += (vmaxNow() - vmS) * (1 - Math.exp(-dt * 2.2));
   if (wheel.on) {
     const y = scrollY, d = wheel.y - y;
     if (Math.abs(d) < 0.5) { scrollTo(0, wheel.y); wheel.on = false; }
-    else { const vm = vmaxNow(); scrollTo(0, y + Math.max(-vm * VH * dt, Math.min(vm * VH * dt, d * (1 - Math.pow(1 - 0.12, dt * 60))))); }
+    else { const vm = vmS; scrollTo(0, y + Math.max(-vm * VH * dt, Math.min(vm * VH * dt, d * (1 - Math.pow(1 - 0.12, dt * 60))))); }
   }
   const target = scrollY;
   if (firstScroll || REDUCED) { sCur = target; firstScroll = false; }
-  else { const lim = vmaxNow() * VH * dt; sCur += Math.max(-lim, Math.min(lim, (target - sCur) * (1 - Math.pow(1 - 0.16, dt * 60)))); }
+  else { const lim = vmS * VH * dt; sCur += Math.max(-lim, Math.min(lim, (target - sCur) * (1 - Math.pow(1 - 0.16, dt * 60)))); }
   progress = clamp01(sCur / Math.max(1, maxScroll()));
 }
-const goTo = p => { wheel.y = p * maxScroll(); wheel.on = true; };
+const goTo = p => { wheel.y = p * maxScroll(); wheel.on = true; wheel.free = true; };
 document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => {
   e.preventDefault(); goTo(a.dataset.go === 'projets' ? 0.36 * SCENE_END : 1);
 }));
