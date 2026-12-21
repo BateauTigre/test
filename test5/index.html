@@ -76,6 +76,24 @@ a{color:inherit;text-decoration:none}
 .credit{position:fixed;z-index:3;right:12px;bottom:6px;font-size:.62rem;opacity:0}
 
 
+/* « Grandissez avec nous » : apparaît quand le logo monte, sommaire du site */
+.grow{position:absolute;left:clamp(18px,4vw,64px);top:50%;transform:translateY(-50%);width:min(34rem,36vw);visibility:hidden;text-shadow:0 1px 18px rgba(10,40,120,.3)}
+.grow .k{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;opacity:.8;margin-bottom:1rem}
+.grow h2{font-weight:600;font-size:clamp(2.4rem,4.4vw,4.6rem);line-height:.98;letter-spacing:-.045em;margin-bottom:clamp(1.4rem,4vh,2.6rem)}
+.grow h2 .m{display:block;overflow:hidden;padding-bottom:.06em}
+.grow h2 .m span{display:block;will-change:transform}
+.grow ol{list-style:none;border-top:1px solid rgba(255,250,240,.35)}
+.grow li{border-bottom:1px solid rgba(255,250,240,.35);will-change:transform,opacity}
+.grow li a{display:grid;grid-template-columns:2.6rem 1fr auto;align-items:baseline;padding:.95rem 0;pointer-events:auto}
+.grow li .n{font-size:.78rem;opacity:.7;font-variant-numeric:tabular-nums}
+.grow li .t{font-size:clamp(1.05rem,1.35vw,1.3rem);font-weight:500;letter-spacing:-.02em;transition:opacity .5s}
+.grow li .ar{opacity:.0;transition:opacity .5s,transform .6s cubic-bezier(.16,1,.3,1);transform:translateX(-6px)}
+.grow li .d{grid-column:2/4;font-size:.92rem;line-height:1.45;opacity:0;max-height:0;overflow:hidden;transition:max-height .7s cubic-bezier(.16,1,.3,1),opacity .6s,margin .7s cubic-bezier(.16,1,.3,1)}
+.grow li.on .d{opacity:.85;max-height:4.5em;margin-top:.45rem}
+.grow li.on .ar,.grow li a:hover .ar{opacity:1;transform:none}
+.grow li:not(.on) .t{opacity:.72}
+.grow li a:hover .t{opacity:1}
+
 /* chargement : tout est préparé derrière ce rideau, puis il se lève et le logo tombe */
 #loader{position:fixed;inset:0;z-index:20;background:#F4F3F2;color:#212121;display:grid;place-items:center;
   transition:transform 1.15s cubic-bezier(.76,0,.24,1),border-radius 1.15s cubic-bezier(.76,0,.24,1);border-radius:0 0 0 0/0 0 0 0;--p:0}
@@ -95,6 +113,12 @@ html:not(.loaded) body{overflow:hidden}
   .top nav a:first-child{display:none}
   .foot{max-width:15rem;font-size:.85rem}
   .foot.r{display:none}
+  .grow{top:clamp(64px,10vh,90px);transform:none;width:auto;right:18px}
+  .grow h2{font-size:1.9rem;margin-bottom:.8rem}
+  .grow .k{margin-bottom:.6rem}
+  .grow li a{padding:.42rem 0}
+  .grow li .t{font-size:1rem}
+  .grow li .d{display:none}
   .proj{flex-direction:column;align-items:flex-start}
   .meta{text-align:left}
   .reel{flex:none;width:100%}
@@ -127,6 +151,17 @@ html:not(.loaded) body{overflow:hidden}
   <h1 class="title" aria-label="Obtura"><span class="l"><i>O</i></span><span class="l"><i>B</i></span><span class="l"><i>T</i></span><span class="l"><i>U</i></span><span class="l"><i>R</i></span><span class="l"><i>A</i></span></h1>
 
   <p class="foot l"><small>Obtura Studio</small>Des sites sur mesure pour les entreprises, dessinés et suivis à deux.</p>
+
+  <section class="grow" aria-label="Sommaire">
+    <p class="k">Obtura Studio</p>
+    <h2><span class="m"><span>Grandissez</span></span><span class="m"><span>avec nous.</span></span></h2>
+    <ol>
+      <li><a href="#projets" data-go="projets"><span class="n">01</span><span class="t">Projets</span><span class="ar">→</span><span class="d">Sites vitrines, portfolios et expériences en 3D, en ligne et suivis.</span></a></li>
+      <li><a href="#services"><span class="n">02</span><span class="t">Services</span><span class="ar">→</span><span class="d">Création, design, développement et maintenance de votre site.</span></a></li>
+      <li><a href="#qui-sommes-nous"><span class="n">03</span><span class="t">Qui sommes-nous</span><span class="ar">→</span><span class="d">Gabriel et Arthur : un studio à deux, à Nantes.</span></a></li>
+      <li><a href="#contact" data-go="contact"><span class="n">04</span><span class="t">Travaillez avec nous</span><span class="ar">→</span><span class="d">Parlez-nous de votre projet, on en discute ensemble.</span></a></li>
+    </ol>
+  </section>
 
   <section class="proj" aria-live="polite">
     <p class="label"><b>(01)</b>Projets</p>

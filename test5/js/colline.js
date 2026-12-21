@@ -630,7 +630,8 @@ function camTarget(p) {
     logoTarget(p, _lt);
     const v = ease(clamp01((p - 0.035) / 0.135));
     _cp.copy(OFFH).lerp(OFF0, v).add(_lt.pos);
-    const a = aim(_cp, _ap.copy(_lt.pos).add(_v.set(0, 1.0 * (1 - v), 0)));
+    const mob = aspect < 0.8 ? 1.5 * clamp01((p - 0.035) / 0.03) : 0; // téléphone : le logo descend sous le sommaire
+    const a = aim(_cp, _ap.copy(_lt.pos).add(_v.set(0, 1.0 * (1 - v) + mob, 0)));
     Object.assign(T, { x: _cp.x, y: _cp.y, z: _cp.z, pitch: a.pitch, yaw: 0, roll: 0 });
   }
   // descente : la caméra suit le logo de près, un peu au-dessus, jusqu'à la position d'accueil
@@ -710,6 +711,8 @@ canvas.addEventListener('click', () => { const c = pickCard(); if (c) open(PROJE
 const $ = s => document.querySelector(s);
 const letters = [...document.querySelectorAll('.title .l i')];
 const kicker = $('.kicker'), feet = [...document.querySelectorAll('.foot')], projUI = $('.proj'), endUI = $('#contact');
+const growUI = $('.grow'), growLines = [...document.querySelectorAll('.grow h2 .m span')], growItems = [...document.querySelectorAll('.grow li')], growK = $('.grow .k');
+document.querySelectorAll('.grow a:not([data-go])').forEach(a => a.addEventListener('click', e => e.preventDefault())); // pages à venir
 const reel = $('#reel'), pnum = $('#pnum'), pcat = $('#pcat'), plink = $('#plink');
 let reelIdx = -1;
 const reelItems = PROJECTS.map(p => { const d = document.createElement('div'); d.textContent = p[0]; d.style.transform = 'translateY(110%)'; reel.appendChild(d); return d; });
@@ -742,6 +745,18 @@ function updateUI(p, dt) {
   });
   const heroVis = titleClock > 0.5 ? clamp01((titleClock - 0.5) / 0.8) * (1 - leave) : 0;
   kicker.style.opacity = heroVis; feet.forEach(f => f.style.opacity = heroVis);
+  // « Grandissez avec nous » : arrive quand le logo commence à monter, repart avant les projets
+  const gin = clamp01((p - 0.035) / 0.05), gout = clamp01((p - 0.235) / 0.04);
+  growUI.style.visibility = gin > 0 && gout < 1 ? 'visible' : 'hidden';
+  if (gin > 0 && gout < 1) {
+    growK.style.opacity = (gin * (1 - gout) * 0.8).toFixed(3);
+    growLines.forEach((l, i) => { const k = ease(clamp01(gin * 1.4 - i * 0.18)), o = ease(clamp01(gout * 1.4 - i * 0.12));
+      l.style.transform = `translateY(${((1 - k) * 105 - o * 105).toFixed(2)}%)`; });
+    const act = Math.min(3, Math.max(0, Math.floor((p - 0.07) / 0.04)));
+    growItems.forEach((li, i) => { const k = ease(clamp01(gin * 1.6 - 0.3 - i * 0.12)), o = ease(clamp01(gout * 1.6 - i * 0.1));
+      li.style.opacity = (k * (1 - o)).toFixed(3); li.style.transform = `translateY(${((1 - k) * 18 - o * 18).toFixed(1)}px)`;
+      li.classList.toggle('on', i === act); });
+  }
   // projets
   const pv = clamp01((p - 0.29) / 0.03) * (1 - clamp01((p - 0.79) / 0.03));
   projUI.style.opacity = pv; projUI.style.visibility = pv > 0.01 ? 'visible' : 'hidden';
