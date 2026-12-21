@@ -585,10 +585,24 @@ main { position: static; }
 /* la couche noire */
 #beyond { position: fixed; inset: 0; z-index: 5; background: #000; visibility: hidden; color: #fff; contain: strict; }
 #pts { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-/* le grand texte qui défile derrière le carré */
-#marquee { position: fixed; left: 0; right: 0; top: 50%; translate: 0 -50%; z-index: 0; visibility: hidden; pointer-events: none; overflow: hidden; color: #1C1C1C; }
-#marquee .mq { display: flex; align-items: center; white-space: nowrap; width: max-content; font: 400 clamp(4.2rem, 9.4vw, 11rem)/1 "Inter Tight", sans-serif; letter-spacing: -.045em; will-change: transform; }
-#marquee .mq i { width: .2em; height: .2em; margin: 0 .5em; border: 2px solid #9a9a9a; border-radius: 50%; flex: none; }
+/* les services : une liste sobre, la ligne du service affiché en noir */
+#svc { position: fixed; left: var(--gl); top: 50%; translate: 0 -50%; z-index: 3; width: min(44vw, 640px); visibility: hidden; color: #1C1C1C; }
+#svc .lab { display: flex; gap: .8rem; margin-bottom: 1.6rem; font: 500 .66rem/1 "Inter Tight", sans-serif; letter-spacing: .18em; text-transform: uppercase; }
+#svc .lab span { color: var(--grey); } #svc .lab b { font-weight: 500; }
+#svc .lab em { margin-left: auto; font-style: normal; color: var(--grey); font-variant-numeric: tabular-nums; } #svc .lab em i { font-style: normal; color: #1C1C1C; }
+#svc .reel { position: relative; height: 1.05em; font: 500 clamp(3rem, 7.6vw, 8.6rem)/1.05 "Inter Tight", sans-serif; letter-spacing: -.055em; overflow: visible; }
+#svc ol { list-style: none; margin: 0; padding: 0; will-change: transform; }
+#svc li { display: block; height: 1.05em; white-space: nowrap; }
+#svc li b { font-weight: 500; }
+#svc .desc { min-height: 1.5em; margin-top: 2.2rem; padding-top: 1.1rem; border-top: 1px solid var(--line); font: 400 .95rem/1.5 "Inter Tight", sans-serif; color: var(--grey); }
+#svc .desc.in { animation: svcIn .7s cubic-bezier(.16,1,.3,1) both; }
+@keyframes svcIn { from { opacity: 0; } to { opacity: 1; } }
+@media (max-width: 760px) {
+  #svc { left: var(--gl); right: var(--gr); width: auto; top: auto; bottom: 7vh; translate: none; }
+  #svc .lab { margin-bottom: 1rem; }
+  #svc .reel { font-size: clamp(2.2rem, 11vw, 3.4rem); }
+  #svc .desc { font-size: .85rem; margin-top: 1.4rem; }
+}
 /* Gabriel et Arthur : seulement leurs noms, sous chaque buste */
 #duo { position: absolute; inset: 0; visibility: hidden; pointer-events: none; color: #fff; }
 #duo .nm { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: .45rem; white-space: nowrap; }
@@ -596,6 +610,8 @@ main { position: static; }
 #duo .nm span { font: 400 .66rem/1 "Inter Tight", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.45); }
 #duo .credit { position: absolute; left: var(--gl); bottom: 1rem; font: 400 .6rem/1.4 "Inter Tight", sans-serif; color: rgba(255,255,255,.3); white-space: nowrap; }
 @media (max-width: 760px) { #duo .credit { white-space: normal; width: 70%; } #duo .nm b { font-size: .68rem; letter-spacing: .24em; } }
+#duo .lab { position: absolute; left: var(--gl); top: calc(var(--head) + 1.2rem); display: flex; gap: .8rem; font: 500 .66rem/1 "Inter Tight", sans-serif; letter-spacing: .18em; text-transform: uppercase; }
+#duo .lab span { color: rgba(255,255,255,.45); }
 /* le menu passe en blanc sur le noir */
 .top { transition: color .5s ease; }
 html.dark .top { color: #fff; }
@@ -609,7 +625,8 @@ html.dark body::before { background: #000; }
 #projets .flex-carousel__subtitle, #projets .flex-carousel__count { font-family: "Inter Tight", sans-serif; letter-spacing: .16em; }
 #projets .pj-lab { position: absolute; left: var(--gl); top: calc(var(--head) + 1.2rem); display: flex; gap: .8rem; font: 500 .66rem/1 "Inter Tight", sans-serif; letter-spacing: .18em; text-transform: uppercase; opacity: 0; }
 #projets .pj-lab span { color: rgba(255,255,255,.45); }
-#projets .pj-field { position: absolute; inset: 0; perspective: 1000px; perspective-origin: 50% 50%; visibility: hidden; }
+#projets { perspective: 1000px; perspective-origin: 50% 50%; }
+#projets .pj-field { position: absolute; inset: 0; transform-style: preserve-3d; visibility: hidden; }
 #projets .fc { position: absolute; left: 50%; top: 50%; display: block; overflow: hidden; border-radius: 4px; background: #111; will-change: transform, opacity; color: #fff; text-decoration: none; }
 #projets .fc img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; }
 #projets .fc .c { opacity: 0; transition: opacity .45s ease; }
@@ -623,6 +640,13 @@ html.dark body::before { background: #000; }
 #projets .pj-end h2 em { font-family: "Instrument Serif", Georgia, serif; font-style: italic; letter-spacing: -.01em; background: linear-gradient(100deg, #2F45FF 0%, #7A3CFF 35%, #FF4F8B 70%, #FF8A3D 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .06em; }
 #projets .pj-mail { font: 400 clamp(.9rem, 1.3vw, 1.1rem)/1.4 "Inter Tight", sans-serif; color: #fff; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.5); }
 #projets .fc[hidden] { display: none; }
+#projets .flex-carousel { overscroll-behavior: auto; }   /* sinon la molette ne fait plus défiler la page sur le carrousel */
+/* la phrase avant les projets */
+#projets .pj-say { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: .2em; visibility: hidden; z-index: 2; pointer-events: none; white-space: nowrap; }
+#projets .pj-say p { font: 300 clamp(3rem, 9vw, 10rem)/.95 "Inter Tight", sans-serif; will-change: letter-spacing, filter, opacity; }
+#projets .pj-say .l2 { font-weight: 500; }
+#projets .pj-say em { font: italic 400 1.08em/1 "Instrument Serif", Georgia, serif; letter-spacing: 0; }
+@media (max-width: 760px) { #projets .pj-say p { font-size: clamp(2.2rem, 11vw, 3.4rem); } }
 
 </style>
 <canvas id="gl" aria-hidden="true"></canvas>
@@ -685,14 +709,18 @@ html.dark body::before { background: #000; }
     </ul>
   </section>
 
-<!-- Le grand texte qui défile derrière le carré des services -->
-<div id="marquee" aria-hidden="true"><div class="mq"></div></div>
-<h2 class="sr">Nos services : création, design, développement, maintenance</h2>
+<!-- Les services : une liste sobre à côté du carré -->
+<section id="svc" aria-labelledby="t-svc">
+  <p class="lab"><span>(02)</span><b id="t-svc">Services</b><em><i id="svc-n">01</i> / 04</em></p>
+  <div class="reel"><ol></ol></div>
+  <p class="desc"></p>
+</section>
 <!-- La couche noire : on ne la voit d'abord qu'à travers le logo qui grandit -->
 <section id="beyond" aria-labelledby="t-who">
   <canvas id="pts" aria-hidden="true"></canvas>
   <div id="duo">
     <h2 class="sr" id="t-who">Le studio : Gabriel et Arthur</h2>
+    <p class="lab"><span>(03)</span>Le studio</p>
     <p class="nm"><b>Gabriel</b><span>Design · code</span></p>
     <p class="nm"><b>Arthur</b><span>Co-fondateur</span></p>
     <p class="credit">Têtes 3D : Lee Perry-Smith / Infinite-Realities (CC BY 3.0), Marble Bust 01, Poly Haven (CC0)</p>

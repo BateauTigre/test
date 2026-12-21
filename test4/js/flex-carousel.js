@@ -1090,29 +1090,21 @@ export default class FlexCarousel {
       const s = self.settings;
       if (!s) return;
       const m = metrics(s);
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      if (e.key === 'ArrowRight') {   // test4 : haut/bas, début/fin et espace restent au défilement de la page
         e.preventDefault();
         skipIntro();
         closeFocus();
         interactedAt = performance.now();
         step(m, 1);
-      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
         skipIntro();
         closeFocus();
         interactedAt = performance.now();
         step(m, -1);
-      } else if (e.key === 'Home') {
-        e.preventDefault();
-        closeFocus();
-        goTo(m, 0);
-      } else if (e.key === 'End') {
-        e.preventDefault();
-        closeFocus();
-        goTo(m, slots.length - 1);
       } else if (e.key === 'Escape') {
         if (closeFocus()) e.preventDefault();
-      } else if (e.key === 'Enter' || e.key === ' ') {
+      } else if (e.key === 'Enter') {
         e.preventDefault();
         if (closeFocus() || activeIndex < 0) return;
         self.options.onSelect?.(activeIndex, self.items[activeIndex]);
@@ -1152,7 +1144,7 @@ export default class FlexCarousel {
         const s = self.settings; if (!s || !slots.length || pointer.dragging) return;
         const m = metrics(s);
         if (driveBase === null) driveBase = snapPoint(m, goal);
-        goal = driveBase + f * m.loop; mode = 'drive'; dirty = true; start();
+        closeFocus(); goal = driveBase + f * m.loop; mode = 'drive'; dirty = true; start();
       },
       wake: () => { dirty = true; start(); },
       setItems,

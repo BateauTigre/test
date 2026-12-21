@@ -18,7 +18,7 @@ const IMG = '../obtura/images/';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* le scénario, en écrans après la fin des bustes (T.pe) */
-const IN = .75, RUN = 3.0, FLY = 1.5, END = 2.4;
+const SAY = .5, IN = 2.35, RUN = 3.6, FLY = 1.5, END = 2.4;
 window.__projEndRel = IN + .6 + RUN + END + .2;
 
 const WALL = 24, PASS = 14;
@@ -30,12 +30,16 @@ for (let i = 0; i < WALL + PASS; i++) {
 }
 sec.innerHTML = `
   <div class="pj-bg"></div>
+  <div class="pj-say" id="pj-say"><p class="l1">Deux personnes.</p><p class="l2">Un seul <em>studio</em>.</p></div>
   <div class="pj-car" id="pj-car"></div>
-  <p class="pj-lab"><span>(03)</span>Projets</p>
+  <p class="pj-lab"><span>(04)</span>Projets</p>
   <div class="pj-field" id="pj-field">${items.map((it, i) => `<a class="fc${it.wall ? ' w' : ''}" href="${it.p.link}" target="_blank" rel="noopener" ${it.wall ? '' : 'tabindex="-1" aria-hidden="true"'} aria-label="${it.p.name}, ${it.p.cat}"><img src="${IMG}nb/projets/${it.p.img}.webp" alt="" decoding="async" loading="lazy"><img class="c" src="${IMG}hd/projets/${it.p.img}.webp" alt="" decoding="async" loading="lazy"><span>${it.p.name}</span></a>`).join('')}</div>
   <div class="pj-end" id="pj-end"><p class="k">Un projet en tête ?</p><h2>Parlons de votre <em>site</em>.</h2><a class="pj-mail" href="mailto:contact@obturastudio.fr">contact@obturastudio.fr</a></div>`;
-const car = $('pj-car'), field = $('pj-field'), end = $('pj-end'), lab = sec.querySelector('.pj-lab');
+const say = $('pj-say'), sayL = [...say.children], car = $('pj-car'), field = $('pj-field'), end = $('pj-end'), lab = sec.querySelector('.pj-lab');
 const els = [...field.children];
+// le mur penche un peu vers la souris (en 3D, doucement)
+const tilt = { x: 0, y: 0, sx: 0, sy: 0 };
+addEventListener('pointermove', e => { tilt.x = e.clientX / innerWidth - .5; tilt.y = e.clientY / innerHeight - .5; }, { passive: true });
 
 /* le mur : une grille qui remplit l'écran, avec un trou au milieu pour le contact */
 let grid = null;
@@ -60,7 +64,7 @@ function layoutGrid() {
 layoutGrid(); addEventListener('resize', layoutGrid);
 
 /* le carrousel souple : créé au premier passage, piloté par le défilement */
-let fc = null, lastF = -1, introDone = false;
+let fc = null, lastF = -1, shown = false;
 function makeCarousel() {
   const phone = innerWidth < 760;
   fc = new FlexCarousel(car, {
@@ -74,24 +78,39 @@ window.__projets = (s, dt) => {
   const T = window.__T; if (!T) return;
   const t0 = T.pe + IN;
   if (!fc && s > t0 - .8) makeCarousel();
-  const vis = s > t0 - .05;
+  const ts = T.pe + SAY;
+  const vis = s > ts - .05;
   sec.style.visibility = vis ? 'visible' : 'hidden';
   if (!vis) { lastF = -1; return; }
-  sec.style.opacity = eO(clamp((s - t0) / .6)).toFixed(3);
+  sec.style.opacity = eO(clamp((s - ts) / .5)).toFixed(3);
+  // la phrase : les lettres, très espacées et floues, se resserrent jusqu'à leur place, puis repartent en s'écartant
+  { const a = clamp((s - ts) / 1.0), b = clamp((s - (t0 - .55)) / .55);
+    say.style.visibility = a > 0 && b < 1 ? 'inherit' : 'hidden';
+    if (a > 0 && b < 1) sayL.forEach((l, k) => {
+      const ai = eO(clamp((a - k * .18) / .82)), bo = eIO(clamp((b - (1 - k) * .15) / .85));
+      const sp = (1 - ai) * .55 + bo * .35;
+      l.style.letterSpacing = (sp - (k ? .01 : .05)).toFixed(3) + 'em';
+      l.style.opacity = (ai * (1 - bo)).toFixed(3);
+      l.style.filter = (1 - ai) + bo > .02 ? `blur(${((1 - ai) * 14 + bo * 10).toFixed(1)}px)` : 'none';
+    }); }
   // 1. le carrousel
   const run = clamp((s - t0 - .6) / RUN);
   const F0 = t0 + .6 + RUN, fl = clamp((s - F0) / FLY), out = eIO(clamp((s - F0 + .25) / .6));
   if (fc) {
     const f = run * .62;
     if (Math.abs(f - lastF) > 1e-5) { fc.drive(f); lastF = f; }
-    car.style.opacity = (1 - out).toFixed(3);
+    // l'entrée du carrousel est rejouée chaque fois qu'on arrive dessus en descendant
+    const on = s > t0 - .1;
+    if (on && !shown) fc.replayIntro();
+    shown = on;
+    car.style.opacity = on ? (1 - out).toFixed(3) : '0';
     car.style.transform = out > 0 ? `scale(${(1 - out * .22).toFixed(4)})` : '';
-    car.style.visibility = out >= 1 ? 'hidden' : 'visible';
+    car.style.visibility = out >= 1 ? 'hidden' : 'inherit';
   }
   lab.style.opacity = (eO(clamp((s - t0 - .3) / .5)) * (1 - out)).toFixed(3);
   // 2. le vol entre les cartes, puis le mur
   const fv = s > F0 - .3;
-  field.style.visibility = fv ? 'visible' : 'hidden';
+  field.style.visibility = fv ? 'inherit' : 'hidden';
   if (grid && fv) {
     const { VW, VH, cells, w } = grid;
     const camZ = eIO(fl) * 2300;
@@ -108,12 +127,17 @@ window.__projets = (s, dt) => {
         o *= (1 - clamp(z / 350)) * (1 - clamp((fl - .7) / .3));   // ceux qui passent près de nous disparaissent
       }
       el.style.opacity = o.toFixed(3);
-      el.style.visibility = o > .002 ? 'visible' : 'hidden';
+      el.style.visibility = o > .002 ? 'inherit' : 'hidden';
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) scale(${sc.toFixed(4)})`;
     });
   }
+  if (fv) {
+    const settle = eIO(clamp((s - F0 - 1.2) / .6)), k = Math.min(1, dt * 3);
+    tilt.sx += (tilt.x - tilt.sx) * k; tilt.sy += (tilt.y - tilt.sy) * k;
+    field.style.transform = reduce || settle <= 0 ? '' : `rotateX(${(-tilt.sy * 5 * settle).toFixed(3)}deg) rotateY(${(tilt.sx * 7 * settle).toFixed(3)}deg) scale(${(1 - .04 * settle).toFixed(4)})`;
+  }
   const ee = eO(clamp((s - F0 - 1.5) / .6));
-  end.style.visibility = ee > 0 ? 'visible' : 'hidden';
+  end.style.visibility = ee > 0 ? 'inherit' : 'hidden';
   end.style.opacity = ee.toFixed(3);
   end.style.setProperty('--k', ee.toFixed(3));
 };

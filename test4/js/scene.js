@@ -26,11 +26,12 @@ const backOut = (t, k = 1.25) => 1 + (k + 1) * Math.pow(t - 1, 3) + k * Math.pow
 /* ---------- le scénario (en hauteurs d'écran de défilement) ---------- */
 const T = {
   m0: .06, m1: 1.3,           // le tambour se déroule, le cadre se referme en carré, le carré vient au centre
-  w0: 1.32, w1: 1.85,         // l'écran laisse place au 1er service (volet qui monte)
-  r0: 1.95, r1: 4.45,         // le carré tourne : 4 services
-  z0: 4.6, z1: 5.6,           // on entre dans le logo
-  p0: 5.95, p1: 7.25,         // la boule devient Gabriel et Arthur
-  pe: 8.6,                    // ils s'en vont, les projets arrivent
+  s0: 1.3, s1: 1.85,          // le carré se pousse sur le côté, les services arrivent
+  w: [1.45, 2.55, 3.55, 4.55], wd: .55,   // dans le carré : l'écran, puis un service par écran (volet qui monte)
+  b0: 5.25, b1: 5.7,          // les services s'en vont, le carré revient au centre (il montre le logo)
+  z0: 5.85, z1: 6.85,         // le logo grandit et avale l'écran
+  p0: 7.2, p1: 8.5,           // la boule devient Gabriel et Arthur
+  pe: 10.3,                   // ils s'en vont : la phrase, puis les projets
 };
 window.__T = T;
 const VMAX = 1.7;             // vitesse maximale de défilement : 1,7 hauteur d'écran par seconde
@@ -119,7 +120,7 @@ const FOCUS = (() => {
 })();
 
 
-/* ---------- les cartes : écrans du tambour, puis faces du carré ---------- */
+/* ---------- les cartes : écrans du tambour, puis le carré des services ---------- */
 const cardVS = `
   attribute vec2 a; uniform float c, pw, ph, flt, w, h, fx; uniform vec4 uvr; varying vec2 vA; varying vec2 vUv; varying float sh;
   void main(){
@@ -172,7 +173,7 @@ const makeCard = tex => {
 };
 const cards = views.map((v, i) => makeCard(texViews[i]));
 
-/* ---------- les 4 services (faces du carré), dessinés une fois ---------- */
+/* ---------- les 4 images des services (dans le carré), dessinées une fois ---------- */
 const SERVICES = [
   { n: 'Création', l: ['Maquette avant le code', 'Textes et structure des pages', 'Mise en ligne et nom de domaine'] },
   { n: 'Design', l: ['Palette et typographie', 'Pages pensées pour vos clients', 'Animations sobres'] },
@@ -195,6 +196,7 @@ function drawServices() {
     g.textAlign = 'right'; g.fillText('SERVICES', S - 64, 92); g.textAlign = 'left'; ls('0px');
     g.fillStyle = hair; g.fillRect(64, 122, S - 128, 2);
     // le dessin du milieu, un trait fin par service
+    g.save(); if (!light) { g.translate(S / 2, S / 2 + 60); g.scale(1.3, 1.3); g.translate(-S / 2, -S / 2 - 60); g.translate(0, 115); }
     g.strokeStyle = light ? 'rgba(10,10,10,.55)' : 'rgba(242,242,240,.55)'; g.lineWidth = 2;
     if (k === 0) {   // une maquette de page
       const x = 262, y = 230, w = 500, h = 330;
@@ -217,23 +219,11 @@ function drawServices() {
     } else {         // le logo, au centre : c'est par lui qu'on entre
       const L = S * LOGO_FR; g.save(); g.translate((S - L) / 2, (S - L) / 2); g.scale(L / 64, L / 64); g.fillStyle = '#0A0A0A'; g.fill(new Path2D(LOGO_D)); g.restore();
     }
-    // le titre et ce qu'il comprend
-    g.fillStyle = ink;
-    if (!light) {
-      g.font = '600 92px "Inter Tight", sans-serif'; ls('-3px'); g.fillText(sv.n, 60, 760); ls('0px');
-      g.font = '400 30px "Inter Tight", sans-serif'; g.fillStyle = sub;
-      sv.l.forEach((t, i) => g.fillText(t, 64, 836 + i * 46));
-    } else {
-      g.font = '600 64px "Inter Tight", sans-serif'; ls('-2px'); g.fillText(sv.n, 60, 902); ls('0px');
-      g.font = '400 28px "Inter Tight", sans-serif'; g.fillStyle = sub; g.fillText(sv.l[0], 64, 952);
-      g.textAlign = 'right'; g.fillText('Toujours là après.', S - 64, 952); g.textAlign = 'left';
-    }
+    g.restore();
     svcTex[k].image = c; svcTex[k].needsUpdate = true;
   });
 }
 document.fonts.load('600 92px "Inter Tight"').then(() => Promise.all([document.fonts.load('400 30px "Inter Tight"'), document.fonts.load('500 24px "Inter Tight"'), document.fonts.load('italic 400 300px "Instrument Serif"')])).catch(() => {}).then(drawServices);
-// les faces 2 à 4 du carré (la face 1 est l'écran qui vient du tambour)
-const faces = [1, 2, 3].map(k => { const m = makeCard(svcTex[k]); m.visible = false; return m; });
 
 /* ---------- le chemin de la carte : le tambour se déroule, le cadre se referme, le carré vient au centre ---------- */
 const eExpo = t => t <= 0 ? 0 : t >= 1 ? 1 : t < .5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2;
@@ -403,11 +393,12 @@ beyond.style.webkitMaskRepeat = beyond.style.maskRepeat = 'no-repeat';
 
 /* ---------- textes ---------- */
 const heroEls = [$('hero-mark'), document.querySelector('.hero .cap'), document.querySelector('.hero .m-lead')];
-// le grand texte qui défile derrière le carré
-const marquee = $('marquee');
-{ const words = ['Sur mesure', 'Rapide et léger', 'Toujours là après', 'Création', 'Design', 'Développement', 'Maintenance'];
-  let h = ''; for (let i = 0; i < 3; i++) words.forEach(w => h += `<span>${w}</span><i></i>`);
-  marquee.querySelector('.mq').innerHTML = h; }
+// la liste des services, à côté du carré
+const svc = $('svc');
+svc.querySelector('ol').innerHTML = SERVICES.map((sv, i) => `<li><b>${sv.n}</b></li>`).join('');
+const svcRows = [...svc.querySelectorAll('li')], svcDesc = svc.querySelector('.desc'), svcLab = svc.querySelector('.lab'), svcList = svc.querySelector('ol'), svcNum = $('svc-n');
+let svcRowH = 100; const sizeSvc = () => { svcRowH = svcRows[0].getBoundingClientRect().height; }; addEventListener('resize', sizeSvc); document.fonts.ready.then(sizeSvc); sizeSvc();
+let svcActive = -2;
 const duo = $('duo'), names = [...document.querySelectorAll('#duo .nm')];
 
 /* ---------- boucle ---------- */
@@ -440,15 +431,13 @@ function frame(now) {
   const close = eExpo(seg(mt, .14, .6));                 // le cadre se referme autour de l'image
   const move = eExpo(seg(mt, .42, 1));                   // le carré vient au centre, à sa taille
   setProj(lerp(hp.sx, sp.sx, move), lerp(hp.sy, sp.sy, move), lerp(hp.ox, sp.ox, move), lerp(hp.oy, sp.oy, move));
-  // le carré qui tourne (après la pose)
-  let rot = 0;
-  if (s > T.r0) {
-    const u = seg(s, T.r0, T.r1) * 3, k = Math.min(2, Math.floor(u)), f = clamp((u - k) / .72);
-    rot = -(k + eIO(f)) * Math.PI / 2;
-    if (u >= 3) rot = -1.5 * Math.PI;
-  }
-  const tilt = reduce ? 0 : Math.sin(-rot * 2) * .045;   // un souffle de profondeur pendant la rotation
-  const wipe = eIO(seg(s, T.w0, T.w1));
+  // le carré se pousse sur le côté pour laisser la place à la liste, puis revient au centre avant le logo
+  const side = eExpo(seg(s, T.s0, T.s1)) * (1 - eExpo(seg(s, T.b0, T.b1)));
+  const phone = VW < 760;
+  if (side > 0) camera.projectionMatrix.elements[8] -= (phone ? 0 : .42) * side, camera.projectionMatrix.elements[9] -= (phone ? .4 : 0) * side;
+  // les images qui se succèdent dans le carré (un volet qui monte à chaque service)
+  let idx = 0; T.w.forEach(w => { if (s >= w) idx++; });
+  const wipe = idx ? eIO(seg(s, T.w[idx - 1], T.w[idx - 1] + T.wd)) : 0;
   cards.forEach((m, i) => {
     const u = m.material.uniforms;
     let c = (mod(i - drum.pos + N / 2, N) - N / 2) * STEP;
@@ -461,15 +450,12 @@ function frame(now) {
       const w = h * ar;
       u.w.value = w; u.h.value = h; u.ar.value = ar;
       const uw = Math.min(1, ar / 1.9);   // pleine hauteur : seule la largeur visible change, l'image reste en place
-      u.uvr.value.set(.5 - uw / 2, 0, .5 + uw / 2, 1);
+      if (idx <= 1) { u.t.value = texViews[i]; u.uvr.value.set(.5 - uw / 2, 0, .5 + uw / 2, 1); }
+      else { u.t.value = svcTex[idx - 2]; u.uvr.value.set(0, 0, 1, 1); }
       u.rad.value = .012 * (1 - close);
-      u.wp.value = wipe; u.t2.value = svcTex[0];
-      // sur le carré : la face avant
-      const a = rot;
-      m.position.set(Math.sin(a) * z, 0, Math.cos(a) * z); m.rotation.set(tilt, a, 0, 'XYZ');
-      m.position.applyAxisAngle(XAX, tilt);
-      u.dim.value = .45 + .55 * Math.max(0, Math.cos(a));
-      u.op.value = 1; m.renderOrder = 100; m.visible = Math.cos(a) > -.05;
+      u.wp.value = wipe; u.t2.value = svcTex[Math.max(0, idx - 1)];
+      m.position.set(0, 0, z); m.rotation.set(0, 0, 0);
+      u.op.value = 1; m.renderOrder = 100; m.visible = true;
     } else {
       u.c.value = c; u.wp.value = 0;
       const out = Math.sign(c) * spread * (.9 + Math.abs(c) * .5);
@@ -481,25 +467,29 @@ function frame(now) {
       m.visible = (Math.abs(c) < 1.62 || unroll > 0) && u.op.value > .001;
     }
   });
-  // les 3 autres faces du carré
-  faces.forEach((m, j) => {
-    const u = m.material.uniforms, a = rot + (j + 1) * Math.PI / 2, cosA = Math.cos(a);
-    m.visible = s > T.w1 - .05 && s < T.z1 + .2 && cosA > -.05;
-    if (!m.visible) return;
-    u.c.value = 0; u.fx.value = 0; u.flt.value = 1; u.bl.value = 0; u.w.value = u.h.value = 2 * HC; u.ar.value = 1; u.rad.value = 0;
-    u.uvr.value.set(0, 0, 1, 1); u.wp.value = 0; u.op.value = 1; u.dim.value = .45 + .55 * Math.max(0, cosA);
-    m.position.set(Math.sin(a) * HC, 0, Math.cos(a) * HC); m.rotation.set(tilt, a, 0, 'XYZ');
-    m.position.applyAxisAngle(XAX, tilt);
-    m.renderOrder = 100 + cosA;
-  });
   { const k = eO(seg(s, .02, .42));
     heroEls.forEach(el => { if (!el) return; el.style.opacity = k ? (1 - k).toFixed(3) : ''; el.style.transform = k ? `translateY(${(-k * 30).toFixed(1)}px)` : ''; el.style.visibility = k >= 1 ? 'hidden' : ''; }); }
 
-  // le texte qui défile derrière
-  { const o = eO(seg(s, T.m0 + .5, T.m1)) * (1 - seg(s, T.z0 + .4, T.z1));
-    marquee.style.visibility = o > 0 ? 'visible' : 'hidden';
-    if (o > 0) { marquee.style.opacity = o.toFixed(3); marquee.firstElementChild.style.transform = `translate3d(${(-(s - T.m0) * .42 * VW - (reduce ? 0 : time * 12)).toFixed(1)}px,0,0)`; } }
-
+  // la liste des services : les lignes montent une à une, celle du service affiché est noire
+  // la liste part un peu avant que le carré revienne, pour qu'il ne passe jamais sur le texte
+  const lside = eExpo(seg(s, T.s0, T.s1)) * (1 - eO(seg(s, T.b0 - .2, T.b0 + .12)));
+  svc.style.visibility = lside > 0 ? 'visible' : 'hidden';
+  if (lside > 0) { const side = lside;
+    svcLab.style.opacity = eO(clamp(side * 1.6 - .3)).toFixed(3);
+    // un seul service à la fois : les noms sont sur une bobine qui tourne avec le défilement
+    let pos = 0; for (let k = 1; k < 4; k++) pos += eIO(seg(s, T.w[k], T.w[k] + T.wd));
+    svcList.style.transform = `translate3d(0, ${(-pos * svcRowH).toFixed(2)}px, 0)`;
+    svcRows.forEach((li, k) => { const d = Math.abs(k - pos); li.style.opacity = (clamp(1 - d * 1.5) * eO(clamp(side * 1.5 - .2))).toFixed(3); li.style.filter = d > .05 ? `blur(${Math.min(8, d * 7).toFixed(1)}px)` : 'none'; });
+    svcNum.textContent = `0${Math.round(pos) + 1}`;
+    let a = -1; T.w.forEach(w => { if (s >= w + T.wd * .5) a++; });
+    if (a !== svcActive) {
+      svcActive = a;
+      svcRows.forEach((li, k) => li.classList.toggle('on', k === a));
+      svcDesc.textContent = SERVICES[Math.max(0, a)].l.join(' · ');
+      svcDesc.classList.remove('in'); void svcDesc.offsetWidth; svcDesc.classList.add('in');
+    }
+    svcDesc.style.opacity = eO(clamp(side * 1.4 - .4)).toFixed(3);
+  }
   /* 4,6–5,6 : le logo grandit et avale l'écran */
   const zt = seg(s, T.z0, T.z1);
   let Z = 1;
@@ -532,7 +522,7 @@ function frame(now) {
     U.uT.value = time;
     const grow = eO(seg(s, T.z0 + .25, T.z1 + .2));
     const lay = pts.lay, wh = lay ? lay.wh : 3.4;
-    U.uR.value = lerp(.12, .3, grow) * Math.min(wh, 3.6);
+    U.uR.value = lerp(.12, .3, grow) * Math.min(wh, 3.6) * Math.min(1, VW / VH * 1.5);   // sur téléphone, la boule tient dans la largeur
     U.uRot.value = (reduce ? 0 : time * .25) + s * 1.4;
     U.uDisp.value = eIO(seg(s, T.p0 - .3, T.p0 + .3)) * (1 - seg(s, T.p0 + .2, T.p1));
     U.uMorph.value = eIO(seg(s, T.p0, T.p1));
