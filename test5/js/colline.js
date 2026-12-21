@@ -52,6 +52,13 @@ function groundY(x, z) {
   return HILL.cy + Math.sqrt(Math.max(d, 0)) + bump(x, z);
 }
 const CREST = new THREE.Vector3(0, groundY(0, HILL.cz), HILL.cz);
+// coucher de soleil pendant la redescente : tout passe du jour à ces valeurs selon le défilement
+const DAY = { top: SKY.top.clone(), mid: SKY.mid.clone(), hor: SKY.hor.clone(), sun: SUN.clone(), sunC: new THREE.Color(1.0, 0.93, 0.78).multiplyScalar(2.6), amb: new THREE.Color(0.22, 0.36, 0.70).multiplyScalar(0.5), cloud: new THREE.Color(1, 1, 1) };
+const SET = { top: new THREE.Color('#231a5c'), mid: new THREE.Color('#b8507e'), hor: new THREE.Color('#ffa75e'), sun: new THREE.Vector3(-0.8, 0.12, 0.55).normalize(),
+  sunC: new THREE.Color(1.0, 0.5, 0.24).multiplyScalar(2.3), amb: new THREE.Color(0.40, 0.24, 0.42).multiplyScalar(0.45), cloud: new THREE.Color(1.0, 0.74, 0.66) };
+// étape « heure dorée » entre les deux : le haut reste bleu, l'horizon se réchauffe (pas de passage par le gris)
+const GOLD = { top: new THREE.Color('#163a9c'), mid: new THREE.Color('#5d78cc'), hor: new THREE.Color('#ffc994'), sun: new THREE.Vector3(-0.7, 0.35, 0.6).normalize(),
+  sunC: new THREE.Color(1.0, 0.75, 0.5).multiplyScalar(2.5), amb: new THREE.Color(0.32, 0.32, 0.56).multiplyScalar(0.48), cloud: new THREE.Color(1.0, 0.9, 0.8) };
 
 const GLSL_NOISE = /* glsl */`
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -73,6 +80,7 @@ const U = {
   uLogo: { value: new THREE.Vector4(0, CREST.z, 50, 0) },
   uSun: { value: SUN },
   uHaze: { value: SKY.hor.clone().multiplyScalar(0.9) },
+  uSunC: { value: DAY.sunC.clone() }, uAmb: { value: DAY.amb.clone() }, uSet: { value: 0 },
 };
 
 // bascule de chaque brin : vent (rafales qui voyagent), trace de la souris, onde d'atterrissage, place prise par le logo
@@ -113,7 +121,7 @@ float cloudShade(vec3 wp){
   return smoothstep(0.5, 0.78, n) * 0.55;
 }
 float logoShadow(vec3 wp){
-  vec2 c = uLogo.xy - uSun.xz / uSun.y * (uLogo.z + 0.8);
+  vec2 c = uLogo.xy - uSun.xz / max(uSun.y, 0.45) * (uLogo.z + 0.8);
   vec2 d = (wp.xz - c) / vec2(0.95 + uLogo.z * 0.15, 0.55 + uLogo.z * 0.12);
   float pres = smoothstep(7.0, 0.0, uLogo.z);
   return exp(-dot(d, d) * 1.6) * pres * 0.85;
@@ -181,7 +189,7 @@ function buildGrass() {
         gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
       }`,
     fragmentShader: /* glsl */`
-      uniform vec3 uSun; uniform vec3 uHaze;
+      uniform vec3 uSun; uniform vec3 uHaze; uniform vec3 uSunC, uAmb;
       varying float vT; varying vec3 vN; varying vec3 vW; varying float vRand; varying float vShadow; varying float vPatch; varying float vCloud;
       void main(){
         vec3 V = normalize(cameraPosition - vW);
@@ -197,7 +205,7 @@ function buildGrass() {
         float spec = pow(max(dot(reflect(-uSun, N), V), 0.0), 20.0) * 0.12 * vT;
         float ao = mix(0.22, 1.0, pow(vT, 0.75));
         float sh = (1.0 - vShadow) * (1.0 - vCloud);
-        vec3 sunC = vec3(1.0, 0.93, 0.78) * 2.6, skyC = vec3(0.22, 0.36, 0.70) * 0.5;
+        vec3 sunC = uSunC, skyC = uAmb;
         vec3 c = col * (sunC * diff * sh + skyC) * ao + col * trans * vec3(1.0, 1.0, 0.45) * 1.6 * sh + spec * sunC * sh;
         float dist = length(cameraPosition - vW);
         c = mix(c, uHaze, smoothstep(12.0, 40.0, dist) * 0.15);
@@ -286,7 +294,7 @@ function buildGround() {
       varying vec3 vW; varying vec3 vN;
       void main(){ vW = (modelMatrix * vec4(position, 1.0)).xyz; vN = normal; gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.0); }`,
     fragmentShader: /* glsl */`
-      uniform vec3 uSun; uniform vec3 uHaze; uniform vec4 uLogo; uniform float uTime;
+      uniform vec3 uSun; uniform vec3 uHaze; uniform vec4 uLogo; uniform float uTime; uniform vec3 uSunC, uAmb;
       ${GLSL_NOISE}
       varying vec3 vW; varying vec3 vN;
       void main(){
@@ -297,7 +305,7 @@ function buildGround() {
         // loin de la zone d'herbe, le sol prend la teinte des pointes
         col = mix(col, vec3(0.11, 0.27, 0.025) * (0.7 + 0.5 * n), smoothstep(10.0, 18.0, dist));
         float diff = max(dot(normalize(vN), uSun), 0.0) * 0.8 + 0.2;
-        vec3 c = col * (vec3(1.0, 0.94, 0.82) * 2.4 * diff + vec3(0.3, 0.45, 0.8) * 0.5);
+        vec3 c = col * (uSunC * 0.92 * diff + uAmb);
         float cs = vnoise(vW.xz * 0.06 + uTime * vec2(0.05, -0.02)) * 0.65 + vnoise(vW.xz * 0.15 + uTime * vec2(0.08, -0.03)) * 0.35;
         c *= 1.0 - smoothstep(0.5, 0.78, cs) * 0.4;
         c = mix(c, uHaze, smoothstep(14.0, 50.0, dist) * 0.3);
@@ -312,18 +320,18 @@ function buildGround() {
 
 /* ---------------------------------------------------------------- le ciel */
 const skyMat = new THREE.ShaderMaterial({
-  uniforms: { uTop: { value: SKY.top }, uMid: { value: SKY.mid }, uHor: { value: SKY.hor }, uSun: U.uSun },
+  uniforms: { uTop: { value: SKY.top }, uMid: { value: SKY.mid }, uHor: { value: SKY.hor }, uSun: U.uSun, uSet: U.uSet },
   side: THREE.BackSide, depthWrite: false, toneMapped: false,
   vertexShader: /* glsl */`varying vec3 vD; void main(){ vD = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = p.xyww; }`,
   fragmentShader: /* glsl */`
-    uniform vec3 uTop, uMid, uHor, uSun; varying vec3 vD;
+    uniform vec3 uTop, uMid, uHor, uSun; uniform float uSet; varying vec3 vD;
     void main(){
       vec3 d = normalize(vD);
       vec3 c = mix(uHor, uMid, smoothstep(-0.02, 0.32, d.y));
       c = mix(c, uTop, smoothstep(0.25, 0.95, d.y));
       c = mix(c, uHor * 1.02, smoothstep(0.0, -0.3, d.y));
       float s = max(dot(d, uSun), 0.0);
-      c += vec3(1.0, 0.95, 0.85) * (pow(s, 600.0) * 2.0 + pow(s, 14.0) * 0.18);
+      c += mix(vec3(1.0, 0.95, 0.85), vec3(1.0, 0.62, 0.3), uSet) * (pow(s, mix(600.0, 260.0, uSet)) * 2.0 + pow(s, mix(14.0, 5.0, uSet)) * mix(0.18, 0.55, uSet));
       gl_FragColor = vec4(c, 1.0);
       #include <colorspace_fragment>
     }`,
@@ -389,9 +397,9 @@ function cloud(x, y, z, w, k, fade = 6) {
   for (let i = 0; i < 16; i++) { const z = 10 + R() * 55, x = (R() < 0.5 ? -1 : 1) * (6 + R() * 14); cloud(x, 14 + R() * 30, z, 16 + R() * 18, i); }
   zone = 'floor';
   // plancher de nuages sous les projets
-  for (let n = 0, i = 0; n < 46 && i < 400; i++) { const x = (R() - 0.5) * 120, z = 85 - R() * 120;
-    if (Math.hypot(x, z + 3) < 16) continue; // trou au-dessus de la colline : on redescend sans traverser un nuage
-    cloud(x, 46 + R() * 5, z, 30 + R() * 34, n++, 10); }
+  for (let n = 0, i = 0; n < 46 && i < 600; i++) { const x = (R() - 0.5) * 120, z = 85 - R() * 120, w = 30 + R() * 34;
+    if (Math.hypot(x, z + 2) < 9 + w * 0.5) continue; // trou au-dessus de la colline : on monte et on redescend sans traverser un nuage
+    cloud(x, 46 + R() * 5, z, w, n++, 10); }
 }
 
 /* ---------------------------------------------------------------- éclairage et reflets */
@@ -403,18 +411,39 @@ sunLight.shadow.mapSize.set(1024, 1024);
 Object.assign(sunLight.shadow.camera, { left: -2, right: 2, top: 2, bottom: -2, near: 1, far: 30 });
 sunLight.shadow.bias = -0.0005; sunLight.shadow.normalBias = 0.02;
 scene.add(sunLight, sunLight.target);
-scene.add(new THREE.HemisphereLight(0x9cc7ff, 0x3a6a1a, 0.5));
+const hemi = new THREE.HemisphereLight(0x9cc7ff, 0x3a6a1a, 0.5); scene.add(hemi);
+const HEMI_DAY = new THREE.Color(0x9cc7ff), HEMI_SET = new THREE.Color(0xd89ab8), LIGHT_DAY = new THREE.Color(0xfff2dc), LIGHT_SET = new THREE.Color(0xffa060);
 
-// environnement : le même ciel + un sol vert, filtré une fois
+// environnement : le même ciel + un sol vert, filtré une fois pour le jour et une fois pour le coucher
+const LOOK = {};
+function look(k) { // jour → heure dorée → coucher
+  const [A, B, t] = k < 0.5 ? [DAY, GOLD, k * 2] : [GOLD, SET, k * 2 - 1];
+  for (const key of ['top', 'mid', 'hor', 'sunC', 'amb', 'cloud']) (LOOK[key] ||= new THREE.Color()).lerpColors(A[key], B[key], t);
+  (LOOK.sun ||= new THREE.Vector3()).lerpVectors(A.sun, B.sun, t).normalize();
+  return LOOK;
+}
+function setLook(k) {
+  const L = look(k);
+  SKY.top.copy(L.top); SKY.mid.copy(L.mid); SKY.hor.copy(L.hor);
+  SUN.copy(L.sun);
+  U.uSunC.value.copy(L.sunC); U.uAmb.value.copy(L.amb);
+  U.uHaze.value.copy(SKY.hor).multiplyScalar(0.9); U.uSet.value = k;
+}
+let envDay, envSet;
 {
   const env = new THREE.Scene();
   env.add(new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), skyMat));
   const gr = new THREE.Mesh(new THREE.CircleGeometry(100, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.06, 0.16, 0.02) }));
   gr.rotation.x = -Math.PI / 2; gr.position.y = -2; env.add(gr);
-  const sun = new THREE.Mesh(new THREE.SphereGeometry(6, 16, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(30, 27, 22) }));
-  sun.position.copy(SUN).multiplyScalar(80); env.add(sun);
+  const sunM = new THREE.MeshBasicMaterial({ color: new THREE.Color(30, 27, 22) });
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(6, 16, 8), sunM); env.add(sun);
   const pm = new THREE.PMREMGenerator(renderer);
-  scene.environment = pm.fromScene(env, 0.03).texture;
+  setLook(0); sun.position.copy(SUN).multiplyScalar(80);
+  envDay = pm.fromScene(env, 0.03).texture;
+  setLook(1); sun.position.copy(SUN).multiplyScalar(80); sunM.color.setRGB(30, 15, 6); gr.material.color.setRGB(0.05, 0.08, 0.02);
+  envSet = pm.fromScene(env, 0.03).texture;
+  setLook(0);
+  scene.environment = envDay;
   pm.dispose();
 }
 
@@ -940,6 +969,17 @@ function tick(now) {
     s.visible = o > 0.005; s.material.opacity = o;
   }
   sky.position.copy(camera.position);
+  // coucher de soleil : arrive pendant la redescente, reste à la fin, repart si on remonte
+  const sk = ease(clamp01((p - 0.80) / 0.13));
+  if (Math.abs(sk - U.uSet.value) > 1e-4 || sk === 0 && U.uSet.value !== 0) {
+    setLook(sk);
+    sunLight.position.copy(SUN).multiplyScalar(12).add(CREST);
+    sunLight.color.lerpColors(LIGHT_DAY, LIGHT_SET, sk); sunLight.intensity = 3.1 - sk * 0.9;
+    hemi.color.lerpColors(HEMI_DAY, HEMI_SET, sk);
+    scene.environment = sk > 0.5 ? envSet : envDay;
+    for (const c of clouds) c.material.color.copy(LOOK.cloud);
+    hemi.intensity = 0.5 + sk * 0.35;
+  }
 
   updateUI(p, dt);
   if (!(DEBUG && window.__skip)) renderer.render(scene, camera);
