@@ -3,6 +3,7 @@
 // Le défilement pilote la caméra et le logo (aucune animation ne part seule, sauf la chute d'ouverture).
 import * as THREE from 'three';
 import { SVGLoader } from '../../obtura/vendor/three/SVGLoader.js';
+import { openGallery, galState } from './galerie.js';
 
 const canvas = document.getElementById('gl');
 const MOBILE = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
@@ -497,16 +498,12 @@ const REST_ROT = new THREE.Euler(-0.05, -0.34, 0.03);
 const mix = (a, b, t) => a + (b - a) * t;
 
 /* ---------------------------------------------------------------- projets */
-const PROJECTS = [
+const PROJECTS = [ // une sélection : tous les projets sont dans la galerie (bouton Projets)
   ['Noa Ellsworth', 'Portrait en points, portfolio', 'noa', 'https://gabyaillet.github.io/port/point/'],
-  ['Carrousel souple', 'Étude WebGL, carrousel', 'carrousel', 'https://gabyaillet.github.io/port/carrousel/'],
   ['Blendy', 'Smoothies, site vitrine', 'blendy2', 'https://gabyaillet.github.io/port/smootie/'],
-  ['Ethan Vale', 'Photographe animalier, portfolio', 'ethanvale2', 'https://gabyaillet.github.io/port/cartemonde/'],
   ['Morello House', 'Chocolatier, site vitrine', 'morello2', 'https://gabyaillet.github.io/port/chocolat/'],
-  ['Maison Levain', 'Boulangerie, site vitrine', 'levain2', 'https://gabyaillet.github.io/port/levain/'],
   ['VANTA R', 'Voiture de sport, configurateur', 'vantar2', 'https://gabyaillet.github.io/port/voiture/'],
   ['PHOSPHOR', 'Outils créatifs, site vitrine', 'phosphor2', 'https://gabyaillet.github.io/port/jeu/'],
-  ['Jack', 'Créateur 3D, portfolio', 'jack', 'https://gabyaillet.github.io/port/portfolio2/'],
 ];
 const NP = PROJECTS.length;
 const SKY_Y = 60, CARD_W = 3.3, CARD_H = CARD_W * 538 / 1024, SPACING = 7.5, CARD_X = 1.75;
@@ -962,6 +959,7 @@ const wheel = { on: false, y: 0, free: false };
 let vmS = VMAX; // vitesse max lissée : pas de saut brusque entre 0,8 et 1,5 écran/s
 if (!REDUCED) addEventListener('wheel', e => {
   if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  if (galState.open) return; // la galerie gère sa propre molette
   e.preventDefault();
   if (!scrollReady) return;
   if (zoom.who >= 0 || zoom.k > 0.05) { closeBio(); return; } // zoom sur un buste : la molette fait juste revenir
@@ -987,7 +985,7 @@ function readScroll(dt) {
 }
 const goTo = p => { wheel.y = p * maxScroll(); wheel.on = true; wheel.free = true; };
 document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => {
-  e.preventDefault(); goTo(a.dataset.go === 'projets' ? rawFromScene(0.325) * SCENE_END : 1);
+  e.preventDefault(); if (a.dataset.go === 'projets') openGallery(); else goTo(1); // Projets : la galerie de tous les projets
 }));
 
 /* ---------------------------------------------------------------- souris = vent */
@@ -1226,6 +1224,7 @@ const frameTimes = [];
 
 function tick(now) {
   let dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (galState.full) return; // la galerie couvre tout : la colline se repose
   if (DEBUG && window.__fixedDt) dt = window.__fixedDt;
   time += dt;
   readScroll(dt);
