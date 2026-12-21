@@ -539,14 +539,13 @@ function buildKeys() {
   const S = slalom(F0), E = slalom(F1);
   D0.set(E.x, SKY_Y + 0.2, E.z - 5.8);
   OFFH.copy(camHero).sub(LOGO_REST);
-  const up = { x: 0, y: camHero.y + 0.6, z: camHero.z - 0.4 };
-  const a1 = aim(up, new THREE.Vector3().copy(LOGO_REST).add(new THREE.Vector3(0, 4.2 + LOGO_AIM_UP, -0.4)));
+  const top = new THREE.Vector3(LOGO_REST.x, UP_Y, LOGO_REST.z), C1 = top.clone().add(OFF0), a1 = aim(C1, top);
   const C0 = new THREE.Vector3().copy(D0).add(OFF0), a2 = aim(C0, D0);
   KEYS = [
     [0.000, H],
     [0.035, H],
-    [0.165, { ...up, pitch: a1.pitch, yaw: 0, roll: 0 }],
-    [0.225, { x: S.x * 0.4, y: 26, z: (camHero.z + S.z) / 2, pitch: 34, yaw: 0, roll: -2 }],
+    [0.170, { x: C1.x, y: C1.y, z: C1.z, pitch: a1.pitch, yaw: 0, roll: 0 }],
+    [0.215, { x: C1.x, y: C1.y + 1.5, z: C1.z, pitch: 16, yaw: 0, roll: 0 }],
     [0.300, S],
     [0.800, E],
     [0.850, { x: C0.x, y: C0.y, z: C0.z, pitch: a2.pitch, yaw: a2.yaw, roll: 0 }],
@@ -554,7 +553,7 @@ function buildKeys() {
     [1.000, H],
   ];
 }
-const LOGO_AIM_UP = 0.35;
+const LOGO_AIM_UP = 0.35, UP_Y = 22;
 // interpolation cubique monotone (pas de dépassement), canal par canal
 const CH = ['x', 'y', 'z', 'pitch', 'yaw', 'roll'];
 function sampleKeys(p) {
@@ -586,15 +585,16 @@ const clamp01 = t => Math.min(1, Math.max(0, t));
 const _v = new THREE.Vector3();
 function logoTarget(p, out) {
   if (p < 0.035) { out.pos.copy(LOGO_REST); out.rot.copy(REST_ROT); out.vis = true; return out; }
-  if (p < 0.165) { // il monte doucement, face à nous
-    const u = ease((p - 0.035) / 0.13);
-    out.pos.copy(LOGO_REST).add(_v.set(0, u * 4.2, -u * 0.4));
-    out.rot.set(REST_ROT.x - u * 0.12, REST_ROT.y + u * 0.42, REST_ROT.z + u * 0.04); out.vis = true; return out;
+  if (p < 0.17) { // il monte à la verticale, face à nous : la caméra monte avec lui (comme la descente, à l'envers)
+    const v = (p - 0.035) / 0.135, ey = 0.5 - 0.5 * Math.cos(Math.PI * v);
+    out.pos.set(LOGO_REST.x, LOGO_REST.y + (UP_Y - LOGO_REST.y) * ey, LOGO_REST.z);
+    out.rot.set(REST_ROT.x + Math.sin(v * Math.PI) * 0.18, REST_ROT.y - Math.sin(v * Math.PI * 2) * 0.35, REST_ROT.z - Math.sin(v * Math.PI * 3) * 0.05);
+    out.vis = true; return out;
   }
-  if (p < 0.25) { // on ne le suit plus : il file vers le haut
-    const u = (p - 0.165) / 0.085;
-    out.pos.copy(LOGO_REST).add(_v.set(0, 4.2 + u * u * 46, -0.4 - u * 3));
-    out.rot.set(REST_ROT.x - 0.12 - u * 0.35, REST_ROT.y + 0.42 + u * 0.6, REST_ROT.z + 0.04); out.vis = true; return out;
+  if (p < 0.25) { // la colline n'est plus là : on s'arrête, il file vers le haut
+    const u = (p - 0.17) / 0.08;
+    out.pos.set(LOGO_REST.x, UP_Y + u * u * 40, LOGO_REST.z - u * 2);
+    out.rot.set(REST_ROT.x - u * 0.3, REST_ROT.y + u * 0.5, REST_ROT.z); out.vis = true; return out;
   }
   if (p < 0.80) { out.vis = false; return out; }
   if (p < 0.85) { // il revient d'en haut, devant les projets
@@ -612,13 +612,13 @@ const _lt = { pos: new THREE.Vector3(), rot: new THREE.Euler(), vis: true }, _cp
 function camTarget(p) {
   if (p > P3[0] && p < P3[1]) return slalom(focusAt(p));
   const T = sampleKeys(p);
-  // montée : la caméra garde le logo dans le cadre
-  if (p > 0.035 && p < 0.2) {
+  // montée : la caméra suit le logo de près, de la position d'accueil jusqu'au-dessus, puis le laisse partir
+  if (p > 0.035 && p < 0.17) {
     logoTarget(p, _lt);
-    const w = clamp01((p - 0.035) / 0.012) * (1 - clamp01((p - 0.165) / 0.035));
-    const off = 1.0 + (LOGO_AIM_UP - 1.0) * clamp01((p - 0.035) / 0.13);
-    const a = aim(_cp.set(T.x, T.y, T.z), _ap.copy(_lt.pos).add(_v.set(0, off, 0)));
-    T.pitch += (a.pitch - T.pitch) * w;
+    const v = ease(clamp01((p - 0.035) / 0.135));
+    _cp.copy(OFFH).lerp(OFF0, v).add(_lt.pos);
+    const a = aim(_cp, _ap.copy(_lt.pos).add(_v.set(0, 1.0 * (1 - v), 0)));
+    Object.assign(T, { x: _cp.x, y: _cp.y, z: _cp.z, pitch: a.pitch, yaw: 0, roll: 0 });
   }
   // descente : la caméra suit le logo de près, un peu au-dessus, jusqu'à la position d'accueil
   if (p >= 0.85 && p < 0.965) {
