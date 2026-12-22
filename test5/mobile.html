@@ -12,217 +12,122 @@
 <style>
 @font-face{font-family:"Inter Tight";font-weight:400;font-display:swap;src:url(../obtura/fonts/inter-tight-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Inter Tight";font-weight:500;font-display:swap;src:url(../obtura/fonts/inter-tight-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:"Inter Tight";font-weight:600;font-display:swap;src:url(../obtura/fonts/inter-tight-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Anton";font-weight:400;font-display:block;src:url(../obtura/fonts/anton-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(../obtura/fonts/instrument-serif-latin-400-italic.woff2) format("woff2")}
 
-/* Version téléphone de la colline : un site simple et classique, dans l'esprit de port/obtura,
-   relevé d'après les versions mobiles de studios (Cuberto : en-tête en pilule ; Locomotive : index à filets ;
-   Paper Tiger, Aristide : très grands titres condensés pleine largeur ; Basement : bloc sombre pour les services). */
-:root{--bg:#F4F3F2;--ink:#161616;--soft:#6b6864;--line:rgba(22,22,22,.14);--grad:linear-gradient(115deg,#2F45FF 0%,#7A3CFF 40%,#FF4F8B 75%,#FF8A3D 100%);--pad:18px;--e:cubic-bezier(.16,1,.3,1)}
+/* Version téléphone : volontairement sobre. Peu de texte, pas d'étiquettes, pas de dégradé :
+   des images, des noms, et quatre grands mots. */
+:root{--bg:#F4F3F2;--ink:#161616;--soft:#8a8783;--pad:20px}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:var(--bg);-webkit-text-size-adjust:100%}
-body{font-family:"Inter Tight",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{font-family:"Inter Tight",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:clip;font-size:15px}
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px dashed currentColor;outline-offset:3px}
-.lab{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;font-weight:500}
-.mut{color:var(--soft)}
-.fit{display:block;font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;line-height:.86;white-space:nowrap;letter-spacing:-.005em}
 .ser{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400}
+.big{display:inline-block;font-family:"Anton",Impact,sans-serif;text-transform:uppercase;line-height:.9;white-space:nowrap}
 
-/* en-tête : une pilule qui flotte */
-.top{position:fixed;z-index:20;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 16px;border-radius:99px;background:rgba(244,243,242,.78);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 1px 0 rgba(0,0,0,.04),0 8px 30px rgba(0,0,0,.06);transition:transform .5s var(--e)}
-.top.hide{transform:translateY(-140%)}
-.brand{display:flex;align-items:center;gap:.45rem}
+.top{position:fixed;z-index:20;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(16px + env(safe-area-inset-top)) var(--pad) 16px;color:#fff;transition:background .3s,color .3s}
+.top.s{background:rgba(244,243,242,.94);color:var(--ink)}
+.brand{display:flex;align-items:center;gap:.5rem}
 .brand svg{width:20px;height:20px;fill:currentColor}
-.brand b{font-family:"Anton",Impact,sans-serif;font-weight:400;letter-spacing:.03em;font-size:1.05rem}
-.brand span{font-size:.92rem;opacity:.7}
-.tr{display:flex;align-items:center;gap:6px}
-.pill{display:inline-flex;align-items:center;justify-content:center;height:38px;padding:0 15px;border-radius:99px;font-weight:600;font-size:.9rem}
-.pill.g{background:var(--grad);color:#fff}
-.pill.d{background:var(--ink);color:var(--bg)}
-.burg{width:38px;height:38px;border-radius:50%;background:var(--ink);display:grid;place-items:center}
-.burg i{display:block;width:14px;height:1.5px;background:var(--bg);box-shadow:0 5px 0 var(--bg)}
+.brand b{font-family:"Anton",Impact,sans-serif;font-weight:400;letter-spacing:.04em;font-size:1.05rem}
+.top button{font-weight:500;font-size:1rem}
 
-/* menu */
-.menu{position:fixed;inset:0;z-index:30;background:var(--ink);color:var(--bg);display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) var(--pad) calc(24px + env(safe-area-inset-bottom));visibility:hidden;clip-path:circle(0% at calc(100% - 38px) 38px);transition:clip-path .7s var(--e),visibility 0s .7s}
-.menu.on{visibility:visible;clip-path:circle(150% at calc(100% - 38px) 38px);transition:clip-path .8s var(--e)}
+.menu{position:fixed;inset:0;z-index:30;background:var(--ink);color:var(--bg);display:flex;flex-direction:column;justify-content:space-between;padding:calc(16px + env(safe-area-inset-top)) var(--pad) calc(28px + env(safe-area-inset-bottom));opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+.menu.on{opacity:1;visibility:visible;transition:opacity .35s}
 .menu .mh{display:flex;justify-content:space-between;align-items:center}
-.menu .x{height:38px;padding:0 15px;border-radius:99px;border:1px solid rgba(244,243,242,.35);font-weight:500}
-.menu nav{margin-top:auto;border-top:1px solid rgba(244,243,242,.18)}
-.menu nav a{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid rgba(244,243,242,.18);font-family:"Anton",Impact,sans-serif;text-transform:uppercase;font-size:clamp(2.6rem,13vw,3.6rem);line-height:1}
-.menu nav a small{font-family:"Inter Tight",sans-serif;font-size:.72rem;letter-spacing:.14em;opacity:.5}
-.menu .mf{margin-top:22px;display:flex;justify-content:space-between;align-items:flex-end;gap:1rem;font-size:.85rem}
-.menu .mf a.m{opacity:.8;border-bottom:1px solid rgba(244,243,242,.35)}
+.menu nav a{display:block;font-family:"Anton",Impact,sans-serif;text-transform:uppercase;font-size:clamp(2.8rem,14vw,3.8rem);line-height:1.08}
+.menu .mf a{opacity:.7}
 
-/* accueil */
-.hero{padding:calc(92px + env(safe-area-inset-top)) var(--pad) 0}
-.hero .meta{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:12px;border-bottom:1px solid var(--line)}
-.hero h1{margin-top:16px}
-.hero h1 .fit{color:var(--ink)}
-.hero h1 .row2{display:flex;justify-content:space-between;align-items:flex-end;margin-top:6px}
-.hero h1 .ser{white-space:nowrap;font-size:clamp(2.4rem,12vw,3.8rem);line-height:.9;letter-spacing:-.02em}
-.hero h1 .n{font-size:.72rem;letter-spacing:.14em;color:var(--soft);padding-bottom:.5rem;text-align:right;line-height:1.4;font-family:"Inter Tight",sans-serif;font-style:normal}
-.hero .lead{margin-top:18px;font-size:1.06rem;line-height:1.45;max-width:24rem}
-.hero .act{display:flex;gap:8px;margin-top:20px}
-.hero .act .pill{height:48px;padding:0 22px;font-size:1rem}
-.hero .act .pill.o{border:1px solid var(--ink)}
-.shot{margin:28px 0 0;position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:18px;background:#d9b8a8}
-.shot img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);transition:transform 1.6s var(--e)}
-.shot.ok img{transform:none}
-.shot figcaption{position:absolute;left:14px;right:14px;bottom:12px;display:flex;justify-content:space-between;color:#fff;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 1px 10px rgba(0,0,0,.35)}
+/* accueil : une image, une phrase */
+.hero{position:relative;height:100svh;min-height:560px;overflow:hidden;color:#fff}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:50%;background:linear-gradient(transparent,rgba(20,10,30,.45))}
+.hero h1{position:absolute;z-index:1;left:var(--pad);right:var(--pad);bottom:calc(30px + env(safe-area-inset-bottom));font-size:clamp(3rem,15vw,4.4rem);line-height:.92;letter-spacing:-.02em}
 
-/* titre de partie : numéro, filet, grand mot */
-.sec{padding:96px var(--pad) 0}
-.sh{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:12px;border-bottom:1px solid var(--line)}
-.sec h2{margin-top:14px}
-.sec h2 + p{margin-top:14px;font-size:1rem;line-height:1.5;color:var(--soft);max-width:24rem}
+/* projets */
+.sec{padding:80px var(--pad) 0}
+.sec h2{font-size:clamp(3.2rem,17vw,5rem)}
+.list{list-style:none;margin-top:28px;display:flex;flex-direction:column;gap:40px}
+.list figure{aspect-ratio:4/3;overflow:hidden;background:#e4e1dd}
+.list img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}
+.list img.ok{opacity:1}
+.list .cap{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px}
+.list b{font-weight:500;font-size:1.05rem}
+.list span{color:var(--soft);font-size:.9rem}
+.more{display:block;width:100%;margin-top:36px;padding:16px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);font-weight:500;text-align:center}
 
-/* projets : grandes cartes à la une, puis l'index complet */
-.feat{list-style:none;margin-top:26px;display:flex;flex-direction:column;gap:34px}
-.feat figure{aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#e2dfdb}
-.feat img{width:100%;height:100%;object-fit:cover}
-.feat .cap{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:baseline;margin-top:12px}
-.feat .cap .n{font-size:.7rem;letter-spacing:.12em;color:var(--soft);font-variant-numeric:tabular-nums}
-.feat .cap b{font-weight:600;font-size:1.3rem;letter-spacing:-.035em}
-.feat .cap i{font-style:normal;font-size:.85rem;color:var(--soft)}
-.feat .cap .ar{grid-column:3;grid-row:1;font-size:1.1rem}
-.feat .cap i{grid-column:2}
-.idx{margin-top:56px}
-.idx .ih{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:10px;border-bottom:1px solid var(--ink)}
-.idx ul{list-style:none}
-.idx li a{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.idx li img{width:52px;height:38px;object-fit:cover;border-radius:6px;background:#e2dfdb}
-.idx li b{display:block;font-weight:600;font-size:1.02rem;letter-spacing:-.02em;line-height:1.15}
-.idx li span{display:block;font-size:.8rem;color:var(--soft);margin-top:2px}
-.idx li .ar{font-size:.95rem}
-.idx li a:active{background:rgba(0,0,0,.04)}
-
-/* services : bloc sombre */
-.dark{margin-top:96px;background:var(--ink);color:var(--bg);padding:56px var(--pad) 60px;border-radius:26px 26px 0 0}
-.dark .sh{border-color:rgba(244,243,242,.2)}
-.dark .mut{color:rgba(244,243,242,.6)}
-.dark h2{margin-top:14px}
-.svc{list-style:none;margin-top:30px;border-top:1px solid rgba(244,243,242,.2)}
-.svc li{padding:20px 0;border-bottom:1px solid rgba(244,243,242,.2)}
-.svc .r1{display:flex;justify-content:space-between;align-items:baseline}
-.svc b{font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:2.3rem;line-height:1}
-.svc .n{font-size:.7rem;letter-spacing:.14em;opacity:.55}
-.svc p{margin-top:10px;font-size:.95rem;line-height:1.45;opacity:.78;max-width:22rem}
-.svc .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.svc .tags span{font-size:.72rem;padding:5px 10px;border-radius:99px;border:1px solid rgba(244,243,242,.25);opacity:.85}
+/* services : quatre mots */
+.svc{list-style:none;margin-top:20px}
+.svc li{font-family:"Anton",Impact,sans-serif;text-transform:uppercase;font-size:clamp(2.4rem,12.5vw,3.6rem);line-height:1.05}
 
 /* studio */
-.duo{margin-top:26px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.who .av{aspect-ratio:3/4;border-radius:14px;display:grid;place-items:center;font-size:5.4rem;color:var(--bg);line-height:1}
-.who:nth-child(1) .av{background:linear-gradient(160deg,#2F45FF,#7A3CFF)}
-.who:nth-child(2) .av{background:linear-gradient(160deg,#FF4F8B,#FF8A3D)}
-.who b{display:block;margin-top:10px;font-weight:600;font-size:1.15rem;letter-spacing:-.03em}
-.who span{display:block;font-size:.78rem;color:var(--soft);line-height:1.35;margin-top:2px}
-.who a{display:inline-block;margin-top:8px;font-size:.85rem;font-weight:600;border-bottom:1px solid var(--ink)}
-.bio{margin-top:18px;font-size:1rem;line-height:1.5;max-width:26rem}
+.sec p{margin-top:20px;font-size:1.15rem;line-height:1.45;max-width:22rem}
+.duo{margin-top:24px;display:flex;gap:28px}
+.duo a,.duo span{font-weight:500;border-bottom:1px solid currentColor;padding-bottom:2px}
+.duo span{border-color:transparent}
 
 /* contact */
-.end{padding:96px var(--pad) 0}
-.end .fit{margin-top:14px}
-.end p{margin-top:16px;font-size:1rem;line-height:1.5;color:var(--soft);max-width:24rem}
-.end .act{display:flex;flex-direction:column;gap:8px;margin-top:22px}
-.end .act .pill{height:54px;font-size:1.05rem;width:100%}
-.end .act .pill.o{border:1px solid var(--ink)}
-.end .mail{display:block;margin-top:26px;font-size:clamp(1.35rem,7vw,1.8rem);letter-spacing:-.03em;font-weight:500;border-bottom:1px solid var(--ink);padding-bottom:6px}
-footer{margin-top:72px;padding:18px var(--pad) calc(26px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:18px 10px;font-size:.82rem}
-footer .lab{color:var(--soft);display:block;margin-bottom:6px}
-footer a{display:block;line-height:1.7}
-footer .cp{grid-column:1/-1;display:flex;justify-content:space-between;color:var(--soft);font-size:.75rem;padding-top:14px;border-top:1px solid var(--line)}
-
-/* bouton devis flottant */
-.float{position:fixed;z-index:15;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));height:54px;border-radius:99px;display:flex;justify-content:space-between;align-items:center;padding:0 8px 0 20px;background:var(--ink);color:var(--bg);font-weight:600;transform:translateY(160%);transition:transform .55s var(--e);box-shadow:0 12px 34px rgba(0,0,0,.2)}
-.float.on{transform:none}
-.float em{font-style:normal;height:40px;padding:0 16px;border-radius:99px;background:var(--grad);display:grid;place-items:center;font-size:.9rem}
-
-/* images : fondu une fois chargées */
-.lz{opacity:0;transition:opacity .7s}
-.lz.ok{opacity:1}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}.shot img{transform:none}}
-@media (min-width:701px){body{max-width:560px;margin:0 auto;box-shadow:0 0 0 1px var(--line)}.top,.float{left:50%;right:auto;width:540px;margin-left:-270px}}
+.end{padding:110px var(--pad) 0}
+.end h2{font-size:clamp(3.4rem,18vw,5.4rem)}
+.end .btn{display:block;margin-top:28px;padding:18px;text-align:center;background:var(--ink);color:var(--bg);font-weight:500;font-size:1.05rem}
+.end .mail{display:block;margin-top:18px;text-align:center;font-size:1rem;color:var(--soft)}
+footer{margin-top:90px;padding:18px var(--pad) calc(24px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;font-size:.82rem;color:var(--soft)}
+footer div{display:flex;gap:16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (min-width:701px){body{max-width:560px;margin:0 auto}.top{max-width:560px;margin:0 auto}}
 </style>
 </head>
 <body>
-<header class="top" id="top">
-  <a class="brand" href="#accueil" aria-label="Obtura Studio, haut de page">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M44.05,60.02C45.91,59.69 48.38,58.56 51.04,56.82C56.51,53.24 59.91,49.03 61.37,44.05C62.34,40.72 62.28,37.30 61.20,34.38C59.76,30.49 56.86,27.94 52.92,27.11C52.43,27.01 51.94,26.98 50.80,26.98C49.51,26.98 49.20,27.00 48.53,27.15C45.71,27.78 42.74,29.64 40.41,32.24C39.41,33.36 38.41,34.71 36.57,37.47C33.80,41.62 32.93,42.77 31.30,44.40C30.72,44.98 29.95,45.67 29.59,45.94C27.92,47.18 25.94,48.04 23.85,48.44C22.80,48.63 20.15,48.61 19.17,48.39C17.00,47.91 15.41,47.05 14.04,45.63C12.81,44.36 12.07,42.98 11.66,41.23C11.53,40.65 11.50,40.30 11.50,39.26C11.50,37.31 11.80,36.11 12.76,34.20C13.31,33.09 13.87,32.24 14.67,31.27C15.22,30.61 16.62,29.24 17.37,28.62C21.22,25.43 26.52,23.44 32.17,23.06C34.43,22.91 36.33,23.10 39.30,23.77C40.09,23.95 41.01,24.14 41.34,24.19C42.13,24.31 43.68,24.31 44.28,24.19C46.64,23.75 48.40,22.31 49.39,20.03C49.79,19.10 49.95,18.39 49.99,17.26C50.08,15.09 49.52,13.26 48.17,11.23C47.51,10.24 46.06,8.73 45.03,7.95C42.30,5.90 38.86,4.57 34.94,4.04C33.58,3.85 30.19,3.85 28.87,4.04C25.86,4.46 23.29,5.24 20.80,6.51C13.66,10.12 7.60,17.46 4.12,26.70C2.22,31.74 1.57,36.83 2.29,41.05C2.95,44.85 4.64,48.53 7.24,51.80C7.85,52.57 9.79,54.49 10.56,55.09C12.55,56.63 14.51,57.58 16.67,58.07C17.36,58.22 17.63,58.24 19.12,58.24C20.94,58.23 21.48,58.16 22.85,57.76C25.76,56.90 28.25,55.21 30.58,52.51C31.69,51.22 32.58,49.92 34.24,47.19C35.17,45.66 36.54,43.55 37.12,42.77C37.76,41.90 38.86,40.72 39.52,40.18C41.67,38.43 44.18,38.23 45.73,39.68C47.12,40.97 47.31,43.13 46.23,45.36C45.60,46.64 45.10,47.26 42.83,49.53C40.74,51.63 39.93,52.56 39.31,53.64C38.48,55.07 38.21,56.45 38.54,57.62C39.10,59.65 41.14,60.53 44.05,60.02Z"/></svg>
-    <b>OBTURA</b><span>Studio</span>
-  </a>
-  <div class="tr"><a class="pill g" href="devis.html">Votre projet</a><button class="burg" type="button" id="open" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu"><i></i></button></div>
+<header class="top">
+  <a class="brand" href="#accueil" aria-label="Obtura, haut de page"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M44.05,60.02C45.91,59.69 48.38,58.56 51.04,56.82C56.51,53.24 59.91,49.03 61.37,44.05C62.34,40.72 62.28,37.30 61.20,34.38C59.76,30.49 56.86,27.94 52.92,27.11C52.43,27.01 51.94,26.98 50.80,26.98C49.51,26.98 49.20,27.00 48.53,27.15C45.71,27.78 42.74,29.64 40.41,32.24C39.41,33.36 38.41,34.71 36.57,37.47C33.80,41.62 32.93,42.77 31.30,44.40C30.72,44.98 29.95,45.67 29.59,45.94C27.92,47.18 25.94,48.04 23.85,48.44C22.80,48.63 20.15,48.61 19.17,48.39C17.00,47.91 15.41,47.05 14.04,45.63C12.81,44.36 12.07,42.98 11.66,41.23C11.53,40.65 11.50,40.30 11.50,39.26C11.50,37.31 11.80,36.11 12.76,34.20C13.31,33.09 13.87,32.24 14.67,31.27C15.22,30.61 16.62,29.24 17.37,28.62C21.22,25.43 26.52,23.44 32.17,23.06C34.43,22.91 36.33,23.10 39.30,23.77C40.09,23.95 41.01,24.14 41.34,24.19C42.13,24.31 43.68,24.31 44.28,24.19C46.64,23.75 48.40,22.31 49.39,20.03C49.79,19.10 49.95,18.39 49.99,17.26C50.08,15.09 49.52,13.26 48.17,11.23C47.51,10.24 46.06,8.73 45.03,7.95C42.30,5.90 38.86,4.57 34.94,4.04C33.58,3.85 30.19,3.85 28.87,4.04C25.86,4.46 23.29,5.24 20.80,6.51C13.66,10.12 7.60,17.46 4.12,26.70C2.22,31.74 1.57,36.83 2.29,41.05C2.95,44.85 4.64,48.53 7.24,51.80C7.85,52.57 9.79,54.49 10.56,55.09C12.55,56.63 14.51,57.58 16.67,58.07C17.36,58.22 17.63,58.24 19.12,58.24C20.94,58.23 21.48,58.16 22.85,57.76C25.76,56.90 28.25,55.21 30.58,52.51C31.69,51.22 32.58,49.92 34.24,47.19C35.17,45.66 36.54,43.55 37.12,42.77C37.76,41.90 38.86,40.72 39.52,40.18C41.67,38.43 44.18,38.23 45.73,39.68C47.12,40.97 47.31,43.13 46.23,45.36C45.60,46.64 45.10,47.26 42.83,49.53C40.74,51.63 39.93,52.56 39.31,53.64C38.48,55.07 38.21,56.45 38.54,57.62C39.10,59.65 41.14,60.53 44.05,60.02Z"/></svg><b>OBTURA</b></a>
+  <button type="button" id="open" aria-expanded="false" aria-controls="menu">Menu</button>
 </header>
 
 <div class="menu" id="menu" aria-hidden="true">
-  <div class="mh"><span class="brand"><b>OBTURA</b><span>Studio</span></span><button class="x" type="button" id="close">Fermer</button></div>
+  <div class="mh"><span class="brand"><b>OBTURA</b></span><button type="button" id="close">Fermer</button></div>
   <nav aria-label="Menu">
-    <a href="#projets">Projets<small>01</small></a>
-    <a href="#services">Services<small>02</small></a>
-    <a href="#studio">Le studio<small>03</small></a>
-    <a href="#contact">Contact<small>04</small></a>
+    <a href="#projets">Projets</a>
+    <a href="#services">Services</a>
+    <a href="#studio">Le studio</a>
+    <a href="#contact">Contact</a>
   </nav>
-  <div class="mf"><a class="pill g" href="devis.html">Votre projet</a><a class="m" href="mailto:contact@obturastudio.fr">contact@obturastudio.fr</a></div>
+  <div class="mf"><a href="mailto:contact@obturastudio.fr">contact@obturastudio.fr</a></div>
 </div>
 
 <main>
   <section class="hero" id="accueil">
-    <div class="meta lab"><span>Studio web</span><span class="mut">Nantes, FR</span></div>
-    <h1 aria-label="Grandissez avec nous."><span class="fit" data-fit>Grandissez</span><span class="row2"><span class="ser">avec nous.</span><span class="n">CRÉATION<br>DESIGN<br>DÉVELOPPEMENT</span></span></h1>
-    <p class="lead">Des sites sur mesure pour les entreprises, dessinés, codés et suivis à deux.</p>
-    <div class="act"><a class="pill d" href="#projets">Voir les projets</a><a class="pill o" href="devis.html">Devis rapide</a></div>
-    <figure class="shot" id="shot"><img src="img/m-hero.webp" alt="Le logo Obtura posé dans l’herbe au coucher du soleil" width="840" height="1050" fetchpriority="high"><figcaption><span>Obtura, en 3D</span><span>Sur ordinateur</span></figcaption></figure>
+    <img src="img/m-hero.webp" alt="Le logo Obtura posé dans l’herbe au coucher du soleil" width="840" height="1050" fetchpriority="high">
+    <h1 class="ser">Grandissez<br>avec nous.</h1>
   </section>
 
   <section class="sec" id="projets">
-    <div class="sh lab"><span>(01) Projets</span><span class="mut">16 sites</span></div>
-    <h2><span class="fit" data-fit>Projets</span></h2>
-    <p>Une sélection, puis tous nos sites en ligne.</p>
-    <ul class="feat" id="feat"></ul>
-    <div class="idx"><div class="ih lab"><span>Index</span><span class="mut" id="cnt"></span></div><ul id="idx"></ul></div>
+    <h2 class="big">Projets</h2>
+    <ul class="list" id="plist"></ul>
+    <button class="more" type="button" id="more">Voir tous les projets</button>
   </section>
 
-  <section class="dark" id="services">
-    <div class="sh lab"><span>(02) Services</span><span class="mut">04</span></div>
-    <h2><span class="fit" data-fit>Services</span></h2>
-    <ul class="svc">
-      <li><div class="r1"><b>Création</b><span class="n">01</span></div><p>Un site sur mesure, pensé pour votre métier, du premier croquis à la mise en ligne.</p><div class="tags"><span>Site vitrine</span><span>Portfolio</span><span>Mise en ligne</span></div></li>
-      <li><div class="r1"><b>Design</b><span class="n">02</span></div><p>Une identité claire et des pages qui donnent envie de rester.</p><div class="tags"><span>Maquettes</span><span>Charte</span><span>Typographie</span></div></li>
-      <li><div class="r1"><b>Développement</b><span class="n">03</span></div><p>Rapide, accessible, animé quand il le faut, lisible sur tous les écrans.</p><div class="tags"><span>Animations</span><span>3D</span><span>Téléphone</span></div></li>
-      <li><div class="r1"><b>Maintenance</b><span class="n">04</span></div><p>On reste là après : mises à jour, sauvegardes et petites évolutions.</p><div class="tags"><span>Mises à jour</span><span>Sauvegardes</span><span>Évolutions</span></div></li>
-    </ul>
+  <section class="sec" id="services">
+    <h2 class="big">Services</h2>
+    <ul class="svc"><li>Création</li><li>Design</li><li>Développement</li><li>Maintenance</li></ul>
   </section>
 
   <section class="sec" id="studio">
-    <div class="sh lab"><span>(03) Le studio</span><span class="mut">Nantes</span></div>
-    <h2><span class="fit" data-fit>Le studio</span></h2>
-    <p class="bio">Deux personnes, un seul studio : on dessine, on code et on suit chaque site, sans intermédiaire.</p>
-    <div class="duo">
-      <article class="who"><div class="av ser" aria-hidden="true">G</div><b>Gabriel</b><span>Cofondateur · design et développement</span><a href="https://gabyaillet.github.io/port/" target="_blank" rel="noopener">Portfolio ↗</a></article>
-      <article class="who"><div class="av ser" aria-hidden="true">A</div><b>Arthur</b><span>Cofondateur · développement et suivi</span></article>
-    </div>
+    <h2 class="big">Le studio</h2>
+    <p>Deux personnes à Nantes. On dessine, on code et on suit chaque site.</p>
+    <div class="duo"><a href="https://gabyaillet.github.io/port/" target="_blank" rel="noopener">Gabriel</a><span>Arthur</span></div>
   </section>
 
   <section class="end" id="contact">
-    <div class="sh lab"><span>(04) Contact</span><span class="mut">Nantes, FR</span></div>
-    <span class="fit" data-fit>Parlons-en.</span>
-    <p>Trois choix et deux lignes sur vous : on revient vers vous pour en parler, puis on établit votre devis.</p>
-    <div class="act"><a class="pill g" href="devis.html">Demander un devis rapide</a><a class="pill o" href="mailto:contact@obturastudio.fr">Nous écrire</a></div>
+    <h2 class="big">Parlons-en.</h2>
+    <a class="btn" href="devis.html">Demander un devis</a>
     <a class="mail" href="mailto:contact@obturastudio.fr">contact@obturastudio.fr</a>
   </section>
 </main>
 
-<footer>
-  <div><span class="lab">Suivre</span><a href="https://www.instagram.com/obtura.web/" target="_blank" rel="noopener">Instagram ↗</a></div>
-  <div><span class="lab">Plus</span><a href="index.html?3d">Version 3D</a><a href="../obtura/mentions-legales.html">Mentions légales</a></div>
-  <div class="cp"><span>© 2026 Obtura Studio</span><a href="#accueil">Haut de page ↑</a></div>
-</footer>
-
-<a class="float" id="float" href="devis.html" aria-hidden="true" tabindex="-1"><span>Un projet en tête ?</span><em>Devis rapide</em></a>
+<footer><span>© 2026 Obtura</span><div><a href="https://www.instagram.com/obtura.web/" target="_blank" rel="noopener">Instagram</a><a href="index.html?3d">Version 3D</a><a href="../obtura/mentions-legales.html">Mentions</a></div></footer>
 
 <script>
 // les 16 projets (même liste que la galerie de la version 3D, js/galerie.js)
@@ -244,52 +149,39 @@ const ALL = [
   ['La boutique Obtura', 'Intro en 3D', 'boutique', 'https://gabyaillet.github.io/port/magasin/index.html'],
   ['La ville en 2CV', 'Scène 3D', 'ville-2cv', 'https://gabyaillet.github.io/port/vitrine/'],
 ];
-const FEAT = [0, 2, 9, 7]; // à la une : Ndoto, Miette, VANTA R, Morello House
-const pad = i => String(i + 1).padStart(2, '0');
-document.getElementById('feat').innerHTML = FEAT.map(i => { const [n, c, img, link] = ALL[i]; return `<li><a href="${link}" target="_blank" rel="noopener">
-  <figure><img class="lz" src="img/${img}.webp" alt="Le site ${n}" loading="lazy" width="1024" height="640"></figure>
-  <div class="cap"><span class="n">${pad(i)}</span><b>${n}</b><span class="ar" aria-hidden="true">↗</span><i>${c}</i></div></a></li>`; }).join('');
-document.getElementById('idx').innerHTML = ALL.map(([n, c, img, link]) => `<li><a href="${link}" target="_blank" rel="noopener">
-  <img class="lz" src="img/${img}.webp" alt="" loading="lazy" width="52" height="38"><div><b>${n}</b><span>${c}</span></div><span class="ar" aria-hidden="true">↗</span></a></li>`).join('');
-document.getElementById('cnt').textContent = `${ALL.length} sites`;
 
-// grands titres : chaque mot remplit exactement la largeur
-const fits = [...document.querySelectorAll('[data-fit]')];
+const list = document.getElementById('plist'), more = document.getElementById('more');
+let shown = 0;
+function add(n) {
+  list.insertAdjacentHTML('beforeend', ALL.slice(shown, shown + n).map(([name, cat, img, link]) => `<li><a href="${link}" target="_blank" rel="noopener">
+    <figure><img src="img/${img}.webp" alt="Le site ${name}" loading="lazy" width="1024" height="640"></figure>
+    <div class="cap"><b>${name}</b><span>${cat.split(',')[0]}</span></div></a></li>`).join(''));
+  shown = Math.min(ALL.length, shown + n);
+  list.querySelectorAll('img:not(.ok)').forEach(im => im.complete && im.naturalWidth ? im.classList.add('ok') : im.addEventListener('load', () => im.classList.add('ok'), { once: true }));
+  if (shown >= ALL.length) more.remove();
+}
+add(6);
+more.addEventListener('click', () => add(ALL.length));
+
+const fits = [...document.querySelectorAll('h2.big')];
 function fit() {
   for (const el of fits) {
     el.style.fontSize = '100px';
-    const p = el.parentElement, cs = getComputedStyle(p);
-    const w = p.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    el.style.fontSize = (100 * w / el.scrollWidth * 0.995) + 'px';
+    const w = el.parentElement.clientWidth - 2 * parseFloat(getComputedStyle(el.parentElement).paddingLeft);
+    el.style.fontSize = Math.min(100 * w / el.scrollWidth * .99, 150) + 'px';
   }
 }
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(fit); fit();
 addEventListener('resize', fit);
 
-// images : fondu une fois chargées, photo d'accueil qui se pose
-const show = im => im.classList.add('ok');
-document.querySelectorAll('img.lz').forEach(im => im.complete && im.naturalWidth ? show(im) : im.addEventListener('load', () => show(im), { once: true }));
-const shot = document.getElementById('shot'), hi = shot.querySelector('img');
-hi.complete ? shot.classList.add('ok') : hi.addEventListener('load', () => shot.classList.add('ok'), { once: true });
-
-// menu
 const menu = document.getElementById('menu'), open = document.getElementById('open');
 const setMenu = on => { menu.classList.toggle('on', on); menu.setAttribute('aria-hidden', !on); open.setAttribute('aria-expanded', on); document.body.style.overflow = on ? 'hidden' : ''; };
 open.addEventListener('click', () => setMenu(true));
 document.getElementById('close').addEventListener('click', () => setMenu(false));
 menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+const top_ = document.querySelector('.top');
+addEventListener('scroll', () => top_.classList.toggle('s', scrollY > innerHeight - 60), { passive: true });
 addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
-
-// en-tête qui se range en descendant et revient en remontant ; bouton devis en bas une fois l'accueil passé
-const top_ = document.getElementById('top'), fl = document.getElementById('float'), end = document.getElementById('contact');
-let lastY = scrollY;
-addEventListener('scroll', () => {
-  const y = scrollY;
-  top_.classList.toggle('hide', y > 140 && y > lastY + 2);
-  if (y < lastY - 2 || y < 140) top_.classList.remove('hide');
-  lastY = y;
-  fl.classList.toggle('on', y > innerHeight * 0.9 && end.getBoundingClientRect().top > innerHeight * 0.7);
-}, { passive: true });
 </script>
 </body>
 </html>
