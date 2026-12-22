@@ -480,9 +480,12 @@ function buildLogo() {
   return pivot;
 }
 
-{ const R = rng(42); // nuages lointains autour de la colline, et la mer de nuages sous elle
-  cloud(60, 26, -120, 95, 0); cloud(-85, 10, -160, 80, 1); cloud(-46, -6, -70, 44, 2); cloud(110, -2, -170, 70, 3); cloud(-20, 52, -190, 60, 1);
-  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; cloud(Math.cos(a) * 120, -32 + R() * 6, Math.sin(a) * 120 - 20, 90 + R() * 50, i); }
+// la mer de nuages, entre l'espace et la neige : on la traverse une fois, et plus aucun nuage en dessous
+const SEA_Y = 105, NIGHT_CLOUD = new THREE.Color('#7f88c4'); // vue de nuit, d'en haut : bleutée
+{ const R = rng(42), N = MOBILE ? 48 : 80;
+  for (let i = 0; i < N; i++) cloud((R() - 0.5) * 140, SEA_Y - 4 + R() * 7, 14 - R() * 125, 26 + R() * 34, i, 7);
+  // le cœur de la nappe, serré sur le trajet de la caméra : c'est lui qu'on voit défiler
+  for (let i = 0; i < 26; i++) cloud((R() - 0.5) * 26, SEA_Y - 5 + R() * 9, 4 - R() * 40, 12 + R() * 16, i, 3.5);
 }
 await nextFrame();
 const grass = buildGrass(), flowers = buildFlowers(), ground = buildGround(), logo = buildLogo();
@@ -544,7 +547,7 @@ const FLAKE_FRAG = /* glsl */`
     if (a < .01) discard; gl_FragColor = vec4(vC, a);
   }`;
 // 1. la neige de fond : un volume de flocons qui suit la caméra et se répète sans bord visible
-const AIR_N = MOBILE ? 2600 : 7000;
+const AIR_N = MOBILE ? 9000 : 26000;
 const air = (() => {
   const pos = new Float32Array(AIR_N * 3), aR = new Float32Array(AIR_N * 3), r = rng(21);
   for (let i = 0; i < AIR_N; i++) { pos.set([r(), r(), r()], i * 3); aR.set([r(), r(), r()], i * 3); }
@@ -558,7 +561,7 @@ const air = (() => {
       const vec3 B = vec3(22., 13., 22.);
       void main(){
         vec3 q = position * B;
-        q.y -= uTime * (.45 + .5 * aR.x) + uFall;   // uFall : la caméra descend, les flocons l'accompagnent en partie
+        q.y -= uTime * (.7 + .7 * aR.x) + uFall;   // uFall : la caméra descend, les flocons l'accompagnent en partie
         q.x += uTime * .22 + sin(uTime * (.5 + aR.y) + aR.z * 30.) * .35;
         q.z += cos(uTime * (.4 + aR.z * .8) + aR.y * 30.) * .3;
         vec3 c = vec3(uCam.x, 0., uCam.z - 7.);
@@ -566,7 +569,7 @@ const air = (() => {
         vec3 e = smoothstep(vec3(.5), vec3(.38), abs(q) / B);
         vec4 mv = viewMatrix * vec4(q + vec3(uCam.x, uCam.y, uCam.z - 7.), 1.);
         gl_Position = projectionMatrix * mv;
-        float sz = (.012 + .022 * aR.x * aR.x) * uPx / max(-mv.z, .1);
+        float sz = (.020 + .032 * aR.x * aR.x) * uPx / max(-mv.z, .1);
         vS = min(sz, 34.);
         vA = uAlpha * e.x * e.y * e.z * smoothstep(.35, 1.2, -mv.z) * mix(.92, .3, clamp((sz - 6.) / 20., 0., 1.)) * min(1., sz / 1.6);
         gl_PointSize = max(vS, 1.6);
@@ -722,7 +725,7 @@ function camTarget(s) {
 }
 
 /* ---------------------------------------------------------------- défilement (vitesse bridée, comme test5) */
-const VMAX = 1.5, TX_TIMES = [[0.10, 0.315], [0.745, 0.88]];
+const VMAX = 1.5, TX_TIMES = [[0.185, 0.33], [0.745, 0.88]];
 const inText = s => TX_TIMES.some(([a, b]) => s > a - 0.01 && s < b + 0.01);
 const maxScroll = () => document.documentElement.scrollHeight - innerHeight;
 let progress = 0, sCur = 0, firstScroll = true, scrollReady = false, sceneS = 0, vmS = VMAX;
@@ -855,10 +858,10 @@ function snowFrame(s, dt) {
 
 /* ---------------------------------------------------------------- textes */
 const txs = [...document.querySelectorAll('.bt')].map((el, i) => ({ el, segs: [...el.querySelectorAll('.s')], rule: el.querySelector('.rule'), cuts: el.dataset.cut.split(',').map(Number), t: TX_TIMES[i] }));
-const letters2 = [...document.querySelectorAll('.title.t2 .l i')], endUI = $('#contact'), hint = $('.hint'), scrim = $('.scrim'), hudL = $('.hud .hl'), hudR = $('.hud .hr');
+const letters2 = [...document.querySelectorAll('.title.t2 .l i')], endUI = $('#contact'), hint = $('.hint'), scrim = $('.scrim'), mistEl = $('.mist'), hudL = $('.hud .hl'), hudR = $('.hud .hr');
 let phaseNow = '', txShiftPx = 0, endClock = 0;
 function setPhase(s) {
-  const [n, name] = s < 0.14 ? ['01', 'Dans l’espace'] : s < 0.35 ? ['02', 'Les premiers flocons'] : s < 0.70 ? ['03', 'Services'] : s < 0.92 ? ['04', 'Coucher de soleil'] : ['05', 'La neige se pose'];
+  const [n, name] = s < 0.11 ? ['01', 'Dans l’espace'] : s < 0.165 ? ['02', 'La mer de nuages'] : s < 0.35 ? ['03', 'Les premiers flocons'] : s < 0.70 ? ['04', 'Services'] : s < 0.92 ? ['05', 'Coucher de soleil'] : ['06', 'La neige se pose'];
   if (n === phaseNow) return; phaseNow = n;
   const old = hudR.querySelector('span:not(.out)');
   if (old) { old.classList.add('out'); setTimeout(() => old.remove(), 650); }
@@ -1022,12 +1025,12 @@ function tick(now) {
   U.uLogo.value.set(logo.position.x, logo.position.z, hA, clamp01(1 - hA / 0.5));
 
   // le ciel : la nuit étoilée devient le coucher de soleil, les étoiles laissent la place aux flocons
-  const spc = ease(clamp01((cy - 62) / 55));
+  const spc = ease(clamp01((cy - (SEA_Y + 1)) / 20));
   sky.position.copy(camera.position); stars.position.copy(camera.position);
   skyMat.uniforms.uSpace.value = spc;
   stars.material.uniforms.uA.value = spc; stars.material.uniforms.uPR.value = dpr; stars.visible = spc > 0.002;
-  snowU.uAlpha.value = ease(span(s, 0.03, 0.24));
-  const envWant = spc > 0.35 ? envSpace : envSet;
+  snowU.uAlpha.value = ease(clamp01((SEA_Y - 7 - cy) / 20)); // il ne neige que sous la mer de nuages, et ça ne s'arrête plus
+  const envWant = spc > 0.05 ? envSpace : envSet;
   if (scene.environment !== envWant) scene.environment = envWant;
   hemi.groundColor.lerpColors(HEMI_GROUND, HEMI_GROUND_SPACE, spc);
   const sk = s < 0.35 ? 0.35 + 0.58 * ease(s / 0.35) : 0.93 + 0.07 * ease(span(s, 0.35, 0.85));
@@ -1037,9 +1040,13 @@ function tick(now) {
     sunLight.color.lerpColors(LIGHT_DAY, LIGHT_SET, sk); sunLight.intensity = 3.1 - sk * 0.9;
     hemi.color.lerpColors(HEMI_DAY, HEMI_SET, sk); hemi.intensity = 0.5 + sk * 0.35;
   }
+  // nuages fondus près de la caméra ; une fois dessous, la nappe disparaît complètement (le voile cache le passage)
+  const sea = clamp01((cy - (SEA_Y - 11)) / 6);
+  mistEl.style.opacity = (Math.max(0, 1 - Math.abs(cy - (SEA_Y - 3)) / 10) ** 1.2 * 0.94).toFixed(3);
   for (const c of clouds) {
-    const o = (0.55 - 0.33 * ease(span(s, 0.32, 0.42)) * (1 - span(s, 0.70, 0.80))) * (1 - clamp01(spc * 2.2));
-    c.visible = o > 0.005; c.material.opacity = o; c.material.color.copy(LOOK.cloud);
+    const o = sea && clamp01((c.position.distanceTo(camera.position) - c.userData.fade * 0.4) / c.userData.fade) * sea;
+    c.visible = o > 0.005; c.material.opacity = o;
+    if (c.visible) c.material.color.copy(LOOK.cloud).lerp(NIGHT_CLOUD, spc);
   }
   updateUI(s, dt);
   snowFrame(s, dt);

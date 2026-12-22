@@ -30,7 +30,7 @@ a{color:inherit;text-decoration:none}
 #gl.on{opacity:1}
 
 /* la page ne sert qu'à donner de la longueur au défilement : tout est piloté par sa position */
-.track{position:relative;z-index:2;height:1500vh;pointer-events:none}
+.track{position:relative;z-index:2;height:1700vh;pointer-events:none}
 
 .ui{position:fixed;inset:0;z-index:3;pointer-events:none}
 .ui::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(5,25,70,.22));pointer-events:none}
@@ -126,7 +126,7 @@ a{color:inherit;text-decoration:none}
 
 /* au sol : fins traits blancs qui s'effacent un à un quand on monte (les carrés de verre sont en 3D dans la scène) */
 .glass{position:absolute;inset:0;pointer-events:none;z-index:1;--gt:calc(clamp(86px,14vh,150px) + 3px);--gb:78vh}
-.mist{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(120% 90% at 50% 55%,rgba(255,255,255,.96),rgba(236,242,252,.9) 60%,rgba(214,228,248,.85))}
+.mist{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(120% 90% at 50% 45%,#f3dfe0,#dcc3d2 60%,#b9a3c4)}
 .glass .ln{position:absolute;background:rgba(255,255,255,.5)}
 .glass .ln.h{height:1px}
 .glass .ln.v{width:1px}
@@ -177,6 +177,7 @@ html:not(.loaded) body{overflow:hidden}
   <div class="lfoot"><span>La neige se prépare</span><span id="lpct">00</span></div>
 </div>
 <div class="poster" aria-hidden="true"></div>
+<div class="mist" aria-hidden="true"></div>
 <canvas id="gl" aria-hidden="true"></canvas>
 
 <div class="ui">
@@ -196,7 +197,7 @@ html:not(.loaded) body{overflow:hidden}
 
   <div class="scrim" aria-hidden="true"></div>
   <div class="hud" aria-hidden="true"><i class="cm tl"></i><i class="cm tr"></i><i class="cm bl"></i><i class="cm br"></i><p class="hl"><span class="co">Nantes · 47°13′N 1°33′O</span><span class="hr"></span></p></div>
-  <section class="bt" data-cut="0.20"><div class="meta"><span>Qui sommes-nous</span><span>Gabriel &amp; Arthur</span></div><i class="rule"></i><p><span class="s">Deux personnes, <em>un seul studio</em>. </span><span class="s">Gabriel et Arthur dessinent, codent et suivent chaque site.</span></p></section>
+  <section class="bt" data-cut="0.255"><div class="meta"><span>Qui sommes-nous</span><span>Gabriel &amp; Arthur</span></div><i class="rule"></i><p><span class="s">Deux personnes, <em>un seul studio</em>. </span><span class="s">Gabriel et Arthur dessinent, codent et suivent chaque site.</span></p></section>
   <section class="bt" data-cut="0.805"><div class="meta"><span>Travaillez avec nous</span><span>Nantes</span></div><i class="rule"></i><p><span class="s">Retour <em>sur terre</em> : </span><span class="s">parlons de votre projet, on en discute ensemble.</span></p></section>
 
 
@@ -215,6 +216,6 @@ html:not(.loaded) body{overflow:hidden}
 <div class="track" aria-hidden="true"></div>
 
 <script type="importmap">{"imports":{"three":"../obtura/vendor/three/three.module.min.js"}}</script>
-<script type="module" src="js/neige.js?v=1"></script>
+<script type="module" src="js/neige.js?v=3"></script>
 </body>
 </html>
