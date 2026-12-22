@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Obtura — la descente sous la neige</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Obtura Studio crée et entretient des sites web sur mesure pour les entreprises, à Nantes. Design, développement et suivi.">
+<link rel="icon" href="../obtura/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../obtura/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../obtura/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Inter Tight";font-weight:300;font-display:swap;src:url(../obtura/fonts/inter-tight-latin-300-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:400;font-display:swap;src:url(../obtura/fonts/inter-tight-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:500;font-display:swap;src:url(../obtura/fonts/inter-tight-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:600;font-display:swap;src:url(../obtura/fonts/inter-tight-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Anton";font-weight:400;font-display:swap;src:url(../obtura/fonts/anton-latin-400-normal.woff2) format("woff2")}
+
+:root{--ink:#fffaf0;--soft:rgba(255,250,240,.78);--grad:linear-gradient(115deg,#2F45FF 0%,#7A3CFF 40%,#FF4F8B 75%,#FF8A3D 100%)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#2a6fe0}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{font-family:"Inter Tight",system-ui,sans-serif;color:var(--ink);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+
+/* le ciel en CSS sert d'affiche tant que la 3D n'est pas prête, et de version simple sans WebGL */
+.poster{position:fixed;inset:0;z-index:0;background:linear-gradient(#0f45c9 0%,#2f80ea 55%,#9fd0f5 78%,#5d9b2a 78.1%,#2f6a17 100%)}
+#gl{position:fixed;background:#2a6fe0;inset:0;width:100%;height:100%;z-index:1;opacity:0;display:block}
+#gl.on{opacity:1}
+
+/* la page ne sert qu'à donner de la longueur au défilement : tout est piloté par sa position */
+.track{position:relative;z-index:2;height:1500vh;pointer-events:none}
+
+.ui{position:fixed;inset:0;z-index:3;pointer-events:none}
+.ui::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(5,25,70,.22));pointer-events:none}
+.ui a,.ui button{pointer-events:auto}
+
+.top{position:absolute;z-index:5;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:clamp(16px,2.2vw,30px) clamp(18px,3vw,44px)}
+.brand{display:flex;align-items:center;gap:.6rem;font-weight:500;font-size:1rem;letter-spacing:-.01em}
+.brand svg{width:22px;height:22px;fill:currentColor}
+.brand span{font-weight:400;opacity:.8}
+.top nav{display:flex;gap:clamp(14px,2.2vw,34px);font-size:.92rem;font-weight:500}
+.top nav a{position:relative;padding:.3rem 0}
+.top nav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.top nav a:hover::after{transform:scaleX(1);transform-origin:left}
+.top nav{align-items:center}
+.top nav a.cta{padding:.62rem 1.15rem;border-radius:99px;background:var(--grad);color:#fff;font-weight:600;box-shadow:0 8px 24px rgba(40,30,120,.3);transition:transform .4s cubic-bezier(.16,1,.3,1)}
+.top nav a.cta::after{display:none}
+.top nav a.cta:hover{transform:translateY(-2px)}
+
+/* titre : les lettres tombent à leur place juste après l'atterrissage du logo */
+.title{position:absolute;left:0;right:0;top:clamp(86px,14vh,150px);text-align:center;font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;color:#FFF3DC;
+  font-size:clamp(4.2rem,13.5vw,13rem);line-height:1;letter-spacing:.015em;text-shadow:0 .03em .12em rgba(8,30,100,.28)}
+.title .l{display:inline-block;overflow:hidden;padding:.04em .01em 0;vertical-align:top}
+.title .l i{display:inline-block;font-style:inherit;transform:translateY(-115%);will-change:transform}
+.title.t2{font-size:clamp(3.4rem,9.6vw,10rem)}
+.title .sp{width:.22em}
+.kicker{position:absolute;left:0;right:0;top:calc(clamp(86px,14vh,150px) - 1.4rem);text-align:center;font-size:.78rem;letter-spacing:.24em;text-transform:uppercase;font-weight:500;opacity:0}
+
+.foot{text-shadow:0 1px 12px rgba(0,30,0,.55),0 0 2px rgba(0,20,0,.4);position:absolute;bottom:clamp(18px,3vh,34px);font-size:.95rem;line-height:1.4;max-width:22rem;opacity:0}
+.foot.l{left:clamp(18px,3vw,44px)}
+.foot.r{right:clamp(18px,3vw,44px);text-align:right}
+.foot small{display:block;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;opacity:.75;margin-bottom:.35rem}
+
+/* fin */
+.end{position:absolute;right:clamp(18px,4.5vw,72px);bottom:clamp(28px,7vh,72px);max-width:22rem;text-align:right;opacity:0;visibility:hidden}
+.end{text-shadow:0 1px 14px rgba(0,30,0,.6)}
+.end p{font-size:clamp(1.05rem,1.5vw,1.3rem);font-weight:500;letter-spacing:-.02em;margin-bottom:1rem}
+.end a{display:inline-block;padding:.95rem 1.6rem;border-radius:99px;background:var(--grad);color:#fff;font-weight:600;letter-spacing:-.01em;box-shadow:0 10px 30px rgba(40,30,120,.3)}
+.end a.em{display:block;margin-top:.9rem;padding:0;background:none;box-shadow:none;font-size:.9rem;opacity:.8;font-weight:500}
+.devveil{position:fixed;inset:0;z-index:99;background:#ffa75e;opacity:0;pointer-events:none;transition:opacity .55s cubic-bezier(.16,1,.3,1)}
+.devveil.on{opacity:1;pointer-events:auto}
+
+
+
+.credit{position:fixed;z-index:3;right:12px;bottom:6px;font-size:.62rem;opacity:0}
+
+
+
+
+/* détails : repères de cadrage aux coins, coordonnées et nom de l'étape en bas, légende du logo au départ */
+.hud{position:absolute;inset:0;pointer-events:none;z-index:2;transition:opacity .5s}
+.hud .cm{position:absolute;width:14px;height:14px;opacity:.55}
+.hud .cm.tl{left:14px;top:14px;border-left:1px solid;border-top:1px solid}
+.hud .cm.tr{right:14px;top:14px;border-right:1px solid;border-top:1px solid}
+.hud .cm.bl{left:14px;bottom:14px;border-left:1px solid;border-bottom:1px solid}
+.hud .cm.br{right:14px;bottom:14px;border-right:1px solid;border-bottom:1px solid}
+.hud .hl{position:absolute;display:flex;gap:1.6em;bottom:clamp(18px,3vh,34px);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;font-weight:500;opacity:.8;text-shadow:0 1px 10px rgba(0,20,60,.35);transition:opacity .5s}
+.hud .hl{left:clamp(18px,3vw,44px);align-items:flex-start}
+.hud .hr{position:relative;display:inline-block;overflow:hidden;height:1.25em;min-width:26em}
+.hud .hr span{position:absolute;left:0;top:0;white-space:nowrap}
+.hud .hr span{display:block;transition:transform .6s cubic-bezier(.16,1,.3,1)}
+.hud .hr span.out{transform:translateY(-110%)}
+.hud .hr span.in{transform:translateY(110%)}
+.hud .hr b{font-weight:500;opacity:.6;margin-right:.8em}
+.gal-open .hud{opacity:0}
+@media (max-width:700px){.hud .co{display:none}}
+.hint{position:absolute;left:0;right:0;bottom:clamp(18px,3vh,34px);text-align:center;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;font-weight:500;text-shadow:0 1px 12px rgba(10,10,40,.5)}
+/* un vrai bouton transparent sur chaque mot de neige (souris, clavier, doigt) */
+.svbs button{position:absolute;left:0;top:0;background:none;border:0;cursor:pointer;visibility:hidden;border-radius:14px}
+.svbs button:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.end,.hud .hl{transition:color .8s,text-shadow .8s,opacity .5s}
+/* sur la neige : textes foncés */
+.onsnow .end,.onsnow .hud .hl{color:#2b2147;text-shadow:0 0 14px rgba(255,255,255,.75)}
+.onsnow .end a:not(.em){color:#fff;text-shadow:none}
+.onsnow .end a.em{opacity:1;color:#2b2147}
+.onsnow .end{padding:1.1rem 1.3rem 1.2rem;border-radius:22px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.onsnow .end p{margin-bottom:.7rem}
+.scrim{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(12,28,80,.32) 0%,rgba(12,28,80,.14) 38%,rgba(12,28,80,0) 58%)}
+.svk{position:absolute;left:0;right:0;bottom:clamp(54px,9vh,96px);text-align:center;font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;opacity:0;text-shadow:0 1px 14px rgba(40,10,40,.45)}
+.svk span{opacity:.7}
+.sva{position:absolute;top:50%;width:min(27rem,34vw);color:#fff;text-shadow:0 1px 18px rgba(30,8,40,.5);opacity:0;visibility:hidden;transform:translateY(calc(-50% + 18px));transition:opacity .6s,transform .8s cubic-bezier(.16,1,.3,1),visibility 0s .8s}
+.sva.on{opacity:1;visibility:visible;transform:translateY(-50%);transition:opacity .7s .35s,transform .9s .35s cubic-bezier(.16,1,.3,1),visibility 0s}
+.sva.r{right:clamp(18px,5vw,84px)} .sva.l{left:clamp(18px,5vw,84px)}
+.sva .k{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;opacity:.8;margin-bottom:1rem}
+.sva h2{font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(2.8rem,5vw,5rem);line-height:.95;letter-spacing:.005em}
+.sva .d{margin-top:1.2rem;font-size:clamp(.98rem,1.15vw,1.1rem);line-height:1.55}
+.sva ul{list-style:none;margin-top:1.1rem;border-top:1px solid rgba(255,255,255,.35)}
+.sva li{padding:.65rem 0;border-bottom:1px solid rgba(255,255,255,.35);font-size:.95rem}
+.sva .act{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin-top:1.6rem}
+.sva .pf{display:inline-block;padding:.9rem 1.5rem;border-radius:99px;background:var(--grad);color:#fff;font-weight:600;box-shadow:0 10px 30px rgba(40,30,120,.35)}
+.sva .back{font:inherit;color:#fff;background:none;border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:.85rem 1.3rem;cursor:pointer}
+.sva:not(.on) a,.sva:not(.on) button{pointer-events:none}
+@media (max-width:700px){.sva{top:auto;bottom:0;left:0!important;right:0!important;width:auto;transform:none;padding:4rem 18px 24px;background:linear-gradient(transparent,rgba(30,8,40,.75) 45%)}.sva.on{transform:none}}
+
+/* au sol : fins traits blancs qui s'effacent un à un quand on monte (les carrés de verre sont en 3D dans la scène) */
+.glass{position:absolute;inset:0;pointer-events:none;z-index:1;--gt:calc(clamp(86px,14vh,150px) + 3px);--gb:78vh}
+.mist{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(120% 90% at 50% 55%,rgba(255,255,255,.96),rgba(236,242,252,.9) 60%,rgba(214,228,248,.85))}
+.glass .ln{position:absolute;background:rgba(255,255,255,.5)}
+.glass .ln.h{height:1px}
+.glass .ln.v{width:1px}
+/* grands textes : tout le texte est là, le défilement change la phrase mise en valeur ;
+   chaque bloc arrive par le bas et repart vers le haut, plus vite que le logo */
+.bt{position:absolute;left:clamp(20px,4.5vw,72px);top:50%;width:min(44rem,42vw);visibility:hidden;will-change:transform;text-shadow:0 1px 22px rgba(10,30,90,.38),0 0 2px rgba(10,30,90,.25)}
+.bt p{font-weight:400;font-size:clamp(2.2rem,3.4vw,4.1rem);line-height:1.04;letter-spacing:-.035em}
+.bt p em{font-style:normal;font-weight:600}
+.bt .s{transition:opacity .35s}
+.bt sup{display:inline-block;vertical-align:top;margin:.55em .5em 0 0;font-size:.7rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;line-height:1}
+.bt .rule{display:block;height:1px;background:currentColor;opacity:.45;margin:0 0 1.1rem;transform-origin:left}
+.bt .meta{display:flex;justify-content:space-between;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;font-weight:500;opacity:.8;margin-bottom:.8rem}
+
+
+/* chargement : tout est préparé derrière ce rideau, puis il se lève et le logo tombe */
+#loader{position:fixed;inset:0;z-index:20;background:#F4F3F2;color:#212121;display:grid;place-items:center;
+  transition:transform 1.15s cubic-bezier(.76,0,.24,1),border-radius 1.15s cubic-bezier(.76,0,.24,1);border-radius:0 0 0 0/0 0 0 0;--p:0}
+.loaded #loader{transform:translateY(-105%);border-radius:0 0 50% 50%/0 0 14vh 14vh;pointer-events:none}
+.no-gl #loader{display:none}
+.lbox{display:flex;flex-direction:column;align-items:center}
+.lmark{position:relative;width:clamp(104px,10vw,148px);aspect-ratio:1;margin:0 auto}
+.lmark svg{position:absolute;inset:0;width:100%;height:100%}
+.lmark .back{fill:#E6E4E2}
+.lmark .front{fill:#212121;clip-path:inset(calc((1 - var(--p)) * 100%) 0 0 0);transition:clip-path .35s ease}
+.lname{margin-top:1.4rem;text-align:center;font-size:clamp(1.05rem,1.4vw,1.3rem);font-weight:500;letter-spacing:-.01em}
+.lname span{font-weight:300}
+.lfoot{position:absolute;left:clamp(18px,3vw,44px);right:clamp(18px,3vw,44px);bottom:clamp(18px,3vh,34px);display:flex;justify-content:space-between;align-items:flex-end;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:#434343}
+#lpct{font-size:clamp(2.4rem,5vw,4rem);letter-spacing:-.04em;font-weight:500;color:#212121;font-variant-numeric:tabular-nums;line-height:1}
+html:not(.loaded) body{overflow:hidden}
+
+@media (max-width:700px){
+  .foot{max-width:15rem;font-size:.85rem}
+  .foot.r{display:none}
+  .bt{top:clamp(70px,11vh,100px);width:auto;left:18px;right:18px}
+  .bt p{font-size:1.65rem}
+  .end{top:auto;bottom:22px;left:18px;right:18px;text-align:left}
+  .proj{flex-direction:column;align-items:flex-start}
+  .meta{text-align:left}
+  .reel{flex:none;width:100%}
+}
+@media (prefers-reduced-motion:reduce){.title .l i{transform:none}}
+</style>
+</head>
+<body>
+<div id="loader" role="status" aria-label="Chargement">
+  <div class="lbox"><div class="lmark"><svg class="back" viewBox="0 0 64 64" aria-hidden="true"><path d="M44.05,60.02C45.91,59.69 48.38,58.56 51.04,56.82C56.51,53.24 59.91,49.03 61.37,44.05C62.34,40.72 62.28,37.30 61.20,34.38C59.760,30.49 56.86,27.94 52.92,27.11C52.43,27.01 51.94,26.98 50.80,26.98C49.51,26.98 49.20,27.00 48.53,27.15C45.71,27.78 42.74,29.64 40.41,32.24C39.41,33.36 38.41,34.71 36.57,37.47C33.80,41.62 32.93,42.77 31.30,44.40C30.72,44.98 29.95,45.67 29.59,45.94C27.92,47.18 25.94,48.04 23.85,48.44C22.80,48.63 20.15,48.61 19.17,48.39C17.00,47.91 15.41,47.05 14.04,45.63C12.81,44.36 12.07,42.98 11.66,41.23C11.53,40.65 11.50,40.30 11.50,39.26C11.50,37.31 11.80,36.11 12.76,34.20C13.31,33.09 13.87,32.24 14.67,31.27C15.22,30.61 16.62,29.24 17.37,28.62C21.22,25.43 26.52,23.44 32.17,23.06C34.43,22.91 36.33,23.10 39.30,23.77C40.09,23.95 41.01,24.14 41.34,24.19C42.13,24.31 43.68,24.31 44.28,24.19C46.64,23.75 48.40,22.310 49.39,20.03C49.79,19.10 49.95,18.39 49.99,17.26C50.08,15.09 49.52,13.26 48.17,11.23C47.51,10.24 46.06,8.73 45.03,7.95C42.30,5.90 38.86,4.57 34.94,4.04C33.58,3.85 30.19,3.85 28.87,4.04C25.86,4.46 23.29,5.24 20.80,6.51C13.66,10.12 7.60,17.46 4.12,26.70C2.22,31.74 1.57,36.83 2.29,41.05C2.95,44.85 4.64,48.53 7.24,51.80C7.85,52.57 9.79,54.49 10.56,55.09C12.55,56.63 14.51,57.58 16.67,58.07C17.36,58.22 17.630,58.24 19.12,58.24C20.94,58.23 21.48,58.16 22.85,57.76C25.76,56.90 28.25,55.21 30.58,52.51C31.69,51.22 32.58,49.92 34.24,47.19C35.17,45.66 36.54,43.55 37.12,42.77C37.76,41.90 38.86,40.72 39.52,40.18C41.67,38.43 44.18,38.23 45.73,39.68C47.12,40.97 47.31,43.13 46.23,45.36C45.60,46.64 45.10,47.26 42.83,49.53C40.74,51.63 39.93,52.56 39.31,53.64C38.48,55.07 38.21,56.45 38.54,57.620C39.10,59.65 41.14,60.53 44.05,60.02Z"/></svg><svg class="front" viewBox="0 0 64 64" aria-hidden="true"><path d="M44.05,60.02C45.91,59.69 48.38,58.56 51.04,56.82C56.51,53.24 59.91,49.03 61.37,44.05C62.34,40.72 62.28,37.30 61.20,34.38C59.760,30.49 56.86,27.94 52.92,27.11C52.43,27.01 51.94,26.98 50.80,26.98C49.51,26.98 49.20,27.00 48.53,27.15C45.71,27.78 42.74,29.64 40.41,32.24C39.41,33.36 38.41,34.71 36.57,37.47C33.80,41.62 32.93,42.77 31.30,44.40C30.72,44.98 29.95,45.67 29.59,45.94C27.92,47.18 25.94,48.04 23.85,48.44C22.80,48.63 20.15,48.61 19.17,48.39C17.00,47.91 15.41,47.05 14.04,45.63C12.81,44.36 12.07,42.98 11.66,41.23C11.53,40.65 11.50,40.30 11.50,39.26C11.50,37.31 11.80,36.11 12.76,34.20C13.31,33.09 13.87,32.24 14.67,31.27C15.22,30.61 16.62,29.24 17.37,28.62C21.22,25.43 26.52,23.44 32.17,23.06C34.43,22.91 36.33,23.10 39.30,23.77C40.09,23.95 41.01,24.14 41.34,24.19C42.13,24.31 43.68,24.31 44.28,24.19C46.64,23.75 48.40,22.310 49.39,20.03C49.79,19.10 49.95,18.39 49.99,17.26C50.08,15.09 49.52,13.26 48.17,11.23C47.51,10.24 46.06,8.73 45.03,7.95C42.30,5.90 38.86,4.57 34.94,4.04C33.58,3.85 30.19,3.85 28.87,4.04C25.86,4.46 23.29,5.24 20.80,6.51C13.66,10.12 7.60,17.46 4.12,26.70C2.22,31.74 1.57,36.83 2.29,41.05C2.95,44.85 4.64,48.53 7.24,51.80C7.85,52.57 9.79,54.49 10.56,55.09C12.55,56.63 14.51,57.58 16.67,58.07C17.36,58.22 17.630,58.24 19.12,58.24C20.94,58.23 21.48,58.16 22.85,57.76C25.76,56.90 28.25,55.21 30.58,52.51C31.69,51.22 32.58,49.92 34.24,47.19C35.17,45.66 36.54,43.55 37.12,42.77C37.76,41.90 38.86,40.72 39.52,40.18C41.67,38.43 44.18,38.23 45.73,39.68C47.12,40.97 47.31,43.13 46.23,45.36C45.60,46.64 45.10,47.26 42.83,49.53C40.74,51.63 39.93,52.56 39.31,53.64C38.48,55.07 38.21,56.45 38.54,57.620C39.10,59.65 41.14,60.53 44.05,60.02Z"/></svg></div>
+  <p class="lname">Obtura <span>Studio</span></p></div>
+  <div class="lfoot"><span>La neige se prépare</span><span id="lpct">00</span></div>
+</div>
+<div class="poster" aria-hidden="true"></div>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<div class="ui">
+  <header class="top">
+    <a class="brand" href="../obtura/index.html" aria-label="Obtura Studio, accueil">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M44.05,60.02C45.91,59.69 48.38,58.56 51.04,56.82C56.51,53.24 59.91,49.03 61.37,44.05C62.34,40.72 62.28,37.30 61.20,34.38C59.760,30.49 56.86,27.94 52.92,27.11C52.43,27.01 51.94,26.98 50.80,26.98C49.51,26.98 49.20,27.00 48.53,27.15C45.71,27.78 42.74,29.64 40.41,32.24C39.41,33.36 38.41,34.71 36.57,37.47C33.80,41.62 32.93,42.77 31.30,44.40C30.72,44.98 29.95,45.67 29.59,45.94C27.92,47.18 25.94,48.04 23.85,48.44C22.80,48.63 20.15,48.61 19.17,48.39C17.00,47.91 15.41,47.05 14.04,45.63C12.81,44.36 12.07,42.98 11.66,41.23C11.53,40.65 11.50,40.30 11.50,39.26C11.50,37.31 11.80,36.11 12.76,34.20C13.31,33.09 13.87,32.24 14.67,31.27C15.22,30.61 16.62,29.24 17.37,28.62C21.22,25.43 26.52,23.44 32.17,23.06C34.43,22.91 36.33,23.10 39.30,23.77C40.09,23.95 41.01,24.14 41.34,24.19C42.13,24.31 43.68,24.31 44.28,24.19C46.64,23.75 48.40,22.310 49.39,20.03C49.79,19.10 49.95,18.39 49.99,17.26C50.08,15.09 49.52,13.26 48.17,11.23C47.51,10.24 46.06,8.73 45.03,7.95C42.30,5.90 38.86,4.57 34.94,4.04C33.58,3.85 30.19,3.85 28.87,4.04C25.86,4.46 23.29,5.24 20.80,6.51C13.66,10.12 7.60,17.46 4.12,26.70C2.22,31.74 1.57,36.83 2.29,41.05C2.95,44.85 4.64,48.53 7.24,51.80C7.85,52.57 9.79,54.49 10.56,55.09C12.55,56.63 14.51,57.58 16.67,58.07C17.36,58.22 17.630,58.24 19.12,58.24C20.94,58.23 21.48,58.16 22.85,57.76C25.76,56.90 28.25,55.21 30.58,52.51C31.69,51.22 32.58,49.92 34.24,47.19C35.17,45.66 36.54,43.55 37.12,42.77C37.76,41.90 38.86,40.72 39.52,40.18C41.67,38.43 44.18,38.23 45.73,39.68C47.12,40.97 47.31,43.13 46.23,45.36C45.60,46.64 45.10,47.26 42.83,49.53C40.74,51.63 39.93,52.56 39.31,53.64C38.48,55.07 38.21,56.45 38.54,57.620C39.10,59.65 41.14,60.53 44.05,60.02Z"/></svg>
+      Obtura <span>Studio</span>
+    </a>
+    <nav>
+      <a href="../test5/">Le site</a>
+      <a href="../test5/devis.html" class="cta" data-devis>Votre projet</a>
+    </nav>
+  </header>
+
+  <h1 class="title t2" aria-label="Votre projet"><span class="l"><i>V</i></span><span class="l"><i>O</i></span><span class="l"><i>T</i></span><span class="l"><i>R</i></span><span class="l"><i>E</i></span><span class="l sp"> </span><span class="l"><i>P</i></span><span class="l"><i>R</i></span><span class="l"><i>O</i></span><span class="l"><i>J</i></span><span class="l"><i>E</i></span><span class="l"><i>T</i></span></h1>
+
+
+  <div class="scrim" aria-hidden="true"></div>
+  <div class="hud" aria-hidden="true"><i class="cm tl"></i><i class="cm tr"></i><i class="cm bl"></i><i class="cm br"></i><p class="hl"><span class="co">Nantes · 47°13′N 1°33′O</span><span class="hr"></span></p></div>
+  <section class="bt" data-cut="0.20"><div class="meta"><span>Qui sommes-nous</span><span>Gabriel &amp; Arthur</span></div><i class="rule"></i><p><span class="s">Deux personnes, <em>un seul studio</em>. </span><span class="s">Gabriel et Arthur dessinent, codent et suivent chaque site.</span></p></section>
+  <section class="bt" data-cut="0.805"><div class="meta"><span>Travaillez avec nous</span><span>Nantes</span></div><i class="rule"></i><p><span class="s">Retour <em>sur terre</em> : </span><span class="s">parlons de votre projet, on en discute ensemble.</span></p></section>
+
+
+  <p class="svk" aria-hidden="true">(02) Services <span>· cliquez sur un mot</span></p>
+  <div class="svbs"></div>
+  <p class="hint">Défilez pour descendre</p>
+  <aside class="sva r" aria-hidden="true" aria-live="polite"><p class="k"></p><h2></h2><p class="d"></p><ul></ul><div class="act"><a href="../test5/devis.html" class="pf" data-devis>Parlons de votre projet</a><button type="button" class="back">Retour</button></div></aside>
+
+  <section class="end" id="contact">
+    <p>Un projet en tête ? Parlons de votre site.</p>
+    <a href="../test5/devis.html" data-devis>Devis rapide</a>
+    <a class="em" href="mailto:contact@obturastudio.fr">contact@obturastudio.fr</a>
+  </section>
+</div>
+
+<div class="track" aria-hidden="true"></div>
+
+<script type="importmap">{"imports":{"three":"../obtura/vendor/three/three.module.min.js"}}</script>
+<script type="module" src="js/neige.js?v=1"></script>
+</body>
+</html>
