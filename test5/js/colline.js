@@ -3,7 +3,7 @@
 // Le défilement pilote la caméra et le logo (aucune animation ne part seule, sauf la chute d'ouverture).
 import * as THREE from 'three';
 import { SVGLoader } from '../../obtura/vendor/three/SVGLoader.js';
-import { openGallery, galState } from './galerie.js?v=49';
+import { openGallery, galState } from './galerie.js?v=50';
 
 const canvas = document.getElementById('gl');
 const MOBILE = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
@@ -413,11 +413,40 @@ function cloud(x, y, z, w, k, fade = 6) {
   // mer de nuages juste avant les projets : une nappe épaisse qu'on traverse en montant (plus de trou au-dessus
   // de la colline) et qui sert de plancher aux projets vus d'en haut
   for (let n = 0, i = 0; n < 100 && i < 900; i++) { const x = (R() - 0.5) * 150, z = 90 - R() * 150, w = 30 + R() * 34;
-    cloud(x, 46.5 + R() * 3.5, z, w, n++, 7); }
+    cloud(x, 50.5 + R() * 2.5, z, w, n++, 7); }
   // le cœur de la nappe, serré sur le trajet de la caméra : c'est lui qu'on voit défiler
   for (let i = 0; i < 26; i++) { const x = (R() - 0.5) * 26, z = 40 - R() * 46, w = 12 + R() * 16;
     cloud(x, 45.5 + R() * 6, z, w, i, 3.5); }
 }
+
+// la mer de nuages, en vrai : deux nappes pleines (dessus bosselé et éclairé, dessous plus sombre) qui
+// cachent entièrement le ciel ; les nuages peints s'y ajoutent pour le relief. Au passage, le voile blanc
+// couvre l'écran pendant qu'on est dedans.
+const DECK = [46.6, 49.4];
+const deckU = { uLit: { value: new THREE.Color(1, 1, 1) }, uHaze: U.uHaze, uA: { value: 1 }, uCamP: { value: new THREE.Vector3() }, uTime: U.uTime };
+const deckMat = new THREE.ShaderMaterial({
+  uniforms: deckU, side: THREE.DoubleSide, transparent: true, depthWrite: true, toneMapped: false, fog: false,
+  vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: GLSL_NOISE + `
+    uniform vec3 uLit, uHaze, uCamP; uniform float uA, uTime; varying vec3 vW;
+    float fbm(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++){ s += a * vnoise(p); p = p * 2.03 + 7.1; a *= 0.5; } return s; }
+    void main(){
+      vec2 q = vW.xz * 0.045 + vec2(uTime * 0.004, 0.0);
+      float n = fbm(q), m = fbm(q * 3.1 + 4.0);
+      // bosses de cumulus : clair au sommet, ombre dans les creux
+      float b = smoothstep(0.25, 0.75, n * 0.7 + m * 0.3);
+      bool top = cameraPosition.y > vW.y;
+      vec3 shade = uLit * vec3(0.62, 0.64, 0.8);
+      vec3 col = top ? mix(shade, uLit * 1.02, b) : mix(uLit * vec3(0.5, 0.52, 0.68), uLit * vec3(0.82, 0.82, 0.92), b * 0.8);
+      float d = distance(vW.xz, uCamP.xz);
+      col = mix(col, uHaze, smoothstep(80.0, 520.0, d) * 0.7);
+      float a = uA * (1.0 - smoothstep(480.0, 640.0, d));
+      if (a < 0.01) discard;
+      gl_FragColor = vec4(col, a);
+      #include <colorspace_fragment>
+    }`,
+});
+const decks = DECK.map(y => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1300, 1300), deckMat); m.rotation.x = -Math.PI / 2; m.position.y = y; m.renderOrder = -1; m.frustumCulled = false; scene.add(m); return m; });
 
 /* ---------------------------------------------------------------- éclairage et reflets */
 const sunLight = new THREE.DirectionalLight(0xfff2dc, 3.1);
@@ -1277,12 +1306,11 @@ if (MOBILE) servK.querySelector('span').textContent = '· touchez un mot';
 // survol d'un mot : les autres s'estompent
 let svHov = -1;
 svBtns.forEach((b, k) => { b.addEventListener('pointerenter', () => { svHov = k; }); b.addEventListener('pointerleave', () => { if (svHov === k) svHov = -1; }); b.addEventListener('focus', () => { svHov = k; }); b.addEventListener('blur', () => { if (svHov === k) svHov = -1; }); });
-const SV_LINES = ['Du premier croquis à la mise en ligne', 'Identité, pages, détails soignés', 'Rapide, accessible, sur tous les écrans', 'Mises à jour, sauvegardes, évolutions'];
 const svLab = SERVICES.map((S, k) => {
   const el = document.createElement('div'); el.className = 'svl'; el.setAttribute('aria-hidden', 'true');
-  el.innerHTML = `<span class="n">${S[0]} / 04</span><i class="r"></i><span class="d">${SV_LINES[k]}</span>`;
+  el.innerHTML = `<span class="n">${S[0]} / 04</span>`;
   $('.svbs').before(el);
-  return { el, n: el.querySelector('.n'), r: el.querySelector('.r'), d: el.querySelector('.d') };
+  return { el, n: el.querySelector('.n') };
 });
 const servOpenable = () => svT > 0.22 && svT < 0.8;
 function openServ(k) {
@@ -1344,8 +1372,6 @@ function snowFrame(s, dt) {
       const cy = innerHeight / 2 - y * px;
       L.el.style.opacity = (f * dim).toFixed(3);
       L.n.style.transform = `translate(${left.toFixed(1)}px,${(cy - h * px * 0.95).toFixed(1)}px)`;
-      L.r.style.transform = `translate(${(right + 16).toFixed(1)}px,${cy.toFixed(1)}px) scaleX(${(Math.max(0, col - right - 30) * f).toFixed(1)})`;
-      L.d.style.transform = `translate(${col.toFixed(1)}px,${(cy - 10).toFixed(1)}px)`;
     }
     const b = svBtns[k], vis = on && svz.who < 0;
     b.style.visibility = vis ? 'visible' : 'hidden';
@@ -1707,13 +1733,18 @@ function tick(now) {
   const spc0 = ease(clamp01((cy - 72) / 50));
   // à la redescente, sous la nappe : presque plus de nuages (demandé par gab), seulement la nappe au-dessus et l'horizon
   const descending = spT > 0.86 || (spT === 0 && p > 0.85);
-  const zoneVis = { hero: descending ? 0.5 : 1, ascent: clamp01((cy - 2) / 6) * (descending ? 0.08 : 1), floor: clamp01((cy - 12) / 12) };
+  const zoneVis = { hero: descending ? 0.5 : 1, ascent: clamp01((cy - 2) / 6) * (descending ? 0.08 : 1), floor: clamp01((cy - 45) / 2) }; // la nappe peinte n'existe que vue d'en haut : d'en bas, c'est le dessous plein de la mer de nuages
   // traversée de la mer de nuages : un voile blanc quand la caméra est dans la nappe (à la montée et à la redescente)
-  mistEl.style.opacity = (Math.max(0, 1 - Math.abs(cy - 48.5) / 5.5) ** 1.5 * 0.85).toFixed(3);
+  mistEl.style.opacity = Math.min(1, Math.max(0, 1 - (Math.abs(cy - 48) - 1.6) / 3.2)).toFixed(3);
   // il ne neige qu'à la redescente, sous la mer de nuages, et ça ne s'arrête plus jusqu'à la fin
   snowU.uAlpha.value = descending ? ease(clamp01((SEA_Y - 2 - cy) / 8)) : 0;
   air.visible = snowU.uAlpha.value > 0.002;
   if (svT > 0 && !busts.visible) updateTrail(dt);
+  // nappes pleines : elles suivent la caméra à l'horizontale, s'éteignent dans l'espace
+  for (const m of decks) { m.position.x = camera.position.x; m.position.z = camera.position.z; }
+  deckU.uCamP.value.copy(camera.position); deckU.uA.value = (1 - clamp01(spc0 * 2.2)) * (descending ? 1 : clamp01((cy - 8) / 8)); // pas de plafond au-dessus de la colline au début
+  deckU.uLit.value.copy(LOOK.cloud).multiplyScalar(1 - 0.72 * spc0);
+  for (const m of decks) m.visible = deckU.uA.value > 0.003;
   for (const s of clouds) {
     const d = s.position.distanceTo(camera.position);
     const o = clamp01((d - s.userData.fade * 0.4) / s.userData.fade) * zoneVis[s.userData.zone] * (1 - clamp01(spc0 * 2.2)); // pas de nuage dans l'espace
