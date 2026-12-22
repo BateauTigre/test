@@ -17,7 +17,7 @@
   addEventListener('scroll', surScroll, { passive: true }); surScroll();
   tete.addEventListener('focusin', () => tete.classList.remove('cache'));
   const ouvrir = o => {
-    document.documentElement.classList.toggle('menu-ouvert', o);
+    document.documentElement.classList.toggle('menu-ouvert', o); corps.classList.toggle('menu', o);
     document.documentElement.style.overflow = o ? 'hidden' : '';
     menu.setAttribute('aria-expanded', o); menu.firstElementChild.textContent = o ? 'Fermer' : 'Menu';
   };
@@ -56,30 +56,60 @@
     addEventListener('resize', () => { lire(); val = cible; dessine(val); });
   };
 
-  /* Accueil : la vitrine */
+  /* Accueil : l'ouverture, puis la vitrine */
   const vit = $('#vitrine');
   if (vit) {
     const cadres = $$('.vit-img', vit), ims = cadres.map(c => c.firstElementChild), txts = $$('.vit-txt', vit);
     const or = $('.vit-or', vit), fil = $('.vit-fil', vit), blanc = $('.vit-blanc', vit), n = cadres.length;
-    scene(vit, n, v => {
-      const q = blanc.offsetWidth, i = Math.min(n - 1, Math.floor(v)), f = v - i;
-      const t = calme ? Math.round(f) : doux(borne((f - .3) / .5)); // un temps de pause sur chaque bijou
+    const sc = $('.vit-scene', vit), images = $('.vit-images', vit), nom = $('.ouv-nom', vit), gou = $('.ouv-goubill', vit), lum = $('.ouv-lumiere', vit), bas = $('.ouv-bas', vit);
+    const fond = $('.ouv-fond', vit), lignes = $$('.vit-lignes i', vit), lettres = $$('.ouv-nom g', vit);
+    const reflet = $('.ouv-reflet', vit);
+    const mel = (a, b, t) => a + (b - a) * t;
+    let m;
+    const mesurer = () => { // positions de départ (plein écran) et d'arrivée (le carré)
+      const W = vit.clientWidth, Hh = $('.vit-fixe', vit).clientHeight, q = blanc.offsetWidth, x = sc.offsetLeft, y = sc.offsetTop, tel = W <= 800;
+      const ny = nom.offsetTop + gou.getBoundingClientRect().top - nom.getBoundingClientRect().top, nh = gou.getBoundingClientRect().height;
+      const bw = tel ? Math.min(W * 1.12, Hh * .66) : Math.min(W * .6, Hh * .96); // largeur de la bague à l'ouverture
+      const s = bw / (q * 1.66 * .54), bh = bw * .69;
+      const haut = ny + nh * (tel ? 1.3 : .74);                               // le haut de la bague mord sur le nom
+      m = { W, Hh, q, x, y, s, dx: W / 2 - (x + q / 2), dy: haut + bh / 2 - (y + q / 2), ny, nh, mx: parseFloat(getComputedStyle(bas).left) / 2 };
+    };
+    mesurer(); addEventListener('resize', mesurer);
+    scene(vit, n + 1, v0 => {
+      const { W, Hh, q, x, y, s, dx, dy, ny, nh, mx } = m;
+      const b0 = calme ? Math.round(borne(v0)) : borne((v0 - .06) / .8), p = doux(b0), v = Math.max(0, v0 - 1);
+      // 1. l'ouverture se referme sur le carré du logo
+      images.style.transform = p < 1 ? `translate3d(${dx * (1 - p)}px,${dy * (1 - p)}px,0) scale(${mel(s, 1, p)})` : 'none';
+      lum.style.opacity = p > .02 ? 1 - p : ''; lum.style.visibility = p < 1 ? 'visible' : 'hidden';
+      if (p > .02) lum.style.animation = bas.style.animation = 'none';
+      nom.style.visibility = p < .75 ? 'visible' : 'hidden';
+      lettres.forEach((l, k) => { const e = borne(p / .7 - (k % 7) * .03); l.style.transform = e ? `translateY(${-e * 90}%)` : ''; l.style.opacity = 1 - borne(e * 1.35); });
+      bas.style.opacity = p > .02 ? borne(1 - p * 4) : ''; bas.style.visibility = p < .25 ? 'visible' : 'hidden';
+      fond.style.opacity = borne((p - .72) / .28);
+      const l1 = mel(0, x, p), w1 = mel(W, q, p), t1 = mel(0, y, p), h1 = mel(Hh, q, p), o = mel(.34, 1, p);
+      const hy = [mel(ny - nh * .001, y, p), mel(ny + nh, y + q, p)], vx = [mel(mx, x, p), mel(W - mx, x + q, p)];
+      lignes.forEach((l, k) => { l.style.opacity = o; l.style.transform = k < 2 ? `translate3d(${l1}px,${hy[k]}px,0) scaleX(${w1 / W})` : `translate3d(${vx[k - 2]}px,${t1}px,0) scaleY(${h1 / Hh})`; });
+      reflet.style.display = p > .01 ? 'none' : '';
+      or.style.opacity = borne((p - .6) / .4);
+      corps.classList.toggle('passe', p > .6);
+      // 2. la vitrine : un temps de pause sur chaque bijou, puis le volet
+      const i = Math.min(n - 1, Math.floor(v)), f = v - i;
+      const t = calme ? Math.round(f) : doux(borne((f - .3) / .5));
       cadres.forEach((c, k) => {
         const im = ims[k];
-        if (k === i && t < 1) { c.style.visibility = 'visible'; c.style.transform = `translate3d(${-t * 100}%,0,0)`; im.style.transform = `translate3d(${t * 100}%,0,0)`; }
+        if (k === i && t < 1) { c.style.visibility = 'visible'; c.style.overflow = t > 0 ? 'hidden' : 'visible'; c.style.transform = `translate3d(${-t * 100}%,0,0)`; im.style.transform = `translate3d(${t * 100}%,0,0)`; }
         else if (k === i + 1 && t > 0) { c.style.visibility = 'visible'; c.style.transform = `translate3d(${(1 - t) * 100}%,0,0)`; im.style.transform = `translate3d(${(t - 1) * 100}%,0,0)`; }
         else c.style.visibility = 'hidden';
       });
-      // le carré doré passe d'un côté à l'autre du carré blanc
-      const p = i % 2 ? 1 - t : t;
-      or.style.transform = `translate3d(${p * q * .494}px,0,0)`;
+      const g = i % 2 ? 1 - t : t; // le carré doré passe d'un côté à l'autre du carré blanc
+      or.style.transform = `translate3d(${g * q * .494 + (1 - p) * -q * .3}px,0,0)`;
       fil.style.opacity = t > 0 && t < 1 ? Math.min(1, Math.sin(t * Math.PI) * 3) : 0;
       fil.style.transform = `translate3d(${q * (1.33 - 1.66 * t)}px,0,0)`;
-      const a = Math.min(n - 1, t > .5 ? i + 1 : i);
+      const a = p < .7 ? -1 : Math.min(n - 1, t > .5 ? i + 1 : i);
       txts.forEach(x => x.classList.toggle('actif', +x.dataset.i === a));
     });
-    const im0 = ims[0], pret = () => corps.classList.add('pret');
-    im0.complete ? pret() : im0.addEventListener('load', pret, { once: true });
+    const im0 = $('.ouv-bague', vit), pret = () => requestAnimationFrame(() => corps.classList.add('pret'));
+    im0.decode().then(pret, pret); setTimeout(pret, 3500);
   }
 
   /* Atelier : le même bijou sous trois angles */
@@ -88,12 +118,6 @@
     const v = $$('.angles-vue img', ang);
     scene(ang, v.length, x => v.forEach((im, k) => { if (k) im.style.opacity = doux(borne((x - k + 1 - .25) / .5)); if (k < v.length - 1) im.style.visibility = x >= k + .8 ? 'hidden' : 'visible'; }));
   }
-
-  /* Services : l'image suit la ligne survolée */
-  const lignes = $$('.serv'), vues = $$('.serv-vue img');
-  lignes.forEach((l, i) => ['pointerenter', 'focusin'].forEach(ev => l.addEventListener(ev, () => {
-    lignes.forEach((x, k) => x.classList.toggle('actif', k === i)); vues.forEach((x, k) => x.classList.toggle('actif', k === i));
-  })));
 
   /* Horaires : ouvert ou fermé, à l'heure de Janzé */
   const M = [600, 750], H = { 2: [M, [870, 1110]], 3: [M, [870, 1110]], 4: [M], 5: [M, [870, 1110]], 6: [M, [870, 1080]] };

@@ -88,12 +88,13 @@ def page(fn, titre, desc, corps, cls='', js=''):
 <meta name="description" content="{esc(desc)}">
 <!-- Maquette : à retirer le jour de la mise en ligne sur le vrai domaine -->
 <meta name="robots" content="noindex">
-<meta property="og:title" content="{esc(titre)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="https://gabyaillet.github.io/port/jenze/img/partage.jpg"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="{esc(titre)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="https://gabyaillet.github.io/port/jenze/img/partage-2.jpg"><meta property="og:locale" content="fr_FR">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/caslon.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/albert.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=2">
+<script>document.documentElement.classList.add("js")</script>
 {ld}</head>
 <body class="{cls}">
 <a class="saut" href="#contenu">Aller au contenu</a>
@@ -113,7 +114,7 @@ def page(fn, titre, desc, corps, cls='', js=''):
     <p><a href="{FB}" target="_blank" rel="noopener">Facebook</a><br><a href="mentions-legales.html">Mentions légales et confidentialité</a></p>
   </div>
 </footer>
-<script src="js/site.js" defer></script>{js}
+<script src="js/site.js?v=2" defer></script>{js}
 </body>
 </html>
 '''
@@ -133,60 +134,70 @@ VISITE = f'''<section class="visite">
 </section>'''
 
 # ---------- Accueil ----------
-VIT = [('hero','',''),
+L = json.load(open(os.path.join(ROOT, '_source', 'lettres.json')))
+def lettres(k, vb, ech=''):
+    return f'<svg class="ouv-{k}" viewBox="{vb}" aria-hidden="true">' + ''.join(f'<g style="--n:{i}"><path fill-rule="evenodd" d="{d}"/></g>' for i, d in enumerate(L[k])) + '</svg>'
+
+VIT = [('ouv','Bague octogonale, pierre verte',''),
  ('20220805_160818','Bague architecture','Réalisée sur mesure à l’atelier.'),
  ('20220409_183804','Hérisson en orfèvrerie','Réalisé sur mesure à l’atelier.'),
  ('20250725_122106','Bracelet multicolore','Une ligne de pierres, toutes différentes.')]
-imgs = ''
+imgs = f"""<div class="vit-img" data-i="0"><div class="vit-double"><img class="ouv-fond" srcset="img/ouv-fond-m.webp 1000w, img/ouv-fond.webp 1600w" sizes="(max-width:800px) 120vw, 78vw" src="img/ouv-fond.webp" alt="" width="1600" height="1600" decoding="async"><img class="ouv-bague" srcset="img/ouv-bague-m.webp 1200w, img/ouv-bague-1700.webp 1700w, img/ouv-bague.webp 2400w" sizes="(max-width:800px) 200vw, 110vw" src="img/ouv-bague.webp" alt="Bague octogonale en or, sertie d’une pierre verte" width="2400" height="2400" fetchpriority="high" decoding="async"><div class="ouv-reflet" aria-hidden="true"><i></i></div></div></div>"""
 for i,(f,t,d) in enumerate(VIT):
-    src = 'srcset="img/hero-m.webp 900w, img/hero.webp 1600w" sizes="(max-width:800px) 120vw, 78vw" src="img/hero.webp"' if i==0 else f'src="img/bijoux/{f}.webp"'
-    alt = 'Bague carrée en or sertie d’une pierre verte' if i==0 else t
-    imgs += f'<div class="vit-img" data-i="{i}"><img {src} alt="{esc(alt)}" width="1100" height="1100"{" fetchpriority=high" if i==0 else ""} decoding="async"></div>'
+    if i: imgs += f'<div class="vit-img" data-i="{i}"><img src="img/bijoux/{f}.webp" alt="{esc(t)}" width="1100" height="1100" decoding="async"></div>'
 txts = ''.join(f'<div class="vit-txt" data-i="{i}"><h2>{t}</h2><p>{d}</p></div>' for i,(f,t,d) in enumerate(VIT) if i)
 
-SERV = [('Bijouterie','Pour fêter, célébrer ou simplement se faire plaisir. Des bijoux modernes ou classiques, en or, en argent, en cuir ou en acier.','magasin.html','img/bijoux/20240216_162757.webp'),
- ('Création','Créer des bijoux est notre spécialité. Venez nous rencontrer pour imaginer une pièce unique, sur mesure.','atelier.html#creation','img/bijoux/20240903_175900.webp'),
- ('Réparation','Un bijou s’abîme avec le temps et peut casser. Notre atelier, dans la boutique, lui redonne vie.','atelier.html#reparation','img/erwan-atelier.webp'),
- ('Horlogerie','Une gamme de montres au design intemporel, dans un esprit chic et technique.','magasin.html#horlogerie','img/helene-erwan.webp'),
- ('Orfèvrerie','L’or, l’argent et les métaux précieux travaillés en objets de décoration ou en art de la table.','magasin.html#orfevrerie','img/bijoux/20220409_183804.webp')]
-rows = ''.join(f'<li class="serv{" actif" if i==0 else ""}" data-i="{i}"><a href="{u}"><h3>{n}</h3><p>{d}</p></a></li>' for i,(n,d,u,_) in enumerate(SERV))
-vues = ''.join(f'<img class="{"actif" if i==0 else ""}" src="{s}" alt="" loading="lazy" decoding="async">' for i,(_,_,_,s) in enumerate(SERV))
+PORTES = [('creations.html','Les créations',f'{N} bijoux à voir de près','img/bijoux/20240216_162757.webp','bijou'),
+ ('atelier.html','L’atelier','Réparer, imaginer, fabriquer','img/erwan-atelier.webp','photo'),
+ ('magasin.html','Le magasin','Bijoux, montres et orfèvrerie','img/helene-erwan.webp','photo duo')]
+portes = ''.join(f'<a class="porte" href="{u}"><span class="porte-img {k}"><img src="{s}" alt="" loading="lazy" decoding="async"></span><span class="porte-txt"><strong>{t}</strong><span>{d}</span></span><i aria-hidden="true"></i></a>' for u,t,d,s,k in PORTES)
 
-page('index.html','Maison Goubill, artisan orfèvre bijoutier à Janzé','Bijouterie, création sur mesure, réparation, horlogerie et orfèvrerie à Janzé. Erwan Goubill, Meilleur Ouvrier de France 2015, et Hélène vous accueillent.',f'''
+METIERS = [('Bijouterie','Des bijoux modernes ou classiques, en or, en argent, en cuir ou en acier.','magasin.html'),
+ ('Joaillerie','Bagues, pendentifs et boucles où la pierre tient le premier rôle.','creations.html'),
+ ('Création','Une pièce unique, imaginée avec vous et réalisée sur mesure.','atelier.html#creation'),
+ ('Réparation','Un bijou abîmé ou cassé retrouve son éclat dans notre atelier.','atelier.html#reparation'),
+ ('Horlogerie','Des montres au design intemporel, dans un esprit chic et technique.','magasin.html#horlogerie'),
+ ('Orfèvrerie','L’or et l’argent travaillés en objets et en art de la table.','magasin.html#orfevrerie')]
+met = lambda l: '<ul>' + ''.join(f'<li><a href="{u}"><h3>{n}</h3><p>{d}</p></a></li>' for n,d,u in l) + '</ul>'
+
+page('index.html','Maison Goubill, artisan orfèvre bijoutier à Janzé','Bijouterie, création sur mesure, réparation, horlogerie et orfèvrerie à Janzé. Erwan Goubill, Meilleur Ouvrier de France 2015, et Hélène vous accueillent.',f"""
 <section class="vitrine" id="vitrine">
   <div class="vit-fixe">
-    <div class="vit-scene" aria-hidden="false">
+    <div class="ouv-lumiere" aria-hidden="true"></div>
+    <div class="ouv-nom" role="img" aria-label="Maison Goubill">{lettres('maison','0 0 1620 240')}{lettres('goubill','0 0 4212 570')}</div>
+    <div class="vit-scene">
       <div class="vit-images">{imgs}</div>
       <i class="vit-blanc" aria-hidden="true"></i><i class="vit-or" aria-hidden="true"></i><i class="vit-fil" aria-hidden="true"></i>
     </div>
+    <div class="vit-lignes" aria-hidden="true"><i class="h"></i><i class="h"></i><i class="v"></i><i class="v"></i></div>
+    <div class="ouv-bas">
+      <p>Artisan orfèvre bijoutier à&nbsp;Janzé, Meilleur Ouvrier de&nbsp;France.</p>
+      <a class="bouton" href="creations.html">Voir les créations</a>
+    </div>
     <div class="vit-textes">
-      <div class="vit-txt vit-titre actif" data-i="0">
+      <div class="vit-txt vit-titre" data-i="0">
         <h1>Un bijou qui n’existe pas encore.</h1>
         <p>Dessiné avec vous, fabriqué dans notre atelier de Janzé.</p>
-        <p class="liens"><a class="bouton" href="creations.html">Voir les créations</a><a class="lien" href="contact.html">Nous rencontrer</a></p>
+        <p class="liens"><a class="bouton" href="contact.html">Parler de votre projet</a></p>
       </div>
       {txts}
     </div>
   </div>
 </section>
+<section class="portes">{portes}</section>
 <section class="maison">
   <div class="maison-texte">
     <h2>Hélène et Erwan Goubill.</h2>
     <p>Bijouterie, joaillerie, horlogerie et orfèvrerie&nbsp;: Maison Goubill s’est construite sur la qualité, l’authenticité et le travail bien fait.</p>
     <p>Ici, on prend le temps de vous écouter, de vous conseiller et de trouver la pièce qui vous ressemble.</p>
   </div>
-  {cadre('img/helene-erwan.webp','Hélène et Erwan Goubill dans leur bijouterie de Janzé',794,565)}
+  <div class="maison-mof"><img src="img/mof.webp" alt="Signature des Meilleurs Ouvriers de France" width="240" height="402" loading="lazy"><p>Erwan est Meilleur Ouvrier de France depuis 2015.</p></div>
 </section>
-<section class="mof">
-  <img src="img/mof.webp" alt="Signature des Meilleurs Ouvriers de France" width="240" height="402" loading="lazy">
-  <p>Erwan est Meilleur Ouvrier de France depuis 2015.</p>
-  <a class="lien" href="atelier.html">Découvrir l’atelier</a>
+<section class="metiers" data-clair>
+  <h2>Six métiers,<br>une seule adresse.</h2>
+  <div class="met-grille">{met(METIERS[:3])}<div class="met-bague"><img src="img/metiers-bague.webp" alt="Bague carrée en or, pierre verte" width="1500" height="859" loading="lazy" decoding="async"></div>{met(METIERS[3:])}</div>
 </section>
-<section class="services" data-clair>
-  <h2>Cinq métiers, une seule adresse.</h2>
-  <div class="serv-grille"><ul>{rows}</ul><div class="serv-vue" aria-hidden="true"><div class="cadre vu"><div class="cadre-vue">{vues}</div><i class="cadre-or"></i></div></div></div>
-</section>
-{VISITE}''','accueil')
+{VISITE}""",'accueil')
 
 # ---------- Créations ----------
 tuiles = ''
