@@ -1,0 +1,7 @@
+[
+ {"nom":"Fondre","t":0,"texte":"La flamme rend l’or liquide.","alt":"Un chalumeau fait fondre l’or dans un creuset"},
+ {"nom":"Limer","t":5.7,"texte":"La forme se trouve à la main, trait après trait.","alt":"Une lime ajuste l’intérieur d’une bague"},
+ {"nom":"Percer","t":11.1,"texte":"Chaque pierre a son logement.","alt":"Un foret prépare la place des pierres"},
+ {"nom":"Sertir","t":14.5,"texte":"Les pierres entrent une à une.","alt":"Une petite pierre est posée dans la monture en or"},
+ {"nom":"Polir","t":19.5,"texte":"La lumière arrive en dernier.","alt":"L’intérieur d’une bague est poli au manchon"}
+]
