@@ -114,7 +114,7 @@ a{color:inherit;text-decoration:none}
 }
 
 /* galerie de tous les projets (bouton Projets) : un champ d'images qu'on traverse */
-.gal{position:fixed;inset:0;z-index:30;visibility:hidden;opacity:0;background:radial-gradient(120% 90% at 50% 50%,#1a1630 0%,#0b0a14 70%);transition:opacity .7s cubic-bezier(.65,0,.35,1),visibility 0s .7s;color:#fff}
+.gal{position:fixed;inset:0;z-index:30;visibility:hidden;opacity:0;background:linear-gradient(#0a37b0,#5aa2ea);transition:opacity .7s cubic-bezier(.65,0,.35,1),visibility 0s .7s;color:#fff}
 .gal-open .gal{visibility:visible;opacity:1;transition:opacity .7s cubic-bezier(.65,0,.35,1)}
 .gal canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .gal .ghead{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:clamp(16px,2.2vw,30px) clamp(18px,3vw,44px);pointer-events:none}
@@ -142,16 +142,37 @@ html.gal-open,html.gal-open body{overflow:hidden}
 
 
 
-/* textes qui alternent à gauche et à droite pendant la montée et la descente : un seul à la fois */
-.tx{position:absolute;top:50%;transform:translateY(-50%);width:min(30rem,31vw);visibility:hidden;text-shadow:0 1px 18px rgba(10,30,90,.32)}
-.tx.l{left:clamp(18px,4.5vw,72px)}
-.tx.r{right:clamp(18px,4.5vw,72px);text-align:right}
-.tx .k{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;margin-bottom:1rem}
-.tx h2{font-weight:600;font-size:clamp(2.3rem,4.2vw,4.4rem);line-height:.98;letter-spacing:-.045em;margin-bottom:1.1rem}
-.tx h2 .m{display:block;overflow:hidden;padding-bottom:.07em}
-.tx h2 .m span{display:block;will-change:transform}
-.tx .d{font-size:clamp(.98rem,1.15vw,1.1rem);line-height:1.5;max-width:24rem}
-.tx.r .d{margin-left:auto}
+
+/* détails : repères de cadrage aux coins, coordonnées et nom de l'étape en bas, légende du logo au départ */
+.hud{position:absolute;inset:0;pointer-events:none;z-index:2;transition:opacity .5s}
+.hud .cm{position:absolute;width:14px;height:14px;opacity:.55}
+.hud .cm.tl{left:14px;top:14px;border-left:1px solid;border-top:1px solid}
+.hud .cm.tr{right:14px;top:14px;border-right:1px solid;border-top:1px solid}
+.hud .cm.bl{left:14px;bottom:14px;border-left:1px solid;border-bottom:1px solid}
+.hud .cm.br{right:14px;bottom:14px;border-right:1px solid;border-bottom:1px solid}
+.hud .hl{position:absolute;display:flex;gap:1.6em;bottom:clamp(18px,3vh,34px);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;font-weight:500;opacity:.8;text-shadow:0 1px 10px rgba(0,20,60,.35);transition:opacity .5s}
+.hud .hl{left:clamp(18px,3vw,44px);align-items:flex-start}
+.hud .hr{position:relative;display:inline-block;overflow:hidden;height:1.25em;min-width:16em}
+.hud .hr span{position:absolute;left:0;top:0;white-space:nowrap}
+.hud .hr span{display:block;transition:transform .6s cubic-bezier(.16,1,.3,1)}
+.hud .hr span.out{transform:translateY(-110%)}
+.hud .hr span.in{transform:translateY(110%)}
+.hud .hr b{font-weight:500;opacity:.6;margin-right:.8em}
+.fig{position:absolute;left:0;top:0;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;font-weight:500;opacity:0;white-space:nowrap;text-shadow:0 1px 10px rgba(0,20,60,.35);pointer-events:none}
+.fig i{position:absolute;right:100%;top:.55em;width:56px;height:1px;background:currentColor;margin-right:10px;transform-origin:right;opacity:.7}
+.fig i::before{content:"";position:absolute;left:-3px;top:-2.5px;width:6px;height:6px;border-radius:50%;background:currentColor}
+.fig small{display:block;font-size:.62rem;opacity:.7;margin-top:.3rem;letter-spacing:.14em}
+.gal-open .hud{opacity:0}
+@media (max-width:700px){.hud .co,.fig{display:none}}
+
+/* grands textes : tout le texte est là, le défilement change la phrase mise en valeur ;
+   chaque bloc arrive par le bas et repart vers le haut, plus vite que le logo */
+.bt{position:absolute;left:clamp(20px,4.5vw,72px);top:50%;width:min(44rem,42vw);visibility:hidden;will-change:transform;text-shadow:0 1px 22px rgba(10,30,90,.28)}
+.bt p{font-weight:600;font-size:clamp(2.1rem,3.2vw,3.9rem);line-height:1.03;letter-spacing:-.045em}
+.bt .s{transition:opacity .35s}
+.bt sup{display:inline-block;vertical-align:top;margin:.55em .5em 0 0;font-size:.7rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;line-height:1}
+.bt .rule{display:block;height:1px;background:currentColor;opacity:.45;margin:0 0 1.1rem;transform-origin:left}
+.bt .meta{display:flex;justify-content:space-between;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;font-weight:500;opacity:.8;margin-bottom:.8rem}
 
 /* Services, pendant la redescente : quatre colonnes pleine hauteur (bandes sur téléphone) dont les photos
    fondent comme un liquide sous la souris (js/liquide.js). Les cartes sont placées en JS à chaque image. */
@@ -196,10 +217,8 @@ html:not(.loaded) body{overflow:hidden}
 @media (max-width:700px){
   .foot{max-width:15rem;font-size:.85rem}
   .foot.r{display:none}
-  .tx{top:clamp(70px,11vh,100px);transform:none;width:auto;left:18px;right:18px}
-  .tx h2{font-size:2.1rem;margin-bottom:.7rem}
-  .tx .k{margin-bottom:.6rem}
-  .tx .d{font-size:.92rem;max-width:17rem}
+  .bt{top:clamp(70px,11vh,100px);width:auto;left:18px;right:18px}
+  .bt p{font-size:1.65rem}
   .end{top:auto;bottom:22px;left:18px;right:18px;text-align:left}
   .proj{flex-direction:column;align-items:flex-start}
   .meta{text-align:left}
@@ -242,11 +261,11 @@ html:not(.loaded) body{overflow:hidden}
 
   <p class="foot l"><small>Obtura Studio</small>Des sites sur mesure pour les entreprises, dessinés et suivis à deux.</p>
 
-  <section class="tx l"><p class="k">Obtura Studio</p><h2><span class="m"><span>Grandissez</span></span><span class="m"><span>avec nous.</span></span></h2><p class="d">Un studio web à Nantes, à deux, pour faire monter votre marque.</p></section>
-  <section class="tx r"><p class="k">(01) Projets</p><h2><span class="m"><span>Des sites qui</span></span><span class="m"><span>se voient de loin.</span></span></h2><p class="d">Sites vitrines, portfolios et expériences en 3D, en ligne et suivis.</p></section>
-  <section class="tx l"><p class="k">(02) Services</p><h2><span class="m"><span>Du premier croquis</span></span><span class="m"><span>à la mise en ligne.</span></span></h2><p class="d">Création, design, développement et maintenance, au même endroit.</p></section>
-  <section class="tx r"><p class="k">(03) Qui sommes-nous</p><h2><span class="m"><span>Deux personnes,</span></span><span class="m"><span>un seul studio.</span></span></h2><p class="d">Gabriel et Arthur dessinent, codent et suivent chaque site.</p></section>
-  <section class="tx l"><p class="k">(04) Travaillez avec nous</p><h2><span class="m"><span>Retour sur terre :</span></span><span class="m"><span>parlons de vous.</span></span></h2><p class="d">Racontez-nous votre projet, on en discute ensemble.</p></section>
+  <div class="hud" aria-hidden="true"><i class="cm tl"></i><i class="cm tr"></i><i class="cm bl"></i><i class="cm br"></i><p class="hl"><span class="co">Nantes · 47°13′N 1°33′O</span><span class="hr"></span></p></div>
+  <p class="fig" aria-hidden="true"><i></i>Fig. 01 · Le logo<small>Laque blanche, posé dans l’herbe</small></p>
+  <section class="bt" data-cut="0.1025,0.1625"><div class="meta"><span>Obtura Studio</span><span>Nantes</span></div><i class="rule"></i><p><span class="s">Grandissez avec nous, avec un studio web à Nantes. </span><span class="s">Des sites qui se voient de loin. </span><span class="s">Du premier croquis à la mise en ligne.</span></p></section>
+  <section class="bt" data-cut="0.8795"><div class="meta"><span>Qui sommes-nous</span><span>Gabriel &amp; Arthur</span></div><i class="rule"></i><p><span class="s">Deux personnes, un seul studio. </span><span class="s">Gabriel et Arthur dessinent, codent et suivent chaque site.</span></p></section>
+  <section class="bt" data-cut="0.94"><div class="meta"><span>Travaillez avec nous</span><span>Nantes</span></div><i class="rule"></i><p><span class="s">Retour sur terre : </span><span class="s">parlons de votre projet, on en discute ensemble.</span></p></section>
 
 
   <div class="bn" data-who="0"><button type="button"><b>Gabriel</b><small>Voir sa présentation</small></button></div>
@@ -281,6 +300,6 @@ html:not(.loaded) body{overflow:hidden}
 <div class="track" aria-hidden="true"></div>
 
 <script type="importmap">{"imports":{"three":"../obtura/vendor/three/three.module.min.js"}}</script>
-<script type="module" src="js/colline.js?v=33"></script>
+<script type="module" src="js/colline.js?v=34"></script>
 </body>
 </html>

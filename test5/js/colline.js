@@ -3,8 +3,8 @@
 // Le défilement pilote la caméra et le logo (aucune animation ne part seule, sauf la chute d'ouverture).
 import * as THREE from 'three';
 import { SVGLoader } from '../../obtura/vendor/three/SVGLoader.js';
-import { openGallery, galState } from './galerie.js?v=33';
-import { createLiquid } from './liquide.js?v=33';
+import { openGallery, galState } from './galerie.js?v=34';
+import { createLiquid } from './liquide.js?v=34';
 
 const canvas = document.getElementById('gl');
 const MOBILE = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
@@ -56,10 +56,10 @@ function groundY(x, z) {
 const CREST = new THREE.Vector3(0, groundY(0, HILL.cz), HILL.cz);
 // coucher de soleil pendant la redescente : tout passe du jour à ces valeurs selon le défilement
 const DAY = { top: SKY.top.clone(), mid: SKY.mid.clone(), hor: SKY.hor.clone(), sun: SUN.clone(), sunC: new THREE.Color(1.0, 0.93, 0.78).multiplyScalar(2.6), amb: new THREE.Color(0.22, 0.36, 0.70).multiplyScalar(0.5), cloud: new THREE.Color(1, 1, 1) };
-const SET = { top: new THREE.Color('#231a5c'), mid: new THREE.Color('#b8507e'), hor: new THREE.Color('#ffa75e'), sun: new THREE.Vector3(-0.8, 0.12, 0.55).normalize(),
-  sunC: new THREE.Color(1.0, 0.5, 0.24).multiplyScalar(2.3), amb: new THREE.Color(0.40, 0.24, 0.42).multiplyScalar(0.45), cloud: new THREE.Color(1.0, 0.74, 0.66) };
+const SET = { top: new THREE.Color('#1c2463'), mid: new THREE.Color('#b9637f'), hor: new THREE.Color('#ffa968'), sun: new THREE.Vector3(0.36, 0.06, -0.93).normalize(),
+  sunC: new THREE.Color(1.0, 0.5, 0.24).multiplyScalar(2.3), amb: new THREE.Color(0.40, 0.24, 0.42).multiplyScalar(0.45), cloud: new THREE.Color(1.0, 0.7, 0.58) };
 // étape « heure dorée » entre les deux : le haut reste bleu, l'horizon se réchauffe (pas de passage par le gris)
-const GOLD = { top: new THREE.Color('#163a9c'), mid: new THREE.Color('#5d78cc'), hor: new THREE.Color('#ffc994'), sun: new THREE.Vector3(-0.7, 0.35, 0.6).normalize(),
+const GOLD = { top: new THREE.Color('#163a9c'), mid: new THREE.Color('#5d78cc'), hor: new THREE.Color('#ffc994'), sun: new THREE.Vector3(0.75, 0.3, 0.1).normalize(),
   sunC: new THREE.Color(1.0, 0.75, 0.5).multiplyScalar(2.5), amb: new THREE.Color(0.32, 0.32, 0.56).multiplyScalar(0.48), cloud: new THREE.Color(1.0, 0.9, 0.8) };
 
 const GLSL_NOISE = /* glsl */`
@@ -334,6 +334,13 @@ const skyMat = new THREE.ShaderMaterial({
       c = mix(c, uHor * 1.02, smoothstep(0.0, -0.3, d.y));
       float s = max(dot(d, uSun), 0.0);
       c += mix(vec3(1.0, 0.95, 0.85), vec3(1.0, 0.62, 0.3), uSet) * (pow(s, mix(600.0, 260.0, uSet)) * 2.0 + pow(s, mix(14.0, 5.0, uSet)) * mix(0.18, 0.55, uSet)) * (1.0 - uSpace * 0.9);
+      // coucher plus vrai : côté soleil, l'horizon s'embrase (jaune → orange) ; à l'opposé, il reste rose et bleuté
+      float az = dot(normalize(d.xz + 1e-4), normalize(uSun.xz + 1e-4)) * 0.5 + 0.5;
+      float low = exp(-max(d.y, 0.0) * 5.0);
+      c = mix(c, c * vec3(0.82, 0.8, 1.08) + vec3(0.02, 0.0, 0.05), uSet * (1.0 - az) * 0.55);
+      c += vec3(1.0, 0.5, 0.16) * uSet * pow(az, 4.0) * low * 0.42;
+      c += vec3(1.0, 0.82, 0.5) * uSet * exp(-abs(d.y - uSun.y) * 18.0) * pow(az, 24.0) * 0.3;
+      c += vec3(1.0, 0.85, 0.55) * uSet * pow(s, 90.0) * 0.7;
       // l'espace : presque noir, un fin liseré bleu-violet au ras de l'horizon (la Terre est en bas)
       vec3 sp = mix(vec3(0.004, 0.006, 0.018), vec3(0.012, 0.008, 0.03), smoothstep(-0.2, 0.6, d.y));
       sp += vec3(0.10, 0.16, 0.42) * exp(-abs(d.y + 0.05) * 9.0) * 0.55 + vec3(0.30, 0.12, 0.30) * exp(-abs(d.y + 0.02) * 30.0) * 0.25;
@@ -421,6 +428,7 @@ sunLight.shadow.bias = -0.0005; sunLight.shadow.normalBias = 0.02;
 scene.add(sunLight, sunLight.target);
 const hemi = new THREE.HemisphereLight(0x9cc7ff, 0x3a6a1a, 0.5); scene.add(hemi);
 const HEMI_GROUND = new THREE.Color(0x3a6a1a), HEMI_GROUND_SPACE = new THREE.Color(0x10142e);
+const SUN_FILL = new THREE.Vector3(-0.8, 0.14, 0.55).normalize();
 const HEMI_DAY = new THREE.Color(0x9cc7ff), HEMI_SET = new THREE.Color(0xd89ab8), LIGHT_DAY = new THREE.Color(0xfff2dc), LIGHT_SET = new THREE.Color(0xffa060);
 
 // environnement : le même ciel + un sol vert, filtré une fois pour le jour et une fois pour le coucher
@@ -1035,8 +1043,9 @@ const $ = s => document.querySelector(s);
 const letters = [...document.querySelectorAll('.title:not(.t2) .l i')], letters2 = [...document.querySelectorAll('.title.t2 .l i')]; // OBTURA au début, VOTRE PROJET à la fin
 const kicker = $('.kicker'), feet = [...document.querySelectorAll('.foot')], projUI = $('.proj'), endUI = $('#contact');
 // [côté, début, fin] de chaque texte : jamais deux à l'écran en même temps
-const TX_TIMES = [[0.04, 0.10], [0.105, 0.16], [0.165, 0.225], [0.855, 0.905], [0.922, 0.96]];
-const txs = [...document.querySelectorAll('.tx')].map((el, i) => ({ el, lines: [...el.querySelectorAll('h2 .m span')], k: el.querySelector('.k'), d: el.querySelector('.d'), t: TX_TIMES[i] }));
+// [début, fin] de chaque grand texte (montée ; redescente avant les Services ; après les Services)
+const TX_TIMES = [[0.04, 0.225], [0.855, 0.905], [0.922, 0.96]];
+const txs = [...document.querySelectorAll('.bt')].map((el, i) => ({ el, segs: [...el.querySelectorAll('.s')], rule: el.querySelector('.rule'), cuts: el.dataset.cut.split(',').map(Number), t: TX_TIMES[i] }));
 const TILT = [-4, 2.5, -2, 4.5], LIFT = [1.5, -1, 2, -0.5], TILT_M = [-3, 2.5, -2, 3]; // cartes penchées, chacune un peu différemment
 const servUI = $('.serv'), servK = $('.serv .sh .k'), servCards = [...document.querySelectorAll('.sc')];
 // Services en quatre colonnes pleine hauteur (quatre bandes sur téléphone), choisies par gab parmi 3 essais.
@@ -1068,6 +1077,29 @@ function setProject(i) {
   pnum.textContent = `${String(i + 1).padStart(2, '0')} / ${String(NP).padStart(2, '0')}`;
   pcat.textContent = cat; plink.href = link; plink.setAttribute('aria-label', `Voir le site ${name}`);
 }
+let txShiftPx = 0;
+// détails : nom de l'étape en bas à droite (change en glissant), légende du logo à l'ouverture
+const hud = $('.hud'), hudL = $('.hud .hl'), hudR = $('.hud .hr'), fig = $('.fig');
+let phaseNow = '', figV = new THREE.Vector3();
+function phaseOf(p) {
+  if (svT > 0) return ['05', 'Services'];
+  if (spT > 0) return ['04', 'Dans l’espace'];
+  if (p < 0.035) return ['01', 'Sur la colline'];
+  if (p < 0.29) return ['02', 'La montée'];
+  if (p < 0.8) return ['03', 'Au-dessus des nuages'];
+  if (p < 0.85) return ['03', 'Heure dorée'];
+  if (p < 0.95) return ['06', 'Coucher de soleil'];
+  return ['07', 'Retour sur terre'];
+}
+function setPhase(p) {
+  const [n, name] = phaseOf(p), key = n + name;
+  if (key === phaseNow) return;
+  phaseNow = key;
+  const old = hudR.querySelector('span:not(.out)');
+  if (old) { old.classList.add('out'); setTimeout(() => old.remove(), 650); }
+  const sp = document.createElement('span'); sp.className = 'in'; sp.innerHTML = `<b>${n}</b>${name}`;
+    hudR.appendChild(sp); void sp.offsetWidth; sp.classList.remove('in');
+}
 let titleIn = 0;      // 0..1 : arrivée des lettres après l'atterrissage (temps)
 let titleClock = -1;
 let endClock = 0;
@@ -1094,18 +1126,33 @@ function updateUI(p, dt, q) {
   });
   const heroVis = titleClock > 0.5 ? clamp01((titleClock - 0.5) / 0.8) * (1 - leave) : 0;
   kicker.style.opacity = heroVis; feet.forEach(f => f.style.opacity = heroVis);
-  // textes alternés : chacun entre (lignes qui montent d'un masque), reste, puis repart vers le haut
+  // grands textes : le bloc monte du bas, dérive à peine, puis file vers le haut (plus vite que le logo) ;
+  // la phrase mise en valeur suit le défilement (coupures data-cut), les autres restent lisibles mais pâles
+  const VH = innerHeight; let shift = 0;
   for (const x of txs) {
-    const [a, b] = x.t, R = 0.016;
-    const tin = clamp01((p - a) / R), tout = clamp01((p - (b - R)) / R);
+    { const [a, b] = x.t; shift = Math.max(shift, ease(clamp01((p - a + 0.01) / 0.03)) * ease(clamp01((b + 0.02 - p) / 0.035))); }
+    const [a, b] = x.t, RI = 0.02, RO = 0.012;
+    const tin = clamp01((p - a) / RI), tout = clamp01((p - (b - RO)) / RO);
     const vis = tin > 0 && tout < 1;
     x.el.style.visibility = vis ? 'visible' : 'hidden';
     if (!vis) continue;
-    x.lines.forEach((l, i) => { const k = ease(clamp01(tin * 1.35 - i * 0.2)), o = ease(clamp01(tout * 1.35 - i * 0.15));
-      l.style.transform = `translateY(${((1 - k) * 108 - o * 108).toFixed(2)}%)`; });
-    const f = ease(clamp01(tin * 1.5 - 0.35)) * (1 - ease(clamp01(tout * 1.5)));
-    x.k.style.opacity = (f * 0.85).toFixed(3); x.d.style.opacity = (f * 0.92).toFixed(3);
-    x.d.style.transform = `translateY(${((1 - f) * 12).toFixed(1)}px)`;
+    const drift = (clamp01((p - a) / (b - a)) - 0.5) * -0.06 * VH;
+    const y = (1 - ease(tin)) * 0.75 * VH - tout * tout * 1.25 * VH + drift;
+    x.el.style.transform = `translateY(calc(-50% + ${y.toFixed(1)}px))`;
+    x.rule.style.transform = `scaleX(${ease(clamp01(tin * 1.2 - 0.2)).toFixed(3)})`;
+    // poids de chaque phrase : fondu de ±0.006 autour des coupures
+    const W = 0.006;
+    x.segs.forEach((sg, i) => {
+      const lo = i === 0 ? -1 : x.cuts[i - 1], hi = i < x.cuts.length ? x.cuts[i] : 2;
+      const on = clamp01((p - lo + W) / (2 * W)) * clamp01((hi + W - p) / (2 * W));
+      sg.style.opacity = (0.3 + 0.7 * on).toFixed(3);
+    });
+  }
+  // pendant un grand texte, toute la vue glisse vers la droite (le logo passe à droite du texte)
+  const sx = innerWidth > 700 ? shift * 0.2 * innerWidth : 0;
+  if (Math.abs(sx - txShiftPx) > 0.05) {
+    txShiftPx = sx;
+    if (sx > 0.05) camera.setViewOffset(innerWidth, innerHeight, -sx, 0, innerWidth, innerHeight); else camera.clearViewOffset();
   }
   // Services, pendant la redescente : les colonnes montent pendant la pause, puis repartent vers le haut
   // pendant que la redescente reprend (p 0.9075 → 0.925)
@@ -1131,6 +1178,16 @@ function updateUI(p, dt, q) {
     liquid.frame(rects, alphas, 0);
     if (liquid.active && liquid.ok && !servSwept) { servSwept = true; liquid.sweep(); } // un passage liquide automatique à l'arrivée
   } else servSwept = false;
+  // détails : étape, coordonnées (cachées quand le pied de l'accueil est là), légende du logo
+  setPhase(p);
+  hudL.style.opacity = (0.8 * (1 - heroVis) * clamp01((p - 0.03) / 0.01)).toFixed(3);
+  hud.style.opacity = sv ? 0 : 1;
+  const figK = heroVis * (p < 0.02 ? 1 : 0);
+  fig.style.opacity = (figK * 0.9).toFixed(3);
+  if (figK > 0.01 && logo) {
+    figV.copy(logo.position); figV.y += 0.55; figV.x += 0.55; figV.project(camera);
+    fig.style.transform = `translate(${((figV.x * 0.5 + 0.5) * innerWidth + 70).toFixed(1)}px, ${((-figV.y * 0.5 + 0.5) * innerHeight).toFixed(1)}px)`;
+  }
   // projets
   const pv = clamp01((p - 0.29) / 0.03) * (1 - clamp01((p - 0.79) / 0.03));
   projUI.style.opacity = pv; projUI.style.visibility = pv > 0.01 ? 'visible' : 'hidden';
@@ -1384,7 +1441,8 @@ function tick(now) {
   const sk = spT > 0 ? 0.31 + 0.39 * ease(spT) : p < 0.85 ? ease(clamp01((p - 0.80) / 0.13)) : 0.7 + 0.3 * ease(clamp01((p - 0.85) / 0.08));
   if (Math.abs(sk - U.uSet.value) > 1e-4 || sk === 0 && U.uSet.value !== 0) {
     setLook(sk);
-    sunLight.position.copy(SUN).multiplyScalar(12).add(CREST);
+    // le soleil se couche devant nous (dans le ciel) ; la lumière du logo garde une source devant-gauche, sinon il passe à contre-jour
+    sunLight.position.copy(SUN).lerp(SUN_FILL, sk).normalize().multiplyScalar(12).add(CREST);
     sunLight.color.lerpColors(LIGHT_DAY, LIGHT_SET, sk); sunLight.intensity = 3.1 - sk * 0.9;
     hemi.color.lerpColors(HEMI_DAY, HEMI_SET, sk);
     hemi.intensity = 0.5 + sk * 0.35;
@@ -1402,7 +1460,7 @@ function tick(now) {
   }
 }
 
-function resize() {
+function resize() { txShiftPx = -1;
   renderer.setSize(innerWidth, innerHeight, false);
   sizeTrail();
   frameSetup();
