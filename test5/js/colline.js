@@ -3,8 +3,8 @@
 // Le défilement pilote la caméra et le logo (aucune animation ne part seule, sauf la chute d'ouverture).
 import * as THREE from 'three';
 import { SVGLoader } from '../../obtura/vendor/three/SVGLoader.js';
-import { openGallery, galState } from './galerie.js?v=34';
-import { createLiquid } from './liquide.js?v=34';
+import { openGallery, galState } from './galerie.js?v=35';
+import { createLiquid } from './liquide.js?v=35';
 
 const canvas = document.getElementById('gl');
 const MOBILE = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
@@ -56,10 +56,10 @@ function groundY(x, z) {
 const CREST = new THREE.Vector3(0, groundY(0, HILL.cz), HILL.cz);
 // coucher de soleil pendant la redescente : tout passe du jour à ces valeurs selon le défilement
 const DAY = { top: SKY.top.clone(), mid: SKY.mid.clone(), hor: SKY.hor.clone(), sun: SUN.clone(), sunC: new THREE.Color(1.0, 0.93, 0.78).multiplyScalar(2.6), amb: new THREE.Color(0.22, 0.36, 0.70).multiplyScalar(0.5), cloud: new THREE.Color(1, 1, 1) };
-const SET = { top: new THREE.Color('#1c2463'), mid: new THREE.Color('#b9637f'), hor: new THREE.Color('#ffa968'), sun: new THREE.Vector3(0.36, 0.06, -0.93).normalize(),
-  sunC: new THREE.Color(1.0, 0.5, 0.24).multiplyScalar(2.3), amb: new THREE.Color(0.40, 0.24, 0.42).multiplyScalar(0.45), cloud: new THREE.Color(1.0, 0.7, 0.58) };
+const SET = { top: new THREE.Color('#231a5c'), mid: new THREE.Color('#b8507e'), hor: new THREE.Color('#ffa75e'), sun: new THREE.Vector3(-0.8, 0.12, 0.55).normalize(),
+  sunC: new THREE.Color(1.0, 0.5, 0.24).multiplyScalar(2.3), amb: new THREE.Color(0.40, 0.24, 0.42).multiplyScalar(0.45), cloud: new THREE.Color(1.0, 0.74, 0.66) };
 // étape « heure dorée » entre les deux : le haut reste bleu, l'horizon se réchauffe (pas de passage par le gris)
-const GOLD = { top: new THREE.Color('#163a9c'), mid: new THREE.Color('#5d78cc'), hor: new THREE.Color('#ffc994'), sun: new THREE.Vector3(0.75, 0.3, 0.1).normalize(),
+const GOLD = { top: new THREE.Color('#163a9c'), mid: new THREE.Color('#5d78cc'), hor: new THREE.Color('#ffc994'), sun: new THREE.Vector3(-0.7, 0.35, 0.6).normalize(),
   sunC: new THREE.Color(1.0, 0.75, 0.5).multiplyScalar(2.5), amb: new THREE.Color(0.32, 0.32, 0.56).multiplyScalar(0.48), cloud: new THREE.Color(1.0, 0.9, 0.8) };
 
 const GLSL_NOISE = /* glsl */`
@@ -334,13 +334,6 @@ const skyMat = new THREE.ShaderMaterial({
       c = mix(c, uHor * 1.02, smoothstep(0.0, -0.3, d.y));
       float s = max(dot(d, uSun), 0.0);
       c += mix(vec3(1.0, 0.95, 0.85), vec3(1.0, 0.62, 0.3), uSet) * (pow(s, mix(600.0, 260.0, uSet)) * 2.0 + pow(s, mix(14.0, 5.0, uSet)) * mix(0.18, 0.55, uSet)) * (1.0 - uSpace * 0.9);
-      // coucher plus vrai : côté soleil, l'horizon s'embrase (jaune → orange) ; à l'opposé, il reste rose et bleuté
-      float az = dot(normalize(d.xz + 1e-4), normalize(uSun.xz + 1e-4)) * 0.5 + 0.5;
-      float low = exp(-max(d.y, 0.0) * 5.0);
-      c = mix(c, c * vec3(0.82, 0.8, 1.08) + vec3(0.02, 0.0, 0.05), uSet * (1.0 - az) * 0.55);
-      c += vec3(1.0, 0.5, 0.16) * uSet * pow(az, 4.0) * low * 0.42;
-      c += vec3(1.0, 0.82, 0.5) * uSet * exp(-abs(d.y - uSun.y) * 18.0) * pow(az, 24.0) * 0.3;
-      c += vec3(1.0, 0.85, 0.55) * uSet * pow(s, 90.0) * 0.7;
       // l'espace : presque noir, un fin liseré bleu-violet au ras de l'horizon (la Terre est en bas)
       vec3 sp = mix(vec3(0.004, 0.006, 0.018), vec3(0.012, 0.008, 0.03), smoothstep(-0.2, 0.6, d.y));
       sp += vec3(0.10, 0.16, 0.42) * exp(-abs(d.y + 0.05) * 9.0) * 0.55 + vec3(0.30, 0.12, 0.30) * exp(-abs(d.y + 0.02) * 30.0) * 0.25;
@@ -428,7 +421,6 @@ sunLight.shadow.bias = -0.0005; sunLight.shadow.normalBias = 0.02;
 scene.add(sunLight, sunLight.target);
 const hemi = new THREE.HemisphereLight(0x9cc7ff, 0x3a6a1a, 0.5); scene.add(hemi);
 const HEMI_GROUND = new THREE.Color(0x3a6a1a), HEMI_GROUND_SPACE = new THREE.Color(0x10142e);
-const SUN_FILL = new THREE.Vector3(-0.8, 0.14, 0.55).normalize();
 const HEMI_DAY = new THREE.Color(0x9cc7ff), HEMI_SET = new THREE.Color(0xd89ab8), LIGHT_DAY = new THREE.Color(0xfff2dc), LIGHT_SET = new THREE.Color(0xffa060);
 
 // environnement : le même ciel + un sol vert, filtré une fois pour le jour et une fois pour le coucher
@@ -1441,8 +1433,7 @@ function tick(now) {
   const sk = spT > 0 ? 0.31 + 0.39 * ease(spT) : p < 0.85 ? ease(clamp01((p - 0.80) / 0.13)) : 0.7 + 0.3 * ease(clamp01((p - 0.85) / 0.08));
   if (Math.abs(sk - U.uSet.value) > 1e-4 || sk === 0 && U.uSet.value !== 0) {
     setLook(sk);
-    // le soleil se couche devant nous (dans le ciel) ; la lumière du logo garde une source devant-gauche, sinon il passe à contre-jour
-    sunLight.position.copy(SUN).lerp(SUN_FILL, sk).normalize().multiplyScalar(12).add(CREST);
+    sunLight.position.copy(SUN).multiplyScalar(12).add(CREST);
     sunLight.color.lerpColors(LIGHT_DAY, LIGHT_SET, sk); sunLight.intensity = 3.1 - sk * 0.9;
     hemi.color.lerpColors(HEMI_DAY, HEMI_SET, sk);
     hemi.intensity = 0.5 + sk * 0.35;
