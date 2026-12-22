@@ -42,7 +42,7 @@ const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.05, 2
 camera.rotation.order = 'YXZ';
 
 const SUN = new THREE.Vector3(-0.5, 0.72, 0.48).normalize();
-const SKY = { top: new THREE.Color('#1446b8'), mid: new THREE.Color('#3a7fdc'), hor: new THREE.Color('#9ccbf2') };
+const SKY = { top: new THREE.Color('#0a2c86'), mid: new THREE.Color('#215fc4'), hor: new THREE.Color('#6fa8e6') };
 
 /* ---------------------------------------------------------------- la colline */
 // Une calotte de sphère (rayon 30 m) avec de petites bosses : la même formule sert au JS (pied des brins) et au GPU.
@@ -55,10 +55,10 @@ function groundY(x, z) {
 const CREST = new THREE.Vector3(0, groundY(0, HILL.cz), HILL.cz);
 // coucher de soleil pendant la redescente : tout passe du jour à ces valeurs selon le défilement
 const DAY = { top: SKY.top.clone(), mid: SKY.mid.clone(), hor: SKY.hor.clone(), sun: SUN.clone(), sunC: new THREE.Color(1.0, 0.93, 0.78).multiplyScalar(2.6), amb: new THREE.Color(0.22, 0.36, 0.70).multiplyScalar(0.5), cloud: new THREE.Color(1, 1, 1) };
-const SET = { top: new THREE.Color('#2b2a6c'), mid: new THREE.Color('#c96886'), hor: new THREE.Color('#ffb46a'), sun: new THREE.Vector3(-0.8, 0.12, 0.55).normalize(),
-  sunC: new THREE.Color(1.0, 0.5, 0.24).multiplyScalar(2.3), amb: new THREE.Color(0.40, 0.24, 0.42).multiplyScalar(0.45), cloud: new THREE.Color(1.0, 0.74, 0.66) };
+const SET = { top: new THREE.Color('#15133f'), mid: new THREE.Color('#6c2a4e'), hor: new THREE.Color('#c85f2a'), sun: new THREE.Vector3(-0.8, 0.12, 0.55).normalize(),
+  sunC: new THREE.Color(1.0, 0.5, 0.24).multiplyScalar(2.3), amb: new THREE.Color(0.40, 0.24, 0.42).multiplyScalar(0.45), cloud: new THREE.Color(0.9, 0.6, 0.55) };
 // étape « heure dorée » entre les deux : le haut reste bleu, l'horizon se réchauffe (pas de passage par le gris)
-const GOLD = { top: new THREE.Color('#163a9c'), mid: new THREE.Color('#5d78cc'), hor: new THREE.Color('#ffc994'), sun: new THREE.Vector3(-0.7, 0.35, 0.6).normalize(),
+const GOLD = { top: new THREE.Color('#0d2a78'), mid: new THREE.Color('#4559a8'), hor: new THREE.Color('#f0a86c'), sun: new THREE.Vector3(-0.7, 0.35, 0.6).normalize(),
   sunC: new THREE.Color(1.0, 0.75, 0.5).multiplyScalar(2.5), amb: new THREE.Color(0.32, 0.32, 0.56).multiplyScalar(0.48), cloud: new THREE.Color(1.0, 0.9, 0.8) };
 
 const GLSL_NOISE = /* glsl */`
@@ -195,7 +195,7 @@ function buildGrass() {
       void main(){
         vec3 V = normalize(cameraPosition - vW);
         vec3 N = normalize(vN); if (dot(N, V) < 0.0) N = -N;
-        vec3 base = vec3(0.007, 0.02, 0.005), mid = vec3(0.034, 0.1, 0.016), tip = vec3(0.17, 0.34, 0.05);
+        vec3 base = vec3(0.005, 0.015, 0.004), mid = vec3(0.026, 0.08, 0.012), tip = vec3(0.13, 0.28, 0.04);
         vec3 col = mix(base, mid, smoothstep(0.0, 0.45, vT));
         col = mix(col, tip, smoothstep(0.35, 1.0, vT));
         col *= 0.72 + 0.5 * vRand;
@@ -1039,9 +1039,9 @@ const TX_TIMES = [[0.04, 0.225], [0.855, 0.905], [0.922, 0.96]];
 const txs = [...document.querySelectorAll('.bt')].map((el, i) => ({ el, segs: [...el.querySelectorAll('.s')], rule: el.querySelector('.rule'), cuts: el.dataset.cut.split(',').map(Number), t: TX_TIMES[i] }));
 const TILT = [-4, 2.5, -2, 4.5], LIFT = [1.5, -1, 2, -0.5], TILT_M = [-3, 2.5, -2, 3]; // cartes penchées, chacune un peu différemment
 // Services, pendant la redescente : un lieu de la scène, comme l'espace des bustes ou le ciel des projets.
-// Le logo s'arrête dans le ciel du coucher ; la caméra le quitte et vole vers quatre grands mots en laque
-// blanche (la même matière que le logo) qui flottent dans le ciel, en colonne. Elle s'arrête devant chacun
-// (sa phrase s'affiche en bas à gauche), descend au suivant, puis revient au logo qui reprend sa descente.
+// Le logo s'arrête dans le ciel du coucher ; la caméra le quitte et vole vers quatre panneaux de verre bleuté
+// (comme les carrés de l'accueil) qui flottent dans le ciel, en colonne. Elle s'arrête devant chacun
+// (nom et phrase peints sur le verre), descend au suivant, puis revient au logo qui reprend sa descente.
 const SERV_EXIT = 0.0175;
 const SERVICES = [
   ['01', 'Création', 'CRÉATION', 'Un site sur mesure, pensé pour votre métier, du premier croquis à la mise en ligne.'],
@@ -1049,45 +1049,69 @@ const SERVICES = [
   ['03', 'Développement', 'DÉVELOPPEMENT', 'Rapide, accessible, animé quand il le faut, lisible sur tous les écrans.'],
   ['04', 'Maintenance', 'MAINTENANCE', 'On reste là après : mises à jour, sauvegardes et petites évolutions.'],
 ];
-const SV_EM = 1.15, SV_GAP = 4.4;                 // hauteur d'un mot (m) et écart vertical entre deux mots
-const SV_OFF = new THREE.Vector3(8.5, 1.6, -11);  // la colonne de mots, par rapport au logo arrêté
-const SV_CAM = new THREE.Vector3(0, 0.2, 10.5);   // la caméra devant chaque mot
+const SV_W = 6.2, SV_H = 3.9, SV_GAP = 5.4;        // panneau de verre (m) et écart vertical entre deux panneaux
+const SV_OFF = new THREE.Vector3(8.5, 1.6, -11);  // la colonne de panneaux, par rapport au logo arrêté
+const SV_CAM = new THREE.Vector3(0, 0.1, 9.6);    // la caméra devant chaque panneau
 const servWords = new THREE.Group(); servWords.visible = false; scene.add(servWords);
 const servUI = $('.svd'), servN = $('.svd .n'), servP = $('.svd p:last-child'), servK = $('.svk');
-fetch('data/services-mots.json').then(r => r.json()).then(({ upm, words }) => {
-  const [face, edge] = logo.children[0].material;
-  SERVICES.forEach(([, , W], k) => {
-    const { d, w } = words[W];
-    const data = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${d}"/></svg>`);
-    const shapes = [];
-    for (const p of data.paths) for (const s of SVGLoader.createShapes(p)) {
-      const pts = s.extractPoints(6);
-      const sh = new THREE.Shape(pts.shape.map(v => new THREE.Vector2(v.x, -v.y)));
-      sh.holes = pts.holes.map(h => new THREE.Path(h.map(v => new THREE.Vector2(v.x, -v.y))));
-      shapes.push(sh);
-    }
-    const geo = new THREE.ExtrudeGeometry(shapes, { depth: upm * 0.16, bevelEnabled: true, bevelThickness: upm * 0.03, bevelSize: upm * 0.018, bevelSegments: 3, curveSegments: 4 });
-    geo.translate(-w / 2, -upm * 0.36, 0);
-    geo.scale(SV_EM / upm, SV_EM / upm, SV_EM / upm);
-    geo.computeVertexNormals();
-    const m = new THREE.Mesh(geo, [face, edge]);
-    m.position.set(0, -k * SV_GAP, 0);
-    m.userData.k = k;
-    servWords.add(m);
-  });
-}).catch(() => {});
+// panneaux de verre bleuté (comme les carrés de l'accueil) : plaque épaisse arrondie, fin liseré blanc,
+// le texte du service peint une fois dans une texture posée juste devant
+function svPanel(k) {
+  const g = new THREE.Group();
+  const r = 0.22, w = SV_W, h = SV_H, s = new THREE.Shape();
+  s.moveTo(-w / 2 + r, -h / 2); s.lineTo(w / 2 - r, -h / 2); s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
+  s.lineTo(w / 2, h / 2 - r); s.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); s.lineTo(-w / 2 + r, h / 2);
+  s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); s.lineTo(-w / 2, -h / 2 + r); s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+  const geo = new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2, curveSegments: 6 });
+  geo.translate(0, 0, -0.06);
+  const glass = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: 0x9cc6ff, roughness: 0.18, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08, transparent: true, opacity: 0.34, depthWrite: false, envMapIntensity: 1.2 }));
+  const line = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.ShapeGeometry(s, 6), 20), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 }));
+  line.position.z = 0.1;
+  const cv = document.createElement('canvas'); cv.width = 1600; cv.height = Math.round(1600 * h / w);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
+  face.position.z = 0.11;
+  const draw = () => {
+    const x = cv.getContext('2d'), W = cv.width, H = cv.height, m = 92, [num, , NAME, phrase] = SERVICES[k];
+    x.clearRect(0, 0, W, H); x.fillStyle = '#fff';
+    x.font = '500 30px "Inter Tight", sans-serif'; x.letterSpacing = '6px'; x.globalAlpha = 0.85;
+    x.fillText(`${num} / 04`, m, m + 20); x.textAlign = 'right'; x.fillText('SERVICES', W - m, m + 20); x.textAlign = 'left';
+    x.globalAlpha = 0.5; x.fillRect(m, m + 52, W - 2 * m, 2); x.globalAlpha = 1; x.letterSpacing = '0px';
+    let fs = 210; x.font = `400 ${fs}px "Anton", Impact, sans-serif`;
+    while (x.measureText(NAME).width > W - 2 * m && fs > 60) { fs -= 6; x.font = `400 ${fs}px "Anton", Impact, sans-serif`; }
+    x.fillText(NAME, m, H * 0.56);
+    x.font = '400 50px "Inter Tight", sans-serif'; x.globalAlpha = 0.92;
+    const words = phrase.split(' '); let ln = '', y = H - m - 70; const lines = [];
+    for (const wd of words) { const t2 = ln ? ln + ' ' + wd : wd; if (x.measureText(t2).width > W * 0.72) { lines.push(ln); ln = wd; } else ln = t2; }
+    lines.push(ln); y = H - m - (lines.length - 1) * 62;
+    lines.forEach((l, i) => x.fillText(l, m, y + i * 62));
+    tex.needsUpdate = true;
+  };
+  draw(); document.fonts.ready.then(draw);
+  Promise.all(['400 100px "Anton"', '400 50px "Inter Tight"', '500 30px "Inter Tight"'].map(f => document.fonts.load(f))).then(draw).catch(() => {});
+  g.add(glass, line, face);
+  return g;
+}
+SERVICES.forEach((_, k) => { const m = svPanel(k); m.position.set(0, -k * SV_GAP, 0); m.userData.k = k; servWords.add(m); });
+// petits carrés de verre qui flottent autour des panneaux, comme à l'accueil
+const svBits = [];
+[[-4.4, 1.2, -1.5, 0.9], [4.1, -2.6, 1.2, 0.6], [-3.6, -7.9, 0.8, 1.3], [4.6, -10.4, -1.8, 0.8], [-4.2, -14.6, 1.5, 0.7], [3.9, -17.6, 0.6, 1.1]].forEach(([x0, y0, z0, sz]) => {
+  const b = new THREE.Mesh(new THREE.BoxGeometry(sz, sz, 0.06), new THREE.MeshPhysicalMaterial({ color: 0xa8ceff, roughness: 0.2, clearcoat: 1, transparent: true, opacity: 0.4, depthWrite: false }));
+  b.position.set(x0, y0, z0); b.userData.y0 = y0; svBits.push(b); servWords.add(b);
+});
 const svL = new THREE.Vector3(), _sp = new THREE.Vector3(), _sq = new THREE.Quaternion(), _sb = new THREE.Vector3(), _sbq = new THREE.Quaternion(), _sm = new THREE.Matrix4(), _sv3 = new THREE.Vector3();
 let svHave = false, svShown = -1;
 const station = (k, out) => out.copy(svL).add(SV_OFF).add(_sv3.set(0, -k * SV_GAP, 0));
 function servFrame(p) {
   if (svT > 0 && !svHave) { svL.copy(logo.position); svHave = true; }
   if (svT > 0) svL.copy(logo.position); // le logo est arrêté pendant la pause
-  const near = svHave && p > 0.86 && p < 0.95 && servWords.children.length === 4;
+  const near = svHave && p > 0.86 && p < 0.95;
   servWords.visible = near;
   if (!near) { servUI.style.opacity = 0; servK.style.opacity = 0; return false; }
   servWords.position.copy(svL).add(SV_OFF);
   const t = performance.now() / 1000;
-  servWords.children.forEach(m => { const k = m.userData.k; m.rotation.set(Math.sin(t * 0.4 + k) * 0.03, -0.06 + Math.sin(t * 0.3 + k * 2) * 0.05, 0); m.position.x = Math.sin(t * 0.25 + k * 1.3) * 0.15; });
+  servWords.children.forEach(m => { const k = m.userData.k; if (k === undefined) return; m.rotation.set(Math.sin(t * 0.4 + k) * 0.03, -0.06 + Math.sin(t * 0.3 + k * 2) * 0.05, 0); m.position.x = Math.sin(t * 0.25 + k * 1.3) * 0.15; });
+  svBits.forEach((b, i) => { b.position.y = b.userData.y0 + Math.sin(t * 0.5 + i * 1.7) * 0.25; b.rotation.set(Math.sin(t * 0.3 + i) * 0.2, Math.sin(t * 0.4 + i * 2) * 0.35, 0); });
   if (svT <= 0) { servUI.style.opacity = 0; servK.style.opacity = 0; return false; }
   // trajet : logo → mot 1 → … → mot 4 → logo ; arrêt devant chaque mot
   const u = svT;
@@ -1110,7 +1134,7 @@ function servFrame(p) {
   // texte du service en face
   const cur = Math.round(pos), sh = (1 - back) * (1 - Math.min(1, Math.abs(pos - cur) * 4));
   if (cur !== svShown) { svShown = cur; servN.textContent = `${SERVICES[cur][0]} / 04 · ${SERVICES[cur][1]}`; servP.textContent = SERVICES[cur][3]; }
-  servUI.style.opacity = sh.toFixed(3);
+  servUI.style.opacity = 0; void sh;
   servK.style.opacity = ((1 - back) * 0.85).toFixed(3);
   return true;
 }
@@ -1132,8 +1156,9 @@ function setProject(i) {
 let txShiftPx = 0;
 const scrim = document.querySelector('.scrim');
 // détails : nom de l'étape en bas à droite (change en glissant), légende du logo à l'ouverture
-const hud = $('.hud'), hudL = $('.hud .hl'), hudR = $('.hud .hr'), fig = $('.fig');
-let phaseNow = '', figV = new THREE.Vector3();
+const hud = $('.hud'), hudL = $('.hud .hl'), hudR = $('.hud .hr');
+let phaseNow = '';
+const glassSq = [...document.querySelectorAll('.glass .sq')], glassLn = [...document.querySelectorAll('.glass .ln')], glassEl = $('.glass');
 function phaseOf(p) {
   if (svT > 0) return ['05', 'Services'];
   if (spT > 0) return ['04', 'Dans l’espace'];
@@ -1209,16 +1234,19 @@ function updateUI(p, dt, q) {
     if (sx > 0.05) camera.setViewOffset(innerWidth, innerHeight, -sx, 0, innerWidth, innerHeight); else camera.clearViewOffset();
   }
   const sv = servFrame(p);
+  // carrés de verre et traits blancs, seulement au sol : en montant, les carrés descendent avec la colline
+  // (chacun à sa vitesse, comme posés à des profondeurs différentes) et les traits s'effacent un à un
+  { const g = clamp01((p - 0.02) / 0.09), H = innerHeight;
+    glassEl.style.visibility = g >= 1 ? 'hidden' : 'visible';
+    if (g < 1) {
+      glassSq.forEach((e, i) => { const k = ease(g) * (0.9 + (i % 4) * 0.22); e.style.transform = `translate3d(0,${(k * H).toFixed(1)}px,0)`; });
+      glassLn.forEach((e, i) => { e.style.opacity = (1 - ease(clamp01((g - i * 0.09) / 0.32))).toFixed(3); });
+    }
+  }
   // détails : étape, coordonnées (cachées quand le pied de l'accueil est là), légende du logo
   setPhase(p);
   hudL.style.opacity = (0.8 * (1 - heroVis) * clamp01((p - 0.03) / 0.01) * (p > 0.28 && p < 0.81 ? 0 : 1)).toFixed(3);
   hud.style.opacity = 1;
-  const figK = heroVis * (p < 0.02 ? 1 : 0);
-  fig.style.opacity = (figK * 0.9).toFixed(3);
-  if (figK > 0.01 && logo) {
-    figV.copy(logo.position); figV.y += 0.55; figV.x += 0.55; figV.project(camera);
-    fig.style.transform = `translate(${((figV.x * 0.5 + 0.5) * innerWidth + 70).toFixed(1)}px, ${((-figV.y * 0.5 + 0.5) * innerHeight).toFixed(1)}px)`;
-  }
   // projets
   const pv = clamp01((p - 0.29) / 0.03) * (1 - clamp01((p - 0.79) / 0.03));
   projUI.style.opacity = pv; projUI.style.visibility = pv > 0.01 ? 'visible' : 'hidden';
