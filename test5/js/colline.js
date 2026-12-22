@@ -3,8 +3,7 @@
 // Le défilement pilote la caméra et le logo (aucune animation ne part seule, sauf la chute d'ouverture).
 import * as THREE from 'three';
 import { SVGLoader } from '../../obtura/vendor/three/SVGLoader.js';
-import { openGallery, galState } from './galerie.js?v=36';
-import { createLiquid } from './liquide.js?v=36';
+import { createLiquid } from './liquide.js?v=37';
 
 const canvas = document.getElementById('gl');
 const MOBILE = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
@@ -405,7 +404,7 @@ function cloud(x, y, z, w, k, fade = 6) {
   for (let i = 0; i < 16; i++) { const z = 10 + R() * 55, x = (R() < 0.5 ? -1 : 1) * (6 + R() * 14); cloud(x, 14 + R() * 30, z, 16 + R() * 18, i); }
   zone = 'floor';
   // plancher de nuages sous les projets
-  for (let n = 0, i = 0; n < 46 && i < 600; i++) { const x = (R() - 0.5) * 120, z = 85 - R() * 120, w = 30 + R() * 34;
+  for (let n = 0, i = 0; n < 64 && i < 900; i++) { const x = (R() - 0.5) * 120, z = 150 - R() * 185, w = 30 + R() * 34;
     if (Math.hypot(x, z + 2) < 9 + w * 0.5) continue; // trou au-dessus de la colline : on monte et on redescend sans traverser un nuage
     cloud(x, 46 + R() * 5, z, w, n++, 10); }
 }
@@ -499,15 +498,26 @@ const REST_ROT = new THREE.Euler(-0.05, -0.34, 0.03);
 const mix = (a, b, t) => a + (b - a) * t;
 
 /* ---------------------------------------------------------------- projets */
-const PROJECTS = [ // une sélection : tous les projets sont dans la galerie (bouton Projets)
-  ['Noa Ellsworth', 'Portrait en points, portfolio', 'noa', 'https://gabyaillet.github.io/port/point/'],
+const PROJECTS = [ // tous les projets, au-dessus des nuages (la page Projets à part a été retirée : gab voulait qu'ils soient dans le site)
+  ['Ndoto', 'Safari, site vitrine', 'ndoto', 'https://gabyaillet.github.io/port/voyage/'],
+  ['Grenat', 'Joaillerie, site vitrine', 'grenat', 'https://gabyaillet.github.io/port/bijouterie/'],
+  ['Miette', 'Cookies, site vitrine', 'miette5', 'https://gabyaillet.github.io/port/cookies/'],
+  ['Boîte Noire', 'Studio web, site vitrine', 'boitenoire', 'https://gabyaillet.github.io/port/vitrine2/'],
+  ['Midi', 'Lunettes de soleil, site vitrine', 'midi2', 'https://gabyaillet.github.io/port/soleil/'],
   ['Blendy', 'Smoothies, site vitrine', 'blendy2', 'https://gabyaillet.github.io/port/smootie/'],
+  ['Ethan Vale', 'Photographe animalier, portfolio', 'ethanvale2', 'https://gabyaillet.github.io/port/cartemonde/'],
   ['Morello House', 'Chocolatier, site vitrine', 'morello2', 'https://gabyaillet.github.io/port/chocolat/'],
+  ['Maison Levain', 'Boulangerie, site vitrine', 'levain2', 'https://gabyaillet.github.io/port/levain/'],
   ['VANTA R', 'Voiture de sport, configurateur', 'vantar2', 'https://gabyaillet.github.io/port/voiture/'],
   ['PHOSPHOR', 'Outils créatifs, site vitrine', 'phosphor2', 'https://gabyaillet.github.io/port/jeu/'],
+  ['Noa Ellsworth', 'Portrait en points, portfolio', 'noa', 'https://gabyaillet.github.io/port/point/'],
+  ['Jack', 'Créateur 3D, portfolio', 'jack', 'https://gabyaillet.github.io/port/portfolio2/'],
+  ['Carrousel souple', 'Étude WebGL, carrousel', 'carrousel', 'https://gabyaillet.github.io/port/carrousel/'],
+  ['La boutique Obtura', 'Intro en 3D', 'boutique', 'https://gabyaillet.github.io/port/magasin/index.html'],
+  ['La ville en 2CV', 'Scène 3D', 'ville-2cv', 'https://gabyaillet.github.io/port/vitrine/'],
 ];
 const NP = PROJECTS.length;
-const SKY_Y = 60, CARD_W = 3.3, CARD_H = CARD_W * 538 / 1024, SPACING = 7.5, CARD_X = 1.75;
+const SKY_Y = 60, CARD_W = 3.3, CARD_H = CARD_W * 538 / 1024, SPACING = 6, CARD_X = 1.75;
 const cardX = i => (i % 2 ? 1 : -1) * CARD_X;
 let Z0 = 57; // recalculé au redimensionnement : la dernière carte finit au-dessus de la colline
 const cardZ = f => Z0 - f * SPACING;
@@ -960,7 +970,6 @@ const wheel = { on: false, y: 0, free: false };
 let vmS = VMAX; // vitesse max lissée : pas de saut brusque entre 0,8 et 1,5 écran/s
 if (!REDUCED) addEventListener('wheel', e => {
   if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-  if (galState.open) return; // la galerie gère sa propre molette
   e.preventDefault();
   if (!scrollReady) return;
   if (zoom.who >= 0 || zoom.k > 0.05) { closeBio(); return; } // zoom sur un buste : la molette fait juste revenir
@@ -994,7 +1003,7 @@ document.querySelectorAll('[data-devis]').forEach(a => a.addEventListener('click
 }));
 addEventListener('pageshow', e => { if (e.persisted) document.querySelectorAll('.devveil').forEach(v => v.remove()); });
 document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', e => {
-  e.preventDefault(); if (a.dataset.go === 'projets') openGallery(); else goTo(1); // Projets : la galerie de tous les projets
+  e.preventDefault(); if (a.dataset.go === 'projets') goTo(rawFromScene(0.315) * SCENE_END); else goTo(1); // Projets : on monte jusqu'aux projets, dans le site
 }));
 
 /* ---------------------------------------------------------------- souris = vent */
@@ -1207,15 +1216,18 @@ function updateUI(p, dt, q) {
 // petites pauses : pendant que chaque texte est affiché, la scène s'arrête un instant (le défilement continue).
 // La page ne s'allonge pas : le reste est à peine resserré pour compenser.
 const SERV_W = 0.25; // longueur des Services, pendant la redescente (entre « Qui sommes-nous » et « Travaillez avec nous »)
-const HOLDS = [[0.07, 0.03], [0.1325, 0.03], [0.195, 0.03], [0.85, SPACE_W, true], [0.88, 0.03], [0.9075, SERV_W, 'sv'], [0.9325, 0.03], [0.985, 0.1]]; // la dernière : « Votre projet » reste à l'écran // la 4e = l'espace
+const PROJ_W = 0.6; // les 16 projets : la partie au-dessus des nuages est étirée (la scène y avance plus lentement)
+const HOLDS = [[0.07, 0.03], [0.1325, 0.03], [0.195, 0.03], [0.30, PROJ_W, 'st', 0.5], [0.85, SPACE_W, true], [0.88, 0.03], [0.9075, SERV_W, 'sv'], [0.9325, 0.03], [0.985, 0.1]]; // la dernière : « Votre projet » reste à l'écran // la 4e = l'espace
 const HOLD_SUM = HOLDS.reduce((a, h) => a + h[1], 0);
 function sceneFromRaw(s) {
   let t = s * (1 + HOLD_SUM);
   spT = 0; svT = 0;
-  for (const [c, w, sp] of HOLDS) { if (t < c) return t; if (t < c + w) { if (sp === true) spT = Math.max(1e-4, (t - c) / w); else if (sp) svT = Math.max(1e-4, (t - c) / w); return c; } t -= w; }
+  for (const [c, w, sp, len] of HOLDS) {
+    if (sp === 'st') { if (t < c) return t; if (t < c + len + w) return c + (t - c) * len / (len + w); t -= w; continue; }
+    if (t < c) return t; if (t < c + w) { if (sp === true) spT = Math.max(1e-4, (t - c) / w); else if (sp) svT = Math.max(1e-4, (t - c) / w); return c; } t -= w; }
   return Math.min(1, t);
 }
-const rawFromScene = p => { let t = p; for (const [c, w] of HOLDS) if (p > c) t += w; return t / (1 + HOLD_SUM); };
+const rawFromScene = p => { let t = p; for (const [c, w, sp, len] of HOLDS) if (p > c) t += sp === 'st' ? w * Math.min(1, (p - c) / len) : w; return t / (1 + HOLD_SUM); };
 const inText = p => TX_TIMES.some(([a, b]) => p > a - 0.01 && p < b + 0.01);
 const SCENE_END = 0.9573; // la scène (espace et Services compris) occupe 96 % de la page ; ensuite le contact de fin
 let sceneP = 0;
@@ -1318,7 +1330,6 @@ const frameTimes = [];
 
 function tick(now) {
   let dt = Math.min(0.1, (now - last) / 1000); last = now;
-  if (galState.full) return; // la galerie couvre tout : la colline se repose
   if (DEBUG && window.__fixedDt) dt = window.__fixedDt;
   time += dt;
   readScroll(dt);
