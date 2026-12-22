@@ -29,7 +29,6 @@ Meleze.views.legal = (function () {
    // si l'éditeur est immatriculé (sinon, laisser vide et retirer la ligne)
     directeur: 'Aillet Gabriel', // directeur·rice de la publication (souvent la même personne)
     photos: 'Pinterest', // auteur ou source des photos du covoiturage et du marché
-    video: 'Pinterest', // auteur ou source de la vidéo de l'accueil, ex. « Prénom Nom » ou « Pexels – Nom »
     telephoneHebergeur: '', // téléphone de GitHub, Inc. (la loi le demande) : à vérifier avant de le mettre
     regionDonnees: 'Union Europeen', // région du projet Supabase (choisie à sa création), ex. « Union européenne (Francfort) »
     envoiEmails: 'gaby.aillet@gmaiom.com', // service qui envoie les codes par e-mail (SMTP réglé dans Supabase), ex. « Brevo (Sendinblue SAS, France) »
@@ -105,7 +104,6 @@ Meleze.views.legal = (function () {
         '<p class="' + P + '">Le nom Mélèze, les textes et la mise en page sont la propriété de l’éditeur. ' +
           'Toute reproduction sans autorisation est interdite.</p>' +
         '<ul class="' + UL + '">' +
-          '<li>Photo du nettoyage des sentiers : © Randozone.com.</li>' +
           '<li>Photos du covoiturage et du marché : ' + val(e.photos) + '.</li>' +
           '<li>Autres photos : ' + link('https://unsplash.com/license', 'Unsplash') + ' (licence Unsplash).</li>' +
           '<li>Vidéo de l’accueil : ' + val(e.video) + '.</li>' +

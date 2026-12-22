@@ -6,12 +6,11 @@
    JAMAIS intercepté ni mis en cache : seules les requêtes GET du site lui-même
    (et les photos Unsplash) passent par ici. La copie hors connexion des
    missions et des bons est gérée par js/store.js. */
-const VERSION = 'meleze2-v1';
+const VERSION = 'meleze2-v2';
 const SHELL = [
   './', './index.html', './dist/styles.css', './icon.svg', './manifest.webmanifest',
   './fonts/bricolage-grotesque-latin-wght-normal.woff2', './fonts/inter-tight-latin-wght-normal.woff2',
-  './img/accueil/ciel-m.webp', './img/accueil/cretes-m.webp', './img/accueil/brume.webp',
-  './img/sentiers.webp', './img/covoiturage.webp', './img/marche.webp',
+  './img/accueil/ciel-tel.avif', './img/accueil/cretes-tel.webp', './img/accueil/brume.webp',
   './js/data.js', './js/photos.js', './js/config.js', './js/vendor/supabase.min.js', './js/api.js',
   './js/store.js', './js/ui.js', './js/camera.js', './js/app.js',
   './js/views/home.js', './js/views/catalogue.js', './js/views/wallet.js', './js/views/pro.js',

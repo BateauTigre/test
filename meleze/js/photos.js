@@ -19,10 +19,12 @@ Meleze.photos = {
   valley:  { src: '1426604966848-d7adac402bff', alt: 'Vallée de montagne, forêt et falaises' },
   sunbeam: { src: '1469474968028-56623f02e42e', alt: 'Rayons de soleil sur une vallée' },
 
-  // Photos des 3 missions (fichiers locaux fournis par le client, dossier img/)
-  sentiers:    { src: 'img/sentiers.webp', alt: 'Randonneur au bord d’un lac de montagne gelé, sous des sommets enneigés' },
-  covoiturage: { src: 'img/covoiturage.webp', alt: 'Quatre randonneurs sac au dos face à un lac de montagne' },
-  marche:      { src: 'img/marche.webp', alt: 'Étal de fruits et légumes d’un marché vu du dessus' },
+  // Photos des missions et de l'accueil (Unsplash, originaux de 6000 px). `pos` : cadrage à garder
+  sentiers:    { src: '1551632811-561732d1e306', pos: '74% 50%', alt: 'Deux randonneurs sac au dos sur un sentier de montagne' },
+  covoiturage: { src: '1520962922320-2038eebab146', pos: '50% 62%', alt: 'Route de montagne bordée de pins, sous des sommets enneigés' },
+  marche:      { src: '1533900298318-6b8da08a523e', pos: '34% 50%', alt: 'Étals et cageots d’un marché sous des auvents' },
+  melezes:     { src: '1508193638397-1c4234db14d8', pos: '50% 74%', alt: 'Mélèzes dorés au milieu d’une forêt sombre' },
+  chemin:      { src: '1533240332313-0db49b459ad6', pos: '50% 78%', alt: 'Randonneur sur un sentier de crête, face aux montagnes' },
 };
 
 /** Photo par défaut selon le type (missions créées par les pros). */
@@ -31,8 +33,3 @@ Meleze.photos.byType = {
   village: 'marche',
   nature: 'sentiers',
 };
-
-/* Vidéo de la fin de l'accueil (ordinateur uniquement, jamais sur téléphone).
-   Pour la changer : remplacer video/hero.mp4 (MP4 H.264, sans son, < 20 Mo) et
-   img/accueil/fin.webp, l'image affichée en attendant. null = image seule. */
-Meleze.media = { heroVideo: { mp4: 'video/hero.mp4' } };

@@ -178,11 +178,11 @@ Meleze.ui = (function () {
   }
 
   // --- Photos responsives -------------------------------------------------------
-  // Unsplash sert automatiquement de l'AVIF/WebP compressé (auto=format, q=60)
+  // Unsplash sert automatiquement de l'AVIF/WebP compressé (auto=format, q=80)
   // à la largeur demandée : le téléphone ne télécharge que ce qu'il affiche.
-  const WIDTHS = [480, 800, 1200, 1800, 2400];
+  const WIDTHS = [640, 960, 1400, 2000, 2800, 3600];
   const isLocal = (src) => /^(https?:|\/|\.|img\/)/.test(src);
-  const unsplash = (id, w) => 'https://images.unsplash.com/photo-' + id + '?auto=format&fit=crop&q=60&w=' + w;
+  const unsplash = (id, w) => 'https://images.unsplash.com/photo-' + id + '?auto=format&fit=crop&q=80&w=' + w;
 
   /** Entrée de la photothèque à partir d'une clé ("lake") ou d'une mission. */
   function photoOf(keyOrMission) {
@@ -218,7 +218,7 @@ Meleze.ui = (function () {
     const alt = o.alt != null ? o.alt : p.alt;
     const src = isLocal(p.src) ? p.src : unsplash(p.src, 800);
     const srcset = isLocal(p.src) ? '' : ' srcset="' + WIDTHS.map((w) => unsplash(p.src, w) + ' ' + w + 'w').join(', ') + '" sizes="' + o.sizes + '"';
-    return '<img src="' + src + '"' + srcset + ' alt="' + esc(alt) + '" ' +
+    return '<img src="' + src + '"' + srcset + (p.pos ? ' style="object-position:' + p.pos + '"' : '') + ' alt="' + esc(alt) + '" ' +
       (o.eager ? 'fetchpriority="high"' : 'loading="lazy"') + ' decoding="async">';
   }
 
