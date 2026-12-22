@@ -3,7 +3,7 @@
 // Le défilement pilote la caméra et le logo (aucune animation ne part seule, sauf la chute d'ouverture).
 import * as THREE from 'three';
 import { SVGLoader } from '../../obtura/vendor/three/SVGLoader.js';
-import { openGallery, galState } from './galerie.js?v=46';
+import { openGallery, galState } from './galerie.js?v=47';
 
 const canvas = document.getElementById('gl');
 const MOBILE = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
@@ -1085,72 +1085,99 @@ const SERVICES = [
   ['03', 'Développement', 'DÉVELOPPEMENT', 'Un site rapide, accessible et lisible sur tous les écrans, construit proprement pour durer.', ['Code sur mesure', 'Rapide sur téléphone', 'Bases du référencement']],
   ['04', 'Maintenance', 'MAINTENANCE', 'On reste là après la mise en ligne : mises à jour, sauvegardes, petites évolutions et conseils.', ['Mises à jour et sauvegardes', 'Petites évolutions', 'Un contact direct']],
 ];
-// texture d'un mot en nuage : les lettres Anton servent de moule, on y pose des bouffées rondes qui débordent
-// un peu, on floute, puis on éclaire comme les autres nuages (plus clair en haut, ombré en dessous)
+// texture d'un mot en nuage (d'après la photo « CLOUDY » envoyée par gab)
 function cloudWord(word, seed) {
-  const R = rng(seed), FS = 300, PAD = 90;
+  // lettres rondes et gonflées (Inter Tight 600 épaissie), remplies de bouffées de cumulus éclairées une à une :
+  // les bouffées du bas d'abord, celles du haut par-dessus, comme un chou-fleur ; bord doux, creux ombrés
+  const R = rng(seed), FS = 260, ST = FS * 0.12, PAD = 110;
   const mc = document.createElement('canvas'), mx = mc.getContext('2d');
-  const font = () => { mx.font = `400 ${FS}px "Anton", Impact, sans-serif`; mx.letterSpacing = `${FS * 0.08}px`; };
+  const font = () => { mx.font = `600 ${FS}px "Inter Tight", sans-serif`; mx.letterSpacing = `${FS * 0.26}px`; mx.lineJoin = 'round'; mx.lineCap = 'round'; };
   font();
   const tw = Math.ceil(mx.measureText(word).width);
-  const W = tw + PAD * 2, H = Math.round(FS * 1.25) + PAD * 2;
-  mc.width = W; mc.height = H; font(); mx.fillStyle = '#fff';
-  mx.fillText(word, PAD, PAD + FS * 1.02);
+  const W = tw + PAD * 2, H = Math.round(FS * 0.74 + ST) + PAD * 2;
+  mc.width = W; mc.height = H; font();
+  const by = PAD + ST / 2 + FS * 0.73;
+  mx.fillStyle = mx.strokeStyle = '#fff'; mx.lineWidth = ST;
+  mx.fillText(word, PAD, by); mx.strokeText(word, PAD, by);
   const mask = mx.getImageData(0, 0, W, H).data;
-  const inM = (x, y) => x >= 0 && y >= 0 && x < W && y < H && mask[(y * W + x) * 4 + 3] > 127;
-  // bouffées : petites partout pour garder la lettre lisible, grosses sur le dessus (bosses de cumulus),
-  // quelques filaments qui s'échappent sur les côtés
-  const pc = document.createElement('canvas'); pc.width = W; pc.height = H; const px = pc.getContext('2d');
-  px.fillStyle = '#fff'; px.drawImage(mc, 0, 0);
-  const blob = (x, y, r) => { px.beginPath(); px.arc(x, y, r, 0, Math.PI * 2); px.fill(); };
-  for (let y = 0; y < H - 6; y += 5) for (let x = 0; x < W - 6; x += 5) {
-    const xx = x + Math.floor(R() * 5), yy = y + Math.floor(R() * 5);
-    if (!inM(xx, yy)) continue;
-    const top = !inM(xx, yy - 16), side = !inM(xx - 14, yy) || !inM(xx + 14, yy);
-    if (top && R() < 0.5) blob(xx, yy - 2, 10 + R() * 14);
-    else if (side && R() < 0.18) blob(xx + (R() - 0.5) * 10, yy, 6 + R() * 8);
-    else if (R() < 0.12) blob(xx, yy, 4 + R() * 7);
+  const inM = (x, y) => { x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < W && y < H && mask[(y * W + x) * 4 + 3] > 127; };
+  // distance au bord (approx.) pour choisir la taille des bouffées
+  const edge = (x, y) => { for (let r = 4; r < 60; r += 4) for (let a = 0; a < 6.28; a += 0.8) if (!inM(x + Math.cos(a) * r, y + Math.sin(a) * r)) return r; return 60; };
+  const puffs = [];
+  for (let i = 0; i < 9000 && puffs.length < 520; i++) {
+    const x = PAD * 0.6 + R() * (W - PAD * 1.2), y = PAD * 0.6 + R() * (H - PAD * 1.2);
+    if (!inM(x, y)) continue;
+    const e = edge(x, y);
+    const r = Math.min(e * 1.25 + 10, 24 + R() * 30);
+    puffs.push([x + (R() - 0.5) * 6, y + (R() - 0.5) * 6, r]);
   }
-  px.globalAlpha = 0.35;
-  for (let i = 0; i < 26; i++) { // filaments
-    let x = PAD + R() * tw, y = PAD + FS * (0.2 + R() * 0.8); if (!inM(Math.round(x), Math.round(y))) continue;
-    const dir = R() < 0.5 ? -1 : 1;
-    for (let k = 0; k < 9; k++) { x += dir * (6 + R() * 6); y += (R() - 0.6) * 4; blob(x, y, 7 - k * 0.6); }
+  // quelques petites bouffées qui débordent sur le bord, pour un contour de cumulus
+  for (let i = 0; i < 4000 && puffs.length < 900; i++) {
+    const x = R() * W, y = R() * H; if (!inM(x, y) || edge(x, y) > 8) continue;
+    const a = R() * 6.28; puffs.push([x + Math.cos(a) * 5, y + Math.sin(a) * 5, 10 + R() * 12]);
   }
-  px.globalAlpha = 1;
-  // densité nette et densité large (volume et halo)
-  const get = (r) => { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.filter = `blur(${r}px)`; g.drawImage(pc, 0, 0); return g.getImageData(0, 0, W, H).data; };
-  const d1 = get(4), d2 = get(16);
-  const dc = document.createElement('canvas'); dc.width = W; dc.height = H; const dx = dc.getContext('2d');
-  const out = dx.createImageData(W, H), D = out.data;
-  const LX = -0.45, LY = -0.9; // lumière : haut gauche, celle du soleil couchant
-  for (let y = 3; y < H - 3; y++) for (let x = 3; x < W - 3; x++) {
-    const i = (y * W + x) * 4, d = d1[i + 3] / 255, b = d2[i + 3] / 255;
-    const gx = (d2[i + 15] - d2[i - 9]) / 1530, gy = (d2[i + W * 12 + 3] - d2[i - W * 12 + 3]) / 1530;
-    const nl = -(gx * LX + gy * LY) * 6;                          // face tournée vers la lumière
-    const core = Math.min(1, Math.max(0, (b - 0.45) * 2.2));       // cœur épais : un peu plus sombre
-    let lit = 0.9 + nl * 0.5 - core * 0.14 - ((y - PAD) / FS) * 0.2;
-    lit = Math.min(1.1, Math.max(0.3, lit));
-    const a = Math.max(Math.min(1, Math.max(0, (d - 0.28) / 0.45)), b * 0.28); // bord doux + léger halo
-    // ombre : lavande ; lumière : blanc chaud ; reflet très clair sur le haut
-    const t = Math.min(1, lit);
-    D[i] = 168 + (255 - 168) * t; D[i + 1] = 160 + (249 - 160) * t; D[i + 2] = 205 + (243 - 205) * t;
-    if (lit > 1) { D[i] = 255; D[i + 1] = 252; D[i + 2] = 248; }
-    D[i + 3] = a * 255;
+  puffs.sort((a, b) => (b[1] + b[2] * 0.3) - (a[1] + a[2] * 0.3)); // du bas vers le haut
+  const dc = document.createElement('canvas'); dc.width = W; dc.height = H; const g = dc.getContext('2d');
+  // ombre portée douce sous l'ensemble (volume)
+  g.filter = 'blur(14px)'; g.globalAlpha = 0.45; g.drawImage(mc, 0, 10); g.filter = 'none'; g.globalAlpha = 1;
+  g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#9aa7c4'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
+  for (const [x, y, r] of puffs) {
+    // chaque bouffée : sphère éclairée en haut à gauche, ombre bleutée en bas à droite, bord transparent
+    const gr = g.createRadialGradient(x - r * 0.35, y - r * 0.45, r * 0.05, x, y, r);
+    gr.addColorStop(0, 'rgba(255,255,255,1)');
+    gr.addColorStop(0.5, 'rgba(250,251,254,0.97)');
+    gr.addColorStop(0.8, 'rgba(226,233,245,0.8)');
+    gr.addColorStop(1, 'rgba(214,223,240,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
   }
-  dx.putImageData(out, 0, 0);
+  // ombre douce sur le bas de chaque lettre (le ventre du nuage), puis tout est adouci
+  g.globalCompositeOperation = 'source-atop';
+  const vg = g.createLinearGradient(0, PAD, 0, H - PAD); vg.addColorStop(0, 'rgba(255,255,255,0)'); vg.addColorStop(0.55, 'rgba(190,202,228,0)'); vg.addColorStop(1, 'rgba(150,166,205,0.45)');
+  g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'source-over';
+  { const t2 = document.createElement('canvas'); t2.width = W; t2.height = H; const g2 = t2.getContext('2d'); g2.filter = 'blur(1.6px)'; g2.drawImage(dc, 0, 0); g.clearRect(0, 0, W, H); g.drawImage(t2, 0, 0); }
+  // grain fin de vapeur sur le dessus
+  g.globalCompositeOperation = 'source-atop';
+  for (let i = 0; i < 2500; i++) { const x = R() * W, y = R() * H, r = 2 + R() * 5; g.fillStyle = `rgba(255,255,255,${0.06 + R() * 0.1})`; g.beginPath(); g.arc(x, y, r, 0, 6.28); g.fill(); }
+  g.globalCompositeOperation = 'source-over';
   const t = new THREE.CanvasTexture(dc); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  return { t, ar: W / H, fill: tw / W };
+  return { t, ar: W / H };
 }
 const servWords = new THREE.Group(); servWords.visible = false; scene.add(servWords);
 const servK = $('.svk'), svaEl = $('.sva');
-document.fonts.load('400 100px "Anton"').then(() => {
+// chaque mot est un plan face à la caméra ; la souris écarte la vapeur sur son passage, comme elle couche
+// l'herbe et pousse les étoiles des bustes : une traînée de 10 points qui s'efface doucement
+const SV_TR = 10;
+const svVert = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
+const svFrag = `uniform sampler2D map; uniform float uOp, uAr, uT; uniform vec3 uCol; uniform vec3 uTr[${SV_TR}]; varying vec2 vUv;
+void main(){
+  vec2 uv = vUv, push = vec2(0.0); float hole = 0.0;
+  for (int i = 0; i < ${SV_TR}; i++) {
+    vec3 tr = uTr[i]; if (tr.z < 0.002) continue;
+    vec2 d = (vUv - tr.xy) * vec2(uAr, 1.0); float r = length(d);
+    float f = exp(-r * r / 0.035) * tr.z;
+    vec2 dir = r > 1e-4 ? d / r : vec2(0.0);
+    push += dir * f; hole += f;
+  }
+  // la vapeur s'écarte (on lit plus près du pointeur) et tourbillonne un peu
+  vec2 sw = vec2(sin(uT * 1.3 + vUv.y * 9.0), cos(uT * 1.1 + vUv.x * 7.0)) * 0.012 * min(hole, 1.0);
+  uv -= (push * 0.1 + sw) / vec2(uAr, 1.0);
+  vec4 tx = texture2D(map, uv);
+  float a = tx.a * uOp * (1.0 - 0.3 * min(hole, 1.0));
+  gl_FragColor = vec4(tx.rgb * uCol, a);
+  #include <colorspace_fragment>
+}`;
+document.fonts.load('600 100px "Inter Tight"').then(() => {
   SERVICES.forEach(([, , W], k) => {
     const { t, ar } = cloudWord(W, 11 + k * 7);
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, fog: false, opacity: 0 }));
-    s.userData = { k, ar, hov: 0 }; servWords.add(s);
+    const tr = []; for (let i = 0; i < SV_TR; i++) tr.push(new THREE.Vector3(0, 0, 0));
+    const mat = new THREE.ShaderMaterial({ vertexShader: svVert, fragmentShader: svFrag, transparent: true, depthWrite: false, toneMapped: false,
+      uniforms: { map: { value: t }, uOp: { value: 0 }, uAr: { value: ar }, uT: { value: 0 }, uCol: { value: new THREE.Color(1, 1, 1) }, uTr: { value: tr } } });
+    const s = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
+    s.userData = { k, ar, hov: 0, tr, head: 0, last: new THREE.Vector2(-9, -9) }; servWords.add(s);
   });
 }).catch(() => {});
+let svHit = null; // dernier point touché par la souris sur un mot (uv)
 // position des 4 nuages : coins de l'écran, à 7 m devant la caméra de la pause
 const SV_D = 7;
 const _sf = new THREE.Vector3(), _sr = new THREE.Vector3(), _su = new THREE.Vector3(), _sw = new THREE.Vector3(), _sz = new THREE.Vector3();
@@ -1174,6 +1201,7 @@ function pickServ() {
   if (!servWords.visible || svT <= 0.08 || svT >= 0.92) return -1;
   ray.setFromCamera(mouseN, camera);
   const hit = ray.intersectObjects(servWords.children, false)[0];
+  svHit = hit && hit.uv ? { o: hit.object, uv: hit.uv } : null;
   return hit ? hit.object.userData.k : -1;
 }
 function servFrame(p, dt) {
@@ -1192,7 +1220,7 @@ function servFrame(p, dt) {
   const hh = Math.tan(THREE.MathUtils.degToRad(svz.fov / 2)) * SV_D, hw = hh * camera.aspect;
   servWords.children.forEach(s => {
     const k = s.userData.k, sx = k % 2 ? 1 : -1, sy = k < 2 ? 1 : -1;
-    const h = Math.min(0.95, hh * 0.4), w = Math.min(h * s.userData.ar, hw * 0.8);
+    const h = Math.min(0.95, hh * 0.4), w = Math.min(h * s.userData.ar, hw * 0.74);
     const hgt = w / s.userData.ar;
     // coin visé à l'écran (en coordonnées écran -1..1), reporté à SV_D devant la caméra
     const nx = sx * (1 - (w / 2 + hw * 0.03) / hw), ny = sy * (1 - (hgt / 2 + (sy > 0 ? 0.12 : 0.1) * hh) / hh);
@@ -1201,8 +1229,17 @@ function servFrame(p, dt) {
     s.position.copy(camera.position).addScaledVector(_sf, SV_D + (1 - form) * 1.5)
       .addScaledVector(_sr, nx * hw + Math.sin(t * 0.3 + k * 2) * 0.05).addScaledVector(_su, ny * hh + Math.sin(t * 0.45 + k) * 0.04 + (1 - form) * -0.4);
     s.scale.set(w * grow, hgt * grow, 1);
-    s.material.opacity = form * (1 - (svz.shown === k ? 0 : z));
-    s.material.color.copy(LOOK.cloud).lerp(_white, 0.72 + s.userData.hov * 0.28);
+    s.quaternion.copy(camera.quaternion);
+    const U = s.material.uniforms;
+    U.uOp.value = form * (1 - (svz.shown === k ? 0 : z));
+    U.uCol.value.copy(LOOK.cloud).lerp(_white, 0.78 + s.userData.hov * 0.22);
+    U.uT.value = t;
+    // traînée de la souris : un nouveau point dès qu'elle a bougé, tous s'effacent en ~1,2 s
+    const d = s.userData;
+    for (const v of d.tr) v.z *= Math.exp(-dt * 2.2);
+    if (svHit && svHit.o === s && svz.who < 0 && d.last.distanceTo(svHit.uv) > 0.012) {
+      d.last.copy(svHit.uv); d.head = (d.head + 1) % SV_TR; d.tr[d.head].set(svHit.uv.x, svHit.uv.y, 1);
+    }
     if (k === svz.shown) { _sw.copy(s.position); svz.w = w; }
   });
   servK.style.opacity = (form * (1 - z) * 0.85).toFixed(3);
