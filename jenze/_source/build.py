@@ -88,12 +88,12 @@ def page(fn, titre, desc, corps, cls='', js=''):
 <meta name="description" content="{esc(desc)}">
 <!-- Maquette : à retirer le jour de la mise en ligne sur le vrai domaine -->
 <meta name="robots" content="noindex">
-<meta property="og:title" content="{esc(titre)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="https://gabyaillet.github.io/port/jenze/img/partage-2.jpg"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="{esc(titre)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="https://gabyaillet.github.io/port/jenze/img/partage-3.jpg"><meta property="og:locale" content="fr_FR">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/caslon.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/albert.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=2">
+<link rel="stylesheet" href="css/style.css?v=3">
 <script>document.documentElement.classList.add("js")</script>
 {ld}</head>
 <body class="{cls}">
@@ -107,14 +107,16 @@ def page(fn, titre, desc, corps, cls='', js=''):
 {corps}
 </main>
 <footer class="pied">
-  <a class="pied-logo" href="index.html" aria-label="Maison Goubill, accueil">{logo('complet')}</a>
-  <div class="pied-infos">
-    <p><a href="{MAP}" target="_blank" rel="noopener">10 rue Nationale<br>35150 Janzé</a></p>
-    <p><a href="tel:{TELH}">{TEL}</a><br><a href="mailto:{MAIL}">{MAIL}</a></p>
-    <p><a href="{FB}" target="_blank" rel="noopener">Facebook</a><br><a href="mentions-legales.html">Mentions légales et confidentialité</a></p>
+  <div class="pied-cols">
+    <nav aria-label="Collections"><h2>Créations</h2>{''.join(f'<a href="creations.html#{k}">{t}</a>' for k,t in CATS[1:])}</nav>
+    <nav aria-label="La maison"><h2>La maison</h2><a href="atelier.html">L’atelier</a><a href="magasin.html">Le magasin</a><a href="magasin.html#horlogerie">Horlogerie</a><a href="contact.html">Contact</a><a href="{FB}" target="_blank" rel="noopener">Facebook</a></nav>
+    <div><h2>Nous trouver</h2><a href="{MAP}" target="_blank" rel="noopener">10 rue Nationale, 35150 Janzé</a><a href="tel:{TELH}">{TEL}</a><a href="mailto:{MAIL}">{MAIL}</a></div>
+    <a class="pied-logo" href="index.html" aria-label="Maison Goubill, accueil">{logo('complet')}</a>
   </div>
+  <svg class="pied-nom" viewBox="0 0 4212 570" aria-hidden="true">{''.join(f'<path fill-rule="evenodd" d="{d}"/>' for d in L['goubill'])}</svg>
+  <p class="pied-bas"><span>Artisan orfèvre bijoutier</span><a href="mentions-legales.html">Mentions légales et confidentialité</a></p>
 </footer>
-<script src="js/site.js?v=2" defer></script>{js}
+<script src="js/site.js?v=3" defer></script>{js}
 </body>
 </html>
 '''
@@ -123,18 +125,40 @@ def page(fn, titre, desc, corps, cls='', js=''):
 HORAIRES = [('Lundi',1,'Fermé'),('Mardi',2,'10h – 12h30, 14h30 – 18h30'),('Mercredi',3,'10h – 12h30, 14h30 – 18h30'),('Jeudi',4,'10h – 12h30'),('Vendredi',5,'10h – 12h30, 14h30 – 18h30'),('Samedi',6,'10h – 12h30, 14h30 – 18h'),('Dimanche',0,'Fermé')]
 TABLE = '<table class="horaires"><caption class="sr">Horaires d’ouverture</caption><tbody>' + ''.join(f'<tr data-j="{j}"><th scope="row">{n}</th><td>{h}</td></tr>' for n,j,h in HORAIRES) + '</tbody></table>'
 
+L = json.load(open(os.path.join(ROOT, '_source', 'lettres.json')))
+
+def plein(img, alt, titre, texte, lien, txt, cls='', ident=''):
+    return f'''<section class="plein {cls}"{f' id="{ident}"' if ident else ''}>
+  <div class="plein-img"><img srcset="img/{img}-m.webp 900w, img/{img}.webp 2000w" sizes="(max-width:800px) 180vw, 100vw" src="img/{img}.webp" alt="{esc(alt)}" loading="lazy" decoding="async"></div>
+  <div class="plein-txt"><h2>{titre}</h2><p>{texte}</p><a class="bouton" href="{lien}">{txt}</a></div>
+</section>'''
+def banniere(img, titre, texte):
+    return f'''<section class="plein banniere">
+  <div class="plein-img"><img srcset="img/{img}-m.webp 900w, img/{img}.webp 2000w" sizes="(max-width:800px) 180vw, 100vw" src="img/{img}.webp" alt="" fetchpriority="high" decoding="async"></div>
+  <div class="plein-txt"><h1>{titre}</h1><p>{texte}</p></div>
+</section>'''
+GESTES = [('strier','Strier','Des lignes tracées une à une pour accrocher la lumière.'),
+ ('marteler','Marteler','La surface garde l’empreinte de chaque coup de marteau.'),
+ ('ajourer','Ajourer','Le métal s’ouvre et devient dentelle.'),
+ ('sertir','Sertir','Les griffes tiennent la pierre et laissent passer le jour.'),
+ ('perler','Perler','Une suite de petites perles de métal souligne le bord.')]
+def gestes(titre):
+    return f'''<section class="gestes"><div class="tete-section"><h2>{titre}</h2><p>De très près, sur des pièces passées par la maison.</p></div>
+  <ul class="panneaux">''' + ''.join(f'<li class="{"actif" if i==2 else ""}" tabindex="0"><img src="img/g-{k}.webp" alt="" loading="lazy" decoding="async"><div><h3>{t}</h3><p>{d}</p></div></li>' for i,(k,t,d) in enumerate(GESTES)) + '</ul></section>'
+MESURE = plein('b-mesure','Bague en or à grande pierre claire, réalisée sur mesure','Le prochain, c’est le vôtre.','Venez avec une idée, une pierre ou un bijou de famille. On imagine la suite ensemble.','contact.html','Parler de votre projet','gauche')
+ORFEVRE = plein('b-orfevrerie','Hérisson en orfèvrerie réalisé sur mesure','Du métal brut au hérisson.','L’orfèvre travaille l’or, l’argent et les métaux précieux. Un objet, un cadeau de baptême, un hérisson&nbsp;: tout part de la même matière.','contact.html','Demander une pièce','','orfevrerie')
 VISITE = f'''<section class="visite">
-  <div>
-    <h2>Passez nous voir.</h2>
+  <div class="visite-img"><img src="img/helene-erwan.webp" alt="Hélène et Erwan Goubill dans leur bijouterie de Janzé" width="794" height="565" loading="lazy" decoding="async"></div>
+  <div class="visite-txt">
+    <h2>Hélène et Erwan vous attendent.</h2>
     <p class="etat" data-etat hidden></p>
     <p class="adresse">10 rue Nationale, 35150 Janzé</p>
+    {TABLE}
     <p class="liens"><a class="bouton" href="{MAP}" target="_blank" rel="noopener">Itinéraire</a><a class="lien" href="contact.html">Nous écrire</a></p>
   </div>
-  {TABLE}
 </section>'''
 
 # ---------- Accueil ----------
-L = json.load(open(os.path.join(ROOT, '_source', 'lettres.json')))
 def lettres(k, vb, ech=''):
     return f'<svg class="ouv-{k}" viewBox="{vb}" aria-hidden="true">' + ''.join(f'<g style="--n:{i}"><path fill-rule="evenodd" d="{d}"/></g>' for i, d in enumerate(L[k])) + '</svg>'
 
@@ -142,15 +166,17 @@ VIT = [('ouv','Bague octogonale, pierre verte',''),
  ('20220805_160818','Bague architecture','Réalisée sur mesure à l’atelier.'),
  ('20220409_183804','Hérisson en orfèvrerie','Réalisé sur mesure à l’atelier.'),
  ('20250725_122106','Bracelet multicolore','Une ligne de pierres, toutes différentes.')]
-imgs = f"""<div class="vit-img" data-i="0"><div class="vit-double"><img class="ouv-fond" srcset="img/ouv-fond-m.webp 1000w, img/ouv-fond.webp 1600w" sizes="(max-width:800px) 120vw, 78vw" src="img/ouv-fond.webp" alt="" width="1600" height="1600" decoding="async"><img class="ouv-bague" srcset="img/ouv-bague-m.webp 1200w, img/ouv-bague-1700.webp 1700w, img/ouv-bague.webp 2400w" sizes="(max-width:800px) 200vw, 110vw" src="img/ouv-bague.webp" alt="Bague octogonale en or, sertie d’une pierre verte" width="2400" height="2400" fetchpriority="high" decoding="async"><div class="ouv-reflet" aria-hidden="true"><i></i></div></div></div>"""
+imgs = f"""<div class="vit-img" data-i="0"><div class="vit-double"><img class="ouv-fond" srcset="img/ouv-fond-m.webp 1000w, img/ouv-fond.webp 1600w" sizes="(max-width:800px) 120vw, 78vw" src="img/ouv-fond.webp" alt="" width="1600" height="1600" decoding="async"><img class="ouv-bague" srcset="img/ouv-bague-m.webp 1200w, img/ouv-bague-1700.webp 1700w, img/ouv-bague.webp 2400w" sizes="(max-width:800px) 200vw, 110vw" src="img/ouv-bague.webp" alt="Bague octogonale en or, sertie d’une pierre verte" width="2400" height="2400" fetchpriority="high" decoding="async"></div></div>"""
 for i,(f,t,d) in enumerate(VIT):
     if i: imgs += f'<div class="vit-img" data-i="{i}"><img src="img/bijoux/{f}.webp" alt="{esc(t)}" width="1100" height="1100" decoding="async"></div>'
-txts = ''.join(f'<div class="vit-txt" data-i="{i}"><h2>{t}</h2><p>{d}</p></div>' for i,(f,t,d) in enumerate(VIT) if i)
+txts = ''.join(f'<div class="vit-txt vit-piece" data-i="{i}"><img src="img/d-{i+1}.webp" alt="" width="900" height="600" decoding="async"><div><h2>{t}</h2><p>{d}</p><a class="lien" href="creations.html#bijou-{next(k for k,q in enumerate(P) if f in q[3])}">Voir ce bijou</a></div></div>' for i,(f,t,d) in enumerate(VIT) if i)
 
-PORTES = [('creations.html','Les créations',f'{N} bijoux à voir de près','img/bijoux/20240216_162757.webp','bijou'),
- ('atelier.html','L’atelier','Réparer, imaginer, fabriquer','img/erwan-atelier.webp','photo'),
- ('magasin.html','Le magasin','Bijoux, montres et orfèvrerie','img/helene-erwan.webp','photo duo')]
-portes = ''.join(f'<a class="porte" href="{u}"><span class="porte-img {k}"><img src="{s}" alt="" loading="lazy" decoding="async"></span><span class="porte-txt"><strong>{t}</strong><span>{d}</span></span><i aria-hidden="true"></i></a>' for u,t,d,s,k in PORTES)
+COLL = [('bague','Bagues','c-bagues'),('collier','Colliers et pendentifs','c-colliers'),('chevaliere','Chevalières','c-chevalieres'),('boucles','Boucles d’oreilles','c-boucles'),('bracelet','Bracelets','c-bracelets'),('orfevrerie','Orfèvrerie','c-orfevrerie')]
+coll = ''.join(f'<a class="coll {k}" href="{"magasin.html#orfevrerie" if k=="orfevrerie" else "creations.html#"+k}"><img src="img/{s}.webp" alt="" loading="lazy" decoding="async"><span>{t}</span></a>' for k,t,s in COLL)
+SEL = [9,10,12,15,11,19,3,21]
+def carte(i, cls=''):
+    n,_,m,ph = P[i]
+    return f'<a class="carte" href="creations.html#bijou-{i}"><span class="carte-img"><img src="img/bijoux/{ph[0]}-s.webp" alt="" width="560" height="560" loading="lazy" decoding="async"></span><span class="carte-nom">{n}</span></a>'
 
 METIERS = [('Bijouterie','Des bijoux modernes ou classiques, en or, en argent, en cuir ou en acier.','magasin.html'),
  ('Joaillerie','Bagues, pendentifs et boucles où la pierre tient le premier rôle.','creations.html'),
@@ -163,7 +189,6 @@ met = lambda l: '<ul>' + ''.join(f'<li><a href="{u}"><h3>{n}</h3><p>{d}</p></a><
 page('index.html','Maison Goubill, artisan orfèvre bijoutier à Janzé','Bijouterie, création sur mesure, réparation, horlogerie et orfèvrerie à Janzé. Erwan Goubill, Meilleur Ouvrier de France 2015, et Hélène vous accueillent.',f"""
 <section class="vitrine" id="vitrine">
   <div class="vit-fixe">
-    <div class="ouv-lumiere" aria-hidden="true"></div>
     <div class="ouv-nom" role="img" aria-label="Maison Goubill">{lettres('maison','0 0 1620 240')}{lettres('goubill','0 0 4212 570')}</div>
     <div class="vit-scene">
       <div class="vit-images">{imgs}</div>
@@ -184,33 +209,37 @@ page('index.html','Maison Goubill, artisan orfèvre bijoutier à Janzé','Bijout
     </div>
   </div>
 </section>
-<section class="portes">{portes}</section>
-<section class="maison">
-  <div class="maison-texte">
-    <h2>Hélène et Erwan Goubill.</h2>
-    <p>Bijouterie, joaillerie, horlogerie et orfèvrerie&nbsp;: Maison Goubill s’est construite sur la qualité, l’authenticité et le travail bien fait.</p>
-    <p>Ici, on prend le temps de vous écouter, de vous conseiller et de trouver la pièce qui vous ressemble.</p>
-  </div>
-  <div class="maison-mof"><img src="img/mof.webp" alt="Signature des Meilleurs Ouvriers de France" width="240" height="402" loading="lazy"><p>Erwan est Meilleur Ouvrier de France depuis 2015.</p></div>
+<section class="collections">
+  <div class="tete-section"><h2>Les créations</h2><a class="lien" href="creations.html">Voir les {N} pièces</a></div>
+  <div class="mosaique">{coll}</div>
 </section>
+<section class="moitie">
+  <div class="moitie-img"><img src="img/erwan-atelier.webp" alt="Erwan Goubill à son établi" width="794" height="565" loading="lazy" decoding="async"></div>
+  <div class="moitie-txt"><img class="signe" src="img/mof.webp" alt="Signature des Meilleurs Ouvriers de France" width="240" height="402" loading="lazy">
+    <h2>Fait ici, de la main d’Erwan.</h2><p>Meilleur Ouvrier de France en 2015, Erwan Goubill crée et répare vos bijoux dans l’atelier installé au cœur de la boutique.</p><a class="bouton" href="atelier.html">Entrer dans l’atelier</a></div>
+</section>
+{gestes('Les gestes de l’orfèvre')}
+{ORFEVRE}
+<section class="selection"><div class="tete-section"><h2>À voir de près</h2><a class="lien" href="creations.html">Toutes les créations</a></div><div class="cartes">{''.join(carte(i) for i in SEL)}</div></section>
 <section class="metiers" data-clair>
   <h2>Six métiers,<br>une seule adresse.</h2>
   <div class="met-grille">{met(METIERS[:3])}<div class="met-bague"><img src="img/metiers-bague.webp" alt="Bague carrée en or, pierre verte" width="1500" height="859" loading="lazy" decoding="async"></div>{met(METIERS[3:])}</div>
 </section>
+{MESURE}
 {VISITE}""",'accueil')
 
 # ---------- Créations ----------
 tuiles = ''
 for i,(n,c,m,ph) in enumerate(P):
     two = f'<img class="dos" data-src="img/bijoux/{ph[1]}-s.webp" alt="" decoding="async">' if len(ph)>1 else ''
-    tuiles += f'<li data-cat="{c}"><button type="button" data-i="{i}"><span class="tuile"><img src="img/bijoux/{ph[0]}-s.webp" alt="" width="560" height="560" {"loading=lazy " if i>5 else ""}decoding="async">{two}</span><span class="tuile-nom">{n}</span>{"<span class=tuile-mesure>Sur mesure</span>" if m else ""}</button></li>'
+    tuiles += f'<li data-cat="{c}"{" class=grand-format" if i in (0,17,34) else ""}><button type="button" data-i="{i}"><span class="tuile"><img src="img/bijoux/{ph[0]}{"" if i in (0,17,34) else "-s"}.webp" alt="" width="560" height="560" {"loading=lazy " if i>5 else ""}decoding="async">{two}</span><span class="tuile-nom">{n}</span>{"<span class=tuile-mesure>Sur mesure</span>" if m else ""}</button></li>'
 filtres = ''.join(f'<button type="button" data-f="{k}" aria-pressed="{"true" if k=="tout" else "false"}">{t}</button>' for k,t in CATS)
 data = json.dumps([{'n':n,'m':m,'p':ph} for n,c,m,ph in P],ensure_ascii=False,separators=(',',':'))
 page('creations.html','Créations, Maison Goubill à Janzé','Bagues, chevalières, pendentifs et pièces d’orfèvrerie photographiés à la bijouterie Goubill, à Janzé.',f'''
-<section class="entete"><h1>Les créations</h1><p>{N} pièces, de la bague sur mesure au hérisson en orfèvrerie. Touchez un bijou pour le voir de près.</p></section>
+{banniere('b-creations','Les créations',f'{N} pièces, de la bague sur mesure au hérisson en orfèvrerie. Touchez un bijou pour le voir de près.')}
 <div class="filtres" role="group" aria-label="Filtrer les créations">{filtres}</div>
 <ul class="grille" id="grille">{tuiles}</ul>
-<section class="appel"><h2>Une idée en tête&nbsp;?</h2><p>Racontez-la nous. On regarde ensemble ce qui est possible.</p><a class="bouton" href="contact.html">Parler de votre projet</a></section>
+{MESURE}
 <dialog class="loupe" id="loupe" aria-label="Bijou en détail">
   <button class="loupe-fermer" type="button">Fermer</button>
   <div class="loupe-vue"><img alt=""></div>
@@ -223,16 +252,14 @@ page('creations.html','Créations, Maison Goubill à Janzé','Bagues, chevalièr
 # ---------- Atelier ----------
 ang = ['20240903_175900','20240903_175811','20240903_175750']
 page('atelier.html','Atelier, réparation et création de bijoux à Janzé, Maison Goubill','Réparation et création de bijoux sur mesure dans l’atelier d’Erwan Goubill, Meilleur Ouvrier de France, à Janzé.',f'''
-<section class="ouverture">
-  <h1>L’atelier est dans la boutique.</h1>
-  {cadre('img/erwan-atelier.webp','Erwan Goubill à son établi, en train de travailler un bijou',794,565)}
-  <div class="ouverture-mof"><img src="img/mof.webp" alt="Signature des Meilleurs Ouvriers de France" width="240" height="402"><p>Erwan Goubill, Meilleur Ouvrier de France 2015.</p></div>
+<section class="moitie haute">
+  <div class="moitie-img"><img src="img/erwan-atelier.webp" alt="Erwan Goubill à son établi, en train de travailler un bijou" width="794" height="565"></div>
+  <div class="moitie-txt"><img class="signe" src="img/mof.webp" alt="Signature des Meilleurs Ouvriers de France" width="240" height="402"><h1>L’atelier est dans la boutique.</h1><p>Erwan Goubill, Meilleur Ouvrier de France 2015, crée et répare vos bijoux sur place.</p><a class="bouton" href="contact.html">Parler de votre projet</a></div>
 </section>
-<section class="deux" id="reparation">
-  <h2>Réparation</h2>
-  <div><p class="grand">Raviver l’éclat d’un bijou, c’est lui donner une seconde vie.</p>
-  <p>Attaches de boucles d’oreilles à retendre, pierres dont il faut contrôler le maintien, bijou cassé ou terni par les années&nbsp;: apportez-le, on le regarde avec vous.</p>
-  <p class="liens"><a class="lien" href="tel:{TELH}">Appeler le {TEL}</a></p></div>
+{gestes('Cinq gestes, vus de près')}
+<section class="moitie inverse" id="reparation">
+  <div class="moitie-img"><img src="img/b-reparation.webp" alt="Bague ouverte en or, pierre claire" loading="lazy" decoding="async"></div>
+  <div class="moitie-txt"><h2>Réparation</h2><p class="grand">Raviver l’éclat d’un bijou, c’est lui donner une seconde vie.</p><p>Attaches de boucles d’oreilles à retendre, pierres dont il faut contrôler le maintien, bijou cassé ou terni par les années&nbsp;: apportez-le, on le regarde avec vous.</p><a class="bouton" href="tel:{TELH}">Appeler le {TEL}</a></div>
 </section>
 <section class="angles" id="creation">
   <div class="angles-fixe">
@@ -240,12 +267,13 @@ page('atelier.html','Atelier, réparation et création de bijoux à Janzé, Mais
     <div class="angles-texte"><h2>Création</h2><p class="grand">Une pièce unique, pensée sous tous les angles.</p><p>Venez nous rencontrer avec une idée, une pierre ou simplement une envie. On imagine votre bijou ensemble, puis on le fabrique ici.</p><p class="liens"><a class="bouton" href="contact.html">Parler de votre projet</a><a class="lien" href="creations.html">Voir les créations</a></p></div>
   </div>
 </section>
+{MESURE}
 {VISITE}''','atelier')
 
 # ---------- Magasin ----------
 def marques(l): return '<ul class="marques">' + ''.join(f'<li><img src="img/marque-{f}.webp" alt="{n}" width="324" height="200" loading="lazy"></li>' for f,n in l) + '</ul>'
 page('magasin.html','Magasin, bijoux, montres et orfèvrerie à Janzé, Maison Goubill','Madilar, Elsa Lee, Bangle Up, Les Néréides, Lip, Pierre Lannier, Casio : les marques à découvrir à la bijouterie Goubill, à Janzé.',f'''
-<section class="entete"><h1>Au magasin</h1><p>Des collections renouvelées toute l’année, à essayer sur place, au 10 rue Nationale.</p></section>
+{banniere('b-magasin','Au magasin','Des collections renouvelées toute l’année, à essayer sur place, au 10 rue Nationale.')}
 <div data-clair><section class="rayon">
   <div class="rayon-txt"><h2>Bijouterie</h2><p>Pour elle, pour lui, en or, en argent, en cuir ou en acier. Une sélection de marques créatives, choisies par Hélène et Erwan.</p></div>
   {marques([('madilar','Madilar'),('elsa','Elsa Lee'),('bangle','Bangle Up'),('nereides','Les Néréides'),('marcel','Marcel Robbez Masson'),('isab','Isa B'),('lucas','Lucas Lucor'),('flowers','Flowersforzoé')])}
@@ -254,20 +282,17 @@ page('magasin.html','Magasin, bijoux, montres et orfèvrerie à Janzé, Maison G
   <div class="rayon-txt"><h2>Horlogerie</h2><p>De la montre pour le travail à la montre pour le style.</p></div>
   {marques([('lip','Lip'),('lannier','Pierre Lannier'),('casio','Casio')])}
 </section></div>
-<section class="orfevre" id="orfevrerie">
-  <img src="img/bijoux/20220409_183804.webp" alt="Hérisson en orfèvrerie réalisé sur mesure par la bijouterie Goubill" width="1100" height="1100" loading="lazy">
-  <div><h2>Orfèvrerie</h2><p class="grand">L’orfèvre part du métal brut et en fait une pièce unique.</p><p>Objet de décoration, art de la table, cadeau de baptême&nbsp;: des pièces en or, en argent ou en métal précieux, faites pour rester.</p><p class="liens"><a class="lien" href="contact.html">Demander une pièce</a></p></div>
-</section>
+{ORFEVRE}
 {VISITE}''','magasin')
 
 # ---------- Contact ----------
 page('contact.html','Contact et horaires, Maison Goubill, bijouterie à Janzé',f'10 rue Nationale, 35150 Janzé. Téléphone {TEL}. Horaires, itinéraire et formulaire de contact de la bijouterie Goubill.',f'''
 <section class="contact">
+  <div class="contact-img"><img src="img/b-reparation.webp" alt="" decoding="async"></div>
   <div class="contact-infos">
     <h1>Parlons de votre bijou.</h1>
     <p class="etat" data-etat hidden></p>
     <p class="contact-direct"><a href="tel:{TELH}">{TEL}</a><a href="mailto:{MAIL}">{MAIL}</a><a href="{MAP}" target="_blank" rel="noopener">10 rue Nationale, 35150 Janzé</a></p>
-    {TABLE}
   </div>
   <form class="formulaire" id="formulaire" data-mail="{MAIL}" novalidate>
     <label>Nom<input name="nom" autocomplete="name" required></label>
@@ -279,7 +304,8 @@ page('contact.html','Contact et horaires, Maison Goubill, bijouterie à Janzé',
     <button class="bouton" type="submit">Préparer mon e-mail</button>
     <p class="form-ok" role="status" hidden>Votre messagerie s’ouvre. Si rien ne se passe, écrivez-nous à <a href="mailto:{MAIL}">{MAIL}</a>.</p>
   </form>
-</section>''','contact-page')
+</section>
+{VISITE}''','contact-page')
 
 # ---------- Mentions ----------
 page('mentions-legales.html','Mentions légales et confidentialité, Maison Goubill','Mentions légales et politique de confidentialité du site de la bijouterie Goubill, à Janzé.',f'''

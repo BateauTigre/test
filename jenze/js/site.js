@@ -61,9 +61,8 @@
   if (vit) {
     const cadres = $$('.vit-img', vit), ims = cadres.map(c => c.firstElementChild), txts = $$('.vit-txt', vit);
     const or = $('.vit-or', vit), fil = $('.vit-fil', vit), blanc = $('.vit-blanc', vit), n = cadres.length;
-    const sc = $('.vit-scene', vit), images = $('.vit-images', vit), nom = $('.ouv-nom', vit), gou = $('.ouv-goubill', vit), lum = $('.ouv-lumiere', vit), bas = $('.ouv-bas', vit);
+    const sc = $('.vit-scene', vit), images = $('.vit-images', vit), nom = $('.ouv-nom', vit), gou = $('.ouv-goubill', vit), bas = $('.ouv-bas', vit);
     const fond = $('.ouv-fond', vit), lignes = $$('.vit-lignes i', vit), lettres = $$('.ouv-nom g', vit);
-    const reflet = $('.ouv-reflet', vit);
     const mel = (a, b, t) => a + (b - a) * t;
     let m;
     const mesurer = () => { // positions de départ (plein écran) et d'arrivée (le carré)
@@ -80,8 +79,7 @@
       const b0 = calme ? Math.round(borne(v0)) : borne((v0 - .06) / .8), p = doux(b0), v = Math.max(0, v0 - 1);
       // 1. l'ouverture se referme sur le carré du logo
       images.style.transform = p < 1 ? `translate3d(${dx * (1 - p)}px,${dy * (1 - p)}px,0) scale(${mel(s, 1, p)})` : 'none';
-      lum.style.opacity = p > .02 ? 1 - p : ''; lum.style.visibility = p < 1 ? 'visible' : 'hidden';
-      if (p > .02) lum.style.animation = bas.style.animation = 'none';
+      if (p > .02) bas.style.animation = 'none';
       nom.style.visibility = p < .75 ? 'visible' : 'hidden';
       lettres.forEach((l, k) => { const e = borne(p / .7 - (k % 7) * .03); l.style.transform = e ? `translateY(${-e * 90}%)` : ''; l.style.opacity = 1 - borne(e * 1.35); });
       bas.style.opacity = p > .02 ? borne(1 - p * 4) : ''; bas.style.visibility = p < .25 ? 'visible' : 'hidden';
@@ -89,7 +87,6 @@
       const l1 = mel(0, x, p), w1 = mel(W, q, p), t1 = mel(0, y, p), h1 = mel(Hh, q, p), o = mel(.34, 1, p);
       const hy = [mel(ny - nh * .001, y, p), mel(ny + nh, y + q, p)], vx = [mel(mx, x, p), mel(W - mx, x + q, p)];
       lignes.forEach((l, k) => { l.style.opacity = o; l.style.transform = k < 2 ? `translate3d(${l1}px,${hy[k]}px,0) scaleX(${w1 / W})` : `translate3d(${vx[k - 2]}px,${t1}px,0) scaleY(${h1 / Hh})`; });
-      reflet.style.display = p > .01 ? 'none' : '';
       or.style.opacity = borne((p - .6) / .4);
       corps.classList.toggle('passe', p > .6);
       // 2. la vitrine : un temps de pause sur chaque bijou, puis le volet
@@ -119,6 +116,9 @@
     scene(ang, v.length, x => v.forEach((im, k) => { if (k) im.style.opacity = doux(borne((x - k + 1 - .25) / .5)); if (k < v.length - 1) im.style.visibility = x >= k + .8 ? 'hidden' : 'visible'; }));
   }
 
+  /* Gestes : le panneau survolé s'ouvre */
+  $$('.panneaux').forEach(u => { const l = $$('li', u); l.forEach(x => ['pointerenter', 'focus', 'click'].forEach(ev => x.addEventListener(ev, () => l.forEach(y => y.classList.toggle('actif', y === x))))); });
+
   /* Horaires : ouvert ou fermé, à l'heure de Janzé */
   const M = [600, 750], H = { 2: [M, [870, 1110]], 3: [M, [870, 1110]], 4: [M], 5: [M, [870, 1110]], 6: [M, [870, 1080]] };
   const J = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
@@ -141,7 +141,7 @@
   if (grille) {
     const pieces = JSON.parse($('#pieces').textContent), lis = $$('li', grille), boutons = $$('.filtres button');
     const filtrer = f => {
-      const fait = () => { lis.forEach(l => l.hidden = f !== 'tout' && l.dataset.cat !== f); boutons.forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f)); };
+      const fait = () => { grille.classList.toggle('filtre', f !== 'tout'); lis.forEach(l => l.hidden = f !== 'tout' && l.dataset.cat !== f); boutons.forEach(b => b.setAttribute('aria-pressed', b.dataset.f === f)); };
       document.startViewTransition && !calme ? document.startViewTransition(fait) : fait();
     };
     boutons.forEach(b => b.addEventListener('click', () => filtrer(b.dataset.f)));
@@ -174,6 +174,12 @@
       remplir(+b.dataset.i); L.showModal(); document.documentElement.style.overflow = 'hidden';
       if (!calme) voler(de, im.getBoundingClientRect(), 750);
     });
+    const lire = anime => { // #bague ouvre une collection, #bijou-3 ouvre un bijou
+      const h = decodeURIComponent(location.hash.slice(1)), b = /^bijou-(\d+)$/.exec(h);
+      if (b && pieces[b[1]]) { remplir(+b[1]); if (!L.open) L.showModal(); document.documentElement.style.overflow = 'hidden'; }
+      else if (boutons.some(x => x.dataset.f === h)) { filtrer(h); $('.filtres').scrollIntoView(); }
+    };
+    lire(); addEventListener('hashchange', lire);
     const pas = d => {
       const vis = lis.map((l, i) => l.hidden ? -1 : i).filter(i => i >= 0);
       const i = vis[(vis.indexOf(cur) + d + vis.length) % vis.length];
