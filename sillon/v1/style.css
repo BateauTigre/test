@@ -1,0 +1,87 @@
+@font-face{font-family:Murmure;src:url(fonts/le-murmure.woff2) format("woff2");font-display:block}
+@font-face{font-family:Instrument;src:url(fonts/instrument-sans-latin-400-normal.woff2) format("woff2");font-display:swap}
+:root{
+  --fond:#8aa3a6;--fond-haut:#cbd9d9;--encre:#101416;--vermillon:#e8371c;
+  --marge:clamp(20px,2.6vw,52px);--texte:clamp(15px,1.05vw,20px);--doux:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0}
+html{background:var(--fond);-webkit-text-size-adjust:100%}
+body{font:400 var(--texte)/1.45 Instrument,system-ui,sans-serif;color:var(--encre);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.fond{position:fixed;inset:0;z-index:-2;background:radial-gradient(90% 75% at 50% 42%,var(--fond-haut),var(--fond) 100%)}
+#gl{position:fixed;inset:0;width:100%;height:100lvh;z-index:0;opacity:0;transition:opacity 1.4s var(--doux);touch-action:pan-y}
+.pret #gl{opacity:1}
+
+/* le nom, derrière la montre ; il s'efface en sillons */
+.mot{position:fixed;inset:0;height:100lvh;z-index:-1;display:flex;justify-content:space-between;align-items:center;padding:0 var(--marge);font:400 min(92lvh,31.5vw)/.8 Murmure;color:var(--encre);pointer-events:none;user-select:none}
+.mot span{display:block;transform:translateY(.075em)}
+.raie{--p:9px;-webkit-mask-image:repeating-linear-gradient(to bottom,#000 0 calc(var(--o,1)*var(--p)),transparent calc(var(--o,1)*var(--p) + .6px) var(--p));mask-image:repeating-linear-gradient(to bottom,#000 0 calc(var(--o,1)*var(--p)),transparent calc(var(--o,1)*var(--p) + .6px) var(--p))}
+.raie.plein{-webkit-mask-image:none;mask-image:none}
+.raie.vide{visibility:hidden}
+.mot.raie{--p:3.4lvh}
+
+.tete{position:fixed;z-index:5;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;padding:calc(var(--marge)*.7) var(--marge);pointer-events:none}
+.tete a{pointer-events:auto;text-decoration:none;min-height:44px;display:flex;align-items:center}
+.marque{font:400 40px/1 Murmure;opacity:0;transition:opacity .5s var(--doux)}
+.entre .marque{opacity:1}
+.tete .marque{pointer-events:none}.entre .tete .marque{pointer-events:auto}
+.essai{border-bottom:0}
+.essai:hover,.note a:hover{text-decoration:underline;text-underline-offset:.35em}
+:focus-visible{outline:2px solid var(--encre);outline-offset:6px;border-radius:2px}
+
+main{position:relative;z-index:2;pointer-events:none}
+.s{position:relative}
+#ouverture{height:190vh}#seconde{height:230vh}#nuit{height:260vh}#galet{height:210vh}#dessous{height:300vh}#choisir{height:220vh}#fin{height:100vh;height:100lvh}
+.cadre{position:sticky;top:0;height:100vh;height:100svh;overflow:clip}
+.txt{position:absolute;max-width:min(38vw,620px)}
+h2{font:400 clamp(64px,9.4vw,190px)/.86 Murmure;letter-spacing:-.005em;text-wrap:balance}
+.txt p{margin-top:1.5em;max-width:30em}
+.droite{right:var(--marge);bottom:calc(var(--marge)*1.2);width:33vw}
+.gauche{left:var(--marge);bottom:calc(var(--marge)*1.2);width:33vw}
+.centre{left:50%;top:calc(var(--marge)*2.4);transform:translateX(-50%);max-width:none;width:max-content;text-align:center}
+.centre p{margin:1.1em auto 0}
+.bas{position:absolute;bottom:var(--marge)}
+.bas.g{left:var(--marge)}.bas.d{right:var(--marge);text-align:right}
+.lecteur{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+.choix{border:0;padding:0;position:absolute;left:var(--marge);bottom:calc(var(--marge)*.7);display:flex;flex-direction:column;pointer-events:auto}
+.choix label{cursor:pointer;display:block}
+.choix input{position:absolute;opacity:0}
+.choix span{display:block;font:400 clamp(72px,10.4vw,210px)/.84 Murmure;opacity:.24;transition:opacity .5s var(--doux)}
+.choix label:hover span{opacity:.6}
+.choix input:checked+span{opacity:1}
+.choix input:focus-visible+span{outline:2px solid var(--encre);outline-offset:2px}
+
+.fin{right:var(--marge);bottom:var(--marge);text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:2.2em}
+.bouton{pointer-events:auto;display:inline-flex;align-items:center;gap:.26em;min-height:60px;padding:0 1.9em;border-radius:99px;background:var(--encre);color:var(--fond-haut);text-decoration:none;font-size:1.06em;transition:background .5s var(--doux),color .5s var(--doux)}
+.bouton em{font-style:normal}
+.bouton:hover{background:var(--vermillon);color:#fff}
+.bouton:active{transform:scale(.98)}
+.note a{pointer-events:auto}
+
+.voile{position:fixed;inset:auto 0 0;height:52lvh;z-index:0;opacity:0;pointer-events:none;background:linear-gradient(to bottom,transparent,var(--fond) 34%)}
+.reperes{visibility:hidden;position:fixed;inset:0;z-index:1;pointer-events:none}
+.reperes span{position:absolute;left:0;top:0;white-space:nowrap;padding-left:12px;will-change:transform}
+.reperes i{position:absolute;left:0;top:0;height:1px;background:currentColor;opacity:.5;transform-origin:0 0}
+
+/* si la 3D ne peut pas tourner : une image de la montre */
+.sans3d #gl{display:none}
+.sans3d .fond::after{content:"";position:absolute;inset:0;background:url(img/sillon.webp) center/contain no-repeat}
+.sans3d .voile{display:none}
+
+@media (max-aspect-ratio:1/1){
+  .mot{flex-direction:column;justify-content:space-between;align-items:stretch;padding:70px var(--marge) 84px;font-size:min(27lvh,50vw);line-height:.8}
+  .mot span:last-child{text-align:right}
+  h2{font-size:clamp(68px,21vw,150px)}
+  .txt,.droite,.gauche{max-width:none;width:auto;left:var(--marge);right:var(--marge);bottom:calc(var(--marge)*1.6)}
+  .txt p{margin-top:1em;max-width:22em}
+  .centre{transform:none;top:auto;text-align:left}
+  .centre p{margin:1em 0 0}
+  .choix span{font-size:clamp(64px,min(23vw,12lvh),170px)}
+  #detail{max-width:8.5em}
+  .fin{text-align:left;align-items:flex-start;bottom:calc(var(--marge)*4.6);gap:1.5em}
+  .bas.g.note{right:var(--marge)}
+}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+@media (max-height:520px) and (min-aspect-ratio:1/1){h2{font-size:clamp(44px,17vh,90px)}.choix span{font-size:clamp(48px,20vh,90px)}.marque{font-size:30px}}
+@media (max-width:1180px) and (min-aspect-ratio:1/1){#detail{max-width:9em}.note{max-width:11em}}
