@@ -3,7 +3,7 @@
 // Le défilement pilote la caméra et le logo (aucune animation ne part seule, sauf la chute d'ouverture).
 import * as THREE from 'three';
 import { SVGLoader } from '../../obtura/vendor/three/SVGLoader.js';
-import { openGallery, galState } from './galerie.js?v=50';
+import { openGallery, galState } from './galerie.js?v=51';
 
 const canvas = document.getElementById('gl');
 const MOBILE = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
@@ -423,22 +423,38 @@ function cloud(x, y, z, w, k, fade = 6) {
 // cachent entièrement le ciel ; les nuages peints s'y ajoutent pour le relief. Au passage, le voile blanc
 // couvre l'écran pendant qu'on est dedans.
 const DECK = [46.6, 49.4];
-const deckU = { uLit: { value: new THREE.Color(1, 1, 1) }, uHaze: U.uHaze, uA: { value: 1 }, uCamP: { value: new THREE.Vector3() }, uTime: U.uTime };
+const deckU = { uLit: { value: new THREE.Color(1, 1, 1) }, uHaze: U.uHaze, uSun: U.uSun, uA: { value: 1 }, uCamP: { value: new THREE.Vector3() }, uTime: U.uTime };
 const deckMat = new THREE.ShaderMaterial({
   uniforms: deckU, side: THREE.DoubleSide, transparent: true, depthWrite: true, toneMapped: false, fog: false,
   vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
   fragmentShader: GLSL_NOISE + `
-    uniform vec3 uLit, uHaze, uCamP; uniform float uA, uTime; varying vec3 vW;
-    float fbm(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++){ s += a * vnoise(p); p = p * 2.03 + 7.1; a *= 0.5; } return s; }
+    uniform vec3 uLit, uHaze, uCamP, uSun; uniform float uA, uTime; varying vec3 vW;
+    // relief de cumulus : bruit « gonflé » (valeur absolue inversée) déformé par un second bruit
+    float billow(vec2 p){ float s = 0.0, a = 0.55; for (int i = 0; i < 5; i++){ s += a * (1.0 - abs(vnoise(p) * 2.0 - 1.0)); p = p * 2.07 + 5.3; a *= 0.48; } return s; }
+    float fbm3(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 3; i++){ s += a * vnoise(p); p = p * 2.1 + 1.7; a *= 0.5; } return s; }
+    float H(vec2 p){ vec2 w = vec2(fbm3(p * 0.35), fbm3(p * 0.35 + 9.2)) * 2.2; return billow(p + w) * 0.8 + fbm3(p * 0.12) * 0.5; }
     void main(){
-      vec2 q = vW.xz * 0.045 + vec2(uTime * 0.004, 0.0);
-      float n = fbm(q), m = fbm(q * 3.1 + 4.0);
-      // bosses de cumulus : clair au sommet, ombre dans les creux
-      float b = smoothstep(0.25, 0.75, n * 0.7 + m * 0.3);
-      bool top = cameraPosition.y > vW.y;
-      vec3 shade = uLit * vec3(0.62, 0.64, 0.8);
-      vec3 col = top ? mix(shade, uLit * 1.02, b) : mix(uLit * vec3(0.5, 0.52, 0.68), uLit * vec3(0.82, 0.82, 0.92), b * 0.8);
       float d = distance(vW.xz, uCamP.xz);
+      vec2 q = vW.xz * 0.028 + vec2(uTime * 0.004, uTime * 0.0015);
+      float h = H(q);
+      // pente du relief (différences finies), adoucie au loin pour éviter le scintillement
+      float far = smoothstep(40.0, 260.0, d), e = 0.05, k = mix(4.5, 0.8, far);
+      float hx = H(q + vec2(e, 0.0)) - h, hz = H(q + vec2(0.0, e)) - h;
+      bool top = cameraPosition.y > vW.y;
+      vec3 col;
+      if (top) {
+        vec3 N = normalize(vec3(-hx * k / e * 0.1, 1.0, -hz * k / e * 0.1));
+        float sun = clamp(dot(N, normalize(uSun + vec3(0.0, 0.25, 0.0))), 0.0, 1.0);
+        float ao = mix(smoothstep(0.45, 1.1, h), 0.7, far * 0.6);                 // creux entre les bosses : à l'ombre
+        vec3 shadow = uLit * vec3(0.58, 0.6, 0.78), light = uLit * 1.06;
+        col = mix(shadow, light, clamp(sun * 0.6 + ao * 0.7 - 0.2, 0.0, 1.0));
+        col += uLit * pow(sun, 8.0) * 0.12 * ao;              // sommets qui accrochent la lumière
+      } else {
+        // dessous : base ondulée, gris bleuté, plus clair là où la nappe est mince
+        vec3 N = normalize(vec3(-hx * k / e * 0.1, -1.0, -hz * k / e * 0.1));
+        float thin = mix(smoothstep(0.55, 1.15, h), 0.4, far * 0.6), lump = clamp(0.5 + N.x * 0.6 + N.z * 0.4, 0.0, 1.0);
+        col = uLit * mix(vec3(0.42, 0.44, 0.58), vec3(0.78, 0.78, 0.88), thin * 0.7 + lump * 0.3);
+      }
       col = mix(col, uHaze, smoothstep(80.0, 520.0, d) * 0.7);
       float a = uA * (1.0 - smoothstep(480.0, 640.0, d));
       if (a < 0.01) discard;
