@@ -37,7 +37,7 @@ a{color:inherit;text-decoration:none}
 #gl.hover{cursor:pointer}
 
 /* la page ne sert qu'à donner de la longueur au défilement : tout est piloté par sa position */
-.track{position:relative;z-index:2;height:2730vh;pointer-events:none}
+.track{position:relative;z-index:2;height:2100vh;pointer-events:none}
 
 .ui{position:fixed;inset:0;z-index:3;pointer-events:none}
 .ui::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(5,25,70,.22));pointer-events:none}
@@ -114,7 +114,31 @@ a{color:inherit;text-decoration:none}
   .bn small{display:none}
 }
 
+/* galerie de tous les projets (bouton Projets) : un champ d'images qu'on traverse */
+.gal{position:fixed;inset:0;z-index:30;visibility:hidden;opacity:0;background:linear-gradient(#0a37b0,#5aa2ea);transition:opacity .7s cubic-bezier(.65,0,.35,1),visibility 0s .7s;color:#fff}
+.gal-open .gal{visibility:visible;opacity:1;transition:opacity .7s cubic-bezier(.65,0,.35,1)}
+.gal canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.gal .ghead{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:clamp(16px,2.2vw,30px) clamp(18px,3vw,44px);pointer-events:none}
+.gal .ghead p{font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500}
+.gal .ghead p b{font-weight:500;opacity:.6;margin-right:.7em}
+.gal .gclose{pointer-events:auto;font:inherit;font-weight:500;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:.6rem 1.1rem;cursor:pointer}
+.gal .ghint{position:absolute;left:0;right:0;bottom:clamp(18px,3vh,34px);text-align:center;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;opacity:.55;pointer-events:none}
+.gal .gtitle{position:absolute;left:clamp(18px,3vw,44px);bottom:clamp(18px,3vh,34px);font-weight:600;font-size:clamp(2rem,4vw,3.6rem);letter-spacing:-.045em;line-height:1;pointer-events:none}
+.gtip{position:fixed;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .25s;padding:.6rem .9rem;border-radius:12px;background:rgba(15,12,30,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18)}
+.gtip.on{opacity:1}
+.gtip b{display:block;font-weight:500;font-size:1.05rem;letter-spacing:-.02em}
+.gtip small{display:block;font-size:.75rem;opacity:.7;margin-top:.15rem}
+html.gal-open,html.gal-open body{overflow:hidden}
+.gal .ginfo{position:absolute;left:clamp(18px,3vw,44px);bottom:clamp(54px,8vh,90px);opacity:0;transform:translateY(16px);transition:opacity .6s,transform .8s cubic-bezier(.16,1,.3,1);pointer-events:none}
+.gal .ginfo.on{opacity:1;transform:none}
+.gal .ginfo.on a{pointer-events:auto}
+.gal .ginfo .n{font-size:.78rem;letter-spacing:.2em;opacity:.6;font-variant-numeric:tabular-nums}
+.gal .ginfo h3{margin-top:.5rem;font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.005em;font-size:clamp(2.4rem,4.6vw,4.6rem);line-height:1}
+.gal .ginfo .c{margin-top:.5rem;font-size:.95rem;opacity:.7}
+.gal .ginfo a{display:inline-block;margin-top:1.1rem;padding:.8rem 1.3rem;border-radius:99px;background:var(--grad);color:#fff;font-weight:600}
+.gal .ginfo.swap h3,.gal .ginfo.swap .c{animation:gswap .7s cubic-bezier(.16,1,.3,1)}
 @keyframes gswap{from{opacity:0;transform:translateY(.4em)}to{opacity:1;transform:none}}
+@media (max-width:700px){.gal .ginfo{bottom:4.6rem}.gal .ghint{font-size:.6rem;letter-spacing:.14em;padding:0 1rem}.gal .ginfo h3{font-size:2.2rem}}
 .credit{position:fixed;z-index:3;right:12px;bottom:6px;font-size:.62rem;opacity:0}
 
 
@@ -139,6 +163,7 @@ a{color:inherit;text-decoration:none}
 .fig i{position:absolute;right:100%;top:.55em;width:56px;height:1px;background:currentColor;margin-right:10px;transform-origin:right;opacity:.7}
 .fig i::before{content:"";position:absolute;left:-3px;top:-2.5px;width:6px;height:6px;border-radius:50%;background:currentColor}
 .fig small{display:block;font-size:.62rem;opacity:.7;margin-top:.3rem;letter-spacing:.14em}
+.gal-open .hud{opacity:0}
 @media (max-width:700px){.hud .co,.fig{display:none}}
 
 .scrim{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(12,28,80,.32) 0%,rgba(12,28,80,.14) 38%,rgba(12,28,80,0) 58%)}
@@ -215,6 +240,13 @@ html:not(.loaded) body{overflow:hidden}
   <p class="lname">Obtura <span>Studio</span></p></div>
   <div class="lfoot"><span>La colline se prépare</span><span id="lpct">00</span></div>
 </div>
+<div class="gal" aria-hidden="true" role="dialog" aria-label="Tous les projets">
+  <canvas aria-hidden="true"></canvas>
+  <div class="ghead"><p><b>(01)</b>Tous les projets · 16</p><button type="button" class="gclose">Fermer</button></div>
+  <div class="ginfo"><p class="n"></p><h3></h3><p class="c"></p><a target="_blank" rel="noopener">Ouvrir le site</a></div>
+  <p class="ghint">Défilez pour descendre</p>
+  <div class="gtip"><b></b><small></small></div>
+</div>
 <div class="poster" aria-hidden="true"></div>
 <canvas id="gl" aria-hidden="true"></canvas>
 
@@ -276,6 +308,6 @@ html:not(.loaded) body{overflow:hidden}
 <div class="track" aria-hidden="true"></div>
 
 <script type="importmap">{"imports":{"three":"../obtura/vendor/three/three.module.min.js"}}</script>
-<script type="module" src="js/colline.js?v=37"></script>
+<script type="module" src="js/colline.js?v=36"></script>
 </body>
 </html>
