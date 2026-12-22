@@ -3,7 +3,7 @@
 // Le défilement pilote la caméra et le logo (aucune animation ne part seule, sauf la chute d'ouverture).
 import * as THREE from 'three';
 import { SVGLoader } from '../../obtura/vendor/three/SVGLoader.js';
-import { openGallery, galState } from './galerie.js?v=45';
+import { openGallery, galState } from './galerie.js?v=46';
 
 const canvas = document.getElementById('gl');
 const MOBILE = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
@@ -1088,39 +1088,59 @@ const SERVICES = [
 // texture d'un mot en nuage : les lettres Anton servent de moule, on y pose des bouffées rondes qui débordent
 // un peu, on floute, puis on éclaire comme les autres nuages (plus clair en haut, ombré en dessous)
 function cloudWord(word, seed) {
-  const R = rng(seed), FS = 260, PAD = 60;
+  const R = rng(seed), FS = 300, PAD = 90;
   const mc = document.createElement('canvas'), mx = mc.getContext('2d');
-  mx.font = `400 ${FS}px "Anton", Impact, sans-serif`; mx.letterSpacing = `${FS * 0.07}px`;
+  const font = () => { mx.font = `400 ${FS}px "Anton", Impact, sans-serif`; mx.letterSpacing = `${FS * 0.08}px`; };
+  font();
   const tw = Math.ceil(mx.measureText(word).width);
   const W = tw + PAD * 2, H = Math.round(FS * 1.25) + PAD * 2;
-  mc.width = W; mc.height = H;
-  mx.font = `400 ${FS}px "Anton", Impact, sans-serif`; mx.letterSpacing = `${FS * 0.07}px`; mx.fillStyle = '#fff'; mx.textBaseline = 'alphabetic';
+  mc.width = W; mc.height = H; font(); mx.fillStyle = '#fff';
   mx.fillText(word, PAD, PAD + FS * 1.02);
   const mask = mx.getImageData(0, 0, W, H).data;
-  // bouffées sur les lettres
+  const inM = (x, y) => x >= 0 && y >= 0 && x < W && y < H && mask[(y * W + x) * 4 + 3] > 127;
+  // bouffées : petites partout pour garder la lettre lisible, grosses sur le dessus (bosses de cumulus),
+  // quelques filaments qui s'échappent sur les côtés
   const pc = document.createElement('canvas'); pc.width = W; pc.height = H; const px = pc.getContext('2d');
-  px.fillStyle = '#fff'; px.drawImage(mc, 0, 0); // la lettre elle-même, pour rester lisible
-  for (let y = 0; y < H - 7; y += 6) for (let x = 0; x < W - 7; x += 6) {
-    const xx = x + Math.floor(R() * 6), yy = y + Math.floor(R() * 6);
-    if (mask[(yy * W + xx) * 4 + 3] < 128 || R() > 0.3) continue;
-    // bouffées plus grosses sur le haut des lettres : des bosses de cumulus
-    const top = mask[(Math.max(0, yy - 14) * W + xx) * 4 + 3] < 128;
-    px.beginPath(); px.arc(xx, yy, (top ? 9 + R() * 12 : 4 + R() * 9), 0, Math.PI * 2); px.fill();
+  px.fillStyle = '#fff'; px.drawImage(mc, 0, 0);
+  const blob = (x, y, r) => { px.beginPath(); px.arc(x, y, r, 0, Math.PI * 2); px.fill(); };
+  for (let y = 0; y < H - 6; y += 5) for (let x = 0; x < W - 6; x += 5) {
+    const xx = x + Math.floor(R() * 5), yy = y + Math.floor(R() * 5);
+    if (!inM(xx, yy)) continue;
+    const top = !inM(xx, yy - 16), side = !inM(xx - 14, yy) || !inM(xx + 14, yy);
+    if (top && R() < 0.5) blob(xx, yy - 2, 10 + R() * 14);
+    else if (side && R() < 0.18) blob(xx + (R() - 0.5) * 10, yy, 6 + R() * 8);
+    else if (R() < 0.12) blob(xx, yy, 4 + R() * 7);
   }
-  // densité floutée
+  px.globalAlpha = 0.35;
+  for (let i = 0; i < 26; i++) { // filaments
+    let x = PAD + R() * tw, y = PAD + FS * (0.2 + R() * 0.8); if (!inM(Math.round(x), Math.round(y))) continue;
+    const dir = R() < 0.5 ? -1 : 1;
+    for (let k = 0; k < 9; k++) { x += dir * (6 + R() * 6); y += (R() - 0.6) * 4; blob(x, y, 7 - k * 0.6); }
+  }
+  px.globalAlpha = 1;
+  // densité nette et densité large (volume et halo)
+  const get = (r) => { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'); g.filter = `blur(${r}px)`; g.drawImage(pc, 0, 0); return g.getImageData(0, 0, W, H).data; };
+  const d1 = get(4), d2 = get(16);
   const dc = document.createElement('canvas'); dc.width = W; dc.height = H; const dx = dc.getContext('2d');
-  dx.filter = 'blur(5px)'; dx.drawImage(pc, 0, 0); dx.filter = 'none';
-  const den = dx.getImageData(0, 0, W, H).data;
   const out = dx.createImageData(W, H), D = out.data;
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = (y * W + x) * 4, d = den[i + 3] / 255, up = den[(Math.max(0, y - 10) * W + x) * 4 + 3] / 255;
-    const a = Math.min(1, Math.max(0, (d - 0.28) / 0.5));
-    const lit = Math.min(1, Math.max(0, 0.86 + (d - up) * 1.6 - ((y - PAD) / (H - 2 * PAD)) * 0.45));
-    D[i] = 150 + 105 * lit; D[i + 1] = 170 + 82 * lit; D[i + 2] = 215 + 32 * lit; D[i + 3] = a * 255;
+  const LX = -0.45, LY = -0.9; // lumière : haut gauche, celle du soleil couchant
+  for (let y = 3; y < H - 3; y++) for (let x = 3; x < W - 3; x++) {
+    const i = (y * W + x) * 4, d = d1[i + 3] / 255, b = d2[i + 3] / 255;
+    const gx = (d2[i + 15] - d2[i - 9]) / 1530, gy = (d2[i + W * 12 + 3] - d2[i - W * 12 + 3]) / 1530;
+    const nl = -(gx * LX + gy * LY) * 6;                          // face tournée vers la lumière
+    const core = Math.min(1, Math.max(0, (b - 0.45) * 2.2));       // cœur épais : un peu plus sombre
+    let lit = 0.9 + nl * 0.5 - core * 0.14 - ((y - PAD) / FS) * 0.2;
+    lit = Math.min(1.1, Math.max(0.3, lit));
+    const a = Math.max(Math.min(1, Math.max(0, (d - 0.28) / 0.45)), b * 0.28); // bord doux + léger halo
+    // ombre : lavande ; lumière : blanc chaud ; reflet très clair sur le haut
+    const t = Math.min(1, lit);
+    D[i] = 168 + (255 - 168) * t; D[i + 1] = 160 + (249 - 160) * t; D[i + 2] = 205 + (243 - 205) * t;
+    if (lit > 1) { D[i] = 255; D[i + 1] = 252; D[i + 2] = 248; }
+    D[i + 3] = a * 255;
   }
   dx.putImageData(out, 0, 0);
   const t = new THREE.CanvasTexture(dc); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  return { t, ar: W / H };
+  return { t, ar: W / H, fill: tw / W };
 }
 const servWords = new THREE.Group(); servWords.visible = false; scene.add(servWords);
 const servK = $('.svk'), svaEl = $('.sva');
@@ -1172,17 +1192,17 @@ function servFrame(p, dt) {
   const hh = Math.tan(THREE.MathUtils.degToRad(svz.fov / 2)) * SV_D, hw = hh * camera.aspect;
   servWords.children.forEach(s => {
     const k = s.userData.k, sx = k % 2 ? 1 : -1, sy = k < 2 ? 1 : -1;
-    const h = Math.min(0.58, hh * 0.26), w = Math.min(h * s.userData.ar, hw * 0.78);
+    const h = Math.min(0.95, hh * 0.4), w = Math.min(h * s.userData.ar, hw * 0.8);
     const hgt = w / s.userData.ar;
     // coin visé à l'écran (en coordonnées écran -1..1), reporté à SV_D devant la caméra
-    const nx = sx * (1 - (w / 2 + hw * 0.07) / hw), ny = sy * (1 - (hgt / 2 + hh * 0.2) / hh);
+    const nx = sx * (1 - (w / 2 + hw * 0.03) / hw), ny = sy * (1 - (hgt / 2 + (sy > 0 ? 0.12 : 0.1) * hh) / hh);
     s.userData.hov += ((svHover === k && svz.who < 0 ? 1 : 0) - s.userData.hov) * 0.12;
     const sel = svz.shown === k ? z : 0, grow = 1 + s.userData.hov * 0.06;
     s.position.copy(camera.position).addScaledVector(_sf, SV_D + (1 - form) * 1.5)
       .addScaledVector(_sr, nx * hw + Math.sin(t * 0.3 + k * 2) * 0.05).addScaledVector(_su, ny * hh + Math.sin(t * 0.45 + k) * 0.04 + (1 - form) * -0.4);
     s.scale.set(w * grow, hgt * grow, 1);
     s.material.opacity = form * (1 - (svz.shown === k ? 0 : z));
-    s.material.color.copy(LOOK.cloud).lerp(_white, 0.35 + s.userData.hov * 0.3 + sel * 0.2);
+    s.material.color.copy(LOOK.cloud).lerp(_white, 0.72 + s.userData.hov * 0.28);
     if (k === svz.shown) { _sw.copy(s.position); svz.w = w; }
   });
   servK.style.opacity = (form * (1 - z) * 0.85).toFixed(3);
@@ -1190,10 +1210,12 @@ function servFrame(p, dt) {
   // le nuage se range du côté opposé à la présentation
   if (z > 0.001) {
     const sxs = svz.shown % 2 ? 1 : -1;
-    _sz.copy(_sw).addScaledVector(_sr, -sxs * svz.w * 0.62);
+    // le logo recule et s'écarte du nuage choisi, pour ne pas passer devant
+    logo.position.addScaledVector(_sf, z * 6).addScaledVector(_su, z * (svz.shown < 2 ? -2.2 : 2.6));
+    _sz.copy(_sw).addScaledVector(_sr, -sxs * svz.w * 0.5);
     _sm.lookAt(camera.position, _sz, camera.up); _sq.setFromRotationMatrix(_sm);
     camera.quaternion.slerp(_sq, z);
-    const want = 2 * THREE.MathUtils.radToDeg(Math.atan(svz.w * 1.25 / camera.aspect / SV_D));
+    const want = 2 * THREE.MathUtils.radToDeg(Math.atan(svz.w * 1.15 / camera.aspect / SV_D));
     camera.fov = mix(svz.fov, Math.min(svz.fov, want), z); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
   } else if (camera.fov !== svz.fov) { camera.fov = svz.fov; camera.updateProjectionMatrix(); }
   return true;
