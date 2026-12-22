@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// sur téléphone : la version simple (mobile.html), sans la 3D ; ?3d force la colline
+(function(){ var q = location.search; if (/[?&]3d\b/.test(q)) return;
+  var phone = matchMedia('(max-width: 700px)').matches || (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) <= 500);
+  if (phone) location.replace('mobile.html' + location.hash); })();
+</script>
 <title>Obtura — la colline</title>
 <meta name="description" content="Obtura Studio crée et entretient des sites web sur mesure pour les entreprises, à Nantes. Design, développement et suivi.">
 <link rel="icon" href="../obtura/favicon.svg" type="image/svg+xml">

@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Obtura Studio — sites web sur mesure à Nantes</title>
+<meta name="description" content="Obtura Studio crée et entretient des sites web sur mesure pour les entreprises, à Nantes. Design, développement et suivi.">
+<meta name="theme-color" content="#F4F3F2">
+<link rel="icon" href="../obtura/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../obtura/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../obtura/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Inter Tight";font-weight:400;font-display:swap;src:url(../obtura/fonts/inter-tight-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:500;font-display:swap;src:url(../obtura/fonts/inter-tight-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:600;font-display:swap;src:url(../obtura/fonts/inter-tight-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Anton";font-weight:400;font-display:swap;src:url(../obtura/fonts/anton-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(../obtura/fonts/instrument-serif-latin-400-italic.woff2) format("woff2")}
+
+/* Version téléphone de la colline : un site simple et classique, dans le style de port/obtura (fond clair, Anton, Instrument Serif). */
+:root{--bg:#F4F3F2;--ink:#212121;--soft:#5d5a57;--line:rgba(33,33,33,.12);--card:#fff;--grad:linear-gradient(115deg,#2F45FF 0%,#7A3CFF 40%,#FF4F8B 75%,#FF8A3D 100%);--pad:clamp(18px,5vw,32px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:"Inter Tight",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
+
+/* en-tête */
+.top{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:14px var(--pad);background:rgba(244,243,242,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .3s}
+.top.sc{border-bottom-color:var(--line)}
+.brand{display:flex;align-items:center;gap:.45rem;font-size:1rem}
+.brand svg{width:22px;height:22px;fill:currentColor}
+.brand b{font-family:"Anton",Impact,sans-serif;font-weight:400;letter-spacing:.02em;font-size:1.15rem}
+.brand span{opacity:.75}
+.mbtn{padding:.5rem 1rem;border:1px solid var(--ink);border-radius:99px;font-weight:500;font-size:.95rem}
+
+/* menu plein écran */
+.menu{position:fixed;inset:0;z-index:30;background:var(--ink);color:var(--bg);display:flex;flex-direction:column;padding:14px var(--pad) calc(28px + env(safe-area-inset-bottom));visibility:hidden;clip-path:inset(0 0 100% 0);transition:clip-path .55s cubic-bezier(.76,0,.24,1),visibility 0s .55s}
+.menu.on{visibility:visible;clip-path:inset(0 0 0 0);transition:clip-path .55s cubic-bezier(.76,0,.24,1)}
+.menu .mh{display:flex;justify-content:space-between;align-items:center}
+.menu .mbtn{border-color:var(--bg)}
+.menu nav{margin-top:auto;display:flex;flex-direction:column}
+.menu nav a{font-family:"Anton",Impact,sans-serif;text-transform:uppercase;font-size:clamp(3rem,15vw,4.6rem);line-height:1.02;display:flex;align-items:baseline;gap:.6rem}
+.menu nav a small{font-family:"Inter Tight",sans-serif;font-size:.8rem;opacity:.55;letter-spacing:.1em}
+.menu .mf{margin-top:2rem;display:flex;justify-content:space-between;align-items:center;font-size:.9rem;opacity:.85}
+
+/* boutons */
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.9rem 1.35rem;border-radius:99px;font-weight:600;font-size:1rem}
+.btn.g{background:var(--grad);color:#fff;box-shadow:0 10px 26px rgba(60,40,160,.25)}
+.btn.d{background:var(--ink);color:var(--bg)}
+.btn.o{border:1px solid var(--ink)}
+
+section{padding:0 var(--pad)}
+.k{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--soft);font-weight:500}
+h2{font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(2.8rem,13vw,4.4rem);line-height:.98;letter-spacing:.005em;margin-top:.7rem}
+h2 em,.hero h1 em{font-family:"Instrument Serif",Georgia,serif;font-style:italic;text-transform:none;font-weight:400;letter-spacing:-.01em}
+.lead{font-size:1.05rem;line-height:1.5;color:var(--soft);margin-top:1rem;max-width:30rem}
+
+/* accueil */
+.hero{padding-top:clamp(28px,6vh,56px)}
+.hero h1{font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(3.4rem,16.5vw,5.6rem);line-height:.94;margin-top:.8rem}
+.hero h1 em{display:block;font-size:1.08em;line-height:.9}
+.hero .act{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.6rem}
+.hero figure{margin-top:2rem;border-radius:22px;overflow:hidden;aspect-ratio:4/5;background:#e7d3c6}
+.hero figure img{width:100%;height:100%;object-fit:cover}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-top:1.2rem}
+.facts div{background:var(--card);border-radius:16px;padding:.9rem .8rem}
+.facts b{display:block;font-family:"Anton",Impact,sans-serif;font-weight:400;font-size:1.7rem;line-height:1}
+.facts span{display:block;margin-top:.35rem;font-size:.78rem;color:var(--soft);line-height:1.3}
+
+/* projets : une simple liste */
+.blk{padding-top:clamp(70px,14vh,110px)}
+.plist{list-style:none;margin-top:1.6rem;display:flex;flex-direction:column;gap:1.6rem}
+.plist a{display:block}
+.plist figure{border-radius:16px;overflow:hidden;aspect-ratio:16/10;background:#e4e2df}
+.plist figure img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.16,1,.3,1)}
+.plist a:active figure img{transform:scale(1.03)}
+.plist .pm{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-top:.75rem}
+.plist .pm b{font-weight:600;font-size:1.25rem;letter-spacing:-.03em}
+.plist .pm .n{font-size:.78rem;color:var(--soft);font-variant-numeric:tabular-nums}
+.plist .pc{display:flex;justify-content:space-between;align-items:baseline;margin-top:.2rem;font-size:.92rem;color:var(--soft)}
+.plist .pc i{font-style:normal;color:var(--ink);font-weight:500}
+.more{margin-top:1.6rem;display:flex;justify-content:center}
+
+/* services */
+.svc{list-style:none;margin-top:1.6rem;border-top:1px solid var(--line)}
+.svc li{display:grid;grid-template-columns:88px 1fr;gap:1rem;align-items:center;padding:1rem 0;border-bottom:1px solid var(--line)}
+.svc img{width:88px;height:110px;object-fit:cover;border-radius:12px}
+.svc .n{font-size:.75rem;color:var(--soft);font-variant-numeric:tabular-nums}
+.svc b{display:block;font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:1.7rem;line-height:1.05;margin-top:.15rem}
+.svc p{font-size:.92rem;line-height:1.4;color:var(--soft);margin-top:.3rem}
+
+/* studio */
+.duo{display:grid;gap:.8rem;margin-top:1.6rem}
+.who{background:var(--card);border-radius:20px;padding:1.2rem}
+.who .av{width:54px;height:54px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:"Instrument Serif",serif;font-style:italic;font-size:1.7rem}
+.who h3{margin-top:.9rem;font-weight:600;font-size:1.4rem;letter-spacing:-.03em}
+.who .r{font-size:.85rem;color:var(--soft);margin-top:.15rem}
+.who p{font-size:.95rem;line-height:1.45;margin-top:.7rem}
+.who a{display:inline-block;margin-top:.9rem;font-weight:600;border-bottom:1px solid var(--ink);padding-bottom:.1rem}
+
+/* contact */
+.cta{margin:clamp(70px,14vh,110px) var(--pad) 0;padding:2rem 1.4rem 1.6rem;border-radius:26px;background:var(--ink);color:var(--bg);position:relative;overflow:hidden}
+.cta::before{content:"";position:absolute;right:-30%;top:-40%;width:90%;aspect-ratio:1;border-radius:50%;background:var(--grad);filter:blur(60px);opacity:.45}
+.cta>*{position:relative}
+.cta .k{color:rgba(244,243,242,.65)}
+.cta h2{color:var(--bg)}
+.cta p{margin-top:1rem;line-height:1.5;color:rgba(244,243,242,.8)}
+.cta .act{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.4rem}
+.cta .btn.o{border-color:rgba(244,243,242,.6)}
+.cta .mail{display:block;margin-top:1.4rem;font-size:1.05rem;word-break:break-all}
+
+footer{padding:2.2rem var(--pad) calc(2rem + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:.6rem;font-size:.85rem;color:var(--soft)}
+footer .fl{display:flex;flex-wrap:wrap;gap:1rem}
+footer a{color:var(--ink);border-bottom:1px solid var(--line)}
+
+/* bouton devis toujours à portée de pouce */
+.float{position:fixed;z-index:15;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translate(-50%,140%);transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.float.on{transform:translate(-50%,0)}
+
+/* les images apparaissent doucement une fois chargées (rien d'autre ne bouge) */
+.lz{opacity:0;transition:opacity .6s}
+.lz.ok{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media (min-width:701px){body{max-width:620px;margin:0 auto}.top{margin:0 -1px}}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <a class="brand" href="#accueil" aria-label="Obtura Studio, haut de page">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M44.05,60.02C45.91,59.69 48.38,58.56 51.04,56.82C56.51,53.24 59.91,49.03 61.37,44.05C62.34,40.72 62.28,37.30 61.20,34.38C59.76,30.49 56.86,27.94 52.92,27.11C52.43,27.01 51.94,26.98 50.80,26.98C49.51,26.98 49.20,27.00 48.53,27.15C45.71,27.78 42.74,29.64 40.41,32.24C39.41,33.36 38.41,34.71 36.57,37.47C33.80,41.62 32.93,42.77 31.30,44.40C30.72,44.98 29.95,45.67 29.59,45.94C27.92,47.18 25.94,48.04 23.85,48.44C22.80,48.63 20.15,48.61 19.17,48.39C17.00,47.91 15.41,47.05 14.04,45.63C12.81,44.36 12.07,42.98 11.66,41.23C11.53,40.65 11.50,40.30 11.50,39.26C11.50,37.31 11.80,36.11 12.76,34.20C13.31,33.09 13.87,32.24 14.67,31.27C15.22,30.61 16.62,29.24 17.37,28.62C21.22,25.43 26.52,23.44 32.17,23.06C34.43,22.91 36.33,23.10 39.30,23.77C40.09,23.95 41.01,24.14 41.34,24.19C42.13,24.31 43.68,24.31 44.28,24.19C46.64,23.75 48.40,22.31 49.39,20.03C49.79,19.10 49.95,18.39 49.99,17.26C50.08,15.09 49.52,13.26 48.17,11.23C47.51,10.24 46.06,8.73 45.03,7.95C42.30,5.90 38.86,4.57 34.94,4.04C33.58,3.85 30.19,3.85 28.87,4.04C25.86,4.46 23.29,5.24 20.80,6.51C13.66,10.12 7.60,17.46 4.12,26.70C2.22,31.74 1.57,36.83 2.29,41.05C2.95,44.85 4.64,48.53 7.24,51.80C7.85,52.57 9.79,54.49 10.56,55.09C12.55,56.63 14.51,57.58 16.67,58.07C17.36,58.22 17.63,58.24 19.12,58.24C20.94,58.23 21.48,58.16 22.85,57.76C25.76,56.90 28.25,55.21 30.58,52.51C31.69,51.22 32.58,49.92 34.24,47.19C35.17,45.66 36.54,43.55 37.12,42.77C37.76,41.90 38.86,40.72 39.52,40.18C41.67,38.43 44.18,38.23 45.73,39.68C47.12,40.97 47.31,43.13 46.23,45.36C45.60,46.64 45.10,47.26 42.83,49.53C40.74,51.63 39.93,52.56 39.31,53.64C38.48,55.07 38.21,56.45 38.54,57.62C39.10,59.65 41.14,60.53 44.05,60.02Z"/></svg>
+    <b>OBTURA</b> <span>Studio</span>
+  </a>
+  <button class="mbtn" type="button" id="open" aria-expanded="false" aria-controls="menu">Menu</button>
+</header>
+
+<div class="menu" id="menu" aria-hidden="true">
+  <div class="mh"><span class="brand"><b>OBTURA</b> <span>Studio</span></span><button class="mbtn" type="button" id="close">Fermer</button></div>
+  <nav aria-label="Menu">
+    <a href="#projets"><small>01</small>Projets</a>
+    <a href="#services"><small>02</small>Services</a>
+    <a href="#studio"><small>03</small>Le studio</a>
+    <a href="#contact"><small>04</small>Contact</a>
+  </nav>
+  <div class="mf"><a class="btn g" href="devis.html">Votre projet</a><span>Nantes, FR</span></div>
+</div>
+
+<main>
+  <section class="hero" id="accueil">
+    <p class="k">Studio web · Nantes</p>
+    <h1>Grandissez <em>avec nous.</em></h1>
+    <p class="lead">Des sites sur mesure pour les entreprises, dessinés, codés et suivis à deux.</p>
+    <div class="act"><a class="btn g" href="devis.html">Votre projet</a><a class="btn o" href="#projets">Voir les projets</a></div>
+    <figure><img class="lz" src="img/m-hero.webp" alt="Le logo Obtura posé dans l’herbe au coucher du soleil" width="840" height="1050" fetchpriority="high"></figure>
+    <div class="facts"><div><b>16</b><span>sites en ligne</span></div><div><b>2</b><span>personnes, un seul studio</span></div><div><b>3D</b><span>quand ça sert le projet</span></div></div>
+  </section>
+
+  <section class="blk" id="projets">
+    <p class="k">(01) Projets</p>
+    <h2>Des sites qui <em>se voient</em> de loin.</h2>
+    <ul class="plist" id="plist"></ul>
+    <div class="more"><button class="btn o" type="button" id="more">Voir les autres projets</button></div>
+  </section>
+
+  <section class="blk" id="services">
+    <p class="k">(02) Services</p>
+    <h2>Du croquis à la <em>mise en ligne.</em></h2>
+    <ul class="svc">
+      <li><img class="lz" src="img/ndoto.webp" alt="" loading="lazy"><div><span class="n">01</span><b>Création</b><p>Un site sur mesure, pensé pour votre métier, du premier croquis à la mise en ligne.</p></div></li>
+      <li><img class="lz" src="img/miette5.webp" alt="" loading="lazy"><div><span class="n">02</span><b>Design</b><p>Une identité claire et des pages qui donnent envie de rester.</p></div></li>
+      <li><img class="lz" src="img/vantar2.webp" alt="" loading="lazy"><div><span class="n">03</span><b>Développement</b><p>Rapide, accessible, animé quand il le faut, lisible sur tous les écrans.</p></div></li>
+      <li><img class="lz" src="img/ville-2cv.webp" alt="" loading="lazy"><div><span class="n">04</span><b>Maintenance</b><p>On reste là après : mises à jour, sauvegardes et petites évolutions.</p></div></li>
+    </ul>
+  </section>
+
+  <section class="blk" id="studio">
+    <p class="k">(03) Le studio</p>
+    <h2>Deux personnes, <em>un seul studio.</em></h2>
+    <div class="duo">
+      <article class="who"><div class="av" aria-hidden="true">G</div><h3>Gabriel</h3><p class="r">Cofondateur · design et développement</p><p>Étudiant ingénieur en informatique à Nantes. Il dessine les sites d’Obtura et les code, de la première idée jusqu’à la 3D.</p><a href="https://gabyaillet.github.io/port/" target="_blank" rel="noopener">Voir son portfolio ↗</a></article>
+      <article class="who"><div class="av" aria-hidden="true">A</div><h3>Arthur</h3><p class="r">Cofondateur · développement et suivi</p><p>Texte provisoire : la présentation d’Arthur arrive bientôt.</p></article>
+    </div>
+  </section>
+
+  <div class="cta" id="contact">
+    <p class="k">(04) Travaillez avec nous</p>
+    <h2>Parlons de <em>votre site.</em></h2>
+    <p>Trois choix et deux lignes sur vous : on revient vers vous pour en parler, puis on établit votre devis.</p>
+    <div class="act"><a class="btn g" href="devis.html">Devis rapide</a><a class="btn o" href="mailto:contact@obturastudio.fr">Nous écrire</a></div>
+    <a class="mail" href="mailto:contact@obturastudio.fr">contact@obturastudio.fr</a>
+  </div>
+</main>
+
+<footer>
+  <div class="fl"><a href="https://www.instagram.com/obtura.web/" target="_blank" rel="noopener">Instagram</a><a href="../obtura/mentions-legales.html">Mentions légales</a><a href="index.html?3d">Version 3D</a></div>
+  <span>© 2026 Obtura Studio · Nantes</span>
+</footer>
+
+<a class="btn g float" id="float" href="devis.html" aria-hidden="true" tabindex="-1">Votre projet</a>
+
+<script>
+// les 16 projets (même liste que la galerie de la version 3D, js/galerie.js)
+const ALL = [
+  ['Ndoto', 'Safari, site vitrine', 'ndoto', 'https://gabyaillet.github.io/port/voyage/'],
+  ['Grenat', 'Joaillerie, site vitrine', 'grenat', 'https://gabyaillet.github.io/port/bijouterie/'],
+  ['Miette', 'Cookies, site vitrine', 'miette5', 'https://gabyaillet.github.io/port/cookies/'],
+  ['Boîte Noire', 'Studio web, site vitrine', 'boitenoire', 'https://gabyaillet.github.io/port/vitrine2/'],
+  ['Midi', 'Lunettes de soleil, site vitrine', 'midi2', 'https://gabyaillet.github.io/port/soleil/'],
+  ['Blendy', 'Smoothies, site vitrine', 'blendy2', 'https://gabyaillet.github.io/port/smootie/'],
+  ['Ethan Vale', 'Photographe animalier, portfolio', 'ethanvale2', 'https://gabyaillet.github.io/port/cartemonde/'],
+  ['Morello House', 'Chocolatier, site vitrine', 'morello2', 'https://gabyaillet.github.io/port/chocolat/'],
+  ['Maison Levain', 'Boulangerie, site vitrine', 'levain2', 'https://gabyaillet.github.io/port/levain/'],
+  ['VANTA R', 'Voiture de sport, configurateur', 'vantar2', 'https://gabyaillet.github.io/port/voiture/'],
+  ['PHOSPHOR', 'Outils créatifs, site vitrine', 'phosphor2', 'https://gabyaillet.github.io/port/jeu/'],
+  ['Noa Ellsworth', 'Portrait en points, portfolio', 'noa', 'https://gabyaillet.github.io/port/point/'],
+  ['Jack', 'Créateur 3D, portfolio', 'jack', 'https://gabyaillet.github.io/port/portfolio2/'],
+  ['Carrousel souple', 'Étude WebGL, carrousel', 'carrousel', 'https://gabyaillet.github.io/port/carrousel/'],
+  ['La boutique Obtura', 'Intro en 3D', 'boutique', 'https://gabyaillet.github.io/port/magasin/index.html'],
+  ['La ville en 2CV', 'Scène 3D', 'ville-2cv', 'https://gabyaillet.github.io/port/vitrine/'],
+];
+const FIRST = 8; // les 8 premiers, puis « Voir les autres projets »
+const list = document.getElementById('plist');
+list.innerHTML = ALL.map(([n, c, img, link], i) => `<li${i >= FIRST ? ' hidden' : ''}><a href="${link}" target="_blank" rel="noopener">
+  <figure><img class="lz" src="img/${img}.webp" alt="Le site ${n}" loading="lazy" width="1024" height="640"></figure>
+  <div class="pm"><b>${n}</b><span class="n">${String(i + 1).padStart(2, '0')} / ${ALL.length}</span></div>
+  <div class="pc"><span>${c}</span><i>Voir le site ↗</i></div></a></li>`).join('');
+document.getElementById('more').addEventListener('click', e => {
+  list.querySelectorAll('li[hidden]').forEach(li => li.hidden = false);
+  e.currentTarget.parentElement.remove();
+});
+// images : apparaissent une fois chargées
+const show = im => im.classList.add('ok');
+document.querySelectorAll('img.lz').forEach(im => im.complete && im.naturalWidth ? show(im) : im.addEventListener('load', () => show(im), { once: true }));
+// menu
+const menu = document.getElementById('menu'), open = document.getElementById('open');
+const setMenu = on => { menu.classList.toggle('on', on); menu.setAttribute('aria-hidden', !on); open.setAttribute('aria-expanded', on); document.body.style.overflow = on ? 'hidden' : ''; };
+open.addEventListener('click', () => setMenu(true));
+document.getElementById('close').addEventListener('click', () => setMenu(false));
+menu.querySelectorAll('nav a, .mf a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+// en-tête souligné et bouton devis flottant une fois l'accueil passé (caché sur le bloc contact)
+const top_ = document.getElementById('top'), fl = document.getElementById('float'), cta = document.getElementById('contact');
+const onScroll = () => {
+  top_.classList.toggle('sc', scrollY > 8);
+  const r = cta.getBoundingClientRect();
+  fl.classList.toggle('on', scrollY > innerHeight * 0.9 && r.top > innerHeight * 0.85);
+};
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+</script>
+</body>
+</html>
