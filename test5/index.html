@@ -36,7 +36,7 @@ a{color:inherit;text-decoration:none}
 #gl.hover{cursor:pointer}
 
 /* la page ne sert qu'à donner de la longueur au défilement : tout est piloté par sa position */
-.track{position:relative;z-index:2;height:2100vh;pointer-events:none}
+.track{position:relative;z-index:2;height:2200vh;pointer-events:none}
 
 .ui{position:fixed;inset:0;z-index:3;pointer-events:none}
 .ui::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(5,25,70,.22));pointer-events:none}
@@ -114,7 +114,7 @@ a{color:inherit;text-decoration:none}
 }
 
 /* galerie de tous les projets (bouton Projets) : un champ d'images qu'on traverse */
-.gal{position:fixed;inset:0;z-index:30;visibility:hidden;opacity:0;background:linear-gradient(#0a37b0,#5aa2ea);transition:opacity .7s cubic-bezier(.65,0,.35,1),visibility 0s .7s;color:#fff}
+.gal{position:fixed;inset:0;z-index:30;visibility:hidden;opacity:0;background:radial-gradient(120% 90% at 50% 50%,#1a1630 0%,#0b0a14 70%);transition:opacity .7s cubic-bezier(.65,0,.35,1),visibility 0s .7s;color:#fff}
 .gal-open .gal{visibility:visible;opacity:1;transition:opacity .7s cubic-bezier(.65,0,.35,1)}
 .gal canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .gal .ghead{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:clamp(16px,2.2vw,30px) clamp(18px,3vw,44px);pointer-events:none}
@@ -161,14 +161,25 @@ html.gal-open,html.gal-open body{overflow:hidden}
 .gal-open .hud{opacity:0}
 @media (max-width:700px){.hud .co{display:none}}
 .scrim{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(12,28,80,.32) 0%,rgba(12,28,80,.14) 38%,rgba(12,28,80,0) 58%)}
-.svk{position:absolute;left:clamp(18px,4.5vw,72px);top:clamp(76px,11vh,120px);font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;opacity:0;text-shadow:0 1px 14px rgba(40,10,40,.45)}
+.svk{position:absolute;left:0;right:0;bottom:clamp(54px,9vh,96px);text-align:center;font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;opacity:0;text-shadow:0 1px 14px rgba(40,10,40,.45)}
 .svk span{opacity:.7}
-.svd{position:absolute;left:clamp(18px,4.5vw,72px);bottom:clamp(54px,9vh,96px);max-width:26rem;opacity:0;text-shadow:0 1px 16px rgba(40,10,40,.5);pointer-events:none}
-.svd .n{font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;font-weight:500;opacity:.85;margin-bottom:.7rem}
-.svd p:last-child{font-size:clamp(1.15rem,1.6vw,1.5rem);line-height:1.35;letter-spacing:-.015em}
+.sva{position:absolute;top:50%;width:min(27rem,34vw);color:#fff;text-shadow:0 1px 18px rgba(30,8,40,.5);opacity:0;visibility:hidden;transform:translateY(calc(-50% + 18px));transition:opacity .6s,transform .8s cubic-bezier(.16,1,.3,1),visibility 0s .8s}
+.sva.on{opacity:1;visibility:visible;transform:translateY(-50%);transition:opacity .7s .35s,transform .9s .35s cubic-bezier(.16,1,.3,1),visibility 0s}
+.sva.r{right:clamp(18px,5vw,84px)} .sva.l{left:clamp(18px,5vw,84px)}
+.sva .k{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;opacity:.8;margin-bottom:1rem}
+.sva h2{font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(2.8rem,5vw,5rem);line-height:.95;letter-spacing:.005em}
+.sva .d{margin-top:1.2rem;font-size:clamp(.98rem,1.15vw,1.1rem);line-height:1.55}
+.sva ul{list-style:none;margin-top:1.1rem;border-top:1px solid rgba(255,255,255,.35)}
+.sva li{padding:.65rem 0;border-bottom:1px solid rgba(255,255,255,.35);font-size:.95rem}
+.sva .act{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin-top:1.6rem}
+.sva .pf{display:inline-block;padding:.9rem 1.5rem;border-radius:99px;background:var(--grad);color:#fff;font-weight:600;box-shadow:0 10px 30px rgba(40,30,120,.35)}
+.sva .back{font:inherit;color:#fff;background:none;border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:.85rem 1.3rem;cursor:pointer}
+.sva:not(.on) a,.sva:not(.on) button{pointer-events:none}
+@media (max-width:700px){.sva{top:auto;bottom:0;left:0!important;right:0!important;width:auto;transform:none;padding:4rem 18px 24px;background:linear-gradient(transparent,rgba(30,8,40,.75) 45%)}.sva.on{transform:none}}
 
 /* au sol : fins traits blancs qui s'effacent un à un quand on monte (les carrés de verre sont en 3D dans la scène) */
-.glass{position:absolute;inset:0;pointer-events:none;z-index:1}
+.glass{position:absolute;inset:0;pointer-events:none;z-index:1;--gt:calc(clamp(86px,14vh,150px) + 3px);--gb:78vh}
+.mist{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(120% 90% at 50% 55%,rgba(255,255,255,.96),rgba(236,242,252,.9) 60%,rgba(214,228,248,.85))}
 .glass .ln{position:absolute;background:rgba(255,255,255,.5)}
 .glass .ln.h{height:1px}
 .glass .ln.v{width:1px}
@@ -226,6 +237,7 @@ html:not(.loaded) body{overflow:hidden}
   <div class="gtip"><b></b><small></small></div>
 </div>
 <div class="poster" aria-hidden="true"></div>
+<div class="mist" aria-hidden="true"></div>
 <canvas id="gl" aria-hidden="true"></canvas>
 
 <div class="ui">
@@ -247,8 +259,9 @@ html:not(.loaded) body{overflow:hidden}
   <p class="foot l"><small>Obtura Studio</small>Des sites sur mesure pour les entreprises, dessinés et suivis à deux.</p>
 
   <div class="glass" aria-hidden="true">
-    <i class="ln v" style="left:9vw;top:0;height:100%"></i><i class="ln v" style="left:91vw;top:0;height:100%"></i>
-    <i class="ln h" style="top:78vh;left:0;width:100%"></i>
+    <i class="ln h" style="top:var(--gt);left:9vw;width:82vw"></i>
+    <i class="ln v" style="left:9vw;top:var(--gt);height:calc(var(--gb) - var(--gt))"></i><i class="ln v" style="left:91vw;top:var(--gt);height:calc(var(--gb) - var(--gt))"></i>
+    <i class="ln h" style="top:var(--gb);left:9vw;width:82vw"></i>
   </div>
   <div class="scrim" aria-hidden="true"></div>
   <div class="hud" aria-hidden="true"><i class="cm tl"></i><i class="cm tr"></i><i class="cm bl"></i><i class="cm br"></i><p class="hl"><span class="co">Nantes · 47°13′N 1°33′O</span><span class="hr"></span></p></div>
@@ -268,8 +281,8 @@ html:not(.loaded) body{overflow:hidden}
     <div class="meta"><span class="n" id="pnum">01 / 09</span><br><span id="pcat"></span><br><a id="plink" href="#" target="_blank" rel="noopener">Voir le site ↗</a></div>
   </section>
 
-  <p class="svk" aria-hidden="true">(02) Services <span>· Ce qu’on fait</span></p>
-  <div class="svd" aria-live="polite"><p class="n"></p><p></p></div>
+  <p class="svk" aria-hidden="true">(02) Services <span>· cliquez sur un nuage</span></p>
+  <aside class="sva r" aria-hidden="true" aria-live="polite"><p class="k"></p><h2></h2><p class="d"></p><ul></ul><div class="act"><a href="devis.html" class="pf" data-devis>Parlons de votre projet</a><button type="button" class="back">Retour</button></div></aside>
 
   <section class="end" id="contact">
     <p>Un projet en tête ? Parlons de votre site.</p>
@@ -281,6 +294,6 @@ html:not(.loaded) body{overflow:hidden}
 <div class="track" aria-hidden="true"></div>
 
 <script type="importmap">{"imports":{"three":"../obtura/vendor/three/three.module.min.js"}}</script>
-<script type="module" src="js/colline.js?v=36"></script>
+<script type="module" src="js/colline.js?v=45"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 // Le défilement pilote la caméra et le logo (aucune animation ne part seule, sauf la chute d'ouverture).
 import * as THREE from 'three';
 import { SVGLoader } from '../../obtura/vendor/three/SVGLoader.js';
-import { openGallery, galState } from './galerie.js?v=36';
+import { openGallery, galState } from './galerie.js?v=45';
 
 const canvas = document.getElementById('gl');
 const MOBILE = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
@@ -403,10 +403,13 @@ function cloud(x, y, z, w, k, fade = 6) {
   // traversée pendant la montée
   for (let i = 0; i < 16; i++) { const z = 10 + R() * 55, x = (R() < 0.5 ? -1 : 1) * (6 + R() * 14); cloud(x, 14 + R() * 30, z, 16 + R() * 18, i); }
   zone = 'floor';
-  // plancher de nuages sous les projets
-  for (let n = 0, i = 0; n < 46 && i < 600; i++) { const x = (R() - 0.5) * 120, z = 85 - R() * 120, w = 30 + R() * 34;
-    if (Math.hypot(x, z + 2) < 9 + w * 0.5) continue; // trou au-dessus de la colline : on monte et on redescend sans traverser un nuage
-    cloud(x, 46 + R() * 5, z, w, n++, 10); }
+  // mer de nuages juste avant les projets : une nappe épaisse qu'on traverse en montant (plus de trou au-dessus
+  // de la colline) et qui sert de plancher aux projets vus d'en haut
+  for (let n = 0, i = 0; n < 70 && i < 900; i++) { const x = (R() - 0.5) * 130, z = 90 - R() * 135, w = 26 + R() * 34;
+    cloud(x, 45 + R() * 7, z, w, n++, 7); }
+  // le cœur de la nappe, serré sur le trajet de la caméra : c'est lui qu'on voit défiler
+  for (let i = 0; i < 26; i++) { const x = (R() - 0.5) * 26, z = 40 - R() * 46, w = 12 + R() * 16;
+    cloud(x, 44 + R() * 9, z, w, i, 3.5); }
 }
 
 /* ---------------------------------------------------------------- éclairage et reflets */
@@ -727,7 +730,10 @@ function camTarget(p) {
 // viennent dessiner les bustes de Gabriel et d'Arthur (la souris les pousse comme l'herbe). Au défilement suivant,
 // le logo retombe d'en haut, casse les bustes en passant entre eux et nous ramène jusqu'au-dessus de la colline.
 // Têtes : gabriel.bin = LeePerrySmith (CC BY 3.0), arthur.bin = Marble Bust 01 de Poly Haven (CC0). Pas leurs vrais visages.
-const SPACE_W = 0.5;  // longueur de la partie « espace » (la scène reste à p = 0.85 pendant ce temps)
+const SPACE_W = 0.59;  // longueur de la partie « espace » (la scène reste à p = 0.85 pendant ce temps)
+// le retour de l'espace vers le ciel (sp 0.88 → 1) dure 2,5 fois plus longtemps qu'avant ; le reste garde sa longueur
+const SP_A = 0.44 / SPACE_W;
+const spMap = r => r < SP_A ? r / SP_A * 0.88 : 0.88 + (r - SP_A) / (1 - SP_A) * 0.12;
 const SPACE_Y = 150;   // hauteur où la caméra s'arrête
 let spT = 0, svT = 0; // svT : 0..1 pendant les Services (pause dans la redescente)           // 0..1 pendant la partie espace, 0 ailleurs
 const BUST_N = MOBILE ? 26000 : 60000; // points par buste
@@ -1053,6 +1059,8 @@ function pickCard() {
   return hit ? hit.object : null;
 }
 canvas.addEventListener('click', () => {
+  if (svz.who >= 0) { closeServ(); return; }
+  { const s = pickServ(); if (s >= 0) { openServ(s); return; } }
   if (hoverBust >= 0 && zoom.who < 0) { openBio(hoverBust); return; }
   if (zoom.who >= 0) { closeBio(); return; }
   const c = pickCard(); if (c) open(PROJECTS[c.userData.i][3], '_blank', 'noopener');
@@ -1067,104 +1075,127 @@ const kicker = $('.kicker'), feet = [...document.querySelectorAll('.foot')], pro
 const TX_TIMES = [[0.04, 0.225], [0.855, 0.905], [0.922, 0.96]];
 const txs = [...document.querySelectorAll('.bt')].map((el, i) => ({ el, segs: [...el.querySelectorAll('.s')], rule: el.querySelector('.rule'), cuts: el.dataset.cut.split(',').map(Number), t: TX_TIMES[i] }));
 const TILT = [-4, 2.5, -2, 4.5], LIFT = [1.5, -1, 2, -0.5], TILT_M = [-3, 2.5, -2, 3]; // cartes penchées, chacune un peu différemment
-// Services, pendant la redescente : un lieu de la scène, comme l'espace des bustes ou le ciel des projets.
-// Le logo s'arrête dans le ciel du coucher ; la caméra le quitte et vole vers quatre panneaux de verre bleuté
-// (comme les carrés de l'accueil) qui flottent dans le ciel, en colonne. Elle s'arrête devant chacun
-// (nom et phrase peints sur le verre), descend au suivant, puis revient au logo qui reprend sa descente.
+// Services, pendant la redescente : le logo s'arrête dans le ciel du coucher et les quatre services se forment
+// en nuages, un dans chaque coin de l'écran. Un clic sur un nuage : la caméra s'en approche, le nuage grandit,
+// les autres s'effacent et la présentation du service se déploie à côté (comme pour Gabriel et Arthur).
 const SERV_EXIT = 0.0175;
 const SERVICES = [
-  ['01', 'Création', 'CRÉATION', 'Un site sur mesure, pensé pour votre métier, du premier croquis à la mise en ligne.'],
-  ['02', 'Design', 'DESIGN', 'Une identité claire et des pages qui donnent envie de rester.'],
-  ['03', 'Développement', 'DÉVELOPPEMENT', 'Rapide, accessible, animé quand il le faut, lisible sur tous les écrans.'],
-  ['04', 'Maintenance', 'MAINTENANCE', 'On reste là après : mises à jour, sauvegardes et petites évolutions.'],
+  ['01', 'Création', 'CRÉATION', 'On part de votre métier et de vos clients pour dessiner un site qui vous ressemble, du premier croquis à la mise en ligne.', ['Atelier pour cadrer le projet', 'Maquettes sur mesure', 'Mise en ligne et nom de domaine']],
+  ['02', 'Design', 'DESIGN', 'Une identité claire, des pages qui respirent et des détails soignés, pour qu’on ait envie de rester.', ['Identité et charte', 'Pages et parcours', 'Animations légères']],
+  ['03', 'Développement', 'DÉVELOPPEMENT', 'Un site rapide, accessible et lisible sur tous les écrans, construit proprement pour durer.', ['Code sur mesure', 'Rapide sur téléphone', 'Bases du référencement']],
+  ['04', 'Maintenance', 'MAINTENANCE', 'On reste là après la mise en ligne : mises à jour, sauvegardes, petites évolutions et conseils.', ['Mises à jour et sauvegardes', 'Petites évolutions', 'Un contact direct']],
 ];
-const SV_W = 6.2, SV_H = 3.9, SV_GAP = 5.4;        // panneau de verre (m) et écart vertical entre deux panneaux
-const SV_OFF = new THREE.Vector3(5, 1.6, 1.5);     // la colonne de panneaux, un peu devant le logo arrêté : il passe derrière
-const SV_CAM = new THREE.Vector3(0, 0.1, 9.6);    // la caméra devant chaque panneau
-const servWords = new THREE.Group(); servWords.visible = false; scene.add(servWords);
-const servUI = $('.svd'), servN = $('.svd .n'), servP = $('.svd p:last-child'), servK = $('.svk');
-// panneaux de verre bleuté (comme les carrés de l'accueil) : plaque épaisse arrondie, fin liseré blanc,
-// le texte du service peint une fois dans une texture posée juste devant
-function svPanel(k) {
-  const g = new THREE.Group();
-  const r = 0.22, w = SV_W, h = SV_H, s = new THREE.Shape();
-  s.moveTo(-w / 2 + r, -h / 2); s.lineTo(w / 2 - r, -h / 2); s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
-  s.lineTo(w / 2, h / 2 - r); s.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); s.lineTo(-w / 2 + r, h / 2);
-  s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); s.lineTo(-w / 2, -h / 2 + r); s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
-  const geo = new THREE.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2, curveSegments: 6 });
-  geo.translate(0, 0, -0.06);
-  const glass = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: 0x9cc6ff, roughness: 0.18, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.08, transparent: true, opacity: 0.34, depthWrite: false, envMapIntensity: 1.2 }));
-  const line = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.ShapeGeometry(s, 6), 20), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 }));
-  line.position.z = 0.1;
-  const cv = document.createElement('canvas'); cv.width = 1600; cv.height = Math.round(1600 * h / w);
-  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
-  face.position.z = 0.11;
-  const draw = () => {
-    const x = cv.getContext('2d'), W = cv.width, H = cv.height, m = 92, [num, , NAME, phrase] = SERVICES[k];
-    x.clearRect(0, 0, W, H); x.fillStyle = '#fff';
-    x.font = '500 30px "Inter Tight", sans-serif'; x.letterSpacing = '6px'; x.globalAlpha = 0.85;
-    x.fillText(`${num} / 04`, m, m + 20); x.textAlign = 'right'; x.fillText('SERVICES', W - m, m + 20); x.textAlign = 'left';
-    x.globalAlpha = 0.5; x.fillRect(m, m + 52, W - 2 * m, 2); x.globalAlpha = 1; x.letterSpacing = '0px';
-    let fs = 210; x.font = `400 ${fs}px "Anton", Impact, sans-serif`;
-    while (x.measureText(NAME).width > W - 2 * m && fs > 60) { fs -= 6; x.font = `400 ${fs}px "Anton", Impact, sans-serif`; }
-    x.fillText(NAME, m, H * 0.56);
-    x.font = '400 50px "Inter Tight", sans-serif'; x.globalAlpha = 0.92;
-    const words = phrase.split(' '); let ln = '', y = H - m - 70; const lines = [];
-    for (const wd of words) { const t2 = ln ? ln + ' ' + wd : wd; if (x.measureText(t2).width > W * 0.72) { lines.push(ln); ln = wd; } else ln = t2; }
-    lines.push(ln); y = H - m - (lines.length - 1) * 62;
-    lines.forEach((l, i) => x.fillText(l, m, y + i * 62));
-    tex.needsUpdate = true;
-  };
-  draw(); document.fonts.ready.then(draw);
-  Promise.all(['400 100px "Anton"', '400 50px "Inter Tight"', '500 30px "Inter Tight"'].map(f => document.fonts.load(f))).then(draw).catch(() => {});
-  g.add(glass, line, face);
-  return g;
+// texture d'un mot en nuage : les lettres Anton servent de moule, on y pose des bouffées rondes qui débordent
+// un peu, on floute, puis on éclaire comme les autres nuages (plus clair en haut, ombré en dessous)
+function cloudWord(word, seed) {
+  const R = rng(seed), FS = 260, PAD = 60;
+  const mc = document.createElement('canvas'), mx = mc.getContext('2d');
+  mx.font = `400 ${FS}px "Anton", Impact, sans-serif`; mx.letterSpacing = `${FS * 0.07}px`;
+  const tw = Math.ceil(mx.measureText(word).width);
+  const W = tw + PAD * 2, H = Math.round(FS * 1.25) + PAD * 2;
+  mc.width = W; mc.height = H;
+  mx.font = `400 ${FS}px "Anton", Impact, sans-serif`; mx.letterSpacing = `${FS * 0.07}px`; mx.fillStyle = '#fff'; mx.textBaseline = 'alphabetic';
+  mx.fillText(word, PAD, PAD + FS * 1.02);
+  const mask = mx.getImageData(0, 0, W, H).data;
+  // bouffées sur les lettres
+  const pc = document.createElement('canvas'); pc.width = W; pc.height = H; const px = pc.getContext('2d');
+  px.fillStyle = '#fff'; px.drawImage(mc, 0, 0); // la lettre elle-même, pour rester lisible
+  for (let y = 0; y < H - 7; y += 6) for (let x = 0; x < W - 7; x += 6) {
+    const xx = x + Math.floor(R() * 6), yy = y + Math.floor(R() * 6);
+    if (mask[(yy * W + xx) * 4 + 3] < 128 || R() > 0.3) continue;
+    // bouffées plus grosses sur le haut des lettres : des bosses de cumulus
+    const top = mask[(Math.max(0, yy - 14) * W + xx) * 4 + 3] < 128;
+    px.beginPath(); px.arc(xx, yy, (top ? 9 + R() * 12 : 4 + R() * 9), 0, Math.PI * 2); px.fill();
+  }
+  // densité floutée
+  const dc = document.createElement('canvas'); dc.width = W; dc.height = H; const dx = dc.getContext('2d');
+  dx.filter = 'blur(5px)'; dx.drawImage(pc, 0, 0); dx.filter = 'none';
+  const den = dx.getImageData(0, 0, W, H).data;
+  const out = dx.createImageData(W, H), D = out.data;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4, d = den[i + 3] / 255, up = den[(Math.max(0, y - 10) * W + x) * 4 + 3] / 255;
+    const a = Math.min(1, Math.max(0, (d - 0.28) / 0.5));
+    const lit = Math.min(1, Math.max(0, 0.86 + (d - up) * 1.6 - ((y - PAD) / (H - 2 * PAD)) * 0.45));
+    D[i] = 150 + 105 * lit; D[i + 1] = 170 + 82 * lit; D[i + 2] = 215 + 32 * lit; D[i + 3] = a * 255;
+  }
+  dx.putImageData(out, 0, 0);
+  const t = new THREE.CanvasTexture(dc); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return { t, ar: W / H };
 }
-SERVICES.forEach((_, k) => { const m = svPanel(k); m.position.set(0, -k * SV_GAP, 0); m.userData.k = k; servWords.add(m); });
-// petits carrés de verre qui flottent autour des panneaux, comme à l'accueil
-const svBits = [];
-[[-4.4, 1.2, -1.5, 0.9], [4.1, -2.6, 1.2, 0.6], [-3.6, -7.9, 0.8, 1.3], [4.6, -10.4, -1.8, 0.8], [-4.2, -14.6, 1.5, 0.7], [3.9, -17.6, 0.6, 1.1]].forEach(([x0, y0, z0, sz]) => {
-  const b = new THREE.Mesh(new THREE.BoxGeometry(sz, sz, 0.06), new THREE.MeshPhysicalMaterial({ color: 0xa8ceff, roughness: 0.2, clearcoat: 1, transparent: true, opacity: 0.4, depthWrite: false }));
-  b.position.set(x0, y0, z0); b.userData.y0 = y0; svBits.push(b); servWords.add(b);
-});
-const svL = new THREE.Vector3(), _sp = new THREE.Vector3(), _sq = new THREE.Quaternion(), _sb = new THREE.Vector3(), _sbq = new THREE.Quaternion(), _sm = new THREE.Matrix4(), _sv3 = new THREE.Vector3();
-let svHave = false, svShown = -1;
-const station = (k, out) => out.copy(svL).add(SV_OFF).add(_sv3.set(0, -k * SV_GAP, 0));
-function servFrame(p) {
-  if (svT > 0 && !svHave) { svL.copy(logo.position); svHave = true; }
-  if (svT > 0) svL.copy(logo.position); // le logo est arrêté pendant la pause
-  const near = svHave && p > 0.86 && p < 0.95;
-  servWords.visible = near;
-  if (!near) { servUI.style.opacity = 0; servK.style.opacity = 0; return false; }
-  servWords.position.copy(svL).add(SV_OFF);
-  const t = performance.now() / 1000;
-  servWords.children.forEach(m => { const k = m.userData.k; if (k === undefined) return; m.rotation.set(Math.sin(t * 0.4 + k) * 0.03, -0.06 + Math.sin(t * 0.3 + k * 2) * 0.05, 0); m.position.x = Math.sin(t * 0.25 + k * 1.3) * 0.15; });
-  svBits.forEach((b, i) => { b.position.y = b.userData.y0 + Math.sin(t * 0.5 + i * 1.7) * 0.25; b.rotation.set(Math.sin(t * 0.3 + i) * 0.2, Math.sin(t * 0.4 + i * 2) * 0.35, 0); });
-  if (svT <= 0) { servUI.style.opacity = 0; servK.style.opacity = 0; return false; }
-  // trajet : logo → mot 1 → … → mot 4 → logo ; arrêt devant chaque mot
-  const u = svT;
-  let pos = 0, back = 0;
-  if (u < 0.14) { back = 1 - ease(u / 0.14); pos = 0; }
-  else if (u > 0.86) { back = ease((u - 0.86) / 0.14); pos = 3; }
-  else { const f = (u - 0.14) / 0.72 * 3.999, i = Math.floor(f), fr = f - i; pos = Math.min(3, i + ease(clamp01((fr - 0.55) / 0.45))); }
-  const i0 = Math.floor(pos), fr = pos - i0;
-  station(i0, _sp); station(Math.min(3, i0 + 1), _sb); _sp.lerp(_sb, fr);           // le mot visé
-  const look = _sp.clone();
-  const camP = _sp.add(SV_CAM);
-  _sm.lookAt(camP, look, camera.up); _sq.setFromRotationMatrix(_sm);
-  // départ et retour : on part de la caméra normale (qui suit le logo) et on y revient
-  _sbq.copy(camera.quaternion); _sb.copy(camera.position);
-  camera.position.copy(camP).lerp(_sb, back);
-  // un petit arc pendant le trajet logo ↔ mots, pour ne pas traverser le logo
-  camera.position.y += Math.sin(back * Math.PI) * 1.6;
-  camera.quaternion.copy(_sq).slerp(_sbq, back);
+const servWords = new THREE.Group(); servWords.visible = false; scene.add(servWords);
+const servK = $('.svk'), svaEl = $('.sva');
+document.fonts.load('400 100px "Anton"').then(() => {
+  SERVICES.forEach(([, , W], k) => {
+    const { t, ar } = cloudWord(W, 11 + k * 7);
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, fog: false, opacity: 0 }));
+    s.userData = { k, ar, hov: 0 }; servWords.add(s);
+  });
+}).catch(() => {});
+// position des 4 nuages : coins de l'écran, à 7 m devant la caméra de la pause
+const SV_D = 7;
+const _sf = new THREE.Vector3(), _sr = new THREE.Vector3(), _su = new THREE.Vector3(), _sw = new THREE.Vector3(), _sz = new THREE.Vector3();
+const svz = { who: -1, shown: 0, k: 0, y0: 0, fov: 35, w: 1 }; const _white = new THREE.Color(1, 1, 1), _sm = new THREE.Matrix4(), _sq = new THREE.Quaternion(); let svHover = -1;
+function openServ(k) {
+  if (!(svT > 0.08 && svT < 0.92)) return;
+  const S = SERVICES[k];
+  svz.who = svz.shown = k; svz.y0 = scrollY;
+  svaEl.className = 'sva ' + (k % 2 ? 'l' : 'r');
+  svaEl.querySelector('.k').textContent = `(02) Services · ${S[0]} / 04`;
+  svaEl.querySelector('h2').textContent = S[1];
+  svaEl.querySelector('.d').textContent = S[3];
+  svaEl.querySelector('ul').innerHTML = S[4].map(x => `<li>${x}</li>`).join('');
+  svaEl.setAttribute('aria-hidden', 'false');
+  requestAnimationFrame(() => svaEl.classList.add('on'));
+}
+function closeServ() { svz.who = -1; svaEl.classList.remove('on'); svaEl.setAttribute('aria-hidden', 'true'); }
+svaEl.querySelector('.back').addEventListener('click', closeServ);
+addEventListener('keydown', e => { if (e.key === 'Escape') closeServ(); });
+function pickServ() {
+  if (!servWords.visible || svT <= 0.08 || svT >= 0.92) return -1;
+  ray.setFromCamera(mouseN, camera);
+  const hit = ray.intersectObjects(servWords.children, false)[0];
+  return hit ? hit.object.userData.k : -1;
+}
+function servFrame(p, dt) {
+  const on = svT > 0 && servWords.children.length === 4;
+  servWords.visible = on;
+  if (svz.who >= 0 && (!on || svT < 0.08 || svT > 0.92 || Math.abs(scrollY - svz.y0) > 60)) closeServ();
+  if (!on) { servK.style.opacity = 0; if (svz.k > 0 && camera.fov !== svz.fov) { camera.fov = svz.fov; camera.updateProjectionMatrix(); } svz.k = 0; return false; }
+  // repère de la caméra de la pause (avant tout zoom)
   camera.updateMatrixWorld();
-  // texte du service en face
-  const cur = Math.round(pos), sh = (1 - back) * (1 - Math.min(1, Math.abs(pos - cur) * 4));
-  if (cur !== svShown) { svShown = cur; servN.textContent = `${SERVICES[cur][0]} / 04 · ${SERVICES[cur][1]}`; servP.textContent = SERVICES[cur][3]; }
-  servUI.style.opacity = 0; void sh;
-  servK.style.opacity = ((1 - back) * 0.85).toFixed(3);
+  camera.getWorldDirection(_sf); _sr.setFromMatrixColumn(camera.matrixWorld, 0); _su.setFromMatrixColumn(camera.matrixWorld, 1);
+  const t = performance.now() / 1000;
+  const form = ease(clamp01(svT / 0.12)) * (1 - ease(clamp01((svT - 0.9) / 0.1)));   // les nuages se forment puis s'en vont
+  svz.k += ((svz.who >= 0 ? 1 : 0) - svz.k) * (1 - Math.exp(-dt * 2.6));
+  const z = svz.k * svz.k * (3 - 2 * svz.k);
+  if (svz.k < 0.002) svz.fov = camera.fov; // champ de la caméra hors zoom
+  const hh = Math.tan(THREE.MathUtils.degToRad(svz.fov / 2)) * SV_D, hw = hh * camera.aspect;
+  servWords.children.forEach(s => {
+    const k = s.userData.k, sx = k % 2 ? 1 : -1, sy = k < 2 ? 1 : -1;
+    const h = Math.min(0.58, hh * 0.26), w = Math.min(h * s.userData.ar, hw * 0.78);
+    const hgt = w / s.userData.ar;
+    // coin visé à l'écran (en coordonnées écran -1..1), reporté à SV_D devant la caméra
+    const nx = sx * (1 - (w / 2 + hw * 0.07) / hw), ny = sy * (1 - (hgt / 2 + hh * 0.2) / hh);
+    s.userData.hov += ((svHover === k && svz.who < 0 ? 1 : 0) - s.userData.hov) * 0.12;
+    const sel = svz.shown === k ? z : 0, grow = 1 + s.userData.hov * 0.06;
+    s.position.copy(camera.position).addScaledVector(_sf, SV_D + (1 - form) * 1.5)
+      .addScaledVector(_sr, nx * hw + Math.sin(t * 0.3 + k * 2) * 0.05).addScaledVector(_su, ny * hh + Math.sin(t * 0.45 + k) * 0.04 + (1 - form) * -0.4);
+    s.scale.set(w * grow, hgt * grow, 1);
+    s.material.opacity = form * (1 - (svz.shown === k ? 0 : z));
+    s.material.color.copy(LOOK.cloud).lerp(_white, 0.35 + s.userData.hov * 0.3 + sel * 0.2);
+    if (k === svz.shown) { _sw.copy(s.position); svz.w = w; }
+  });
+  servK.style.opacity = (form * (1 - z) * 0.85).toFixed(3);
+  // zoom : la caméra reste en place, se tourne vers le nuage choisi et resserre son champ ;
+  // le nuage se range du côté opposé à la présentation
+  if (z > 0.001) {
+    const sxs = svz.shown % 2 ? 1 : -1;
+    _sz.copy(_sw).addScaledVector(_sr, -sxs * svz.w * 0.62);
+    _sm.lookAt(camera.position, _sz, camera.up); _sq.setFromRotationMatrix(_sm);
+    camera.quaternion.slerp(_sq, z);
+    const want = 2 * THREE.MathUtils.radToDeg(Math.atan(svz.w * 1.25 / camera.aspect / SV_D));
+    camera.fov = mix(svz.fov, Math.min(svz.fov, want), z); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  } else if (camera.fov !== svz.fov) { camera.fov = svz.fov; camera.updateProjectionMatrix(); }
   return true;
 }
 const reel = $('#reel'), pnum = $('#pnum'), pcat = $('#pcat'), plink = $('#plink');
@@ -1187,6 +1218,7 @@ const scrim = document.querySelector('.scrim');
 // détails : nom de l'étape en bas à droite (change en glissant), légende du logo à l'ouverture
 const hud = $('.hud'), hudL = $('.hud .hl'), hudR = $('.hud .hr');
 let phaseNow = '';
+const mistEl = $('.mist');
 const glassLn = [...document.querySelectorAll('.glass .ln')], glassEl = $('.glass');
 function phaseOf(p) {
   if (svT > 0) return ['05', 'Services'];
@@ -1255,14 +1287,15 @@ function updateUI(p, dt, q) {
       sg.style.opacity = (0.3 + 0.7 * on).toFixed(3);
     });
   }
-  // pendant un grand texte, toute la vue glisse vers la droite (le logo passe à droite du texte)
+  // pendant un grand texte, toute la vue glisse vers la droite (le logo passe à droite du texte) ; elle se recentre au début des Services
+  if (svT > 0) shift *= 1 - ease(clamp01(svT / 0.06));
   const sx = innerWidth > 700 ? shift * 0.2 * innerWidth : 0;
   scrim.style.opacity = shift.toFixed(3);
   if (Math.abs(sx - txShiftPx) > 0.05) {
     txShiftPx = sx;
     if (sx > 0.05) camera.setViewOffset(innerWidth, innerHeight, -sx, 0, innerWidth, innerHeight); else camera.clearViewOffset();
   }
-  const sv = servFrame(p);
+  const sv = servFrame(p, dt);
   // carrés de verre et traits blancs, seulement au sol : en montant, les carrés descendent avec la colline
   // (chacun à sa vitesse, comme posés à des profondeurs différentes) et les traits s'effacent un à un
   { const g = clamp01((p - 0.02) / 0.09);
@@ -1291,7 +1324,7 @@ const HOLD_SUM = HOLDS.reduce((a, h) => a + h[1], 0);
 function sceneFromRaw(s) {
   let t = s * (1 + HOLD_SUM);
   spT = 0; svT = 0;
-  for (const [c, w, sp] of HOLDS) { if (t < c) return t; if (t < c + w) { if (sp === true) spT = Math.max(1e-4, (t - c) / w); else if (sp) svT = Math.max(1e-4, (t - c) / w); return c; } t -= w; }
+  for (const [c, w, sp] of HOLDS) { if (t < c) return t; if (t < c + w) { if (sp === true) spT = Math.max(1e-4, spMap((t - c) / w)); else if (sp) svT = Math.max(1e-4, (t - c) / w); return c; } t -= w; }
   return Math.min(1, t);
 }
 const rawFromScene = p => { let t = p; for (const [c, w] of HOLDS) if (p > c) t += w; return t / (1 + HOLD_SUM); };
@@ -1492,12 +1525,16 @@ function tick(now) {
     c.rotation.x = c.userData.hover * my * -0.12;
     c.rotation.y = -cardX(i) * 0.1 + c.userData.hover * mx * 0.18;
   });
+  { const sh = pickServ(); if (sh !== svHover) { svHover = sh; } if (svT > 0) canvas.classList.toggle('hover', sh >= 0); }
   if (high) { hovered = pickCard(); canvas.classList.toggle('hover', !!hovered); } else if (hovered) { hovered = null; canvas.classList.remove('hover'); }
 
   // nuages : fondus près de la caméra pour qu'on les traverse sans à-coup
   const cy = camera.position.y;
   const spc0 = ease(clamp01((cy - 72) / 50));
-  const zoneVis = { hero: 1, ascent: clamp01((cy - 2) / 6), floor: clamp01((cy - 12) / 12) };
+  const down = Math.max(spT > 0.86 ? ease(clamp01((spT - 0.86) / 0.06)) : 0, clamp01((p - 0.86) / 0.01)); // redescente : presque plus de nuages, le ciel reste dégagé pour les Services
+  const zoneVis = { hero: 1 - down * 0.6, ascent: clamp01((cy - 2) / 6) * (1 - down * 0.92), floor: clamp01((cy - 12) / 12) * (1 - down * 0.92) };
+  // traversée de la mer de nuages : un voile blanc quand la caméra est dans la nappe (à la montée seulement)
+  mistEl.style.opacity = (p < 0.5 ? Math.max(0, 1 - Math.abs(cy - 48.5) / 5.5) ** 1.5 * 0.85 : 0).toFixed(3);
   for (const s of clouds) {
     const d = s.position.distanceTo(camera.position);
     const o = clamp01((d - s.userData.fade * 0.4) / s.userData.fade) * zoneVis[s.userData.zone] * (1 - clamp01(spc0 * 2.2)); // pas de nuage dans l'espace
@@ -1594,6 +1631,6 @@ document.documentElement.classList.add('loaded');
 canvas.classList.add('on');
 ready = true;
 last = performance.now();
-if (DEBUG) { window.__tick = t => tick(t); window.__openBio = i => openBio(i); window.__state = { intro, cam, logoCur }; window.__dbg = () => JSON.stringify({ h: hitHill(), lastMove, now: performance.now(), m: mouseN, cy: camera.position.y }); window.__field = () => { const b = new Uint8Array(256 * 160 * 4); renderer.readRenderTargetPixels(fieldRT, 0, 0, 256, 160, b); let m = 0, n = 0; for (let i = 0; i < b.length; i += 4) { m = Math.max(m, b[i]); if (b[i] > 20) n++; } return [m, n]; }; window.__pos = () => JSON.stringify([camera.position, logo.position, camera.getWorldDirection(new THREE.Vector3())]); window.__ready = true; }
+if (DEBUG) { window.__tick = t => tick(t); window.__openBio = i => openBio(i); window.__state = { intro, cam, logoCur }; window.__dbg = () => JSON.stringify({ h: hitHill(), lastMove, now: performance.now(), m: mouseN, cy: camera.position.y }); window.__field = () => { const b = new Uint8Array(256 * 160 * 4); renderer.readRenderTargetPixels(fieldRT, 0, 0, 256, 160, b); let m = 0, n = 0; for (let i = 0; i < b.length; i += 4) { m = Math.max(m, b[i]); if (b[i] > 20) n++; } return [m, n]; }; window.__openServ = k => openServ(k); window.__pos = () => JSON.stringify([camera.position, logo.position, camera.getWorldDirection(new THREE.Vector3())]); window.__ready = true; }
 else renderer.setAnimationLoop(tick);
 }
