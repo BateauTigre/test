@@ -492,6 +492,35 @@ function buildLogo() {
 
 const grass = buildGrass(), flowers = buildFlowers(), ground = buildGround(), logo = buildLogo();
 scene.add(ground, grass, flowers, logo);
+
+// carrés de verre bleuté en 3D au-dessus de la colline (d'après la capture Fairweather) : de petites dalles
+// épaisses aux bords arrondis qui flottent et tournent doucement ; elles restent en bas quand la caméra monte
+function roundSq(sz, r) {
+  const s = new THREE.Shape(), h = sz / 2;
+  s.moveTo(-h + r, -h); s.lineTo(h - r, -h); s.quadraticCurveTo(h, -h, h, -h + r); s.lineTo(h, h - r); s.quadraticCurveTo(h, h, h - r, h);
+  s.lineTo(-h + r, h); s.quadraticCurveTo(-h, h, -h, h - r); s.lineTo(-h, -h + r); s.quadraticCurveTo(-h, -h, -h + r, -h);
+  return s;
+}
+const groundGlass = new THREE.Group(); scene.add(groundGlass);
+const ggMat = new THREE.MeshPhysicalMaterial({ color: 0xbcdcff, roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.05, transparent: true, opacity: 0.42, depthWrite: false, envMapIntensity: 1.4 });
+const ggLine = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 });
+[[-2.4, 1.9, -5, 0.7], [-1.9, 3.3, -7.5, 0.45], [3.1, 1.7, -4, 0.62], [2.5, 3.3, -8, 0.5], [-3.7, 0.95, -3, 0.34], [4.9, 2.7, -9.5, 0.95], [1.4, 0.55, -1.6, 0.24]].forEach(([x, y, z, sz], i) => {
+  const s = roundSq(sz, sz * 0.12), d = sz * 0.22;
+  const geo = new THREE.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelThickness: sz * 0.03, bevelSize: sz * 0.03, bevelSegments: 2, curveSegments: 4 });
+  geo.translate(0, 0, -d / 2);
+  const m = new THREE.Mesh(geo, ggMat);
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 30), ggLine);
+  const g = new THREE.Group(); g.add(m, e); g.position.set(x, y, z);
+  g.userData = { y0: y, ph: i * 1.9, rx: 0.25 + (i % 3) * 0.15, ry: -0.5 + (i % 4) * 0.3 };
+  groundGlass.add(g);
+});
+function groundGlassFrame(t, low) {
+  groundGlass.visible = low;
+  if (!low) return;
+  groundGlass.children.forEach(g => { const u = g.userData;
+    g.position.y = u.y0 + Math.sin(t * 0.6 + u.ph) * 0.09;
+    g.rotation.set(u.rx + Math.sin(t * 0.35 + u.ph) * 0.12, u.ry + Math.sin(t * 0.28 + u.ph * 1.3) * 0.2, Math.sin(t * 0.3 + u.ph) * 0.06); });
+}
 const LOGO_REST = new THREE.Vector3(0.05, CREST.y + logo.userData.half - 0.06, HILL.cz + 0.15);
 const REST_ROT = new THREE.Euler(-0.05, -0.34, 0.03);
 
@@ -1050,7 +1079,7 @@ const SERVICES = [
   ['04', 'Maintenance', 'MAINTENANCE', 'On reste là après : mises à jour, sauvegardes et petites évolutions.'],
 ];
 const SV_W = 6.2, SV_H = 3.9, SV_GAP = 5.4;        // panneau de verre (m) et écart vertical entre deux panneaux
-const SV_OFF = new THREE.Vector3(8.5, 1.6, -11);  // la colonne de panneaux, par rapport au logo arrêté
+const SV_OFF = new THREE.Vector3(5, 1.6, 1.5);     // la colonne de panneaux, un peu devant le logo arrêté : il passe derrière
 const SV_CAM = new THREE.Vector3(0, 0.1, 9.6);    // la caméra devant chaque panneau
 const servWords = new THREE.Group(); servWords.visible = false; scene.add(servWords);
 const servUI = $('.svd'), servN = $('.svd .n'), servP = $('.svd p:last-child'), servK = $('.svk');
@@ -1158,7 +1187,7 @@ const scrim = document.querySelector('.scrim');
 // détails : nom de l'étape en bas à droite (change en glissant), légende du logo à l'ouverture
 const hud = $('.hud'), hudL = $('.hud .hl'), hudR = $('.hud .hr');
 let phaseNow = '';
-const glassSq = [...document.querySelectorAll('.glass .sq')], glassLn = [...document.querySelectorAll('.glass .ln')], glassEl = $('.glass');
+const glassLn = [...document.querySelectorAll('.glass .ln')], glassEl = $('.glass');
 function phaseOf(p) {
   if (svT > 0) return ['05', 'Services'];
   if (spT > 0) return ['04', 'Dans l’espace'];
@@ -1236,11 +1265,10 @@ function updateUI(p, dt, q) {
   const sv = servFrame(p);
   // carrés de verre et traits blancs, seulement au sol : en montant, les carrés descendent avec la colline
   // (chacun à sa vitesse, comme posés à des profondeurs différentes) et les traits s'effacent un à un
-  { const g = clamp01((p - 0.02) / 0.09), H = innerHeight;
+  { const g = clamp01((p - 0.02) / 0.09);
     glassEl.style.visibility = g >= 1 ? 'hidden' : 'visible';
     if (g < 1) {
-      glassSq.forEach((e, i) => { const k = ease(g) * (0.9 + (i % 4) * 0.22); e.style.transform = `translate3d(0,${(k * H).toFixed(1)}px,0)`; });
-      glassLn.forEach((e, i) => { e.style.opacity = (1 - ease(clamp01((g - i * 0.09) / 0.32))).toFixed(3); });
+      glassLn.forEach((e, i) => { e.style.opacity = (1 - ease(clamp01((g - i * 0.2) / 0.5))).toFixed(3); });
     }
   }
   // détails : étape, coordonnées (cachées quand le pied de l'accueil est là), légende du logo
@@ -1446,6 +1474,7 @@ function tick(now) {
   // visibilité par zone
   const low = camera.position.y < 30;
   grass.visible = flowers.visible = ground.visible = low;
+  groundGlassFrame(performance.now() / 1000, low);
   const high = camera.position.y > 38;
   const f = focusAt(p);
   cards.forEach((c, i) => {
@@ -1565,6 +1594,6 @@ document.documentElement.classList.add('loaded');
 canvas.classList.add('on');
 ready = true;
 last = performance.now();
-if (DEBUG) { window.__tick = t => tick(t); window.__openBio = i => openBio(i); window.__state = { intro, cam, logoCur }; window.__dbg = () => JSON.stringify({ h: hitHill(), lastMove, now: performance.now(), m: mouseN, cy: camera.position.y }); window.__field = () => { const b = new Uint8Array(256 * 160 * 4); renderer.readRenderTargetPixels(fieldRT, 0, 0, 256, 160, b); let m = 0, n = 0; for (let i = 0; i < b.length; i += 4) { m = Math.max(m, b[i]); if (b[i] > 20) n++; } return [m, n]; }; window.__ready = true; }
+if (DEBUG) { window.__tick = t => tick(t); window.__openBio = i => openBio(i); window.__state = { intro, cam, logoCur }; window.__dbg = () => JSON.stringify({ h: hitHill(), lastMove, now: performance.now(), m: mouseN, cy: camera.position.y }); window.__field = () => { const b = new Uint8Array(256 * 160 * 4); renderer.readRenderTargetPixels(fieldRT, 0, 0, 256, 160, b); let m = 0, n = 0; for (let i = 0; i < b.length; i += 4) { m = Math.max(m, b[i]); if (b[i] > 20) n++; } return [m, n]; }; window.__pos = () => JSON.stringify([camera.position, logo.position, camera.getWorldDirection(new THREE.Vector3())]); window.__ready = true; }
 else renderer.setAnimationLoop(tick);
 }

@@ -167,14 +167,11 @@ html.gal-open,html.gal-open body{overflow:hidden}
 .svd .n{font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;font-weight:500;opacity:.85;margin-bottom:.7rem}
 .svd p:last-child{font-size:clamp(1.15rem,1.6vw,1.5rem);line-height:1.35;letter-spacing:-.015em}
 
-/* au sol (d'après la capture Fairweather) : carrés de verre bleutés et fins traits blancs.
-   En montant, les carrés restent en bas avec la colline et les traits s'effacent un à un. */
+/* au sol : fins traits blancs qui s'effacent un à un quand on monte (les carrés de verre sont en 3D dans la scène) */
 .glass{position:absolute;inset:0;pointer-events:none;z-index:1}
-.glass .sq{position:absolute;border-radius:4px;background:linear-gradient(160deg,rgba(215,232,255,.32),rgba(160,195,250,.12));border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 30px -12px rgba(20,60,140,.35);-webkit-backdrop-filter:blur(9px) saturate(1.05);backdrop-filter:blur(9px) saturate(1.05);will-change:transform}
 .glass .ln{position:absolute;background:rgba(255,255,255,.5)}
 .glass .ln.h{height:1px}
 .glass .ln.v{width:1px}
-@media (max-width:700px){.glass .sq{-webkit-backdrop-filter:none;backdrop-filter:none}}
 /* grands textes : tout le texte est là, le défilement change la phrase mise en valeur ;
    chaque bloc arrive par le bas et repart vers le haut, plus vite que le logo */
 .bt{position:absolute;left:clamp(20px,4.5vw,72px);top:50%;width:min(44rem,42vw);visibility:hidden;will-change:transform;text-shadow:0 1px 22px rgba(10,30,90,.38),0 0 2px rgba(10,30,90,.25)}
@@ -251,15 +248,7 @@ html:not(.loaded) body{overflow:hidden}
 
   <div class="glass" aria-hidden="true">
     <i class="ln v" style="left:9vw;top:0;height:100%"></i><i class="ln v" style="left:91vw;top:0;height:100%"></i>
-    <i class="ln h" style="top:22vh;left:0;width:100%"></i><i class="ln h" style="top:78vh;left:0;width:100%"></i>
-    <i class="ln v" style="left:30vw;top:22vh;height:56vh"></i><i class="ln v" style="left:70vw;top:22vh;height:56vh"></i>
-    <i class="sq" style="left:calc(9vw - 3.2vw);top:30vh;width:6.4vw;height:6.4vw"></i>
-    <i class="sq" style="left:22vw;top:9vh;width:3.6vw;height:3.6vw"></i>
-    <i class="sq" style="left:calc(30vw - 2.2vw);top:calc(78vh - 2.2vw);width:4.4vw;height:4.4vw"></i>
-    <i class="sq" style="left:calc(70vw - 1.6vw);top:calc(22vh - 1.6vw);width:3.2vw;height:3.2vw"></i>
-    <i class="sq" style="left:calc(91vw - 4.6vw);top:56vh;width:9.2vw;height:9.2vw"></i>
-    <i class="sq" style="left:80vw;top:12vh;width:2.4vw;height:2.4vw"></i>
-    <i class="sq" style="left:3vw;top:64vh;width:3vw;height:3vw"></i>
+    <i class="ln h" style="top:78vh;left:0;width:100%"></i>
   </div>
   <div class="scrim" aria-hidden="true"></div>
   <div class="hud" aria-hidden="true"><i class="cm tl"></i><i class="cm tr"></i><i class="cm bl"></i><i class="cm br"></i><p class="hl"><span class="co">Nantes · 47°13′N 1°33′O</span><span class="hr"></span></p></div>
