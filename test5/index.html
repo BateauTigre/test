@@ -167,6 +167,8 @@ html.gal-open,html.gal-open body{overflow:hidden}
 @media (max-width:700px){.hud .co,.fig{display:none}}
 
 .scrim{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(12,28,80,.32) 0%,rgba(12,28,80,.14) 38%,rgba(12,28,80,0) 58%)}
+.svk{position:absolute;left:clamp(18px,4.5vw,72px);top:clamp(76px,11vh,120px);font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;opacity:0;text-shadow:0 1px 14px rgba(40,10,40,.45)}
+.svk span{opacity:.7}
 /* grands textes : tout le texte est là, le défilement change la phrase mise en valeur ;
    chaque bloc arrive par le bas et repart vers le haut, plus vite que le logo */
 .bt{position:absolute;left:clamp(20px,4.5vw,72px);top:50%;width:min(44rem,42vw);visibility:hidden;will-change:transform;text-shadow:0 1px 22px rgba(10,30,90,.38),0 0 2px rgba(10,30,90,.25)}
@@ -177,33 +179,6 @@ html.gal-open,html.gal-open body{overflow:hidden}
 .bt .rule{display:block;height:1px;background:currentColor;opacity:.45;margin:0 0 1.1rem;transform-origin:left}
 .bt .meta{display:flex;justify-content:space-between;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;font-weight:500;opacity:.8;margin-bottom:.8rem}
 
-/* Services, pendant la redescente : quatre colonnes pleine hauteur (bandes sur téléphone) dont les photos
-   fondent comme un liquide sous la souris (js/liquide.js). Les cartes sont placées en JS à chaque image. */
-.serv{position:absolute;inset:0;visibility:hidden;--r:0px}
-.serv .liq{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
-.serv .liq.on{opacity:1}
-.serv .liq.on ~ .cards .ph img{opacity:0}
-.serv .sh{position:absolute;left:clamp(18px,4.5vw,72px);top:clamp(70px,10vh,110px);text-shadow:0 1px 18px rgba(10,6,30,.6);z-index:2}
-.serv .sh .k{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500}
-.serv .sc{position:absolute;left:0;top:0;will-change:transform;transition:opacity .4s}
-.serv .sc .ph{border-radius:18px;overflow:hidden;box-shadow:0 30px 70px -20px rgba(70,20,60,.55),inset 0 0 0 1px rgba(255,255,255,.35)}
-.serv .sc .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.serv .sc::after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;border-radius:18px;background:#3a1438;opacity:calc(var(--dim,0) * .9);pointer-events:none;z-index:1}
-.serv .sc .cap{z-index:2}
-.serv .sc .shade{position:absolute;left:0;right:0;bottom:0;height:55%;border-radius:0 0 18px 18px;background:linear-gradient(transparent,rgba(40,10,40,.7));pointer-events:none}
-.serv .cap{position:absolute;left:18px;right:18px;bottom:18px;text-shadow:0 1px 14px rgba(30,10,60,.5)}
-.serv .cap .n{display:block;font-size:.7rem;letter-spacing:.2em;font-weight:500;opacity:.8}
-.serv .cap b{display:block;font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;line-height:1;font-size:clamp(1.6rem,2.4vw,2.6rem);margin-top:.5rem;letter-spacing:.005em}
-.serv .cap p{line-height:1.4;opacity:0;font-size:.86rem;margin-top:.5rem;max-width:18rem;transform:translateY(8px);transition:opacity .5s,transform .6s cubic-bezier(.16,1,.3,1)}
-.serv .sc.on .cap p{opacity:.92;transform:none}
-.serv .sh h2{font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(2.4rem,4vw,4.2rem);line-height:.95;margin-top:.7rem}
-.serv .sh h2 em{font-family:"Instrument Serif",Georgia,serif;font-style:italic;text-transform:none;font-size:1.08em}
-@media (max-width:700px){
-  .serv .sh{display:none}
-  .serv .cap{bottom:14px;display:flex;align-items:baseline;gap:.7rem}
-  .serv .cap b{margin-top:0;font-size:1.25rem}
-  .serv .cap p{display:none}
-}
 
 /* chargement : tout est préparé derrière ce rideau, puis il se lève et le logo tombe */
 #loader{position:fixed;inset:0;z-index:20;background:#F4F3F2;color:#212121;display:grid;place-items:center;
@@ -287,16 +262,7 @@ html:not(.loaded) body{overflow:hidden}
     <div class="meta"><span class="n" id="pnum">01 / 09</span><br><span id="pcat"></span><br><a id="plink" href="#" target="_blank" rel="noopener">Voir le site ↗</a></div>
   </section>
 
-  <section class="serv" aria-label="Services">
-    <canvas class="liq" aria-hidden="true"></canvas>
-    <div class="sh"><p class="k">(02) Services</p><h2>Ce qu’on <em>fait</em></h2></div>
-    <div class="cards">
-      <article class="sc"><div class="ph"><img src="img/ndoto.webp" alt="Le site Ndoto, un éléphant dans la savane"></div><div class="shade"></div><div class="cap"><span class="n">01</span><b>Création</b><p>Un site sur mesure, pensé pour votre métier, du premier croquis à la mise en ligne.</p></div></article>
-      <article class="sc"><div class="ph"><img src="img/miette5.webp" alt="Le site Miette, un cookie et de grandes lettres bleues"></div><div class="shade"></div><div class="cap"><span class="n">02</span><b>Design</b><p>Une identité claire et des pages qui donnent envie de rester.</p></div></article>
-      <article class="sc"><div class="ph"><img src="img/vantar2.webp" alt="Le site VANTA R, une voiture rouge en 3D"></div><div class="shade"></div><div class="cap"><span class="n">03</span><b>Développement</b><p>Rapide, accessible, animé quand il le faut, lisible sur tous les écrans.</p></div></article>
-      <article class="sc"><div class="ph"><img src="img/ville-2cv.webp" alt="Le site Bienvenue, une petite ville en 3D"></div><div class="shade"></div><div class="cap"><span class="n">04</span><b>Maintenance</b><p>On reste là après : mises à jour, sauvegardes et petites évolutions.</p></div></article>
-    </div>
-  </section>
+  <p class="svk" aria-hidden="true">(02) Services <span>· Ce qu’on fait</span></p>
 
   <section class="end" id="contact">
     <p>Un projet en tête ? Parlons de votre site.</p>
