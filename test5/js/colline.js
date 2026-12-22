@@ -3,8 +3,8 @@
 // Le défilement pilote la caméra et le logo (aucune animation ne part seule, sauf la chute d'ouverture).
 import * as THREE from 'three';
 import { SVGLoader } from '../../obtura/vendor/three/SVGLoader.js';
-import { openGallery, galState } from './galerie.js?v=35';
-import { createLiquid } from './liquide.js?v=35';
+import { openGallery, galState } from './galerie.js?v=36';
+import { createLiquid } from './liquide.js?v=36';
 
 const canvas = document.getElementById('gl');
 const MOBILE = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
@@ -43,7 +43,7 @@ const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.05, 2
 camera.rotation.order = 'YXZ';
 
 const SUN = new THREE.Vector3(-0.5, 0.72, 0.48).normalize();
-const SKY = { top: new THREE.Color('#0630a6'), mid: new THREE.Color('#1a63d6'), hor: new THREE.Color('#86c0f0') };
+const SKY = { top: new THREE.Color('#1446b8'), mid: new THREE.Color('#3a7fdc'), hor: new THREE.Color('#9ccbf2') };
 
 /* ---------------------------------------------------------------- la colline */
 // Une calotte de sphère (rayon 30 m) avec de petites bosses : la même formule sert au JS (pied des brins) et au GPU.
@@ -56,7 +56,7 @@ function groundY(x, z) {
 const CREST = new THREE.Vector3(0, groundY(0, HILL.cz), HILL.cz);
 // coucher de soleil pendant la redescente : tout passe du jour à ces valeurs selon le défilement
 const DAY = { top: SKY.top.clone(), mid: SKY.mid.clone(), hor: SKY.hor.clone(), sun: SUN.clone(), sunC: new THREE.Color(1.0, 0.93, 0.78).multiplyScalar(2.6), amb: new THREE.Color(0.22, 0.36, 0.70).multiplyScalar(0.5), cloud: new THREE.Color(1, 1, 1) };
-const SET = { top: new THREE.Color('#231a5c'), mid: new THREE.Color('#b8507e'), hor: new THREE.Color('#ffa75e'), sun: new THREE.Vector3(-0.8, 0.12, 0.55).normalize(),
+const SET = { top: new THREE.Color('#2b2a6c'), mid: new THREE.Color('#c96886'), hor: new THREE.Color('#ffb46a'), sun: new THREE.Vector3(-0.8, 0.12, 0.55).normalize(),
   sunC: new THREE.Color(1.0, 0.5, 0.24).multiplyScalar(2.3), amb: new THREE.Color(0.40, 0.24, 0.42).multiplyScalar(0.45), cloud: new THREE.Color(1.0, 0.74, 0.66) };
 // étape « heure dorée » entre les deux : le haut reste bleu, l'horizon se réchauffe (pas de passage par le gris)
 const GOLD = { top: new THREE.Color('#163a9c'), mid: new THREE.Color('#5d78cc'), hor: new THREE.Color('#ffc994'), sun: new THREE.Vector3(-0.7, 0.35, 0.6).normalize(),
@@ -196,7 +196,7 @@ function buildGrass() {
       void main(){
         vec3 V = normalize(cameraPosition - vW);
         vec3 N = normalize(vN); if (dot(N, V) < 0.0) N = -N;
-        vec3 base = vec3(0.006, 0.02, 0.004), mid = vec3(0.03, 0.105, 0.012), tip = vec3(0.15, 0.36, 0.03);
+        vec3 base = vec3(0.007, 0.02, 0.005), mid = vec3(0.034, 0.1, 0.016), tip = vec3(0.17, 0.34, 0.05);
         vec3 col = mix(base, mid, smoothstep(0.0, 0.45, vT));
         col = mix(col, tip, smoothstep(0.35, 1.0, vT));
         col *= 0.72 + 0.5 * vRand;
@@ -1040,15 +1040,28 @@ const TX_TIMES = [[0.04, 0.225], [0.855, 0.905], [0.922, 0.96]];
 const txs = [...document.querySelectorAll('.bt')].map((el, i) => ({ el, segs: [...el.querySelectorAll('.s')], rule: el.querySelector('.rule'), cuts: el.dataset.cut.split(',').map(Number), t: TX_TIMES[i] }));
 const TILT = [-4, 2.5, -2, 4.5], LIFT = [1.5, -1, 2, -0.5], TILT_M = [-3, 2.5, -2, 3]; // cartes penchées, chacune un peu différemment
 const servUI = $('.serv'), servK = $('.serv .sh .k'), servCards = [...document.querySelectorAll('.sc')];
-// Services en quatre colonnes pleine hauteur (quatre bandes sur téléphone), choisies par gab parmi 3 essais.
-// Elles montent comme des rideaux ; à la sortie, la redescente reprend pendant qu'elles s'en vont (le logo ressort en mouvement).
+// Services, dans le ciel du coucher : quatre cartes qui montent des nuages l'une après l'autre, flottent en quinconce,
+// puis la carte du service en cours avance un peu pendant qu'on défile ; à la fin elles repartent vers le haut
+// pendant que la redescente reprend. Les photos fondent toujours sous la souris (js/liquide.js).
 const SERV_EXIT = 0.0175; // longueur de la sortie, en scène (p 0.9075 → 0.925)
-function servLayout(W, H, mob, inn, out) {
+const SERV_STAG = [-0.035, 0.03, -0.015, 0.045];
+function servLayout(W, H, mob, inn, out, sv) {
+  const pos = clamp01((sv - 0.24) / 0.68) * 3; // service mis en avant, de 0 à 3 pendant la pause
   return [0, 1, 2, 3].map(i => {
-    const k = ease(clamp01((inn - i * 0.12) / 0.6));
-    const o = ease(clamp01((out - (mob ? i * 0.05 : Math.abs(i - 1.5) * 0.06)) / 0.82)); // ordinateur : le milieu part avant les bords ; téléphone : de haut en bas
-    const r = mob ? { x: 0, y: i * H / 4, w: W, h: H / 4 - 2 } : { x: i * W / 4 + 1, y: 0, w: W / 4 - 2, h: H };
-    return { ...r, y: r.y + (1 - k) * H - o * H * 1.05, o: 1 };
+    const k = ease(clamp01((inn - i * 0.12) / 0.55));
+    const o = ease(clamp01((out - i * 0.07) / 0.7));
+    const w = inn >= 1 ? Math.max(0, 1 - Math.abs(i - pos)) : 0;
+    let r;
+    if (mob) {
+      const cw = (W - 54) / 2, ch = Math.min(cw * 1.3, (H - 190) / 2);
+      r = { x: 18 + (i % 2) * (cw + 18), y: 120 + Math.floor(i / 2) * (ch + 16), w: cw, h: ch };
+    } else {
+      const ch = Math.min(H * 0.56, W * 0.2 * 1.38), cw = ch / 1.38, gap = W * 0.022, x0 = (W - 4 * cw - 3 * gap) / 2;
+      r = { x: x0 + i * (cw + gap), y: H * 0.56 - ch / 2 + SERV_STAG[i] * H, w: cw, h: ch };
+    }
+    const g = w * 0.07; // la carte en cours grandit un peu, autour de son centre, et monte
+    r = { x: r.x - r.w * g / 2, y: r.y - r.h * g / 2 - w * H * 0.035, w: r.w * (1 + g), h: r.h * (1 + g) };
+    return { ...r, y: r.y + (1 - k) * H * 0.95 - o * H * 1.15, o: inn >= 1 && out <= 0 ? 0.62 + 0.38 * w : 1, hl: w };
   });
 }
 const servPh = servCards.map(c => c.querySelector('.ph')), servImgs = servCards.map(c => c.querySelector('img'));
@@ -1070,6 +1083,7 @@ function setProject(i) {
   pcat.textContent = cat; plink.href = link; plink.setAttribute('aria-label', `Voir le site ${name}`);
 }
 let txShiftPx = 0;
+const scrim = document.querySelector('.scrim');
 // détails : nom de l'étape en bas à droite (change en glissant), légende du logo à l'ouverture
 const hud = $('.hud'), hudL = $('.hud .hl'), hudR = $('.hud .hr'), fig = $('.fig');
 let phaseNow = '', figV = new THREE.Vector3();
@@ -1142,6 +1156,7 @@ function updateUI(p, dt, q) {
   }
   // pendant un grand texte, toute la vue glisse vers la droite (le logo passe à droite du texte)
   const sx = innerWidth > 700 ? shift * 0.2 * innerWidth : 0;
+  scrim.style.opacity = shift.toFixed(3);
   if (Math.abs(sx - txShiftPx) > 0.05) {
     txShiftPx = sx;
     if (sx > 0.05) camera.setViewOffset(innerWidth, innerHeight, -sx, 0, innerWidth, innerHeight); else camera.clearViewOffset();
@@ -1155,24 +1170,25 @@ function updateUI(p, dt, q) {
     const W = innerWidth, H = innerHeight, mob = W <= 700;
     const inn = svT > 0 ? clamp01(svT / 0.2) : 1, out = exitT;
     servK.style.opacity = (ease(inn) * (1 - ease(clamp01(out * 3))) * 0.85).toFixed(3);
-    const cards = servLayout(W, H, mob, inn, out);
+    const cards = servLayout(W, H, mob, inn, out, svT > 0 ? svT : 1);
     const alphas = [], rects = [];
     servCards.forEach((c, i) => {
       const r = cards[i];
       c.style.transform = `translate(${r.x.toFixed(1)}px,${r.y.toFixed(1)}px)`;
       c.style.width = r.w.toFixed(1) + 'px';
       servPh[i].style.height = r.h.toFixed(1) + 'px';
-      alphas.push(r.o); rects.push({ x: r.x, y: r.y, w: r.w, h: r.h });
+      c.style.setProperty('--dim', (1 - r.o).toFixed(3)); c.classList.toggle('on', r.hl > 0.5);
+      alphas.push(1); rects.push({ x: r.x, y: r.y, w: r.w, h: r.h });
     });
     if (!liquid) liquid = createLiquid(liqCv, servImgs, { reduced: REDUCED });
     if (DEBUG) window.__liq = liquid;
     liquid.active = inn >= 1 && out <= 0;
-    liquid.frame(rects, alphas, 0);
+    liquid.frame(rects, alphas, 18);
     if (liquid.active && liquid.ok && !servSwept) { servSwept = true; liquid.sweep(); } // un passage liquide automatique à l'arrivée
   } else servSwept = false;
   // détails : étape, coordonnées (cachées quand le pied de l'accueil est là), légende du logo
   setPhase(p);
-  hudL.style.opacity = (0.8 * (1 - heroVis) * clamp01((p - 0.03) / 0.01)).toFixed(3);
+  hudL.style.opacity = (0.8 * (1 - heroVis) * clamp01((p - 0.03) / 0.01) * (p > 0.28 && p < 0.81 ? 0 : 1)).toFixed(3);
   hud.style.opacity = sv ? 0 : 1;
   const figK = heroVis * (p < 0.02 ? 1 : 0);
   fig.style.opacity = (figK * 0.9).toFixed(3);

@@ -15,6 +15,7 @@
 <link rel="preload" href="../obtura/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../obtura/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Inter Tight";font-weight:300;font-display:swap;src:url(../obtura/fonts/inter-tight-latin-300-normal.woff2) format("woff2")}
 @font-face{font-family:"Inter Tight";font-weight:400;font-display:swap;src:url(../obtura/fonts/inter-tight-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Inter Tight";font-weight:500;font-display:swap;src:url(../obtura/fonts/inter-tight-latin-500-normal.woff2) format("woff2")}
 @font-face{font-family:"Inter Tight";font-weight:600;font-display:swap;src:url(../obtura/fonts/inter-tight-latin-600-normal.woff2) format("woff2")}
@@ -74,7 +75,7 @@ a{color:inherit;text-decoration:none}
 .proj .label{position:fixed;top:clamp(76px,11vh,120px);left:clamp(18px,3vw,44px);font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500}
 .proj .label b{font-weight:500;opacity:.7;margin-right:.6em}
 .reel{height:clamp(3rem,6.4vw,6.2rem);overflow:hidden;position:relative;flex:1}
-.reel div{text-shadow:0 2px 24px rgba(15,50,130,.35);position:absolute;left:0;top:0;white-space:nowrap;font-weight:600;font-size:clamp(2.6rem,6vw,5.8rem);line-height:1.05;letter-spacing:-.045em;transition:transform .9s cubic-bezier(.16,1,.3,1),opacity .9s}
+.reel div{text-shadow:0 2px 24px rgba(15,50,130,.35);position:absolute;left:0;top:0;white-space:nowrap;font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.005em;font-size:clamp(2.4rem,4.4vw,4.6rem);line-height:1;transition:transform .9s cubic-bezier(.16,1,.3,1),opacity .9s}
 .meta{text-shadow:0 1px 10px rgba(15,50,130,.45);text-align:right;font-size:.95rem;line-height:1.5;min-width:12rem}
 .meta .n{font-variant-numeric:tabular-nums;opacity:.75}
 .meta a{display:inline-block;margin-top:.5rem;padding:.65rem 1.1rem;border-radius:99px;background:rgba(255,255,255,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-weight:500;border:1px solid rgba(255,255,255,.35)}
@@ -92,14 +93,14 @@ a{color:inherit;text-decoration:none}
 /* l'espace : prénoms sous les bustes, et la présentation quand on zoome sur l'un d'eux */
 .bn{position:absolute;left:0;top:0;transform:translate(-50%,0);visibility:hidden;text-align:center}
 .bn button{font:inherit;color:#fff;background:none;border:0;cursor:pointer;padding:.4rem .8rem;text-shadow:0 1px 16px rgba(10,10,40,.6)}
-.bn b{display:block;font-weight:600;font-size:clamp(1.3rem,2vw,1.9rem);letter-spacing:-.035em;line-height:1}
+.bn b{display:block;font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(1.6rem,2.4vw,2.3rem);line-height:1}
 .bn small{display:block;margin-top:.45rem;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;opacity:.7}
 .bn button::after{content:"";display:block;height:1px;margin:.55rem auto 0;width:0;background:currentColor;transition:width .5s cubic-bezier(.16,1,.3,1)}
 .bn button:hover::after,.bn button:focus-visible::after{width:100%}
 .bio{position:absolute;top:50%;width:min(27rem,34vw);visibility:hidden;opacity:0;color:#fff;text-shadow:0 1px 18px rgba(10,10,40,.5)}
 .bio.r{right:clamp(18px,5vw,84px)} .bio.l{left:clamp(18px,5vw,84px)}
 .bio .k{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;opacity:.8;margin-bottom:1rem}
-.bio h2{font-weight:600;font-size:clamp(2.8rem,5vw,5rem);line-height:.95;letter-spacing:-.05em}
+.bio h2{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(3rem,5.6vw,5.6rem);line-height:.95;letter-spacing:-.02em}
 .bio .role{margin-top:.8rem;font-size:.95rem;opacity:.75}
 .bio .d{margin-top:1.3rem;font-size:clamp(.98rem,1.15vw,1.1rem);line-height:1.55}
 .bio .act{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin-top:1.8rem}
@@ -125,14 +126,14 @@ a{color:inherit;text-decoration:none}
 .gal .gtitle{position:absolute;left:clamp(18px,3vw,44px);bottom:clamp(18px,3vh,34px);font-weight:600;font-size:clamp(2rem,4vw,3.6rem);letter-spacing:-.045em;line-height:1;pointer-events:none}
 .gtip{position:fixed;left:0;top:0;pointer-events:none;opacity:0;transition:opacity .25s;padding:.6rem .9rem;border-radius:12px;background:rgba(15,12,30,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.18)}
 .gtip.on{opacity:1}
-.gtip b{display:block;font-weight:600;font-size:1.05rem;letter-spacing:-.02em}
+.gtip b{display:block;font-weight:500;font-size:1.05rem;letter-spacing:-.02em}
 .gtip small{display:block;font-size:.75rem;opacity:.7;margin-top:.15rem}
 html.gal-open,html.gal-open body{overflow:hidden}
 .gal .ginfo{position:absolute;left:clamp(18px,3vw,44px);bottom:clamp(54px,8vh,90px);opacity:0;transform:translateY(16px);transition:opacity .6s,transform .8s cubic-bezier(.16,1,.3,1);pointer-events:none}
 .gal .ginfo.on{opacity:1;transform:none}
 .gal .ginfo.on a{pointer-events:auto}
 .gal .ginfo .n{font-size:.78rem;letter-spacing:.2em;opacity:.6;font-variant-numeric:tabular-nums}
-.gal .ginfo h3{margin-top:.5rem;font-weight:600;font-size:clamp(2.2rem,4.6vw,4.4rem);letter-spacing:-.05em;line-height:1}
+.gal .ginfo h3{margin-top:.5rem;font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.005em;font-size:clamp(2.4rem,4.6vw,4.6rem);line-height:1}
 .gal .ginfo .c{margin-top:.5rem;font-size:.95rem;opacity:.7}
 .gal .ginfo a{display:inline-block;margin-top:1.1rem;padding:.8rem 1.3rem;border-radius:99px;background:var(--grad);color:#fff;font-weight:600}
 .gal .ginfo.swap h3,.gal .ginfo.swap .c{animation:gswap .7s cubic-bezier(.16,1,.3,1)}
@@ -165,10 +166,12 @@ html.gal-open,html.gal-open body{overflow:hidden}
 .gal-open .hud{opacity:0}
 @media (max-width:700px){.hud .co,.fig{display:none}}
 
+.scrim{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(12,28,80,.32) 0%,rgba(12,28,80,.14) 38%,rgba(12,28,80,0) 58%)}
 /* grands textes : tout le texte est là, le défilement change la phrase mise en valeur ;
    chaque bloc arrive par le bas et repart vers le haut, plus vite que le logo */
-.bt{position:absolute;left:clamp(20px,4.5vw,72px);top:50%;width:min(44rem,42vw);visibility:hidden;will-change:transform;text-shadow:0 1px 22px rgba(10,30,90,.28)}
-.bt p{font-weight:600;font-size:clamp(2.1rem,3.2vw,3.9rem);line-height:1.03;letter-spacing:-.045em}
+.bt{position:absolute;left:clamp(20px,4.5vw,72px);top:50%;width:min(44rem,42vw);visibility:hidden;will-change:transform;text-shadow:0 1px 22px rgba(10,30,90,.38),0 0 2px rgba(10,30,90,.25)}
+.bt p{font-weight:400;font-size:clamp(2.2rem,3.4vw,4.1rem);line-height:1.04;letter-spacing:-.035em}
+.bt p em{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.01em;font-size:1.06em}
 .bt .s{transition:opacity .35s}
 .bt sup{display:inline-block;vertical-align:top;margin:.55em .5em 0 0;font-size:.7rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;line-height:1}
 .bt .rule{display:block;height:1px;background:currentColor;opacity:.45;margin:0 0 1.1rem;transform-origin:left}
@@ -180,20 +183,24 @@ html.gal-open,html.gal-open body{overflow:hidden}
 .serv .liq{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
 .serv .liq.on{opacity:1}
 .serv .liq.on ~ .cards .ph img{opacity:0}
-.serv .sh{position:absolute;left:clamp(18px,4.5vw,72px);top:clamp(78px,13vh,140px);text-shadow:0 1px 18px rgba(10,6,30,.6);z-index:2}
+.serv .sh{position:absolute;left:clamp(18px,4.5vw,72px);top:clamp(70px,10vh,110px);text-shadow:0 1px 18px rgba(10,6,30,.6);z-index:2}
 .serv .sh .k{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500}
-.serv .sc{position:absolute;left:0;top:0;will-change:transform}
-.serv .sc .ph{border-radius:var(--r);overflow:hidden}
+.serv .sc{position:absolute;left:0;top:0;will-change:transform;transition:opacity .4s}
+.serv .sc .ph{border-radius:18px;overflow:hidden;box-shadow:0 30px 70px -20px rgba(70,20,60,.55),inset 0 0 0 1px rgba(255,255,255,.35)}
 .serv .sc .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.serv .sc .shade{position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(transparent,rgba(10,6,28,.72));pointer-events:none}
-.serv .cap{position:absolute;left:clamp(16px,1.8vw,30px);right:clamp(16px,1.8vw,30px);bottom:clamp(22px,5vh,56px);text-shadow:0 1px 14px rgba(30,10,60,.5)}
-.serv .cap .n{display:block;font-family:"Anton",Impact,sans-serif;font-size:clamp(3rem,6vw,6.4rem);color:#FFF3DC;line-height:1}
-.serv .cap b{display:block;font-weight:600;letter-spacing:-.04em;line-height:1;font-size:clamp(1.3rem,2vw,2.1rem);margin-top:.6rem}
-.serv .cap p{line-height:1.4;opacity:.88;font-size:.88rem;margin-top:.5rem;max-width:18rem}
+.serv .sc::after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;border-radius:18px;background:#3a1438;opacity:calc(var(--dim,0) * .9);pointer-events:none;z-index:1}
+.serv .sc .cap{z-index:2}
+.serv .sc .shade{position:absolute;left:0;right:0;bottom:0;height:55%;border-radius:0 0 18px 18px;background:linear-gradient(transparent,rgba(40,10,40,.7));pointer-events:none}
+.serv .cap{position:absolute;left:18px;right:18px;bottom:18px;text-shadow:0 1px 14px rgba(30,10,60,.5)}
+.serv .cap .n{display:block;font-size:.7rem;letter-spacing:.2em;font-weight:500;opacity:.8}
+.serv .cap b{display:block;font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;line-height:1;font-size:clamp(1.6rem,2.4vw,2.6rem);margin-top:.5rem;letter-spacing:.005em}
+.serv .cap p{line-height:1.4;opacity:0;font-size:.86rem;margin-top:.5rem;max-width:18rem;transform:translateY(8px);transition:opacity .5s,transform .6s cubic-bezier(.16,1,.3,1)}
+.serv .sc.on .cap p{opacity:.92;transform:none}
+.serv .sh h2{font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(2.4rem,4vw,4.2rem);line-height:.95;margin-top:.7rem}
+.serv .sh h2 em{font-family:"Instrument Serif",Georgia,serif;font-style:italic;text-transform:none;font-size:1.08em}
 @media (max-width:700px){
   .serv .sh{display:none}
   .serv .cap{bottom:14px;display:flex;align-items:baseline;gap:.7rem}
-  .serv .cap .n{font-size:2.2rem}
   .serv .cap b{margin-top:0;font-size:1.25rem}
   .serv .cap p{display:none}
 }
@@ -261,11 +268,12 @@ html:not(.loaded) body{overflow:hidden}
 
   <p class="foot l"><small>Obtura Studio</small>Des sites sur mesure pour les entreprises, dessinés et suivis à deux.</p>
 
+  <div class="scrim" aria-hidden="true"></div>
   <div class="hud" aria-hidden="true"><i class="cm tl"></i><i class="cm tr"></i><i class="cm bl"></i><i class="cm br"></i><p class="hl"><span class="co">Nantes · 47°13′N 1°33′O</span><span class="hr"></span></p></div>
   <p class="fig" aria-hidden="true"><i></i>Fig. 01 · Le logo<small>Laque blanche, posé dans l’herbe</small></p>
-  <section class="bt" data-cut="0.1025,0.1625"><div class="meta"><span>Obtura Studio</span><span>Nantes</span></div><i class="rule"></i><p><span class="s">Grandissez avec nous, avec un studio web à Nantes. </span><span class="s">Des sites qui se voient de loin. </span><span class="s">Du premier croquis à la mise en ligne.</span></p></section>
-  <section class="bt" data-cut="0.8795"><div class="meta"><span>Qui sommes-nous</span><span>Gabriel &amp; Arthur</span></div><i class="rule"></i><p><span class="s">Deux personnes, un seul studio. </span><span class="s">Gabriel et Arthur dessinent, codent et suivent chaque site.</span></p></section>
-  <section class="bt" data-cut="0.94"><div class="meta"><span>Travaillez avec nous</span><span>Nantes</span></div><i class="rule"></i><p><span class="s">Retour sur terre : </span><span class="s">parlons de votre projet, on en discute ensemble.</span></p></section>
+  <section class="bt" data-cut="0.1025,0.1625"><div class="meta"><span>Obtura Studio</span><span>Nantes</span></div><i class="rule"></i><p><span class="s">Grandissez <em>avec nous</em>, avec un studio web à Nantes. </span><span class="s">Des sites qui se voient <em>de loin</em>. </span><span class="s">Du premier croquis <em>à la mise en ligne</em>.</span></p></section>
+  <section class="bt" data-cut="0.8795"><div class="meta"><span>Qui sommes-nous</span><span>Gabriel &amp; Arthur</span></div><i class="rule"></i><p><span class="s">Deux personnes, <em>un seul studio</em>. </span><span class="s">Gabriel et Arthur dessinent, codent et suivent chaque site.</span></p></section>
+  <section class="bt" data-cut="0.94"><div class="meta"><span>Travaillez avec nous</span><span>Nantes</span></div><i class="rule"></i><p><span class="s">Retour <em>sur terre</em> : </span><span class="s">parlons de votre projet, on en discute ensemble.</span></p></section>
 
 
   <div class="bn" data-who="0"><button type="button"><b>Gabriel</b><small>Voir sa présentation</small></button></div>
@@ -281,7 +289,7 @@ html:not(.loaded) body{overflow:hidden}
 
   <section class="serv" aria-label="Services">
     <canvas class="liq" aria-hidden="true"></canvas>
-    <div class="sh"><p class="k">(02) Services</p></div>
+    <div class="sh"><p class="k">(02) Services</p><h2>Ce qu’on <em>fait</em></h2></div>
     <div class="cards">
       <article class="sc"><div class="ph"><img src="img/ndoto.webp" alt="Le site Ndoto, un éléphant dans la savane"></div><div class="shade"></div><div class="cap"><span class="n">01</span><b>Création</b><p>Un site sur mesure, pensé pour votre métier, du premier croquis à la mise en ligne.</p></div></article>
       <article class="sc"><div class="ph"><img src="img/miette5.webp" alt="Le site Miette, un cookie et de grandes lettres bleues"></div><div class="shade"></div><div class="cap"><span class="n">02</span><b>Design</b><p>Une identité claire et des pages qui donnent envie de rester.</p></div></article>
@@ -300,6 +308,6 @@ html:not(.loaded) body{overflow:hidden}
 <div class="track" aria-hidden="true"></div>
 
 <script type="importmap">{"imports":{"three":"../obtura/vendor/three/three.module.min.js"}}</script>
-<script type="module" src="js/colline.js?v=35"></script>
+<script type="module" src="js/colline.js?v=36"></script>
 </body>
 </html>
