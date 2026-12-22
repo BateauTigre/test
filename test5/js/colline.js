@@ -3,7 +3,7 @@
 // Le défilement pilote la caméra et le logo (aucune animation ne part seule, sauf la chute d'ouverture).
 import * as THREE from 'three';
 import { SVGLoader } from '../../obtura/vendor/three/SVGLoader.js';
-import { openGallery, galState } from './galerie.js?v=51';
+import { openGallery, galState } from './galerie.js?v=52';
 
 const canvas = document.getElementById('gl');
 const MOBILE = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
@@ -424,45 +424,63 @@ function cloud(x, y, z, w, k, fade = 6) {
 // couvre l'écran pendant qu'on est dedans.
 const DECK = [46.6, 49.4];
 const deckU = { uLit: { value: new THREE.Color(1, 1, 1) }, uHaze: U.uHaze, uSun: U.uSun, uA: { value: 1 }, uCamP: { value: new THREE.Vector3() }, uTime: U.uTime };
+// relief de cumulus partagé par les deux nappes : bosses rondes (valeur absolue du bruit), plis entre elles
+const DECK_H = GLSL_NOISE + `
+  float billow(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++){ s += a * abs(vnoise(p) * 2.0 - 1.0); p = p * 2.03 + 3.1; a *= 0.5; } return s; }
+  float fbm3(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 3; i++){ s += a * vnoise(p); p = p * 2.1 + 1.7; a *= 0.5; } return s; }
+  // 0..1 : grosses bosses, sur lesquelles poussent des bosses plus petites
+  float deckH(vec2 xz){
+    vec2 p = xz * 0.022; p += vec2(fbm3(p * 0.5), fbm3(p * 0.5 + 7.3)) * 1.6;
+    float big = billow(p), small = billow(p * 3.1 + 11.0), tiny = billow(p * 7.3 + 4.0);
+    return clamp(big * 0.75 + small * 0.42 + tiny * 0.16 - 0.16, 0.0, 1.0);
+  }`;
 const deckMat = new THREE.ShaderMaterial({
   uniforms: deckU, side: THREE.DoubleSide, transparent: true, depthWrite: true, toneMapped: false, fog: false,
-  vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+  vertexShader: DECK_H + `
+    uniform vec3 uCamP; uniform float uAmp; varying vec3 vW, vN; varying float vH;
+    float disp(vec2 xz, float far){ float h = deckH(xz); return uAmp * pow(h, 1.4) * (1.0 - far * 0.35); }
+    void main(){
+      vec4 w = modelMatrix * vec4(position, 1.0);
+      float far = smoothstep(150.0, 600.0, distance(w.xz, uCamP.xz));
+      float h0 = disp(w.xz, far), e = 1.0;
+      vec3 n = normalize(vec3(-(disp(w.xz + vec2(e, 0.0), far) - h0) / e, sign(uAmp), -(disp(w.xz + vec2(0.0, e), far) - h0) / e));
+      w.y += h0; vW = w.xyz; vN = n * sign(uAmp); vH = deckH(w.xz);
+      gl_Position = projectionMatrix * viewMatrix * w;
+    }`,
   fragmentShader: GLSL_NOISE + `
-    uniform vec3 uLit, uHaze, uCamP, uSun; uniform float uA, uTime; varying vec3 vW;
-    // relief de cumulus : bruit « gonflé » (valeur absolue inversée) déformé par un second bruit
-    float billow(vec2 p){ float s = 0.0, a = 0.55; for (int i = 0; i < 5; i++){ s += a * (1.0 - abs(vnoise(p) * 2.0 - 1.0)); p = p * 2.07 + 5.3; a *= 0.48; } return s; }
-    float fbm3(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 3; i++){ s += a * vnoise(p); p = p * 2.1 + 1.7; a *= 0.5; } return s; }
-    float H(vec2 p){ vec2 w = vec2(fbm3(p * 0.35), fbm3(p * 0.35 + 9.2)) * 2.2; return billow(p + w) * 0.8 + fbm3(p * 0.12) * 0.5; }
+    uniform vec3 uLit, uHaze, uCamP, uSun; uniform float uA, uAmp; varying vec3 vW, vN; varying float vH;
     void main(){
       float d = distance(vW.xz, uCamP.xz);
-      vec2 q = vW.xz * 0.028 + vec2(uTime * 0.004, uTime * 0.0015);
-      float h = H(q);
-      // pente du relief (différences finies), adoucie au loin pour éviter le scintillement
-      float far = smoothstep(40.0, 260.0, d), e = 0.05, k = mix(4.5, 0.8, far);
-      float hx = H(q + vec2(e, 0.0)) - h, hz = H(q + vec2(0.0, e)) - h;
-      bool top = cameraPosition.y > vW.y;
+      // grain fin (petites boules de vapeur), seulement de près
+      vec2 q = vW.xz * 0.35; float g = vnoise(q) * 0.5 + vnoise(q * 2.3 + 4.1) * 0.3 + vnoise(q * 5.1) * 0.2;
+      float near = 1.0 - smoothstep(30.0, 160.0, d);
+      vec3 N = normalize(vN + vec3(g - 0.5, 0.0, vnoise(q + 9.0) - 0.5) * 0.6 * near);
+      vec3 L = normalize(uSun + vec3(0.0, 0.35, 0.0));
       vec3 col;
-      if (top) {
-        vec3 N = normalize(vec3(-hx * k / e * 0.1, 1.0, -hz * k / e * 0.1));
-        float sun = clamp(dot(N, normalize(uSun + vec3(0.0, 0.25, 0.0))), 0.0, 1.0);
-        float ao = mix(smoothstep(0.45, 1.1, h), 0.7, far * 0.6);                 // creux entre les bosses : à l'ombre
-        vec3 shadow = uLit * vec3(0.58, 0.6, 0.78), light = uLit * 1.06;
-        col = mix(shadow, light, clamp(sun * 0.6 + ao * 0.7 - 0.2, 0.0, 1.0));
-        col += uLit * pow(sun, 8.0) * 0.12 * ao;              // sommets qui accrochent la lumière
+      if (uAmp > 0.0) {
+        // dessus : côté soleil blanc, côté opposé et creux lavande
+        float lit = clamp(dot(N, L) * 0.75 + 0.3, 0.0, 1.0);
+        float cav = smoothstep(0.05, 0.6, vH);                 // fond des plis : à l'ombre
+        vec3 shadow = uLit * vec3(0.46, 0.48, 0.68), light = uLit * 1.1;
+        col = mix(shadow, light, clamp(lit * (0.35 + 0.65 * cav) + 0.05, 0.0, 1.0));
+        col += uLit * pow(clamp(dot(N, L), 0.0, 1.0), 6.0) * 0.1;
+        col *= 0.93 + g * 0.14 * near;
       } else {
-        // dessous : base ondulée, gris bleuté, plus clair là où la nappe est mince
-        vec3 N = normalize(vec3(-hx * k / e * 0.1, -1.0, -hz * k / e * 0.1));
-        float thin = mix(smoothstep(0.55, 1.15, h), 0.4, far * 0.6), lump = clamp(0.5 + N.x * 0.6 + N.z * 0.4, 0.0, 1.0);
-        col = uLit * mix(vec3(0.42, 0.44, 0.58), vec3(0.78, 0.78, 0.88), thin * 0.7 + lump * 0.3);
+        // dessous : base bosselée, gris bleuté, plus claire où la nappe est mince
+        float lump = clamp(0.5 + dot(N.xz, vec2(0.6, 0.4)) * 2.6, 0.0, 1.0);
+        col = uLit * mix(vec3(0.30, 0.32, 0.46), vec3(0.86, 0.85, 0.94), clamp((1.0 - vH) * 0.5 + lump * 0.6 - 0.1, 0.0, 1.0));
+        col *= 0.92 + g * 0.16 * near;
       }
-      col = mix(col, uHaze, smoothstep(80.0, 520.0, d) * 0.7);
-      float a = uA * (1.0 - smoothstep(480.0, 640.0, d));
+      col = mix(col, uHaze, smoothstep(200.0, 650.0, d) * 0.5);
+      float a = uA * (1.0 - smoothstep(560.0, 690.0, d));
       if (a < 0.01) discard;
       gl_FragColor = vec4(col, a);
       #include <colorspace_fragment>
     }`,
 });
-const decks = DECK.map(y => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1300, 1300), deckMat); m.rotation.x = -Math.PI / 2; m.position.y = y; m.renderOrder = -1; m.frustumCulled = false; scene.add(m); return m; });
+const DECK_CELL = 4;
+const decks = DECK.map((y, i) => { const mat = deckMat.clone(); mat.uniforms = { ...deckU, uAmp: { value: i ? 9.0 : -6.0 } };
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400, 350, 350), mat); m.rotation.x = -Math.PI / 2; m.position.y = y; m.renderOrder = -1; m.frustumCulled = false; scene.add(m); return m; });
 
 /* ---------------------------------------------------------------- éclairage et reflets */
 const sunLight = new THREE.DirectionalLight(0xfff2dc, 3.1);
@@ -1757,7 +1775,7 @@ function tick(now) {
   air.visible = snowU.uAlpha.value > 0.002;
   if (svT > 0 && !busts.visible) updateTrail(dt);
   // nappes pleines : elles suivent la caméra à l'horizontale, s'éteignent dans l'espace
-  for (const m of decks) { m.position.x = camera.position.x; m.position.z = camera.position.z; }
+  for (const m of decks) { m.position.x = Math.round(camera.position.x / DECK_CELL) * DECK_CELL; m.position.z = Math.round(camera.position.z / DECK_CELL) * DECK_CELL; } // posée sur la grille : le relief ne glisse pas
   deckU.uCamP.value.copy(camera.position); deckU.uA.value = (1 - clamp01(spc0 * 2.2)) * (descending ? 1 : clamp01((cy - 8) / 8)); // pas de plafond au-dessus de la colline au début
   deckU.uLit.value.copy(LOOK.cloud).multiplyScalar(1 - 0.72 * spc0);
   for (const m of decks) m.visible = deckU.uA.value > 0.003;
