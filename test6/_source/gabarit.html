@@ -8,9 +8,10 @@
 <!-- Maquette : à retirer le jour de la mise en ligne sur le vrai domaine -->
 <meta name="robots" content="noindex">
 <meta property="og:title" content="Maison Goubill, orfèvre bijoutier à Janzé"><meta property="og:image" content="https://gabyaillet.github.io/port/test6/video/affiche.jpg"><meta property="og:locale" content="fr_FR">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0e0c0b">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/bodoni.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/cormorant.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jost.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css?v={{V}}">
 <script>document.documentElement.classList.add("js")</script>
 <script type="application/ld+json">{{LD}}</script>
@@ -20,7 +21,7 @@
 <header class="tete" id="tete">
   <button class="tete-menu" type="button" aria-expanded="false" aria-controls="menu"><i></i><span>Menu</span></button>
   <a class="tete-logo" href="#haut" aria-label="Maison Goubill, haut de page">{{LOGOC}}</a>
-  <a class="tete-rdv" href="tel:{{TELH}}"><span class="long">{{TEL}}</span><span class="court">Appeler</span></a>
+  <a class="tete-tel" href="tel:{{TELH}}"><span class="long">{{TEL}}</span><span class="court">Appeler</span></a>
 </header>
 <nav class="menu" id="menu" aria-label="Navigation principale" inert>
   <div class="menu-liens">{{NAV}}</div>
@@ -28,92 +29,90 @@
 </nav>
 
 <main id="contenu">
-<section class="film-zone" id="haut" aria-label="Un bijou en train de se faire">
-  <div class="scene">
-    <div class="fen" id="fen">
-      <video class="ouv-film" id="film" muted loop playsinline autoplay preload="auto" poster="video/affiche.jpg?v={{V}}" aria-label="Film de la fabrication d’un bijou à la main"></video>
-      <i class="ombre"></i>
-    </div>
-    <i class="carre" id="carre" aria-hidden="true"></i>
-    <div class="ouv-txt" id="ouvTxt">
-      <h1><span class="ligne"><span>Fait main,</span></span> <span class="ligne"><em>à Janzé</em></span></h1>
-      <a class="bouton" href="#creations">Voir les créations</a>
-    </div>
-    <div class="ouv-bas" id="ouvBas">
-      <ol class="etapes">{{ETAPES}}</ol>
-      <button class="pause" type="button" id="pause" aria-label="Mettre le film en pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M8 5v14M16 5v14"/><path class="p2" d="M8 5l11 7-11 7z"/></svg></button>
-    </div>
-    <div class="suite" id="suite">
-      <h2><span>Hélène choisit,</span> <em>Erwan fabrique.</em></h2>
-      <p>Bijoux en or et en argent, pièces uniques, réparations. À Janzé, l’atelier est dans la boutique, à quelques pas des vitrines.</p>
-      <a class="lien" href="#atelier">Entrer dans l’atelier</a>
-    </div>
+<section class="film" id="haut" data-ton="sombre" aria-label="Un bijou en train de se faire">
+  <video id="film" muted loop playsinline autoplay preload="auto" poster="video/affiche.jpg?v={{V}}" aria-label="Film de la fabrication d’un bijou à la main"></video>
+  <i class="film-ombre"></i>
+  <div class="film-txt" id="filmTxt">
+    <h1>Fait main, à Janzé</h1>
+    <a class="lien" href="#creations">Voir les créations</a>
+  </div>
+  <ol class="etapes" id="etapes">{{ETAPES}}</ol>
+  <button class="pause" type="button" id="pause" aria-label="Mettre le film en pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M8.5 5v14M15.5 5v14"/><path class="p2" d="M8 5l11 7-11 7z"/></svg></button>
+</section>
+
+<section class="mot" data-ton="clair">
+  <h2>Hélène choisit, Erwan fabrique.</h2>
+  <p>Bijoux en or et en argent, pièces uniques et réparations. L’atelier est dans la boutique, à quelques pas des vitrines.</p>
+</section>
+
+<section class="portes" data-ton="clair" aria-label="Les familles de bijoux">{{PORTES}}</section>
+
+<section class="une-zone" id="une" data-ton="sombre">
+  <div class="une">
+    <picture class="une-img" id="uneImg"><source media="(max-width:760px),(max-width:1000px) and (orientation:portrait)" srcset="img/photos/une-m.webp?v={{V}}"><img src="img/photos/une.webp?v={{V}}" width="2600" height="1460" alt="Bague carrée en or, grande pierre verte et pierres claires sur les côtés"></picture>
+    <div class="une-txt" id="uneTxt"><h2>Bague carrée,<br>pierre verte</h2><button class="lien" type="button" data-ouvre="20241105_112042">Voir ce bijou</button></div>
   </div>
 </section>
 
-<section class="fam-zone" aria-label="Les familles de bijoux">
-  <div class="scene fam">
-    <div class="fam-vues"><i class="fam-carre c1"></i><i class="fam-carre c2"></i>{{FAM_IMG}}</div>
-    <ul class="fam-noms">{{FAM_NOMS}}</ul>
-    <a class="lien fam-lien" href="#creations">Voir cette famille</a>
-  </div>
-</section>
-
-<section class="crea" id="creations">
-  <div class="crea-tete"><h2>Les <em>créations</em></h2><div class="filtres" role="group" aria-label="Choisir une famille de bijoux">{{FILTRES}}</div></div>
+<section class="crea" id="creations" data-ton="sombre">
+  <h2>Les créations</h2>
+  <div class="filtres" role="group" aria-label="Choisir une famille de bijoux">{{FILTRES}}</div>
   <ul class="grille" id="grille">{{PIECES}}</ul>
-  <p class="crea-plus"><button class="bouton contour" type="button" id="plus">Voir les {{N}} pièces</button></p>
+  <p class="crea-plus"><button class="lien" type="button" id="plus">Voir les {{N}} pièces</button></p>
 </section>
 
-<div class="nuit" id="nuit">
-<section class="gestes" id="atelier">
-  <h2>Comment naît <em>un bijou</em></h2>
-  <ol class="gestes-liste">{{GESTES}}</ol>
+<section class="gestes-zone" id="atelier" data-ton="clair" aria-label="Comment naît un bijou">
+  <div class="gestes">
+    <div class="gestes-vues">{{GESTES_V}}</div>
+    <div class="gestes-cote">
+      <h2>Comment naît un bijou</h2>
+      <ol class="gestes-txt">{{GESTES_T}}</ol>
+      <i class="gestes-fil" aria-hidden="true"><b id="fil"></b></i>
+    </div>
+  </div>
 </section>
-<section class="erwan">
-  <h2><span class="e1">Erwan</span> <em class="e2">Goubill</em></h2>
-  <figure class="erwan-photo"><i></i><div><img src="img/erwan-atelier.webp" width="794" height="565" alt="Erwan Goubill à son établi, penché sur un bijou" decoding="async"></div></figure>
+
+<section class="erwan" data-ton="clair">
+  <figure><img src="img/erwan-atelier.webp" width="794" height="565" alt="Erwan Goubill à son établi, penché sur un bijou" loading="lazy" decoding="async"></figure>
   <div class="erwan-txt">
-    <img class="mof" src="img/mof.webp" width="240" height="402" alt="" loading="lazy">
-    <p class="erwan-titre">Meilleur Ouvrier de France en orfèvrerie, 2015</p>
+    <h2>Erwan Goubill</h2>
+    <p class="titre-mof">Meilleur Ouvrier de France en orfèvrerie, 2015</p>
     <p>Il crée et répare vos bijoux sur place. Attache à retendre, pierre qui bouge, anneau cassé ou terni : apportez-le, on le regarde avec vous.</p>
     <a class="lien" href="tel:{{TELH}}">Faire réparer un bijou</a>
   </div>
 </section>
-</div>
 
-<section class="mesure" id="mesure">
-  <div class="mesure-fond" id="mesureFond"></div>
-  <h2>Une bague qui <em>n’existe pas encore</em></h2>
-  <div class="mesure-img" id="mesureImg">{{M1}}</div>
+<section class="mesure" id="mesure" data-ton="sombre">
+  <div class="mesure-img"><img id="mesureImg" src="img/photos/mesure.webp?v={{V}}" width="1600" height="1800" alt="Bague en or, une grande pierre claire tenue entre deux cadres ajourés" loading="lazy" decoding="async"></div>
   <div class="mesure-txt">
-    <p>Venez avec une idée, une pierre ou un bijou de famille. On l’imagine ensemble, puis Erwan la fabrique ici.</p>
-    <a class="bouton encre" href="mailto:{{MAIL}}?subject=Cr%C3%A9ation%20sur%20mesure">Parler de votre projet</a>
+    <h2>Votre bague,<br>à partir de rien</h2>
+    <p>Venez avec une idée, une pierre ou un bijou de famille. On la dessine ensemble, puis Erwan la fabrique ici.</p>
+    <a class="lien" href="mailto:{{MAIL}}?subject=Cr%C3%A9ation%20sur%20mesure">Parler de votre projet</a>
   </div>
 </section>
 
-<section class="boutique" id="boutique">
-  <h2>10 rue Nationale, <em>Janzé</em></h2>
-  <figure class="cadre-logo"><i></i><div><img src="img/helene-erwan.webp" width="794" height="565" alt="Hélène et Erwan Goubill dans leur boutique" decoding="async"></div></figure>
-  <div class="boutique-txt">
+<section class="boutique" id="boutique" data-ton="clair">
+  <h2>10 rue Nationale, Janzé</h2>
+  <figure><img src="img/helene-erwan.webp" width="794" height="565" alt="Hélène et Erwan Goubill dans leur boutique" loading="lazy" decoding="async"></figure>
+  <div class="boutique-infos">
     <table class="horaires"><caption class="sr">Horaires d’ouverture</caption><tbody>{{HOR}}</tbody></table>
-    <p class="boutique-liens"><a class="bouton" href="{{MAP}}" target="_blank" rel="noopener">Itinéraire</a><a class="lien" href="tel:{{TELH}}">{{TEL}}</a><a class="lien" href="mailto:{{MAIL}}">Écrire à la boutique</a></p>
-    <p class="marques">En vitrine aussi : LIP, Pierre Lannier, Casio, Elsa Lee, Madilar, Les Néréides, Marcel Robbez Masson, Lucas Lucor, Bangle Up, Isa B et Flowersforzoé.</p>
+    <p class="boutique-liens"><a class="lien" href="{{MAP}}" target="_blank" rel="noopener">Venir à la boutique</a><a class="lien" href="tel:{{TELH}}">{{TEL}}</a><a class="lien" href="mailto:{{MAIL}}">Écrire à la boutique</a></p>
   </div>
+  <p class="marques">Aussi en vitrine : LIP, Pierre Lannier, Casio, Elsa Lee, Madilar, Les Néréides, Marcel Robbez Masson, Lucas Lucor, Bangle Up, Isa B et Flowersforzoé.</p>
 </section>
 </main>
 
 <footer class="pied">
+  {{LOGO}}
   <nav aria-label="Pied de page">{{NAV}}<a href="{{FB}}" target="_blank" rel="noopener">Facebook</a><a href="../jenze/mentions-legales.html">Mentions légales</a></nav>
-  <svg class="pied-nom" id="piedNom" viewBox="0 0 4212 570" role="img" aria-label="Goubill">{{LETTRES}}</svg>
-  <p class="credit">{{CREDIT}}</p>
+  <p>{{CREDIT}}</p>
 </footer>
 
 <dialog class="fiche" id="fiche" aria-labelledby="fiche-nom">
   <button class="fiche-fermer" type="button" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
   <div class="fiche-vue"><img id="fiche-img" alt=""></div>
   <div class="fiche-txt"><h2 id="fiche-nom"></h2><p id="fiche-type"></p><div class="fiche-vues" id="fiche-vues"></div>
-  <a class="bouton" id="fiche-mail" href="#">Demander ce bijou</a><a class="lien" href="tel:{{TELH}}">Appeler le {{TEL}}</a></div>
+  <a class="lien" id="fiche-mail" href="#">Demander ce bijou</a><a class="lien" href="tel:{{TELH}}">{{TEL}}</a></div>
 </dialog>
 <script src="js/vendor/lenis.min.js" defer></script>
 <script src="js/site.js?v={{V}}" defer></script>
