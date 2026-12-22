@@ -15,6 +15,7 @@
 <link rel="preload" href="../obtura/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../obtura/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:"Bagel Fat One";font-weight:400;font-display:swap;src:url(fonts/bagel-fat-one-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Inter Tight";font-weight:300;font-display:swap;src:url(../obtura/fonts/inter-tight-latin-300-normal.woff2) format("woff2")}
 @font-face{font-family:"Inter Tight";font-weight:400;font-display:swap;src:url(../obtura/fonts/inter-tight-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Inter Tight";font-weight:500;font-display:swap;src:url(../obtura/fonts/inter-tight-latin-500-normal.woff2) format("woff2")}
@@ -161,13 +162,15 @@ html.gal-open,html.gal-open body{overflow:hidden}
 .gal-open .hud{opacity:0}
 @media (max-width:700px){.hud .co{display:none}}
 .scrim{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(12,28,80,.32) 0%,rgba(12,28,80,.14) 38%,rgba(12,28,80,0) 58%)}
-.svk{position:absolute;left:0;right:0;top:clamp(110px,15vh,150px);text-align:center;font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;opacity:0;text-shadow:0 1px 14px rgba(40,10,40,.45)}
+.svk{position:absolute;left:0;right:0;bottom:clamp(54px,9vh,96px);text-align:center;font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;opacity:0;text-shadow:0 1px 14px rgba(40,10,40,.45)}
 .svk span{opacity:.7}
 .sva{position:absolute;top:50%;width:min(27rem,34vw);color:#fff;text-shadow:0 1px 18px rgba(30,8,40,.5);opacity:0;visibility:hidden;transform:translateY(calc(-50% + 18px));transition:opacity .6s,transform .8s cubic-bezier(.16,1,.3,1),visibility 0s .8s}
 .sva.on{opacity:1;visibility:visible;transform:translateY(-50%);transition:opacity .7s .35s,transform .9s .35s cubic-bezier(.16,1,.3,1),visibility 0s}
 .sva.r{right:clamp(18px,5vw,84px)} .sva.l{left:clamp(18px,5vw,84px)}
 .sva .k{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;opacity:.8;margin-bottom:1rem}
-.sva h2{font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(2.8rem,5vw,5rem);line-height:.95;letter-spacing:.005em}
+.sva h2{font-family:"Bagel Fat One",sans-serif;font-weight:400;font-size:clamp(2.5rem,4vw,4.4rem);line-height:.95;letter-spacing:.005em}
+.svbs button{position:absolute;left:0;top:0;background:none;border:0;cursor:pointer;visibility:hidden;border-radius:14px}
+.svbs button:focus-visible{outline:2px solid #fff;outline-offset:4px}
 .sva .d{margin-top:1.2rem;font-size:clamp(.98rem,1.15vw,1.1rem);line-height:1.55}
 .sva ul{list-style:none;margin-top:1.1rem;border-top:1px solid rgba(255,255,255,.35)}
 .sva li{padding:.65rem 0;border-bottom:1px solid rgba(255,255,255,.35);font-size:.95rem}
@@ -280,7 +283,8 @@ html:not(.loaded) body{overflow:hidden}
     <div class="meta"><span class="n" id="pnum">01 / 09</span><br><span id="pcat"></span><br><a id="plink" href="#" target="_blank" rel="noopener">Voir le site ↗</a></div>
   </section>
 
-  <p class="svk" aria-hidden="true">(02) Services <span>· cliquez sur un nuage</span></p>
+  <p class="svk" aria-hidden="true">(02) Services <span>· cliquez sur un mot</span></p>
+  <div class="svbs"></div>
   <aside class="sva r" aria-hidden="true" aria-live="polite"><p class="k"></p><h2></h2><p class="d"></p><ul></ul><div class="act"><a href="devis.html" class="pf" data-devis>Parlons de votre projet</a><button type="button" class="back">Retour</button></div></aside>
 
   <section class="end" id="contact">
@@ -293,6 +297,6 @@ html:not(.loaded) body{overflow:hidden}
 <div class="track" aria-hidden="true"></div>
 
 <script type="importmap">{"imports":{"three":"../obtura/vendor/three/three.module.min.js"}}</script>
-<script type="module" src="js/colline.js?v=47"></script>
+<script type="module" src="js/colline.js?v=48"></script>
 </body>
 </html>

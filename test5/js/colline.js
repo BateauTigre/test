@@ -3,7 +3,7 @@
 // Le défilement pilote la caméra et le logo (aucune animation ne part seule, sauf la chute d'ouverture).
 import * as THREE from 'three';
 import { SVGLoader } from '../../obtura/vendor/three/SVGLoader.js';
-import { openGallery, galState } from './galerie.js?v=47';
+import { openGallery, galState } from './galerie.js?v=48';
 
 const canvas = document.getElementById('gl');
 const MOBILE = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
@@ -81,7 +81,7 @@ const U = {
   uLogo: { value: new THREE.Vector4(0, CREST.z, 50, 0) },
   uSun: { value: SUN },
   uHaze: { value: SKY.hor.clone().multiplyScalar(0.9) },
-  uSunC: { value: DAY.sunC.clone() }, uAmb: { value: DAY.amb.clone() }, uSet: { value: 0 },
+  uSunC: { value: DAY.sunC.clone() }, uAmb: { value: DAY.amb.clone() }, uSet: { value: 0 }, uSnow: { value: 0 },
 };
 
 // bascule de chaque brin : vent (rafales qui voyagent), trace de la souris, onde d'atterrissage, place prise par le logo
@@ -190,7 +190,7 @@ function buildGrass() {
         gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
       }`,
     fragmentShader: /* glsl */`
-      uniform vec3 uSun; uniform vec3 uHaze; uniform vec3 uSunC, uAmb;
+      uniform vec3 uSun; uniform vec3 uHaze; uniform vec3 uSunC, uAmb; uniform float uSnow;
       varying float vT; varying vec3 vN; varying vec3 vW; varying float vRand; varying float vShadow; varying float vPatch; varying float vCloud;
       void main(){
         vec3 V = normalize(cameraPosition - vW);
@@ -201,6 +201,8 @@ function buildGrass() {
         col *= 0.72 + 0.5 * vRand;
         col = mix(col, vec3(0.42, 0.40, 0.10) * (0.4 + vT), step(0.95, vRand) * 0.6);
         col *= mix(0.72, 1.18, vPatch);
+        // la neige posée : par plaques d'abord, puis partout ; elle tient sur le haut des brins
+        float sn = clamp(uSnow * 1.7 - (1.0 - vPatch) * 0.75, 0.0, 1.0) * smoothstep(0.42, 0.8, vT + (vRand - 0.5) * 0.35);
         float diff = max(dot(N, uSun), 0.0) * 0.7 + 0.3;
         float trans = pow(max(dot(-V, uSun), 0.0), 3.0) * vT;
         float spec = pow(max(dot(reflect(-uSun, N), V), 0.0), 20.0) * 0.12 * vT;
@@ -208,6 +210,9 @@ function buildGrass() {
         float sh = (1.0 - vShadow) * (1.0 - vCloud);
         vec3 sunC = uSunC, skyC = uAmb;
         vec3 c = col * (sunC * diff * sh + skyC) * ao + col * trans * vec3(1.0, 1.0, 0.45) * 1.6 * sh + spec * sunC * sh;
+        // neige éclairée à part : blanc bleuté à l’ombre, à peine rosé au soleil (sinon elle tourne à la paille)
+        vec3 snowC = mix(vec3(0.42, 0.46, 0.74), vec3(1.05, 0.93, 0.96), clamp(diff * 0.75 + (vT - 0.5) * 0.5 + (vRand - 0.5) * 0.3, 0.0, 1.0)) * (1.0 - vShadow * 0.5);
+        c = mix(c, snowC, sn * 0.95);
         float dist = length(cameraPosition - vW);
         c = mix(c, uHaze, smoothstep(12.0, 40.0, dist) * 0.15);
         gl_FragColor = vec4(c, 1.0);
@@ -261,7 +266,7 @@ function buildFlowers() {
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */`
-      varying vec2 vUv; varying float vKind; varying float vShadow; varying float vRot;
+      varying vec2 vUv; varying float vKind; varying float vShadow; varying float vRot; uniform float uSnow;
       void main(){
         float r = length(vUv), a = atan(vUv.y, vUv.x) + vRot;
         float petal = 0.62 + 0.3 * cos(a * 5.0);
@@ -270,6 +275,7 @@ function buildFlowers() {
         c *= 0.75 + 0.45 * (1.0 - r);
         c = mix(c, vec3(0.95, 0.45, 0.02), smoothstep(0.24, 0.1, r));
         c *= 1.0 - vShadow * 0.7;
+        c = mix(c, vec3(0.62, 0.58, 0.7), uSnow * 0.55 * smoothstep(0.2, 0.6, r));
         gl_FragColor = vec4(c * 1.1, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -295,7 +301,7 @@ function buildGround() {
       varying vec3 vW; varying vec3 vN;
       void main(){ vW = (modelMatrix * vec4(position, 1.0)).xyz; vN = normal; gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.0); }`,
     fragmentShader: /* glsl */`
-      uniform vec3 uSun; uniform vec3 uHaze; uniform vec4 uLogo; uniform float uTime; uniform vec3 uSunC, uAmb;
+      uniform vec3 uSun; uniform vec3 uHaze; uniform vec4 uLogo; uniform float uTime, uSnow; uniform vec3 uSunC, uAmb;
       ${GLSL_NOISE}
       varying vec3 vW; varying vec3 vN;
       void main(){
@@ -305,6 +311,7 @@ function buildGround() {
         float dist = length(cameraPosition - vW);
         // loin de la zone d'herbe, le sol prend la teinte des pointes
         col = mix(col, vec3(0.11, 0.27, 0.025) * (0.7 + 0.5 * n), smoothstep(10.0, 18.0, dist));
+        col = mix(col, vec3(0.62, 0.66, 0.78), clamp(uSnow * 1.7 - (1.0 - n) * 0.8, 0.0, 1.0) * 0.75);
         float diff = max(dot(normalize(vN), uSun), 0.0) * 0.8 + 0.2;
         vec3 c = col * (uSunC * 0.92 * diff + uAmb);
         float cs = vnoise(vW.xz * 0.06 + uTime * vec2(0.05, -0.02)) * 0.65 + vnoise(vW.xz * 0.15 + uTime * vec2(0.08, -0.03)) * 0.35;
@@ -410,6 +417,12 @@ function cloud(x, y, z, w, k, fade = 6) {
   // le cœur de la nappe, serré sur le trajet de la caméra : c'est lui qu'on voit défiler
   for (let i = 0; i < 26; i++) { const x = (R() - 0.5) * 26, z = 40 - R() * 46, w = 12 + R() * 16;
     cloud(x, 44 + R() * 9, z, w, i, 3.5); }
+  // dessous de la nappe, très épais : vu d'en bas pendant la neige, le ciel n'est que nuages
+  for (let i = 0; i < 70; i++) { const x = (R() - 0.5) * 170, z = 60 - R() * 190, w = 34 + R() * 40;
+    if (Math.hypot(x, z + 4) < 7) continue;
+    cloud(x, 39 + R() * 6, z, w, i, 8); }
+  // nuages isolés sous la nappe, à toutes les hauteurs de la chute (comme dans test7)
+  for (let i = 0; i < 14; i++) { const sx = i % 2 ? 1 : -1, z = -45 - R() * 110; cloud(sx * (0.1 + 0.5 * R()) * -z, 8 + i * 2.2 + R() * 4, z, 16 + R() * 22, i, 8); }
 }
 
 /* ---------------------------------------------------------------- éclairage et reflets */
@@ -597,7 +610,7 @@ let aspect = innerWidth / innerHeight;
 let cardDist = 6.2;
 function frameSetup() {
   aspect = innerWidth / innerHeight;
-  camera.fov = aspect < 0.8 ? 50 : aspect < 1.2 ? 42 : 35;
+  camera.fov = svz.fov = aspect < 0.8 ? 50 : aspect < 1.2 ? 42 : 35;
   camera.aspect = aspect; camera.updateProjectionMatrix();
   const tanH = Math.tan(camera.fov * DEG / 2) * aspect;
   cardDist = Math.max(6.2, (CARD_W * 1.18 / 2) / tanH);
@@ -1060,7 +1073,6 @@ function pickCard() {
 }
 canvas.addEventListener('click', () => {
   if (svz.who >= 0) { closeServ(); return; }
-  { const s = pickServ(); if (s >= 0) { openServ(s); return; } }
   if (hoverBust >= 0 && zoom.who < 0) { openBio(hoverBust); return; }
   if (zoom.who >= 0) { closeBio(); return; }
   const c = pickCard(); if (c) open(PROJECTS[c.userData.i][3], '_blank', 'noopener');
@@ -1075,117 +1087,201 @@ const kicker = $('.kicker'), feet = [...document.querySelectorAll('.foot')], pro
 const TX_TIMES = [[0.04, 0.225], [0.855, 0.905], [0.922, 0.96]];
 const txs = [...document.querySelectorAll('.bt')].map((el, i) => ({ el, segs: [...el.querySelectorAll('.s')], rule: el.querySelector('.rule'), cuts: el.dataset.cut.split(',').map(Number), t: TX_TIMES[i] }));
 const TILT = [-4, 2.5, -2, 4.5], LIFT = [1.5, -1, 2, -0.5], TILT_M = [-3, 2.5, -2, 3]; // cartes penchées, chacune un peu différemment
-// Services, pendant la redescente : le logo s'arrête dans le ciel du coucher et les quatre services se forment
-// en nuages, un dans chaque coin de l'écran. Un clic sur un nuage : la caméra s'en approche, le nuage grandit,
-// les autres s'effacent et la présentation du service se déploie à côté (comme pour Gabriel et Arthur).
+// Services, pendant la redescente (repris de test7, demandé par gab) : sous la mer de nuages il neige ;
+// les flocons écrivent les quatre services aux coins de l'écran, se défont, puis se posent sur les brins d'herbe.
 const SERV_EXIT = 0.0175;
+const SEA_Y = 44; // dessous de la mer de nuages : la neige naît là
+const span = (s, a, b) => clamp01((s - a) / (b - a));
 const SERVICES = [
   ['01', 'Création', 'CRÉATION', 'On part de votre métier et de vos clients pour dessiner un site qui vous ressemble, du premier croquis à la mise en ligne.', ['Atelier pour cadrer le projet', 'Maquettes sur mesure', 'Mise en ligne et nom de domaine']],
   ['02', 'Design', 'DESIGN', 'Une identité claire, des pages qui respirent et des détails soignés, pour qu’on ait envie de rester.', ['Identité et charte', 'Pages et parcours', 'Animations légères']],
   ['03', 'Développement', 'DÉVELOPPEMENT', 'Un site rapide, accessible et lisible sur tous les écrans, construit proprement pour durer.', ['Code sur mesure', 'Rapide sur téléphone', 'Bases du référencement']],
   ['04', 'Maintenance', 'MAINTENANCE', 'On reste là après la mise en ligne : mises à jour, sauvegardes, petites évolutions et conseils.', ['Mises à jour et sauvegardes', 'Petites évolutions', 'Un contact direct']],
 ];
-// texture d'un mot en nuage (d'après la photo « CLOUDY » envoyée par gab)
-function cloudWord(word, seed) {
-  // lettres rondes et gonflées (Inter Tight 600 épaissie), remplies de bouffées de cumulus éclairées une à une :
-  // les bouffées du bas d'abord, celles du haut par-dessus, comme un chou-fleur ; bord doux, creux ombrés
-  const R = rng(seed), FS = 260, ST = FS * 0.12, PAD = 110;
-  const mc = document.createElement('canvas'), mx = mc.getContext('2d');
-  const font = () => { mx.font = `600 ${FS}px "Inter Tight", sans-serif`; mx.letterSpacing = `${FS * 0.26}px`; mx.lineJoin = 'round'; mx.lineCap = 'round'; };
-  font();
-  const tw = Math.ceil(mx.measureText(word).width);
-  const W = tw + PAD * 2, H = Math.round(FS * 0.74 + ST) + PAD * 2;
-  mc.width = W; mc.height = H; font();
-  const by = PAD + ST / 2 + FS * 0.73;
-  mx.fillStyle = mx.strokeStyle = '#fff'; mx.lineWidth = ST;
-  mx.fillText(word, PAD, by); mx.strokeText(word, PAD, by);
-  const mask = mx.getImageData(0, 0, W, H).data;
-  const inM = (x, y) => { x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < W && y < H && mask[(y * W + x) * 4 + 3] > 127; };
-  // distance au bord (approx.) pour choisir la taille des bouffées
-  const edge = (x, y) => { for (let r = 4; r < 60; r += 4) for (let a = 0; a < 6.28; a += 0.8) if (!inM(x + Math.cos(a) * r, y + Math.sin(a) * r)) return r; return 60; };
-  const puffs = [];
-  for (let i = 0; i < 9000 && puffs.length < 520; i++) {
-    const x = PAD * 0.6 + R() * (W - PAD * 1.2), y = PAD * 0.6 + R() * (H - PAD * 1.2);
-    if (!inM(x, y)) continue;
-    const e = edge(x, y);
-    const r = Math.min(e * 1.25 + 10, 24 + R() * 30);
-    puffs.push([x + (R() - 0.5) * 6, y + (R() - 0.5) * 6, r]);
-  }
-  // quelques petites bouffées qui débordent sur le bord, pour un contour de cumulus
-  for (let i = 0; i < 4000 && puffs.length < 900; i++) {
-    const x = R() * W, y = R() * H; if (!inM(x, y) || edge(x, y) > 8) continue;
-    const a = R() * 6.28; puffs.push([x + Math.cos(a) * 5, y + Math.sin(a) * 5, 10 + R() * 12]);
-  }
-  puffs.sort((a, b) => (b[1] + b[2] * 0.3) - (a[1] + a[2] * 0.3)); // du bas vers le haut
-  const dc = document.createElement('canvas'); dc.width = W; dc.height = H; const g = dc.getContext('2d');
-  // ombre portée douce sous l'ensemble (volume)
-  g.filter = 'blur(14px)'; g.globalAlpha = 0.45; g.drawImage(mc, 0, 10); g.filter = 'none'; g.globalAlpha = 1;
-  g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#9aa7c4'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
-  for (const [x, y, r] of puffs) {
-    // chaque bouffée : sphère éclairée en haut à gauche, ombre bleutée en bas à droite, bord transparent
-    const gr = g.createRadialGradient(x - r * 0.35, y - r * 0.45, r * 0.05, x, y, r);
-    gr.addColorStop(0, 'rgba(255,255,255,1)');
-    gr.addColorStop(0.5, 'rgba(250,251,254,0.97)');
-    gr.addColorStop(0.8, 'rgba(226,233,245,0.8)');
-    gr.addColorStop(1, 'rgba(214,223,240,0)');
-    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
-  }
-  // ombre douce sur le bas de chaque lettre (le ventre du nuage), puis tout est adouci
-  g.globalCompositeOperation = 'source-atop';
-  const vg = g.createLinearGradient(0, PAD, 0, H - PAD); vg.addColorStop(0, 'rgba(255,255,255,0)'); vg.addColorStop(0.55, 'rgba(190,202,228,0)'); vg.addColorStop(1, 'rgba(150,166,205,0.45)');
-  g.fillStyle = vg; g.fillRect(0, 0, W, H);
-  g.globalCompositeOperation = 'source-over';
-  { const t2 = document.createElement('canvas'); t2.width = W; t2.height = H; const g2 = t2.getContext('2d'); g2.filter = 'blur(1.6px)'; g2.drawImage(dc, 0, 0); g.clearRect(0, 0, W, H); g.drawImage(t2, 0, 0); }
-  // grain fin de vapeur sur le dessus
-  g.globalCompositeOperation = 'source-atop';
-  for (let i = 0; i < 2500; i++) { const x = R() * W, y = R() * H, r = 2 + R() * 5; g.fillStyle = `rgba(255,255,255,${0.06 + R() * 0.1})`; g.beginPath(); g.arc(x, y, r, 0, 6.28); g.fill(); }
-  g.globalCompositeOperation = 'source-over';
-  const t = new THREE.CanvasTexture(dc); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  return { t, ar: W / H };
-}
-const servWords = new THREE.Group(); servWords.visible = false; scene.add(servWords);
-const servK = $('.svk'), svaEl = $('.sva');
-// chaque mot est un plan face à la caméra ; la souris écarte la vapeur sur son passage, comme elle couche
-// l'herbe et pousse les étoiles des bustes : une traînée de 10 points qui s'efface doucement
-const SV_TR = 10;
-const svVert = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
-const svFrag = `uniform sampler2D map; uniform float uOp, uAr, uT; uniform vec3 uCol; uniform vec3 uTr[${SV_TR}]; varying vec2 vUv;
-void main(){
-  vec2 uv = vUv, push = vec2(0.0); float hole = 0.0;
-  for (int i = 0; i < ${SV_TR}; i++) {
-    vec3 tr = uTr[i]; if (tr.z < 0.002) continue;
-    vec2 d = (vUv - tr.xy) * vec2(uAr, 1.0); float r = length(d);
-    float f = exp(-r * r / 0.035) * tr.z;
-    vec2 dir = r > 1e-4 ? d / r : vec2(0.0);
-    push += dir * f; hole += f;
-  }
-  // la vapeur s'écarte (on lit plus près du pointeur) et tourbillonne un peu
-  vec2 sw = vec2(sin(uT * 1.3 + vUv.y * 9.0), cos(uT * 1.1 + vUv.x * 7.0)) * 0.012 * min(hole, 1.0);
-  uv -= (push * 0.1 + sw) / vec2(uAr, 1.0);
-  vec4 tx = texture2D(map, uv);
-  float a = tx.a * uOp * (1.0 - 0.3 * min(hole, 1.0));
-  gl_FragColor = vec4(tx.rgb * uCol, a);
-  #include <colorspace_fragment>
-}`;
-document.fonts.load('600 100px "Inter Tight"').then(() => {
-  SERVICES.forEach(([, , W], k) => {
-    const { t, ar } = cloudWord(W, 11 + k * 7);
-    const tr = []; for (let i = 0; i < SV_TR; i++) tr.push(new THREE.Vector3(0, 0, 0));
-    const mat = new THREE.ShaderMaterial({ vertexShader: svVert, fragmentShader: svFrag, transparent: true, depthWrite: false, toneMapped: false,
-      uniforms: { map: { value: t }, uOp: { value: 0 }, uAr: { value: ar }, uT: { value: 0 }, uCol: { value: new THREE.Color(1, 1, 1) }, uTr: { value: tr } } });
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
-    s.userData = { k, ar, hov: 0, tr, head: 0, last: new THREE.Vector2(-9, -9) }; servWords.add(s);
+const snowU = {
+  uPx: { value: 1 },                              // pixels par unité à 1 m (suit le champ de la caméra)
+  uAlpha: { value: 0 }, uForm: { value: 0 }, uRel: { value: 0 }, uLand: { value: 0 }, uFall: { value: 0 },
+  uCam: { value: new THREE.Vector3() }, uR: { value: new THREE.Vector3(1, 0, 0) }, uUp: { value: new THREE.Vector3(0, 1, 0) }, uF: { value: new THREE.Vector3(0, 0, -1) },
+  uW: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, // centre du mot (repère caméra : x, y) + hauteur + visibilité
+  uFat: { value: MOBILE ? 1.45 : 1 }, uWide: { value: 1 }, uZoom: { value: 0 },
+  tTrail: { value: trailRT.texture }, uTexel: bustU.uTexel, // même trace de souris que les bustes
+};
+const FLAKE_FRAG = /* glsl */`
+  varying float vA; varying vec3 vC; varying float vS;
+  void main(){
+    vec2 q = gl_PointCoord - .5; float d = length(q);
+    // les petits flocons restent nets, les gros (tout près de nous) sont doux et un peu irréguliers
+    d *= 1. + .08 * sin(atan(q.y, q.x) * 6. + vS * 40.) * step(6., vS);
+    float a = smoothstep(.5, mix(.28, .02, clamp(vS / 26., 0., 1.)), d) * vA;
+    if (a < .01) discard; gl_FragColor = vec4(vC, a);
+  }`;
+// 1. la neige de fond : un volume de flocons qui suit la caméra et se répète sans bord visible
+const AIR_N = MOBILE ? 9000 : 26000;
+const air = (() => {
+  const pos = new Float32Array(AIR_N * 3), aR = new Float32Array(AIR_N * 3), r = rng(21);
+  for (let i = 0; i < AIR_N; i++) { pos.set([r(), r(), r()], i * 3); aR.set([r(), r(), r()], i * 3); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aR', new THREE.BufferAttribute(aR, 3));
+  const m = new THREE.ShaderMaterial({
+    uniforms: { ...snowU, uTime: U.uTime }, transparent: true, depthWrite: false, toneMapped: false,
+    vertexShader: /* glsl */`
+      attribute vec3 aR; uniform float uPx, uAlpha, uTime, uFall; uniform vec3 uCam;
+      varying float vA; varying vec3 vC; varying float vS;
+      const vec3 B = vec3(22., 13., 22.);
+      void main(){
+        vec3 q = position * B;
+        q.y -= uTime * (.7 + .7 * aR.x) + uFall;   // uFall : la caméra descend, les flocons l'accompagnent en partie
+        q.x += uTime * .22 + sin(uTime * (.5 + aR.y) + aR.z * 30.) * .35;
+        q.z += cos(uTime * (.4 + aR.z * .8) + aR.y * 30.) * .3;
+        vec3 c = vec3(uCam.x, 0., uCam.z - 7.);
+        q = mod(q - c, B) - B * .5;
+        vec3 e = smoothstep(vec3(.5), vec3(.38), abs(q) / B);
+        vec3 wp = q + vec3(uCam.x, uCam.y, uCam.z - 7.);
+        float born = smoothstep(${(SEA_Y - 1).toFixed(1)}, ${(SEA_Y - 5).toFixed(1)}, wp.y); // les flocons naissent sous la nappe
+        vec4 mv = viewMatrix * vec4(wp, 1.);
+        gl_Position = projectionMatrix * mv;
+        float sz = (.020 + .032 * aR.x * aR.x) * uPx / max(-mv.z, .1);
+        vS = min(sz, 34.);
+        vA = uAlpha * born * e.x * e.y * e.z * smoothstep(.35, 1.2, -mv.z) * mix(.92, .3, clamp((sz - 6.) / 20., 0., 1.)) * min(1., sz / 1.6);
+        gl_PointSize = max(vS, 1.6);
+        vC = mix(vec3(.86, .85, .98), vec3(1., .97, .95), aR.y);
+      }`,
+    fragmentShader: FLAKE_FRAG,
   });
-}).catch(() => {});
-let svHit = null; // dernier point touché par la souris sur un mot (uv)
-// position des 4 nuages : coins de l'écran, à 7 m devant la caméra de la pause
-const SV_D = 7;
-const _sf = new THREE.Vector3(), _sr = new THREE.Vector3(), _su = new THREE.Vector3(), _sw = new THREE.Vector3(), _sz = new THREE.Vector3();
-const svz = { who: -1, shown: 0, k: 0, y0: 0, fov: 35, w: 1 }; const _white = new THREE.Color(1, 1, 1), _sm = new THREE.Matrix4(), _sq = new THREE.Quaternion(); let svHover = -1;
+  const s = new THREE.Points(g, m); s.frustumCulled = false; s.renderOrder = 3; scene.add(s); return s;
+})();
+// 2. les flocons des mots : chacun a trois vies, sa place dans une lettre, sa dérive pendant la chute, son brin d'herbe
+await document.fonts.load('400 100px "Bagel Fat One"', 'é').catch(() => {});
+const WORD_N = MOBILE ? 26000 : 90000, wordAR = [];
+const words = (() => {
+  const r = rng(77), FS = 220, PAD = 30, wd = [];
+  let area = 0;
+  for (const [, w] of SERVICES) {
+    const cv = document.createElement('canvas'); let x = cv.getContext('2d', { willReadFrequently: true });
+    const font = () => { x.font = `400 ${FS}px "Bagel Fat One", sans-serif`; x.letterSpacing = `${FS * 0.02}px`; x.fillStyle = '#fff'; };
+    // même repère pour les quatre mots : 1 = hauteur d'une capitale, 0 = son milieu (accents et jambages dépassent)
+    font(); const M = x.measureText(w), ch = x.measureText('H').actualBoundingBoxAscent, base = Math.ceil(FS * 0.95) + PAD;
+    const W = cv.width = Math.ceil(M.width) + PAD * 2, H = cv.height = base + Math.ceil(FS * 0.3) + PAD;
+    font(); x.fillText(w, PAD, base);
+    const D = x.getImageData(0, 0, W, H).data, inside = [];
+    const at = (a, b) => a >= 0 && b >= 0 && a < W && b < H && D[(b * W + a) * 4 + 3] > 127;
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (at(i, j)) {
+      inside.push(i, j, 0);
+      if (!at(i, j - 7)) for (let k = 0; k < 2; k++) inside.push(i, j, 1); // dessus des lettres : la neige s'y entasse
+    }
+    wd.push({ W, H, inside, at, ch, base }); wordAR.push((W - PAD * 2) / ch); area += inside.length;
+  }
+  const n = WORD_N, P = new Float32Array(n * 3), aW = new Float32Array(n * 4), aG = new Float32Array(n * 4), aB = new Float32Array(n * 4), aC = new Float32Array(n * 3);
+  const bp = grass.geometry.attributes.iPos.array, bd = grass.geometry.attributes.iData.array;
+  const list = [];
+  wd.forEach((o, k) => { const c = k === 3 ? n - list.length : Math.round(n * o.inside.length / area);
+    for (let i = 0; i < c; i++) {
+      const j = Math.floor(r() * o.inside.length / 3) * 3, top = o.inside[j + 2], ch = o.ch;
+      const px = o.inside[j] + r() - 0.5, py = o.inside[j + 1] - (top ? Math.pow(r(), 1.6) * 13 : 0) + r() - 0.5;
+      const z = (r() - 0.5) * (top ? 0.12 : 0.2);
+      // relief : arêtes du haut et de gauche éclairées, bas et droite dans l'ombre
+      const gx = Math.round(px), gy = Math.round(py), E = 9;
+      const l = (o.at(gx - E, gy) ? 0 : 0.5) + (o.at(gx, gy - E) ? 0 : 0.9) - (o.at(gx + E, gy) ? 0 : 0.5) - (o.at(gx, gy + E) ? 0 : 0.9);
+      list.push([(px - o.W / 2) / ch, (o.base - ch / 2 - py) / ch, z, k, l]);
+    } });
+  list.sort((a, b) => a[2] - b[2]); // du fond vers l'avant
+  for (let i = 0; i < n; i++) {
+    const [x, y, z, k, l] = list[i];
+    P.set([x, y, z], i * 3);
+    aW.set([k, r(), r(), r()], i * 4); // ordre d'arrivée au hasard : le mot apparaît partout à la fois
+    aC.set([clamp01(0.62 + l * 0.3 + z * 1.6 + (r() - 0.5) * 0.16), r(), r()], i * 3);
+    // un brin d'herbe au hasard, plutôt près de nous (parmi la moitié toujours dessinée)
+    let b = 0; for (let q = 0; q < 12; q++) { b = Math.floor(r() * BLADES * 0.5); const d = camHero.z - bp[b * 3 + 2]; if (d > 0.7 && Math.abs(bp[b * 3]) < d * 0.75 + 0.3 && r() < 3.2 / d) break; }
+    aG.set([bp[b * 3], bp[b * 3 + 1], bp[b * 3 + 2], bd[b * 4 + 1]], i * 4);
+    aB.set([bd[b * 4 + 3], 0.55 + 0.45 * Math.sqrt(r()), r(), r()], i * 4);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(P, 3));
+  for (const [nm, a, s] of [['aW', aW, 4], ['aG', aG, 4], ['aB', aB, 4], ['aC', aC, 3]]) g.setAttribute(nm, new THREE.BufferAttribute(a, s));
+  const m = new THREE.ShaderMaterial({
+    uniforms: { ...U, ...snowU }, transparent: true, depthWrite: false, toneMapped: false,
+    vertexShader: /* glsl */`
+      ${GLSL_BEND}
+      attribute vec4 aW, aG, aB; attribute vec3 aC;
+      uniform float uPx, uForm, uRel, uLand, uWide, uZoom, uFat; uniform vec3 uCam, uR, uUp, uF; uniform vec4 uW[4];
+      uniform sampler2D tTrail; uniform vec2 uTexel;
+      varying float vA; varying vec3 vC; varying float vS;
+      float tr(vec2 uv){ return texture2D(tTrail, uv).r; }
+      // pointe du brin, courbée comme dans le shader de l'herbe : le flocon suit le vent et la souris avec son brin
+      vec3 onBlade(){
+        float rnd = aB.x, h = aG.w, t = aB.y;
+        vec2 b = bendAt(aG.xz, rnd) + vec2(cos(rnd * 40.0), sin(rnd * 40.0)) * 0.28;
+        float L = length(b), th = clamp(L, 0.001, 1.5); vec2 dir = b / max(L, 1e-4);
+        return aG.xyz + vec3(dir.x * (1.0 - cos(th * t)) / th * h, sin(th * t) / th * h, dir.y * (1.0 - cos(th * t)) / th * h);
+      }
+      void main(){
+        vec4 w = uW[int(aW.x + .5)];
+        // 1. des flocons de tout autour dérivent doucement jusqu'à leur place et n'apparaissent qu'en approchant
+        float f = clamp((uForm * 1.95 - aW.y) / .95, 0., 1.);
+        float fe = f * f * (3. - 2. * f);
+        vec2 lp = w.xy + position.xy * w.z;
+        float sway = sin(uTime * (.7 + aW.z) + aW.w * 40.);
+        float an = aW.z * 6.2832 + (1. - fe) * 1.4, far = (.25 + 1.9 * aW.w * aW.w) * (1. - fe);
+        lp += vec2(cos(an) * 1.5, sin(an)) * far + vec2(sway * .1, .12 * sway) * (1. - fe);
+        vec3 word = uCam + uR * lp.x + uUp * lp.y + uF * (7. - position.z * w.z + (aC.y - .5) * 2.5 * (1. - fe));
+        // 2. la lettre se défait : le flocon glisse vers le bas puis flotte autour de nous pendant la chute
+        float rl = clamp((uRel * 1.7 - aW.z * .45 - (1. - aW.y) * .25) , 0., 1.); rl = rl * rl * (3. - 2. * rl);
+        vec3 drift = uCam + vec3((aB.z - .5) * 15. * uWide, (aB.w - .38) * 9., -2.4 - 12. * aW.w);
+        drift += vec3(sway * .4, sin(uTime * .5 + aW.w * 20.) * .2, cos(uTime * .6 + aB.z * 30.) * .3);
+        vec3 p = mix(word, drift, rl);
+        p.y -= sin(3.14159 * rl) * (.8 + aW.w);
+        // 3. il se pose sur son brin d'herbe
+        float ld = clamp(uLand * 1.6 - aB.z * .6, 0., 1.), le = 1. - pow(1. - ld, 2.2);
+        if (ld > 0.) {
+          vec3 gp = onBlade();
+          p = mix(p, gp, le);
+          p.x += sin(ld * 9. + aW.w * 30.) * .25 * (1. - ld) * ld * 3.;
+          // herbe bousculée par la souris : la poudre se soulève, puis retombe
+          float fl = texture2D(uField, (aG.xz - uFieldB.xy) * uFieldB.zw).r;
+          p += vec3((aW.z - .5) * .5, .18 + .5 * aW.w, (aB.w - .5) * .5) * smoothstep(.1, .8, fl) * le;
+        }
+        vec4 mv = viewMatrix * vec4(p, 1.);
+        // la souris souffle les lettres, elles se reforment toutes seules
+        float held = fe * (1. - rl) * (1. - uZoom);
+        if (held > .01) {
+          vec4 cp = projectionMatrix * mv; vec2 uv = cp.xy / cp.w * .5 + .5;
+          vec2 gr = vec2(tr(uv + vec2(uTexel.x * 1.5, 0.)) - tr(uv - vec2(uTexel.x * 1.5, 0.)), tr(uv + vec2(0., uTexel.y * 1.5)) - tr(uv - vec2(0., uTexel.y * 1.5)));
+          float st = smoothstep(.05, .7, tr(uv)) * held, gn = length(gr);
+          vec2 dir = gn > 1e-4 ? -gr / gn : vec2(0.);
+          mv.xy += (dir * (.3 + .9 * aW.z * aW.z) + (vec2(aC.y, aC.z) - .5) * .6) * st * .42;
+          mv.z += st * (aW.w - .3) * .6;
+        }
+        gl_Position = projectionMatrix * mv;
+        float sz = mix(mix((.013 + .010 * aC.y) * uFat, .013 + .02 * aC.y * aC.y, max(rl, 1. - fe)), .009 + .010 * aC.y, le);
+        float spx = sz * uPx / max(-mv.z, .1);
+        vS = min(spx, 26.);
+        float shown = smoothstep(.08, .75, f) * w.w;
+        vA = mix(shown, 1., rl) * smoothstep(.3, 1., -mv.z) * mix(1., .4, clamp((spx - 9.) / 16., 0., 1.)) * min(1., spx / 1.5);
+        // dans la lettre : ombre lavande en bas, blanc chaud en haut ; en vol : blanc
+        float lit = mix(aC.x, .8 + .2 * aC.z, max(rl, 1. - fe));
+        vC = mix(vec3(.55, .50, .74), vec3(1., .975, .95), lit);
+        vC = mix(vC, mix(vec3(.70, .66, .84), vec3(1., .93, .88), aC.z), le);
+        gl_PointSize = max(vS, 1.5);
+      }`,
+    fragmentShader: FLAKE_FRAG,
+  });
+  const s = new THREE.Points(g, m); s.frustumCulled = false; s.renderOrder = 4; scene.add(s); return s;
+})();
+setLoad(0.75);
+
+/* ---------------------------------------------------------------- les Services : 4 mots de neige aux coins de l'écran */
+const SV_D = 7, svz = { who: -1, shown: 0, k: 0, y0: 0, fov: 35 };
+const servK = $('.svk'), svaEl = $('.sva');
+const svBtns = SERVICES.map((S, k) => {
+  const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `${S[1]} : voir la présentation`);
+  b.addEventListener('click', () => openServ(k)); $('.svbs').appendChild(b); return b;
+});
+if (MOBILE) servK.querySelector('span').textContent = '· touchez un mot';
+const servOpenable = () => svT > 0.22 && svT < 0.8;
 function openServ(k) {
-  if (!(svT > 0.08 && svT < 0.92)) return;
+  if (!servOpenable()) return;
   const S = SERVICES[k];
-  svz.who = svz.shown = k; svz.y0 = scrollY;
+  svz.who = svz.shown = k; svz.y0 = scrollY; wheel.on = false;
   svaEl.className = 'sva ' + (k % 2 ? 'l' : 'r');
   svaEl.querySelector('.k').textContent = `(02) Services · ${S[0]} / 04`;
   svaEl.querySelector('h2').textContent = S[1];
@@ -1197,66 +1293,68 @@ function openServ(k) {
 function closeServ() { svz.who = -1; svaEl.classList.remove('on'); svaEl.setAttribute('aria-hidden', 'true'); }
 svaEl.querySelector('.back').addEventListener('click', closeServ);
 addEventListener('keydown', e => { if (e.key === 'Escape') closeServ(); });
-function pickServ() {
-  if (!servWords.visible || svT <= 0.08 || svT >= 0.92) return -1;
-  ray.setFromCamera(mouseN, camera);
-  const hit = ray.intersectObjects(servWords.children, false)[0];
-  svHit = hit && hit.uv ? { o: hit.object, uv: hit.uv } : null;
-  return hit ? hit.object.userData.k : -1;
-}
-function servFrame(p, dt) {
-  const on = svT > 0 && servWords.children.length === 4;
-  servWords.visible = on;
-  if (svz.who >= 0 && (!on || svT < 0.08 || svT > 0.92 || Math.abs(scrollY - svz.y0) > 60)) closeServ();
-  if (!on) { servK.style.opacity = 0; if (svz.k > 0 && camera.fov !== svz.fov) { camera.fov = svz.fov; camera.updateProjectionMatrix(); } svz.k = 0; return false; }
-  // repère de la caméra de la pause (avant tout zoom)
+const _sm = new THREE.Matrix4(), _sq = new THREE.Quaternion(), _sw = new THREE.Vector3(), _sz = new THREE.Vector3(), _p = new THREE.Vector3();
+const lag = { form: 0, rel: 0, land: 0, cover: 0 };
+function snowFrame(s, dt) {
+  if (svz.who >= 0 && (!servOpenable() || Math.abs(scrollY - svz.y0) > 60)) closeServ();
+  // étapes lues sur le défilement, avec un léger retard : les flocons finissent leur course en douceur
+  const kl = 1 - Math.exp(-dt * 3.2);
+  // dans test5 : les mots se forment au début de l'arrêt des Services, se défont à la fin et pendant la reprise
+  // de la descente, puis la neige se pose quand le logo arrive dans l'herbe
+  const after = s > 0.9075, sF = after ? 1 : span(svT, 0.02, 0.36);
+  const sR = after ? 0.3 + 0.7 * span(s, 0.9075, 0.93) : 0.3 * span(svT, 0.78, 1);
+  lag.form += (sF - lag.form) * (1 - Math.exp(-dt * 2.4));
+  lag.rel += (sR - lag.rel) * kl;
+  lag.land += (span(s, 0.93, 0.962) - lag.land) * kl;
+  lag.cover += (span(s, 0.94, 0.975) - lag.cover) * (1 - Math.exp(-dt * 1.6)); // l'herbe blanchit après les premiers flocons
+  snowU.uForm.value = lag.form; snowU.uRel.value = lag.rel; snowU.uLand.value = lag.land; U.uSnow.value = ease(lag.cover);
+  words.visible = lag.form > 0.002;
+  // repère de la caméra avant tout zoom
   camera.updateMatrixWorld();
-  camera.getWorldDirection(_sf); _sr.setFromMatrixColumn(camera.matrixWorld, 0); _su.setFromMatrixColumn(camera.matrixWorld, 1);
-  const t = performance.now() / 1000;
-  const form = ease(clamp01(svT / 0.12)) * (1 - ease(clamp01((svT - 0.9) / 0.1)));   // les nuages se forment puis s'en vont
-  svz.k += ((svz.who >= 0 ? 1 : 0) - svz.k) * (1 - Math.exp(-dt * 2.6));
-  const z = svz.k * svz.k * (3 - 2 * svz.k);
-  if (svz.k < 0.002) svz.fov = camera.fov; // champ de la caméra hors zoom
-  const hh = Math.tan(THREE.MathUtils.degToRad(svz.fov / 2)) * SV_D, hw = hh * camera.aspect;
-  servWords.children.forEach(s => {
-    const k = s.userData.k, sx = k % 2 ? 1 : -1, sy = k < 2 ? 1 : -1;
-    const h = Math.min(0.95, hh * 0.4), w = Math.min(h * s.userData.ar, hw * 0.74);
-    const hgt = w / s.userData.ar;
-    // coin visé à l'écran (en coordonnées écran -1..1), reporté à SV_D devant la caméra
-    const nx = sx * (1 - (w / 2 + hw * 0.03) / hw), ny = sy * (1 - (hgt / 2 + (sy > 0 ? 0.12 : 0.1) * hh) / hh);
-    s.userData.hov += ((svHover === k && svz.who < 0 ? 1 : 0) - s.userData.hov) * 0.12;
-    const sel = svz.shown === k ? z : 0, grow = 1 + s.userData.hov * 0.06;
-    s.position.copy(camera.position).addScaledVector(_sf, SV_D + (1 - form) * 1.5)
-      .addScaledVector(_sr, nx * hw + Math.sin(t * 0.3 + k * 2) * 0.05).addScaledVector(_su, ny * hh + Math.sin(t * 0.45 + k) * 0.04 + (1 - form) * -0.4);
-    s.scale.set(w * grow, hgt * grow, 1);
-    s.quaternion.copy(camera.quaternion);
-    const U = s.material.uniforms;
-    U.uOp.value = form * (1 - (svz.shown === k ? 0 : z));
-    U.uCol.value.copy(LOOK.cloud).lerp(_white, 0.78 + s.userData.hov * 0.22);
-    U.uT.value = t;
-    // traînée de la souris : un nouveau point dès qu'elle a bougé, tous s'effacent en ~1,2 s
-    const d = s.userData;
-    for (const v of d.tr) v.z *= Math.exp(-dt * 2.2);
-    if (svHit && svHit.o === s && svz.who < 0 && d.last.distanceTo(svHit.uv) > 0.012) {
-      d.last.copy(svHit.uv); d.head = (d.head + 1) % SV_TR; d.tr[d.head].set(svHit.uv.x, svHit.uv.y, 1);
+  camera.getWorldDirection(snowU.uF.value); snowU.uR.value.setFromMatrixColumn(camera.matrixWorld, 0); snowU.uUp.value.setFromMatrixColumn(camera.matrixWorld, 1);
+  snowU.uCam.value.copy(camera.position);
+  snowU.uFall.value = -camera.position.y * 0.35;
+  // le logo recule un peu pendant que les mots sont là, pour leur laisser la place
+  { const bk = ease(lag.form) * (1 - ease(clamp01(lag.rel * 2.5))); if (bk > 0.001) logo.position.addScaledVector(snowU.uF.value, bk * 3.2); }
+  svz.k += ((svz.who >= 0 ? 1 : 0) - svz.k) * (1 - Math.exp(-dt * 2.6)); if (svz.who < 0 && svz.k < 0.001) svz.k = 0;
+  const z = ease(svz.k); snowU.uZoom.value = z;
+  const hh = Math.tan(svz.fov * DEG / 2) * SV_D, hw = hh * aspect, tall = aspect < 0.9, t = time;
+  snowU.uWide.value = Math.min(1, aspect);
+  const on = lag.form > 0.35 && lag.rel < 0.2 && servOpenable();
+  SERVICES.forEach((S, k) => {
+    const sx = k % 2 ? 1 : -1, sy = k < 2 ? 1 : -1, ar = wordAR[k];
+    let x, y; // une seule taille pour les quatre mots, réglée sur la largeur de l'écran
+    const h = tall ? Math.min(hh * 0.12, hw * 1.8 / Math.max(...wordAR)) : Math.min(hh * 0.24, hw * 1.84 / (wordAR[2] + wordAR[3]));
+    if (tall) { x = 0; y = [0.68, 0.47, -0.42, -0.63][k] * hh; }
+    else { x = sx * (hw * 0.95 - h * ar / 2); y = (sy > 0 ? 0.64 : -0.62) * hh; }
+    y += Math.sin(t * 0.45 + k) * 0.03;
+    snowU.uW.value[k].set(x, y, h, svz.shown === k ? 1 : 1 - z);
+    const b = svBtns[k], vis = on && svz.who < 0;
+    b.style.visibility = vis ? 'visible' : 'hidden';
+    if (vis) {
+      const px = innerHeight / (2 * hh), w = h * ar * px, H = h * 1.7 * px;
+      b.style.width = w.toFixed(0) + 'px'; b.style.height = H.toFixed(0) + 'px';
+      b.style.transform = `translate(${(innerWidth / 2 + x * px - w / 2).toFixed(1)}px,${(innerHeight / 2 - y * px - H / 2).toFixed(1)}px)`;
     }
-    if (k === svz.shown) { _sw.copy(s.position); svz.w = w; }
+    if (k === svz.shown) { _sw.copy(camera.position).addScaledVector(snowU.uF.value, SV_D).addScaledVector(snowU.uR.value, x).addScaledVector(snowU.uUp.value, y); svz.w = h * ar; }
   });
-  servK.style.opacity = (form * (1 - z) * 0.85).toFixed(3);
-  // zoom : la caméra reste en place, se tourne vers le nuage choisi et resserre son champ ;
-  // le nuage se range du côté opposé à la présentation
-  if (z > 0.001) {
-    const sxs = svz.shown % 2 ? 1 : -1;
-    // le logo recule et s'écarte du nuage choisi, pour ne pas passer devant
-    logo.position.addScaledVector(_sf, z * 6).addScaledVector(_su, z * (svz.shown < 2 ? -2.2 : 2.6));
-    _sz.copy(_sw).addScaledVector(_sr, -sxs * svz.w * 0.5);
-    _sm.lookAt(camera.position, _sz, camera.up); _sq.setFromRotationMatrix(_sm);
-    camera.quaternion.slerp(_sq, z);
-    const want = 2 * THREE.MathUtils.radToDeg(Math.atan(svz.w * 1.15 / camera.aspect / SV_D));
-    camera.fov = mix(svz.fov, Math.min(svz.fov, want), z); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-  } else if (camera.fov !== svz.fov) { camera.fov = svz.fov; camera.updateProjectionMatrix(); }
-  return true;
+  servK.style.opacity = (ease(span(lag.form, 0.7, 1)) * (1 - span(lag.rel, 0, 0.2)) * (1 - z) * 0.85).toFixed(3);
+  // présentation : la caméra se tourne vers le mot choisi et resserre son champ, le logo s'écarte
+  let fov = svz.fov;
+  if (z > 0) {
+    const sxs = tall ? 0 : svz.shown % 2 ? 1 : -1;
+    logo.position.addScaledVector(snowU.uF.value, z * 6).addScaledVector(snowU.uUp.value, z * (svz.shown < 2 ? -2.2 : 2.6));
+    // le mot tient dans la moitié de l'écran opposée à la présentation
+    const V = Math.min(hw, svz.w * (tall ? 0.6 : 1.06));
+    _sz.copy(_sw).addScaledVector(snowU.uR.value, -sxs * V * 0.47);
+    if (tall) _sz.addScaledVector(snowU.uUp.value, -svz.w * 0.55);
+    _sm.lookAt(camera.position, _sz, camera.up); camera.quaternion.slerp(_sq.setFromRotationMatrix(_sm), z);
+    fov = mix(svz.fov, Math.min(svz.fov, 2 * Math.atan(V / aspect / SV_D) / DEG), z);
+  }
+  if (Math.abs(camera.fov - fov) > 1e-3) { camera.fov = fov; camera.updateProjectionMatrix(); }
+  snowU.uPx.value = innerHeight * dpr / (2 * Math.tan(camera.fov * DEG / 2));
 }
+
 const reel = $('#reel'), pnum = $('#pnum'), pcat = $('#pcat'), plink = $('#plink');
 let reelIdx = -1;
 const reelItems = PROJECTS.map(p => { const d = document.createElement('div'); d.textContent = p[0]; d.style.transform = 'translateY(110%)'; reel.appendChild(d); return d; });
@@ -1354,7 +1452,7 @@ function updateUI(p, dt, q) {
     txShiftPx = sx;
     if (sx > 0.05) camera.setViewOffset(innerWidth, innerHeight, -sx, 0, innerWidth, innerHeight); else camera.clearViewOffset();
   }
-  const sv = servFrame(p, dt);
+  snowFrame(p, dt);
   // carrés de verre et traits blancs, seulement au sol : en montant, les carrés descendent avec la colline
   // (chacun à sa vitesse, comme posés à des profondeurs différentes) et les traits s'effacent un à un
   { const g = clamp01((p - 0.02) / 0.09);
@@ -1377,7 +1475,7 @@ function updateUI(p, dt, q) {
 
 // petites pauses : pendant que chaque texte est affiché, la scène s'arrête un instant (le défilement continue).
 // La page ne s'allonge pas : le reste est à peine resserré pour compenser.
-const SERV_W = 0.25; // longueur des Services, pendant la redescente (entre « Qui sommes-nous » et « Travaillez avec nous »)
+const SERV_W = 0.17; // longueur des Services, pendant la redescente (entre « Qui sommes-nous » et « Travaillez avec nous »)
 const HOLDS = [[0.07, 0.03], [0.1325, 0.03], [0.195, 0.03], [0.85, SPACE_W, true], [0.88, 0.03], [0.9075, SERV_W, 'sv'], [0.9325, 0.03], [0.985, 0.1]]; // la dernière : « Votre projet » reste à l'écran // la 4e = l'espace
 const HOLD_SUM = HOLDS.reduce((a, h) => a + h[1], 0);
 function sceneFromRaw(s) {
@@ -1584,16 +1682,19 @@ function tick(now) {
     c.rotation.x = c.userData.hover * my * -0.12;
     c.rotation.y = -cardX(i) * 0.1 + c.userData.hover * mx * 0.18;
   });
-  { const sh = pickServ(); if (sh !== svHover) { svHover = sh; } if (svT > 0) canvas.classList.toggle('hover', sh >= 0); }
   if (high) { hovered = pickCard(); canvas.classList.toggle('hover', !!hovered); } else if (hovered) { hovered = null; canvas.classList.remove('hover'); }
 
   // nuages : fondus près de la caméra pour qu'on les traverse sans à-coup
   const cy = camera.position.y;
   const spc0 = ease(clamp01((cy - 72) / 50));
-  const down = Math.max(spT > 0.86 ? ease(clamp01((spT - 0.86) / 0.06)) : 0, clamp01((p - 0.86) / 0.01)); // redescente : presque plus de nuages, le ciel reste dégagé pour les Services
-  const zoneVis = { hero: 1 - down * 0.6, ascent: clamp01((cy - 2) / 6) * (1 - down * 0.92), floor: clamp01((cy - 12) / 12) * (1 - down * 0.92) };
-  // traversée de la mer de nuages : un voile blanc quand la caméra est dans la nappe (à la montée seulement)
-  mistEl.style.opacity = (p < 0.5 ? Math.max(0, 1 - Math.abs(cy - 48.5) / 5.5) ** 1.5 * 0.85 : 0).toFixed(3);
+  const zoneVis = { hero: 1, ascent: clamp01((cy - 2) / 6), floor: clamp01((cy - 12) / 12) };
+  // traversée de la mer de nuages : un voile blanc quand la caméra est dans la nappe (à la montée et à la redescente)
+  mistEl.style.opacity = (Math.max(0, 1 - Math.abs(cy - 48.5) / 5.5) ** 1.5 * 0.85).toFixed(3);
+  // il ne neige qu'à la redescente, sous la mer de nuages, et ça ne s'arrête plus jusqu'à la fin
+  const descending = spT > 0.86 || (spT === 0 && p > 0.85);
+  snowU.uAlpha.value = descending ? ease(clamp01((SEA_Y - 2 - cy) / 8)) : 0;
+  air.visible = snowU.uAlpha.value > 0.002;
+  if (svT > 0 && !busts.visible) updateTrail(dt);
   for (const s of clouds) {
     const d = s.position.distanceTo(camera.position);
     const o = clamp01((d - s.userData.fade * 0.4) / s.userData.fade) * zoneVis[s.userData.zone] * (1 - clamp01(spc0 * 2.2)); // pas de nuage dans l'espace
