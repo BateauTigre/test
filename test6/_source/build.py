@@ -2,7 +2,7 @@
 """Génère index.html (accueil Maison Goubill, piste « vidéo de fabrication »). Usage : python3 _source/build.py"""
 import html, json, os
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = '4'  # à augmenter à chaque changement de CSS, JS ou vidéo
+V = '5'  # à augmenter à chaque changement de CSS, JS ou vidéo
 TEL, TELH, MAIL = '09 50 40 54 07', '+33950405407', 'bho-goubill@outlook.fr'
 MAP = 'https://www.google.com/maps/search/?api=1&query=Bijouterie+Goubill+10+rue+Nationale+35150+Janz%C3%A9'
 FB = 'https://www.facebook.com/maisongoubill'
@@ -51,8 +51,7 @@ P = [
 CATS = [('bagues','Bagues'),('chevalieres','Chevalières'),('colliers','Colliers'),('bracelets','Bracelets'),('boucles','Boucles d’oreilles'),('orfevrerie','Orfèvrerie')]
 # trois familles en vidéo (bijoux portés, images d'illustration)
 PORTES = [('bagues','Bagues','Une main baguée posée sur un dossier de chaise canné'),('colliers','Colliers','Une main fait glisser un fin collier en or'),('boucles','Boucles d’oreilles','Une femme de profil ajuste sa boucle d’oreille')]
-# étapes de la vidéo d'ouverture : (nom, début en secondes). À tenir à jour avec le montage.
-ETAPES = json.load(open(os.path.join(R,'_source','etapes.json')))
+L = json.load(open(os.path.join(R,'_source','lettres.json')))
 
 def im(n, alt='', cls=''):
     return f'<img class="{cls}" src="img/photos/{n}.webp?v={V}" width="960" height="1200" alt="{e(alt)}" loading="lazy" decoding="async">'
@@ -61,12 +60,17 @@ def logo(k):
 
 def piece(i,p):
     n,c,sm,a,b = p
-    return (f'<li class="piece" data-c="{c}"{" hidden" if i>=8 else ""}><button type="button" data-a="{a}" data-b="{b}">'
+    return (f'<li class="piece" data-c="{c}"><button type="button" data-a="{a}" data-b="{b}">'
       f'<span class="photo{" deux" if b else ""}">{im(a)}{im(b,cls="vue2") if b else ""}</span>'
       f'<span class="piece-nom">{e(n)}</span>{"<span class=piece-type>Réalisé sur mesure</span>" if sm else ""}</button></li>')
 
-HOR = [('Lundi',1,'Fermé'),('Mardi',2,'10h – 12h30, 14h30 – 18h30'),('Mercredi',3,'10h – 12h30, 14h30 – 18h30'),('Jeudi',4,'10h – 12h30'),
-       ('Vendredi',5,'10h – 12h30, 14h30 – 18h30'),('Samedi',6,'10h – 12h30, 14h30 – 18h'),('Dimanche',0,'Fermé')]
+# pièces de la galerie à fentes, dans l'ordre
+FENTES = ['20231223_190711','20221217_160355','20231010_115334','20220622_165827','20220805_160727','20241210_155301','20231218_171354','20240502_101217','20230915_151547','20240216_162813','20220603_122732']
+def fente(n):
+    nom = next(p[0] for p in P if n in p[3:5])
+    return f'<li class="fente"><button type="button" data-ouvre="{n}" aria-label="{e(nom)}"><img src="img/photos/{n}.webp?v={V}" width="960" height="1200" alt="" decoding="async"></button></li>'
+
+HOR = [('Mardi, mercredi, vendredi','235','10h – 12h30, 14h30 – 18h30'),('Jeudi','4','10h – 12h30'),('Samedi','6','10h – 12h30, 14h30 – 18h'),('Dimanche, lundi','01','Fermé')]
 LD = {"@context":"https://schema.org","@type":"JewelryStore","name":"Maison Goubill","telephone":TELH,"email":MAIL,"sameAs":[FB],
  "address":{"@type":"PostalAddress","streetAddress":"10 rue Nationale","postalCode":"35150","addressLocality":"Janzé","addressCountry":"FR"}}
 NAV = [('#creations','Créations'),('#atelier','L’atelier'),('#mesure','Sur mesure'),('#boutique','La boutique')]
@@ -74,11 +78,10 @@ NAV = [('#creations','Créations'),('#atelier','L’atelier'),('#mesure','Sur me
 ctx = dict(V=V,TEL=TEL,TELH=TELH,MAIL=MAIL,MAP=MAP,FB=FB,N=len(P),
  CREDIT='Films : images d’illustration de Tima Miroshnichenko, Kaboompics et cottonbro studio (Pexels) et Mixkit. Photos des bijoux : Maison Goubill.', LD=json.dumps(LD,ensure_ascii=False), LOGOC=logo('court'), LOGO=logo('complet'),
  NAV=''.join(f'<a href="{u}">{t}</a>' for u,t in NAV),
- ETAPES=''.join(f'<li><button type="button" data-t="{x["t"]}">{e(x["nom"])}</button></li>' for x in ETAPES),
- PORTES=''.join(f'<a href="#creations" data-cat="{k}"><span class="porte"><video muted loop playsinline preload="none" poster="video/port-{k}.jpg?v={V}" data-src="video/port-{k}.mp4?v={V}" aria-label="{e(a)}"></video></span><b>{e(t)}</b></a>' for k,t,a in PORTES),
- GESTES_V=''.join(f'<div class="geste-vue"><video muted loop playsinline preload="none" poster="video/geste-{i+1}.jpg?v={V}" data-src="video/geste-{i+1}.mp4?v={V}" aria-label="{e(x["alt"])}"></video></div>' for i,x in enumerate(ETAPES)),
- GESTES_T=''.join(f'<li{" class=la" if i==0 else ""}><h3>{e(x["nom"])}</h3><p>{e(x["texte"])}</p></li>' for i,x in enumerate(ETAPES)),
+ PORTES=''.join(f'<a href="#creations" data-tout="{k}"><span class="porte"><video muted loop playsinline preload="none" poster="video/port-{k}.jpg?v={V}" data-src="video/port-{k}.mp4?v={V}" aria-label="{e(a)}"></video></span><b>{e(t)}</b></a>' for k,t,a in PORTES),
  FILTRES='<button type="button" aria-pressed="true" data-f="">Tout</button>'+''.join(f'<button type="button" aria-pressed="false" data-f="{k}">{e(t)}</button>' for k,t in CATS),
+ FENTES=''.join(fente(n) for n in FENTES),
+ LETTRES=''.join(f'<path style="--n:{i}" fill-rule="evenodd" d="{d}"/>' for i,d in enumerate(L['goubill'])),
  PIECES=''.join(piece(i,p) for i,p in enumerate(P)),
  HOR=''.join(f'<tr data-j="{j}"><th scope="row">{n}</th><td>{h}</td></tr>' for n,j,h in HOR))
 t = open(f'{R}/_source/gabarit.html',encoding='utf-8').read()
