@@ -176,3 +176,5 @@ h1{font-size:clamp(3.9rem,min(11.6vw,24svh),13rem);line-height:.88}
 .tete{transition:color .5s,background-color .5s,transform .6s var(--ease)}.tete.fond{background:rgb(252 251 248/.95)}.tete.fond.sombre{background:rgb(26 19 12/.95)}.menu-ouvert .tete{background:none}
 @media(max-width:760px){.menu-liens a{font-size:min(15.5vw,11svh)}}
 @media(max-height:480px) and (orientation:landscape){.suite{transform:translateY(-38%)}.suite p{margin:10px 0 0;font-size:1rem}}
+/* fondu de la chaîne posé sur le cadre : l'ombre du pendentif n'est plus coupée */
+.fam-colliers{-webkit-mask:linear-gradient(transparent,#000 16%);mask:linear-gradient(transparent,#000 16%)}.fam-colliers img{height:88%;-webkit-mask:none;mask:none}

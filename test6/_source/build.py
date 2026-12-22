@@ -2,7 +2,7 @@
 """Génère index.html (accueil Maison Goubill, piste « vidéo de fabrication »). Usage : python3 _source/build.py"""
 import html, json, os, struct
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-V = '2'  # à augmenter à chaque changement de CSS, JS ou vidéo
+V = '3'  # à augmenter à chaque changement de CSS, JS ou vidéo
 TEL, TELH, MAIL = '09 50 40 54 07', '+33950405407', 'bho-goubill@outlook.fr'
 MAP = 'https://www.google.com/maps/search/?api=1&query=Bijouterie+Goubill+10+rue+Nationale+35150+Janz%C3%A9'
 FB = 'https://www.facebook.com/maisongoubill'
