@@ -3,7 +3,7 @@
 // Le défilement pilote la caméra et le logo (aucune animation ne part seule, sauf la chute d'ouverture).
 import * as THREE from 'three';
 import { SVGLoader } from '../../obtura/vendor/three/SVGLoader.js';
-import { openGallery, galState } from './galerie.js?v=48';
+import { openGallery, galState } from './galerie.js?v=49';
 
 const canvas = document.getElementById('gl');
 const MOBILE = matchMedia('(pointer:coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
@@ -412,17 +412,11 @@ function cloud(x, y, z, w, k, fade = 6) {
   zone = 'floor';
   // mer de nuages juste avant les projets : une nappe épaisse qu'on traverse en montant (plus de trou au-dessus
   // de la colline) et qui sert de plancher aux projets vus d'en haut
-  for (let n = 0, i = 0; n < 70 && i < 900; i++) { const x = (R() - 0.5) * 130, z = 90 - R() * 135, w = 26 + R() * 34;
-    cloud(x, 45 + R() * 7, z, w, n++, 7); }
+  for (let n = 0, i = 0; n < 100 && i < 900; i++) { const x = (R() - 0.5) * 150, z = 90 - R() * 150, w = 30 + R() * 34;
+    cloud(x, 46.5 + R() * 3.5, z, w, n++, 7); }
   // le cœur de la nappe, serré sur le trajet de la caméra : c'est lui qu'on voit défiler
   for (let i = 0; i < 26; i++) { const x = (R() - 0.5) * 26, z = 40 - R() * 46, w = 12 + R() * 16;
-    cloud(x, 44 + R() * 9, z, w, i, 3.5); }
-  // dessous de la nappe, très épais : vu d'en bas pendant la neige, le ciel n'est que nuages
-  for (let i = 0; i < 70; i++) { const x = (R() - 0.5) * 170, z = 60 - R() * 190, w = 34 + R() * 40;
-    if (Math.hypot(x, z + 4) < 7) continue;
-    cloud(x, 39 + R() * 6, z, w, i, 8); }
-  // nuages isolés sous la nappe, à toutes les hauteurs de la chute (comme dans test7)
-  for (let i = 0; i < 14; i++) { const sx = i % 2 ? 1 : -1, z = -45 - R() * 110; cloud(sx * (0.1 + 0.5 * R()) * -z, 8 + i * 2.2 + R() * 4, z, 16 + R() * 22, i, 8); }
+    cloud(x, 45.5 + R() * 6, z, w, i, 3.5); }
 }
 
 /* ---------------------------------------------------------------- éclairage et reflets */
@@ -708,8 +702,11 @@ function logoTarget(p, out) {
     out.rot.set(REST_ROT.x + (1 - u) * 0.3, REST_ROT.y + 0.5 - u * 0.5 + (1 - u) * 0.8, REST_ROT.z); out.vis = true; return out;
   }
   // il redescend jusqu'à l'herbe, toujours face à nous, avec un léger balancement
-  const v = clamp01((p - 0.85) / 0.112), e = ease(v), ey = 0.5 - 0.5 * Math.cos(Math.PI * v);
-  out.pos.set(D0.x + (LOGO_REST.x - D0.x) * e, D0.y + (LOGO_REST.y - D0.y) * ey, D0.z + (LOGO_REST.z - D0.z) * e);
+  // d'abord une chute franche à travers la mer de nuages (jusqu'à y 40), puis la descente lente jusqu'à l'herbe :
+  // le grand texte n'arrive qu'une fois sous la nappe
+  const v = clamp01((p - 0.85) / 0.112), e = ease(v), V1 = 0.16, Y1 = 40;
+  const y = v < V1 ? D0.y + (Y1 - D0.y) * ease(v / V1) : Y1 + (LOGO_REST.y - Y1) * (0.5 - 0.5 * Math.cos(Math.PI * (v - V1) / (1 - V1)));
+  out.pos.set(D0.x + (LOGO_REST.x - D0.x) * e, y, D0.z + (LOGO_REST.z - D0.z) * e);
   out.rot.set(REST_ROT.x + Math.sin(v * Math.PI) * 0.18, REST_ROT.y + Math.sin(v * Math.PI * 2) * 0.35, REST_ROT.z + Math.sin(v * Math.PI * 3) * 0.05);
   out.vis = true; return out;
 }
@@ -1084,13 +1081,13 @@ const letters = [...document.querySelectorAll('.title:not(.t2) .l i')], letters2
 const kicker = $('.kicker'), feet = [...document.querySelectorAll('.foot')], projUI = $('.proj'), endUI = $('#contact');
 // [côté, début, fin] de chaque texte : jamais deux à l'écran en même temps
 // [début, fin] de chaque grand texte (montée ; redescente avant les Services ; après les Services)
-const TX_TIMES = [[0.04, 0.225], [0.855, 0.905], [0.922, 0.96]];
+const TX_TIMES = [[0.04, 0.225], [0.869, 0.905], [0.922, 0.96]];
 const txs = [...document.querySelectorAll('.bt')].map((el, i) => ({ el, segs: [...el.querySelectorAll('.s')], rule: el.querySelector('.rule'), cuts: el.dataset.cut.split(',').map(Number), t: TX_TIMES[i] }));
 const TILT = [-4, 2.5, -2, 4.5], LIFT = [1.5, -1, 2, -0.5], TILT_M = [-3, 2.5, -2, 3]; // cartes penchées, chacune un peu différemment
 // Services, pendant la redescente (repris de test7, demandé par gab) : sous la mer de nuages il neige ;
 // les flocons écrivent les quatre services aux coins de l'écran, se défont, puis se posent sur les brins d'herbe.
 const SERV_EXIT = 0.0175;
-const SEA_Y = 44; // dessous de la mer de nuages : la neige naît là
+const SEA_Y = 46; // dessous de la mer de nuages : la neige naît là
 const span = (s, a, b) => clamp01((s - a) / (b - a));
 const SERVICES = [
   ['01', 'Création', 'CRÉATION', 'On part de votre métier et de vos clients pour dessiner un site qui vous ressemble, du premier croquis à la mise en ligne.', ['Atelier pour cadrer le projet', 'Maquettes sur mesure', 'Mise en ligne et nom de domaine']],
@@ -1277,12 +1274,22 @@ const svBtns = SERVICES.map((S, k) => {
   b.addEventListener('click', () => openServ(k)); $('.svbs').appendChild(b); return b;
 });
 if (MOBILE) servK.querySelector('span').textContent = '· touchez un mot';
+// survol d'un mot : les autres s'estompent
+let svHov = -1;
+svBtns.forEach((b, k) => { b.addEventListener('pointerenter', () => { svHov = k; }); b.addEventListener('pointerleave', () => { if (svHov === k) svHov = -1; }); b.addEventListener('focus', () => { svHov = k; }); b.addEventListener('blur', () => { if (svHov === k) svHov = -1; }); });
+const SV_LINES = ['Du premier croquis à la mise en ligne', 'Identité, pages, détails soignés', 'Rapide, accessible, sur tous les écrans', 'Mises à jour, sauvegardes, évolutions'];
+const svLab = SERVICES.map((S, k) => {
+  const el = document.createElement('div'); el.className = 'svl'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<span class="n">${S[0]} / 04</span><i class="r"></i><span class="d">${SV_LINES[k]}</span>`;
+  $('.svbs').before(el);
+  return { el, n: el.querySelector('.n'), r: el.querySelector('.r'), d: el.querySelector('.d') };
+});
 const servOpenable = () => svT > 0.22 && svT < 0.8;
 function openServ(k) {
   if (!servOpenable()) return;
   const S = SERVICES[k];
   svz.who = svz.shown = k; svz.y0 = scrollY; wheel.on = false;
-  svaEl.className = 'sva ' + (k % 2 ? 'l' : 'r');
+  svaEl.className = 'sva r'; // les mots sont à gauche : la présentation toujours à droite
   svaEl.querySelector('.k').textContent = `(02) Services · ${S[0]} / 04`;
   svaEl.querySelector('h2').textContent = S[1];
   svaEl.querySelector('.d').textContent = S[3];
@@ -1315,7 +1322,7 @@ function snowFrame(s, dt) {
   snowU.uCam.value.copy(camera.position);
   snowU.uFall.value = -camera.position.y * 0.35;
   // le logo recule un peu pendant que les mots sont là, pour leur laisser la place
-  { const bk = ease(lag.form) * (1 - ease(clamp01(lag.rel * 2.5))); if (bk > 0.001) logo.position.addScaledVector(snowU.uF.value, bk * 3.2); }
+  { const bk = ease(lag.form) * (1 - ease(clamp01(lag.rel * 2.5))); if (bk > 0.001) { logo.position.addScaledVector(snowU.uF.value, bk * 3.2); if (aspect >= 0.9) logo.position.addScaledVector(snowU.uR.value, bk * 3.4); } }
   svz.k += ((svz.who >= 0 ? 1 : 0) - svz.k) * (1 - Math.exp(-dt * 2.6)); if (svz.who < 0 && svz.k < 0.001) svz.k = 0;
   const z = ease(svz.k); snowU.uZoom.value = z;
   const hh = Math.tan(svz.fov * DEG / 2) * SV_D, hw = hh * aspect, tall = aspect < 0.9, t = time;
@@ -1324,11 +1331,22 @@ function snowFrame(s, dt) {
   SERVICES.forEach((S, k) => {
     const sx = k % 2 ? 1 : -1, sy = k < 2 ? 1 : -1, ar = wordAR[k];
     let x, y; // une seule taille pour les quatre mots, réglée sur la largeur de l'écran
-    const h = tall ? Math.min(hh * 0.12, hw * 1.8 / Math.max(...wordAR)) : Math.min(hh * 0.24, hw * 1.84 / (wordAR[2] + wordAR[3]));
+    // ordinateur : une liste à gauche, alignée, comme un sommaire (numéro, mot de neige, trait, ligne de détail)
+    const h = tall ? Math.min(hh * 0.12, hw * 1.8 / Math.max(...wordAR)) : Math.min(hh * 0.165, hw * 0.92 / Math.max(...wordAR));
     if (tall) { x = 0; y = [0.68, 0.47, -0.42, -0.63][k] * hh; }
-    else { x = sx * (hw * 0.95 - h * ar / 2); y = (sy > 0 ? 0.64 : -0.62) * hh; }
+    else { x = -hw * 0.86 + h * ar / 2; y = (0.54 - k * 0.37) * hh; }
     y += Math.sin(t * 0.45 + k) * 0.03;
-    snowU.uW.value[k].set(x, y, h, svz.shown === k ? 1 : 1 - z);
+    const dim = svHov >= 0 && svHov !== k && svz.who < 0 ? 0.32 : 1;
+    snowU.uW.value[k].set(x, y, h, (svz.shown === k ? 1 : 1 - z) * dim);
+    if (!tall) { // numéro, trait et ligne de détail, en HTML, calés sur le mot
+      const px = innerHeight / (2 * hh), L = svLab[k], f = ease(clamp01(lag.form * 1.6 - 0.45 - k * 0.1)) * (1 - span(lag.rel, 0, 0.15)) * (1 - z);
+      const left = innerWidth / 2 + (x - h * ar / 2) * px, right = left + h * ar * px, col = innerWidth / 2 + (-hw * 0.86 + h * Math.max(...wordAR)) * px + 34;
+      const cy = innerHeight / 2 - y * px;
+      L.el.style.opacity = (f * dim).toFixed(3);
+      L.n.style.transform = `translate(${left.toFixed(1)}px,${(cy - h * px * 0.95).toFixed(1)}px)`;
+      L.r.style.transform = `translate(${(right + 16).toFixed(1)}px,${cy.toFixed(1)}px) scaleX(${(Math.max(0, col - right - 30) * f).toFixed(1)})`;
+      L.d.style.transform = `translate(${col.toFixed(1)}px,${(cy - 10).toFixed(1)}px)`;
+    }
     const b = svBtns[k], vis = on && svz.who < 0;
     b.style.visibility = vis ? 'visible' : 'hidden';
     if (vis) {
@@ -1342,8 +1360,8 @@ function snowFrame(s, dt) {
   // présentation : la caméra se tourne vers le mot choisi et resserre son champ, le logo s'écarte
   let fov = svz.fov;
   if (z > 0) {
-    const sxs = tall ? 0 : svz.shown % 2 ? 1 : -1;
-    logo.position.addScaledVector(snowU.uF.value, z * 6).addScaledVector(snowU.uUp.value, z * (svz.shown < 2 ? -2.2 : 2.6));
+    const sxs = tall ? 0 : -1;
+    logo.position.addScaledVector(snowU.uF.value, z * 6).addScaledVector(snowU.uR.value, z * 9);
     // le mot tient dans la moitié de l'écran opposée à la présentation
     const V = Math.min(hw, svz.w * (tall ? 0.6 : 1.06));
     _sz.copy(_sw).addScaledVector(snowU.uR.value, -sxs * V * 0.47);
@@ -1476,7 +1494,7 @@ function updateUI(p, dt, q) {
 // petites pauses : pendant que chaque texte est affiché, la scène s'arrête un instant (le défilement continue).
 // La page ne s'allonge pas : le reste est à peine resserré pour compenser.
 const SERV_W = 0.17; // longueur des Services, pendant la redescente (entre « Qui sommes-nous » et « Travaillez avec nous »)
-const HOLDS = [[0.07, 0.03], [0.1325, 0.03], [0.195, 0.03], [0.85, SPACE_W, true], [0.88, 0.03], [0.9075, SERV_W, 'sv'], [0.9325, 0.03], [0.985, 0.1]]; // la dernière : « Votre projet » reste à l'écran // la 4e = l'espace
+const HOLDS = [[0.07, 0.03], [0.1325, 0.03], [0.195, 0.03], [0.85, SPACE_W, true], [0.888, 0.03], [0.9075, SERV_W, 'sv'], [0.9325, 0.03], [0.985, 0.1]]; // la dernière : « Votre projet » reste à l'écran // la 4e = l'espace
 const HOLD_SUM = HOLDS.reduce((a, h) => a + h[1], 0);
 function sceneFromRaw(s) {
   let t = s * (1 + HOLD_SUM);
@@ -1687,11 +1705,12 @@ function tick(now) {
   // nuages : fondus près de la caméra pour qu'on les traverse sans à-coup
   const cy = camera.position.y;
   const spc0 = ease(clamp01((cy - 72) / 50));
-  const zoneVis = { hero: 1, ascent: clamp01((cy - 2) / 6), floor: clamp01((cy - 12) / 12) };
+  // à la redescente, sous la nappe : presque plus de nuages (demandé par gab), seulement la nappe au-dessus et l'horizon
+  const descending = spT > 0.86 || (spT === 0 && p > 0.85);
+  const zoneVis = { hero: descending ? 0.5 : 1, ascent: clamp01((cy - 2) / 6) * (descending ? 0.08 : 1), floor: clamp01((cy - 12) / 12) };
   // traversée de la mer de nuages : un voile blanc quand la caméra est dans la nappe (à la montée et à la redescente)
   mistEl.style.opacity = (Math.max(0, 1 - Math.abs(cy - 48.5) / 5.5) ** 1.5 * 0.85).toFixed(3);
   // il ne neige qu'à la redescente, sous la mer de nuages, et ça ne s'arrête plus jusqu'à la fin
-  const descending = spT > 0.86 || (spT === 0 && p > 0.85);
   snowU.uAlpha.value = descending ? ease(clamp01((SEA_Y - 2 - cy) / 8)) : 0;
   air.visible = snowU.uAlpha.value > 0.002;
   if (svT > 0 && !busts.visible) updateTrail(dt);
@@ -1791,6 +1810,6 @@ document.documentElement.classList.add('loaded');
 canvas.classList.add('on');
 ready = true;
 last = performance.now();
-if (DEBUG) { window.__tick = t => tick(t); window.__openBio = i => openBio(i); window.__state = { intro, cam, logoCur }; window.__dbg = () => JSON.stringify({ h: hitHill(), lastMove, now: performance.now(), m: mouseN, cy: camera.position.y }); window.__field = () => { const b = new Uint8Array(256 * 160 * 4); renderer.readRenderTargetPixels(fieldRT, 0, 0, 256, 160, b); let m = 0, n = 0; for (let i = 0; i < b.length; i += 4) { m = Math.max(m, b[i]); if (b[i] > 20) n++; } return [m, n]; }; window.__openServ = k => openServ(k); window.__pos = () => JSON.stringify([camera.position, logo.position, camera.getWorldDirection(new THREE.Vector3())]); window.__ready = true; }
+if (DEBUG) { window.__tick = t => tick(t); window.__openBio = i => openBio(i); window.__state = { intro, cam, logoCur }; window.__dbg = () => JSON.stringify({ h: hitHill(), lastMove, now: performance.now(), m: mouseN, cy: camera.position.y }); window.__field = () => { const b = new Uint8Array(256 * 160 * 4); renderer.readRenderTargetPixels(fieldRT, 0, 0, 256, 160, b); let m = 0, n = 0; for (let i = 0; i < b.length; i += 4) { m = Math.max(m, b[i]); if (b[i] > 20) n++; } return [m, n]; }; window.__openServ = k => openServ(k); window.__pos = () => JSON.stringify([camera.position, logo.position, sceneP, spT]); window.__ready = true; }
 else renderer.setAnimationLoop(tick);
 }
