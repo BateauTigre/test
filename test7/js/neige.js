@@ -480,12 +480,15 @@ function buildLogo() {
   return pivot;
 }
 
-// la mer de nuages, entre l'espace et la neige : on la traverse une fois, et plus aucun nuage en dessous
+// la mer de nuages, entre l'espace et la neige : on la traverse, puis on la voit au-dessus de nous, c'est d'elle que tombe la neige
 const SEA_Y = 105, NIGHT_CLOUD = new THREE.Color('#7f88c4'); // vue de nuit, d'en haut : bleutée
 { const R = rng(42), N = MOBILE ? 48 : 80;
   for (let i = 0; i < N; i++) cloud((R() - 0.5) * 140, SEA_Y - 4 + R() * 7, 14 - R() * 125, 26 + R() * 34, i, 7);
   // le cœur de la nappe, serré sur le trajet de la caméra : c'est lui qu'on voit défiler
   for (let i = 0; i < 26; i++) cloud((R() - 0.5) * 26, SEA_Y - 5 + R() * 9, 4 - R() * 40, 12 + R() * 16, i, 3.5);
+  // nuages isolés sous la nappe, à toutes les hauteurs de la chute, et ceux de la colline
+  for (let i = 0; i < 16; i++) { const sx = i % 2 ? 1 : -1, z = -45 - R() * 110; cloud(sx * (0.1 + 0.5 * R()) * -z, 10 + i * 5 + R() * 6, z, 16 + R() * 22, i, 8); }
+  cloud(60, 26, -120, 95, 0); cloud(-85, 10, -160, 80, 1); cloud(-46, -6, -70, 44, 2); cloud(110, -2, -170, 70, 3); cloud(-20, 52, -190, 60, 1);
 }
 await nextFrame();
 const grass = buildGrass(), flowers = buildFlowers(), ground = buildGround(), logo = buildLogo();
@@ -567,11 +570,13 @@ const air = (() => {
         vec3 c = vec3(uCam.x, 0., uCam.z - 7.);
         q = mod(q - c, B) - B * .5;
         vec3 e = smoothstep(vec3(.5), vec3(.38), abs(q) / B);
-        vec4 mv = viewMatrix * vec4(q + vec3(uCam.x, uCam.y, uCam.z - 7.), 1.);
+        vec3 wp = q + vec3(uCam.x, uCam.y, uCam.z - 7.);
+        float born = smoothstep(${(SEA_Y - 1).toFixed(1)}, ${(SEA_Y - 5).toFixed(1)}, wp.y); // les flocons naissent sous la nappe
+        vec4 mv = viewMatrix * vec4(wp, 1.);
         gl_Position = projectionMatrix * mv;
         float sz = (.020 + .032 * aR.x * aR.x) * uPx / max(-mv.z, .1);
         vS = min(sz, 34.);
-        vA = uAlpha * e.x * e.y * e.z * smoothstep(.35, 1.2, -mv.z) * mix(.92, .3, clamp((sz - 6.) / 20., 0., 1.)) * min(1., sz / 1.6);
+        vA = uAlpha * born * e.x * e.y * e.z * smoothstep(.35, 1.2, -mv.z) * mix(.92, .3, clamp((sz - 6.) / 20., 0., 1.)) * min(1., sz / 1.6);
         gl_PointSize = max(vS, 1.6);
         vC = mix(vec3(.86, .85, .98), vec3(1., .97, .95), aR.y);
       }`,
@@ -580,43 +585,44 @@ const air = (() => {
   const s = new THREE.Points(g, m); s.frustumCulled = false; s.renderOrder = 3; scene.add(s); return s;
 })();
 // 2. les flocons des mots : chacun a trois vies, sa place dans une lettre, sa dérive pendant la chute, son brin d'herbe
-await document.fonts.load('400 100px "Anton"').catch(() => {});
+await document.fonts.load('400 100px "Bagel Fat One"', 'é').catch(() => {});
 const WORD_N = MOBILE ? 26000 : 90000, wordAR = [];
 const words = (() => {
   const r = rng(77), FS = 220, PAD = 30, wd = [];
-  let area = 0; const BIG = [1.15, 1.5, 0.9, 1]; // les mots courts s'affichent plus grands : il leur faut plus de flocons
-  for (const [, , w] of SERVICES) {
+  let area = 0;
+  for (const [, w] of SERVICES) {
     const cv = document.createElement('canvas'); let x = cv.getContext('2d', { willReadFrequently: true });
-    const font = () => { x.font = `400 ${FS}px "Anton", Impact, sans-serif`; x.letterSpacing = `${FS * 0.05}px`; x.fillStyle = '#fff'; };
-    font(); const M = x.measureText(w), W = cv.width = Math.ceil(M.width) + PAD * 2, H = cv.height = Math.ceil(M.actualBoundingBoxAscent) + PAD * 2;
-    font(); x.fillText(w, PAD, H - PAD);
+    const font = () => { x.font = `400 ${FS}px "Bagel Fat One", sans-serif`; x.letterSpacing = `${FS * 0.02}px`; x.fillStyle = '#fff'; };
+    // même repère pour les quatre mots : 1 = hauteur d'une capitale, 0 = son milieu (accents et jambages dépassent)
+    font(); const M = x.measureText(w), ch = x.measureText('H').actualBoundingBoxAscent, base = Math.ceil(FS * 0.95) + PAD;
+    const W = cv.width = Math.ceil(M.width) + PAD * 2, H = cv.height = base + Math.ceil(FS * 0.3) + PAD;
+    font(); x.fillText(w, PAD, base);
     const D = x.getImageData(0, 0, W, H).data, inside = [];
     const at = (a, b) => a >= 0 && b >= 0 && a < W && b < H && D[(b * W + a) * 4 + 3] > 127;
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (at(i, j)) {
       inside.push(i, j, 0);
       if (!at(i, j - 7)) for (let k = 0; k < 2; k++) inside.push(i, j, 1); // dessus des lettres : la neige s'y entasse
     }
-    // la hauteur de référence est celle des capitales : les accents dépassent au-dessus
-    wd.push({ W, H, inside, at, a: inside.length * BIG[wd.length] }); wordAR.push((W - PAD * 2) / (H - PAD * 2)); area += wd[wd.length - 1].a;
+    wd.push({ W, H, inside, at, ch, base }); wordAR.push((W - PAD * 2) / ch); area += inside.length;
   }
   const n = WORD_N, P = new Float32Array(n * 3), aW = new Float32Array(n * 4), aG = new Float32Array(n * 4), aB = new Float32Array(n * 4), aC = new Float32Array(n * 3);
   const bp = grass.geometry.attributes.iPos.array, bd = grass.geometry.attributes.iData.array;
   const list = [];
-  wd.forEach((o, k) => { const c = k === 3 ? n - list.length : Math.round(n * o.a / area);
+  wd.forEach((o, k) => { const c = k === 3 ? n - list.length : Math.round(n * o.inside.length / area);
     for (let i = 0; i < c; i++) {
-      const j = Math.floor(r() * o.inside.length / 3) * 3, top = o.inside[j + 2], ch = o.H - PAD * 2;
+      const j = Math.floor(r() * o.inside.length / 3) * 3, top = o.inside[j + 2], ch = o.ch;
       const px = o.inside[j] + r() - 0.5, py = o.inside[j + 1] - (top ? Math.pow(r(), 1.6) * 13 : 0) + r() - 0.5;
       const z = (r() - 0.5) * (top ? 0.12 : 0.2);
       // relief : arêtes du haut et de gauche éclairées, bas et droite dans l'ombre
       const gx = Math.round(px), gy = Math.round(py), E = 9;
       const l = (o.at(gx - E, gy) ? 0 : 0.5) + (o.at(gx, gy - E) ? 0 : 0.9) - (o.at(gx + E, gy) ? 0 : 0.5) - (o.at(gx, gy + E) ? 0 : 0.9);
-      list.push([(px - o.W / 2) / ch, (o.H / 2 - py) / ch, z, k, l]);
+      list.push([(px - o.W / 2) / ch, (o.base - ch / 2 - py) / ch, z, k, l]);
     } });
   list.sort((a, b) => a[2] - b[2]); // du fond vers l'avant
   for (let i = 0; i < n; i++) {
     const [x, y, z, k, l] = list[i];
     P.set([x, y, z], i * 3);
-    aW.set([k, clamp01(y + 0.5) * 0.62 + r() * 0.38, r(), r()], i * 4); // ordre d'arrivée : le bas des lettres d'abord
+    aW.set([k, r(), r(), r()], i * 4); // ordre d'arrivée au hasard : le mot apparaît partout à la fois
     aC.set([clamp01(0.62 + l * 0.3 + z * 1.6 + (r() - 0.5) * 0.16), r(), r()], i * 3);
     // un brin d'herbe au hasard, plutôt près de nous (parmi la moitié toujours dessinée)
     let b = 0; for (let q = 0; q < 12; q++) { b = Math.floor(r() * BLADES * 0.5); const d = camHero.z - bp[b * 3 + 2]; if (d > 0.7 && Math.abs(bp[b * 3]) < d * 0.75 + 0.3 && r() < 3.2 / d) break; }
@@ -644,14 +650,14 @@ const words = (() => {
       }
       void main(){
         vec4 w = uW[int(aW.x + .5)];
-        // 1. tombe droit d'en haut jusqu'à sa place dans la lettre
-        float f = clamp((uForm * 1.55 - aW.y) / .55, 0., 1.);
-        float fe = 1. - pow(1. - f, 1.35);
+        // 1. des flocons de tout autour dérivent doucement jusqu'à leur place et n'apparaissent qu'en approchant
+        float f = clamp((uForm * 1.95 - aW.y) / .95, 0., 1.);
+        float fe = f * f * (3. - 2. * f);
         vec2 lp = w.xy + position.xy * w.z;
         float sway = sin(uTime * (.7 + aW.z) + aW.w * 40.);
-        vec2 up = vec2(sway * .22 + (aW.z - .5) * 1.6 * (1. - fe), 1.) * vec2(min(1., (1. - fe) * 3.), (1. - fe) * (6.2 + 2.5 * aW.w));
-        lp += up;
-        vec3 word = uCam + uR * lp.x + uUp * lp.y + uF * (7. - position.z * w.z);
+        float an = aW.z * 6.2832 + (1. - fe) * 1.4, far = (.25 + 1.9 * aW.w * aW.w) * (1. - fe);
+        lp += vec2(cos(an) * 1.5, sin(an)) * far + vec2(sway * .1, .12 * sway) * (1. - fe);
+        vec3 word = uCam + uR * lp.x + uUp * lp.y + uF * (7. - position.z * w.z + (aC.y - .5) * 2.5 * (1. - fe));
         // 2. la lettre se défait : le flocon glisse vers le bas puis flotte autour de nous pendant la chute
         float rl = clamp((uRel * 1.7 - aW.z * .45 - (1. - aW.y) * .25) , 0., 1.); rl = rl * rl * (3. - 2. * rl);
         vec3 drift = uCam + vec3((aB.z - .5) * 15. * uWide, (aB.w - .38) * 9., -2.4 - 12. * aW.w);
@@ -680,10 +686,10 @@ const words = (() => {
           mv.z += st * (aW.w - .3) * .6;
         }
         gl_Position = projectionMatrix * mv;
-        float sz = mix(mix((.019 + .013 * aC.y) * uFat, .013 + .02 * aC.y * aC.y, max(rl, 1. - fe)), .009 + .010 * aC.y, le);
+        float sz = mix(mix((.013 + .010 * aC.y) * uFat, .013 + .02 * aC.y * aC.y, max(rl, 1. - fe)), .009 + .010 * aC.y, le);
         float spx = sz * uPx / max(-mv.z, .1);
         vS = min(spx, 26.);
-        float shown = step(.001, f) * w.w;
+        float shown = smoothstep(.08, .75, f) * w.w;
         vA = mix(shown, 1., rl) * smoothstep(.3, 1., -mv.z) * mix(1., .4, clamp((spx - 9.) / 16., 0., 1.)) * min(1., spx / 1.5);
         // dans la lettre : ombre lavande en bas, blanc chaud en haut ; en vol : blanc
         float lit = mix(aC.x, .8 + .2 * aC.z, max(rl, 1. - fe));
@@ -698,8 +704,8 @@ const words = (() => {
 setLoad(0.75);
 
 /* ---------------------------------------------------------------- la descente (s = position dans la page, 0..1) */
-const TOP_Y = 134, MID_Y = 34;                // départ parmi les étoiles, arrêt des Services
-const T1 = [0.02, 0.35], HOLD = [0.35, 0.70], T2 = [0.70, 0.93];
+const TOP_Y = 134, MID_Y = 80; // départ parmi les étoiles, arrêt des Services
+const T1 = [0.02, 0.33], HOLD = [0.35, 0.70], T2 = [0.70, 0.93];
 const OFF0 = new THREE.Vector3(0, 1.3, 6.4), OFFH = new THREE.Vector3().copy(camHero).sub(LOGO_REST);
 const _v = new THREE.Vector3(), _cp = new THREE.Vector3();
 let aspect = 1, svT = 0;
@@ -719,15 +725,21 @@ const _lt = { pos: new THREE.Vector3(), rot: new THREE.Euler() };
 function camTarget(s) {
   logoTarget(s, _lt);
   const v = ease(span(s, ...T2));
-  _cp.copy(OFF0).lerp(OFFH, v).add(_lt.pos);
+  // sous la nappe, la caméra passe un peu plus bas que le logo et lève les yeux : on voit les nuages d'où tombe la neige
+  _cp.copy(OFF0); _cp.y = mix(mix(OFF0.y, -1.9, ease(span(s, 0.15, 0.225))), 0.1, ease(span(s, 0.25, 0.345)));
+  _cp.lerp(OFFH, v).add(_lt.pos);
   const a = aim(_cp, _v.copy(_lt.pos).add(new THREE.Vector3(0, v, 0)));
   return { x: _cp.x, y: _cp.y, z: _cp.z, pitch: a.pitch, yaw: a.yaw * (1 - v) };
 }
 
 /* ---------------------------------------------------------------- défilement (vitesse bridée, comme test5) */
-const VMAX = 1.5, TX_TIMES = [[0.185, 0.33], [0.745, 0.88]];
+const VMAX = 1.5, TX_TIMES = [[0.215, 0.34], [0.745, 0.88]];
 const inText = s => TX_TIMES.some(([a, b]) => s > a - 0.01 && s < b + 0.01);
 const maxScroll = () => document.documentElement.scrollHeight - innerHeight;
+// une fois les mots formés, un petit coup de molette suffit pour les faire éclater : la zone où rien ne bouge
+// (s de 0,49 à 0,625) est resserrée dans la page
+const REST = [0.49, 0.625, 0.03], RCUT = REST[1] - REST[0] - REST[2];
+const sceneOf = p => { const q = p * (1 - RCUT); return q < REST[0] ? q : q < REST[0] + REST[2] ? REST[0] + (q - REST[0]) * (REST[1] - REST[0]) / REST[2] : q + RCUT; };
 let progress = 0, sCur = 0, firstScroll = true, scrollReady = false, sceneS = 0, vmS = VMAX;
 const wheel = { on: false, y: 0 };
 if (!REDUCED) addEventListener('wheel', e => {
@@ -809,8 +821,8 @@ function snowFrame(s, dt) {
   if (svz.who >= 0 && (!servOpenable() || Math.abs(scrollY - svz.y0) > 60)) closeServ();
   // étapes lues sur le défilement, avec un léger retard : les flocons finissent leur course en douceur
   const kl = 1 - Math.exp(-dt * 3.2);
-  lag.form += (span(s, 0.335, 0.47) - lag.form) * kl;
-  lag.rel += (span(s, 0.645, 0.80) - lag.rel) * kl;
+  lag.form += (span(s, 0.33, 0.475) - lag.form) * (1 - Math.exp(-dt * 2.4));
+  lag.rel += (span(s, 0.63, 0.80) - lag.rel) * kl;
   lag.land += (span(s, 0.815, 0.95) - lag.land) * kl;
   lag.cover += (span(s, 0.86, 0.985) - lag.cover) * (1 - Math.exp(-dt * 1.6)); // l'herbe blanchit après les premiers flocons
   snowU.uForm.value = lag.form; snowU.uRel.value = lag.rel; snowU.uLand.value = lag.land; U.uSnow.value = ease(lag.cover);
@@ -824,18 +836,19 @@ function snowFrame(s, dt) {
   const z = ease(svz.k); snowU.uZoom.value = z;
   const hh = Math.tan(svz.fov * DEG / 2) * SV_D, hw = hh * aspect, tall = aspect < 0.9, t = time;
   snowU.uWide.value = Math.min(1, aspect);
-  const on = lag.form > 0.35 && lag.rel < 0.2;
+  const on = lag.form > 0.35 && lag.rel < 0.2 && servOpenable();
   SERVICES.forEach((S, k) => {
     const sx = k % 2 ? 1 : -1, sy = k < 2 ? 1 : -1, ar = wordAR[k];
-    let h, x, y;
-    if (tall) { h = Math.min(hh * 0.2, hw * 1.76 / ar); x = 0; y = [0.70, 0.43, -0.38, -0.63][k] * hh; }
-    else { h = Math.min(0.92, hh * 0.38, hw * 0.86 / ar); x = sx * (hw * 0.95 - h * ar / 2); y = sy > 0 ? hh * 0.80 - h / 2 : -hh * 0.72 + h / 2; }
+    let x, y; // une seule taille pour les quatre mots, réglée sur la largeur de l'écran
+    const h = tall ? Math.min(hh * 0.12, hw * 1.8 / Math.max(...wordAR)) : Math.min(hh * 0.24, hw * 1.84 / (wordAR[2] + wordAR[3]));
+    if (tall) { x = 0; y = [0.68, 0.47, -0.42, -0.63][k] * hh; }
+    else { x = sx * (hw * 0.95 - h * ar / 2); y = (sy > 0 ? 0.64 : -0.62) * hh; }
     y += Math.sin(t * 0.45 + k) * 0.03;
     snowU.uW.value[k].set(x, y, h, svz.shown === k ? 1 : 1 - z);
     const b = svBtns[k], vis = on && svz.who < 0;
     b.style.visibility = vis ? 'visible' : 'hidden';
     if (vis) {
-      const px = innerHeight / (2 * hh), w = h * ar * px, H = h * px;
+      const px = innerHeight / (2 * hh), w = h * ar * px, H = h * 1.7 * px;
       b.style.width = w.toFixed(0) + 'px'; b.style.height = H.toFixed(0) + 'px';
       b.style.transform = `translate(${(innerWidth / 2 + x * px - w / 2).toFixed(1)}px,${(innerHeight / 2 - y * px - H / 2).toFixed(1)}px)`;
     }
@@ -847,10 +860,12 @@ function snowFrame(s, dt) {
   if (z > 0) {
     const sxs = tall ? 0 : svz.shown % 2 ? 1 : -1;
     logo.position.addScaledVector(snowU.uF.value, z * 6).addScaledVector(snowU.uUp.value, z * (svz.shown < 2 ? -2.2 : 2.6));
-    _sz.copy(_sw).addScaledVector(snowU.uR.value, -sxs * svz.w * 0.55);
+    // le mot tient dans la moitié de l'écran opposée à la présentation
+    const V = Math.min(hw, svz.w * (tall ? 0.6 : 1.06));
+    _sz.copy(_sw).addScaledVector(snowU.uR.value, -sxs * V * 0.47);
     if (tall) _sz.addScaledVector(snowU.uUp.value, -svz.w * 0.55);
     _sm.lookAt(camera.position, _sz, camera.up); camera.quaternion.slerp(_sq.setFromRotationMatrix(_sm), z);
-    fov = mix(svz.fov, Math.min(svz.fov, 2 * Math.atan(svz.w * (tall ? 0.6 : 1.2) / aspect / SV_D) / DEG), z);
+    fov = mix(svz.fov, Math.min(svz.fov, 2 * Math.atan(V / aspect / SV_D) / DEG), z);
   }
   if (Math.abs(camera.fov - fov) > 1e-3) { camera.fov = fov; camera.updateProjectionMatrix(); }
   snowU.uPx.value = innerHeight * dpr / (2 * Math.tan(camera.fov * DEG / 2));
@@ -861,7 +876,7 @@ const txs = [...document.querySelectorAll('.bt')].map((el, i) => ({ el, segs: [.
 const letters2 = [...document.querySelectorAll('.title.t2 .l i')], endUI = $('#contact'), hint = $('.hint'), scrim = $('.scrim'), mistEl = $('.mist'), hudL = $('.hud .hl'), hudR = $('.hud .hr');
 let phaseNow = '', txShiftPx = 0, endClock = 0;
 function setPhase(s) {
-  const [n, name] = s < 0.11 ? ['01', 'Dans l’espace'] : s < 0.165 ? ['02', 'La mer de nuages'] : s < 0.35 ? ['03', 'Les premiers flocons'] : s < 0.70 ? ['04', 'Services'] : s < 0.92 ? ['05', 'Coucher de soleil'] : ['06', 'La neige se pose'];
+  const [n, name] = s < 0.12 ? ['01', 'Dans l’espace'] : s < 0.19 ? ['02', 'La mer de nuages'] : s < 0.35 ? ['03', 'Les premiers flocons'] : s < 0.70 ? ['04', 'Services'] : s < 0.92 ? ['05', 'Coucher de soleil'] : ['06', 'La neige se pose'];
   if (n === phaseNow) return; phaseNow = n;
   const old = hudR.querySelector('span:not(.out)');
   if (old) { old.classList.add('out'); setTimeout(() => old.remove(), 650); }
@@ -990,7 +1005,7 @@ function tick(now) {
   if (DEBUG && window.__fixedDt) dt = window.__fixedDt;
   time += dt;
   readScroll(dt);
-  const s = sceneS = DEBUG && window.__p != null ? window.__p : progress;
+  const s = sceneS = DEBUG && window.__p != null ? window.__p : sceneOf(progress);
   svT = s > HOLD[0] && s < HOLD[1] ? span(s, ...HOLD) : 0;
   const k = 1 - Math.exp(-dt * 8), T = camTarget(s);
   for (const c of CH) cam[c] += (T[c] - cam[c]) * k;
@@ -1029,7 +1044,7 @@ function tick(now) {
   sky.position.copy(camera.position); stars.position.copy(camera.position);
   skyMat.uniforms.uSpace.value = spc;
   stars.material.uniforms.uA.value = spc; stars.material.uniforms.uPR.value = dpr; stars.visible = spc > 0.002;
-  snowU.uAlpha.value = ease(clamp01((SEA_Y - 7 - cy) / 20)); // il ne neige que sous la mer de nuages, et ça ne s'arrête plus
+  snowU.uAlpha.value = ease(clamp01((SEA_Y - 2 - cy) / 8)); // il ne neige que sous la mer de nuages, et ça ne s'arrête plus
   const envWant = spc > 0.05 ? envSpace : envSet;
   if (scene.environment !== envWant) scene.environment = envWant;
   hemi.groundColor.lerpColors(HEMI_GROUND, HEMI_GROUND_SPACE, spc);
@@ -1040,11 +1055,11 @@ function tick(now) {
     sunLight.color.lerpColors(LIGHT_DAY, LIGHT_SET, sk); sunLight.intensity = 3.1 - sk * 0.9;
     hemi.color.lerpColors(HEMI_DAY, HEMI_SET, sk); hemi.intensity = 0.5 + sk * 0.35;
   }
-  // nuages fondus près de la caméra ; une fois dessous, la nappe disparaît complètement (le voile cache le passage)
-  const sea = clamp01((cy - (SEA_Y - 11)) / 6);
-  mistEl.style.opacity = (Math.max(0, 1 - Math.abs(cy - (SEA_Y - 3)) / 10) ** 1.2 * 0.94).toFixed(3);
+  // nuages fondus près de la caméra, plus légers une fois dessous pour laisser lire les mots
+  const below = clamp01((SEA_Y - 4 - cy) / 10);
+  mistEl.style.opacity = (Math.max(0, 1 - Math.abs(cy - (SEA_Y - 2)) / 8) ** 1.2 * 0.94).toFixed(3);
   for (const c of clouds) {
-    const o = sea && clamp01((c.position.distanceTo(camera.position) - c.userData.fade * 0.4) / c.userData.fade) * sea;
+    const o = clamp01((c.position.distanceTo(camera.position) - c.userData.fade * 0.4) / c.userData.fade) * (1 - 0.4 * below) * (1 - 0.65 * ease(svz.k));
     c.visible = o > 0.005; c.material.opacity = o;
     if (c.visible) c.material.color.copy(LOOK.cloud).lerp(NIGHT_CLOUD, spc);
   }

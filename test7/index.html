@@ -16,6 +16,7 @@
 @font-face{font-family:"Inter Tight";font-weight:600;font-display:swap;src:url(../obtura/fonts/inter-tight-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:"Anton";font-weight:400;font-display:swap;src:url(../obtura/fonts/anton-latin-400-normal.woff2) format("woff2")}
 
+@font-face{font-family:"Bagel Fat One";font-weight:400;font-display:swap;src:url(fonts/bagel-fat-one-latin-400-normal.woff2) format("woff2")}
 :root{--ink:#fffaf0;--soft:rgba(255,250,240,.78);--grad:linear-gradient(115deg,#2F45FF 0%,#7A3CFF 40%,#FF4F8B 75%,#FF8A3D 100%)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{background:#2a6fe0}
@@ -30,7 +31,7 @@ a{color:inherit;text-decoration:none}
 #gl.on{opacity:1}
 
 /* la page ne sert qu'à donner de la longueur au défilement : tout est piloté par sa position */
-.track{position:relative;z-index:2;height:1700vh;pointer-events:none}
+.track{position:relative;z-index:2;height:1532vh;pointer-events:none}
 
 .ui{position:fixed;inset:0;z-index:3;pointer-events:none}
 .ui::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(5,25,70,.22));pointer-events:none}
@@ -114,7 +115,7 @@ a{color:inherit;text-decoration:none}
 .sva.on{opacity:1;visibility:visible;transform:translateY(-50%);transition:opacity .7s .35s,transform .9s .35s cubic-bezier(.16,1,.3,1),visibility 0s}
 .sva.r{right:clamp(18px,5vw,84px)} .sva.l{left:clamp(18px,5vw,84px)}
 .sva .k{font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;opacity:.8;margin-bottom:1rem}
-.sva h2{font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase;font-size:clamp(2.8rem,5vw,5rem);line-height:.95;letter-spacing:.005em}
+.sva h2{font-family:"Bagel Fat One",sans-serif;font-weight:400;font-size:clamp(2.5rem,4vw,4.4rem);line-height:.95;letter-spacing:.005em}
 .sva .d{margin-top:1.2rem;font-size:clamp(.98rem,1.15vw,1.1rem);line-height:1.55}
 .sva ul{list-style:none;margin-top:1.1rem;border-top:1px solid rgba(255,255,255,.35)}
 .sva li{padding:.65rem 0;border-bottom:1px solid rgba(255,255,255,.35);font-size:.95rem}
@@ -197,7 +198,7 @@ html:not(.loaded) body{overflow:hidden}
 
   <div class="scrim" aria-hidden="true"></div>
   <div class="hud" aria-hidden="true"><i class="cm tl"></i><i class="cm tr"></i><i class="cm bl"></i><i class="cm br"></i><p class="hl"><span class="co">Nantes · 47°13′N 1°33′O</span><span class="hr"></span></p></div>
-  <section class="bt" data-cut="0.255"><div class="meta"><span>Qui sommes-nous</span><span>Gabriel &amp; Arthur</span></div><i class="rule"></i><p><span class="s">Deux personnes, <em>un seul studio</em>. </span><span class="s">Gabriel et Arthur dessinent, codent et suivent chaque site.</span></p></section>
+  <section class="bt" data-cut="0.278"><div class="meta"><span>Qui sommes-nous</span><span>Gabriel &amp; Arthur</span></div><i class="rule"></i><p><span class="s">Deux personnes, <em>un seul studio</em>. </span><span class="s">Gabriel et Arthur dessinent, codent et suivent chaque site.</span></p></section>
   <section class="bt" data-cut="0.805"><div class="meta"><span>Travaillez avec nous</span><span>Nantes</span></div><i class="rule"></i><p><span class="s">Retour <em>sur terre</em> : </span><span class="s">parlons de votre projet, on en discute ensemble.</span></p></section>
 
 
@@ -216,6 +217,6 @@ html:not(.loaded) body{overflow:hidden}
 <div class="track" aria-hidden="true"></div>
 
 <script type="importmap">{"imports":{"three":"../obtura/vendor/three/three.module.min.js"}}</script>
-<script type="module" src="js/neige.js?v=3"></script>
+<script type="module" src="js/neige.js?v=5"></script>
 </body>
 </html>
