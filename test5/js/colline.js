@@ -1038,87 +1038,81 @@ const kicker = $('.kicker'), feet = [...document.querySelectorAll('.foot')], pro
 const TX_TIMES = [[0.04, 0.225], [0.855, 0.905], [0.922, 0.96]];
 const txs = [...document.querySelectorAll('.bt')].map((el, i) => ({ el, segs: [...el.querySelectorAll('.s')], rule: el.querySelector('.rule'), cuts: el.dataset.cut.split(',').map(Number), t: TX_TIMES[i] }));
 const TILT = [-4, 2.5, -2, 4.5], LIFT = [1.5, -1, 2, -0.5], TILT_M = [-3, 2.5, -2, 3]; // cartes penchées, chacune un peu différemment
-// Services, pendant la redescente, dans la scène elle-même : quatre cartes qui tournent autour du logo
-// dans le ciel du coucher (un carrousel en anneau, pas le slalom des projets). Elles montent des nuages,
-// l'anneau tourne au défilement pour amener chaque service devant, à droite du logo, puis elles restent
-// en haut pendant que le logo reprend sa descente.
-const SERV_EXIT = 0.0175; // sortie, en scène (p 0.9075 → 0.925)
+// Services, pendant la redescente : un lieu de la scène, comme l'espace des bustes ou le ciel des projets.
+// Le logo s'arrête dans le ciel du coucher ; la caméra le quitte et vole vers quatre grands mots en laque
+// blanche (la même matière que le logo) qui flottent dans le ciel, en colonne. Elle s'arrête devant chacun
+// (sa phrase s'affiche en bas à gauche), descend au suivant, puis revient au logo qui reprend sa descente.
+const SERV_EXIT = 0.0175;
 const SERVICES = [
-  ['01', 'Création', 'Un site sur mesure, pensé pour votre métier,', 'du premier croquis à la mise en ligne.', 'ndoto'],
-  ['02', 'Design', 'Une identité claire et des pages', 'qui donnent envie de rester.', 'miette5'],
-  ['03', 'Développement', 'Rapide, accessible, animé quand il le faut,', 'lisible sur tous les écrans.', 'vantar2'],
-  ['04', 'Maintenance', 'On reste là après : mises à jour,', 'sauvegardes et petites évolutions.', 'ville-2cv'],
+  ['01', 'Création', 'CRÉATION', 'Un site sur mesure, pensé pour votre métier, du premier croquis à la mise en ligne.'],
+  ['02', 'Design', 'DESIGN', 'Une identité claire et des pages qui donnent envie de rester.'],
+  ['03', 'Développement', 'DÉVELOPPEMENT', 'Rapide, accessible, animé quand il le faut, lisible sur tous les écrans.'],
+  ['04', 'Maintenance', 'MAINTENANCE', 'On reste là après : mises à jour, sauvegardes et petites évolutions.'],
 ];
-const SV_W = 1.3, SV_H = 1.69, SV_R = 2.0;
-const servK = $('.svk');
-const servCards = SERVICES.map((s, i) => {
-  const m = new THREE.ShaderMaterial({
-    transparent: true, toneMapped: false, depthWrite: false,
-    uniforms: { map: { value: null }, uA: { value: 0 }, uDim: { value: 0 }, uSize: { value: new THREE.Vector2(SV_W, SV_H) } },
-    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform sampler2D map; uniform float uA, uDim; uniform vec2 uSize; varying vec2 vUv;
-      void main(){ float r = 0.08; vec2 q = abs(vUv - 0.5) * uSize - (uSize * 0.5 - r);
-        float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
-        float a = (1.0 - smoothstep(-0.005, 0.005, d)) * uA; if (a < 0.01) discard;
-        vec3 c = texture2D(map, vUv).rgb;
-        c = mix(c, vec3(1.0), smoothstep(-0.04, 0.0, d) * 0.5);          // liseré clair
-        c *= vec3(1.0, 0.95, 0.9);                                       // dans la lumière du coucher
-        c = mix(c, vec3(0.42, 0.22, 0.36), uDim);                          // les cartes qui ne sont pas devant se fondent dans le ciel
-        gl_FragColor = vec4(c, a);
-        #include <colorspace_fragment>
-      }`,
+const SV_EM = 1.15, SV_GAP = 4.4;                 // hauteur d'un mot (m) et écart vertical entre deux mots
+const SV_OFF = new THREE.Vector3(8.5, 1.6, -11);  // la colonne de mots, par rapport au logo arrêté
+const SV_CAM = new THREE.Vector3(0, 0.2, 10.5);   // la caméra devant chaque mot
+const servWords = new THREE.Group(); servWords.visible = false; scene.add(servWords);
+const servUI = $('.svd'), servN = $('.svd .n'), servP = $('.svd p:last-child'), servK = $('.svk');
+fetch('data/services-mots.json').then(r => r.json()).then(({ upm, words }) => {
+  const [face, edge] = logo.children[0].material;
+  SERVICES.forEach(([, , W], k) => {
+    const { d, w } = words[W];
+    const data = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${d}"/></svg>`);
+    const shapes = [];
+    for (const p of data.paths) for (const s of SVGLoader.createShapes(p)) {
+      const pts = s.extractPoints(6);
+      const sh = new THREE.Shape(pts.shape.map(v => new THREE.Vector2(v.x, -v.y)));
+      sh.holes = pts.holes.map(h => new THREE.Path(h.map(v => new THREE.Vector2(v.x, -v.y))));
+      shapes.push(sh);
+    }
+    const geo = new THREE.ExtrudeGeometry(shapes, { depth: upm * 0.16, bevelEnabled: true, bevelThickness: upm * 0.03, bevelSize: upm * 0.018, bevelSegments: 3, curveSegments: 4 });
+    geo.translate(-w / 2, -upm * 0.36, 0);
+    geo.scale(SV_EM / upm, SV_EM / upm, SV_EM / upm);
+    geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, [face, edge]);
+    m.position.set(0, -k * SV_GAP, 0);
+    m.userData.k = k;
+    servWords.add(m);
   });
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(SV_W, SV_H), m);
-  mesh.visible = false; mesh.renderOrder = 5; scene.add(mesh);
-  return mesh;
-});
-// image de chaque carte : la photo du projet, un dégradé, le numéro, le nom en Anton et la phrase
-async function drawServ() {
-  try { await Promise.all([document.fonts.load('400 100px Anton'), document.fonts.load('400 40px "Inter Tight"')]); } catch (e) {}
-  await Promise.all(SERVICES.map(([n, name, l1, l2, img], i) => new Promise(res => {
-    const im = new Image(); im.onload = im.onerror = () => {
-      const W = 640, H = Math.round(640 * SV_H / SV_W), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-      const g = cv.getContext('2d');
-      g.fillStyle = '#3a1d3a'; g.fillRect(0, 0, W, H);
-      if (im.naturalWidth) { const s = Math.max(W / im.naturalWidth, H / im.naturalHeight); g.drawImage(im, (W - im.naturalWidth * s) / 2, (H - im.naturalHeight * s) / 2, im.naturalWidth * s, im.naturalHeight * s); }
-      const gr = g.createLinearGradient(0, H * 0.35, 0, H); gr.addColorStop(0, 'rgba(40,12,40,0)'); gr.addColorStop(1, 'rgba(40,12,40,.88)');
-      g.fillStyle = gr; g.fillRect(0, 0, W, H);
-      g.fillStyle = 'rgba(255,255,255,.82)'; g.font = '500 22px "Inter Tight", sans-serif'; g.fillText(n + '  ·  SERVICES', 40, H - 230);
-      g.fillStyle = '#FFF3DC'; let fs = 92; g.font = `400 ${fs}px Anton, Impact, sans-serif`;
-      while (g.measureText(name.toUpperCase()).width > W - 80) { fs -= 4; g.font = `400 ${fs}px Anton, Impact, sans-serif`; }
-      g.fillText(name.toUpperCase(), 40, H - 128);
-      g.fillStyle = 'rgba(255,255,255,.9)'; g.font = '400 25px "Inter Tight", sans-serif';
-      g.fillText(l1, 40, H - 76); g.fillText(l2, 40, H - 44);
-      const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-      servCards[i].material.uniforms.map.value = t; renderer.initTexture(t); res();
-    }; im.src = `img/${img}.webp`;
-  })));
-}
-const servReady = drawServ();
-const _sv = new THREE.Vector3();
+}).catch(() => {});
+const svL = new THREE.Vector3(), _sp = new THREE.Vector3(), _sq = new THREE.Quaternion(), _sb = new THREE.Vector3(), _sbq = new THREE.Quaternion(), _sm = new THREE.Matrix4(), _sv3 = new THREE.Vector3();
+let svHave = false, svShown = -1;
+const station = (k, out) => out.copy(svL).add(SV_OFF).add(_sv3.set(0, -k * SV_GAP, 0));
 function servFrame(p) {
-  const exitT = svT > 0 ? 0 : clamp01((p - 0.9075) / SERV_EXIT);
-  const vis = (svT > 0 || (p > 0.9075 && exitT < 1)) && servCards[0].material.uniforms.map.value;
-  const inn = svT > 0 ? clamp01(svT / 0.2) : 1;
-  const pos = (svT > 0 ? clamp01((svT - 0.2) / 0.72) : 1) * 3; // service devant : 0 → 3
-  const ca = Math.atan2(camera.position.x - logo.position.x, camera.position.z - logo.position.z);
-  servCards.forEach((m, i) => {
-    m.visible = !!vis; if (!vis) return;
-    const k = ease(clamp01((inn - i * 0.1) / 0.6)), o = ease(clamp01((exitT - i * 0.06) / 0.7));
-    // une grande roue verticale autour du logo, côté droit : la carte du service en cours à 3 heures,
-    // la suivante monte d'en bas, la précédente part vers le haut
-    const th = (pos - i) * 0.85;
-    const rx = Math.cos(ca), rz = -Math.sin(ca);
-    const R = SV_R * (0.85 + 0.15 * k);
-    m.position.set(logo.position.x + rx * Math.cos(th) * R + Math.sin(ca) * 0.4, logo.position.y + Math.sin(th) * R + (1 - k) * -3.5 + o * 6, logo.position.z + rz * Math.cos(th) * R + Math.cos(ca) * 0.4);
-    m.rotation.set(0, ca, -th * 0.18);
-    const front = Math.max(0, 1 - Math.abs(i - pos));               // 1 = la carte du service en cours
-    m.material.uniforms.uA.value = k * (1 - o) * clamp01((1.75 - Math.abs(th)) / 0.5);
-    m.material.uniforms.uDim.value = (1 - front) * 0.3;
-    m.scale.setScalar(0.84 + 0.16 * front);
-  });
-  servK.style.opacity = vis ? (ease(inn) * (1 - ease(clamp01(exitT * 3))) * 0.85).toFixed(3) : 0;
-  return vis;
+  if (svT > 0 && !svHave) { svL.copy(logo.position); svHave = true; }
+  if (svT > 0) svL.copy(logo.position); // le logo est arrêté pendant la pause
+  const near = svHave && p > 0.86 && p < 0.95 && servWords.children.length === 4;
+  servWords.visible = near;
+  if (!near) { servUI.style.opacity = 0; servK.style.opacity = 0; return false; }
+  servWords.position.copy(svL).add(SV_OFF);
+  const t = performance.now() / 1000;
+  servWords.children.forEach(m => { const k = m.userData.k; m.rotation.set(Math.sin(t * 0.4 + k) * 0.03, -0.06 + Math.sin(t * 0.3 + k * 2) * 0.05, 0); m.position.x = Math.sin(t * 0.25 + k * 1.3) * 0.15; });
+  if (svT <= 0) { servUI.style.opacity = 0; servK.style.opacity = 0; return false; }
+  // trajet : logo → mot 1 → … → mot 4 → logo ; arrêt devant chaque mot
+  const u = svT;
+  let pos = 0, back = 0;
+  if (u < 0.14) { back = 1 - ease(u / 0.14); pos = 0; }
+  else if (u > 0.86) { back = ease((u - 0.86) / 0.14); pos = 3; }
+  else { const f = (u - 0.14) / 0.72 * 3.999, i = Math.floor(f), fr = f - i; pos = Math.min(3, i + ease(clamp01((fr - 0.55) / 0.45))); }
+  const i0 = Math.floor(pos), fr = pos - i0;
+  station(i0, _sp); station(Math.min(3, i0 + 1), _sb); _sp.lerp(_sb, fr);           // le mot visé
+  const look = _sp.clone();
+  const camP = _sp.add(SV_CAM);
+  _sm.lookAt(camP, look, camera.up); _sq.setFromRotationMatrix(_sm);
+  // départ et retour : on part de la caméra normale (qui suit le logo) et on y revient
+  _sbq.copy(camera.quaternion); _sb.copy(camera.position);
+  camera.position.copy(camP).lerp(_sb, back);
+  // un petit arc pendant le trajet logo ↔ mots, pour ne pas traverser le logo
+  camera.position.y += Math.sin(back * Math.PI) * 1.6;
+  camera.quaternion.copy(_sq).slerp(_sbq, back);
+  camera.updateMatrixWorld();
+  // texte du service en face
+  const cur = Math.round(pos), sh = (1 - back) * (1 - Math.min(1, Math.abs(pos - cur) * 4));
+  if (cur !== svShown) { svShown = cur; servN.textContent = `${SERVICES[cur][0]} / 04 · ${SERVICES[cur][1]}`; servP.textContent = SERVICES[cur][3]; }
+  servUI.style.opacity = sh.toFixed(3);
+  servK.style.opacity = ((1 - back) * 0.85).toFixed(3);
+  return true;
 }
 const reel = $('#reel'), pnum = $('#pnum'), pcat = $('#pcat'), plink = $('#plink');
 let reelIdx = -1;

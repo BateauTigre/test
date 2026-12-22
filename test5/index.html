@@ -169,6 +169,9 @@ html.gal-open,html.gal-open body{overflow:hidden}
 .scrim{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(12,28,80,.32) 0%,rgba(12,28,80,.14) 38%,rgba(12,28,80,0) 58%)}
 .svk{position:absolute;left:clamp(18px,4.5vw,72px);top:clamp(76px,11vh,120px);font-size:.78rem;letter-spacing:.22em;text-transform:uppercase;font-weight:500;opacity:0;text-shadow:0 1px 14px rgba(40,10,40,.45)}
 .svk span{opacity:.7}
+.svd{position:absolute;left:clamp(18px,4.5vw,72px);bottom:clamp(54px,9vh,96px);max-width:26rem;opacity:0;text-shadow:0 1px 16px rgba(40,10,40,.5);pointer-events:none}
+.svd .n{font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;font-weight:500;opacity:.85;margin-bottom:.7rem}
+.svd p:last-child{font-size:clamp(1.15rem,1.6vw,1.5rem);line-height:1.35;letter-spacing:-.015em}
 /* grands textes : tout le texte est là, le défilement change la phrase mise en valeur ;
    chaque bloc arrive par le bas et repart vers le haut, plus vite que le logo */
 .bt{position:absolute;left:clamp(20px,4.5vw,72px);top:50%;width:min(44rem,42vw);visibility:hidden;will-change:transform;text-shadow:0 1px 22px rgba(10,30,90,.38),0 0 2px rgba(10,30,90,.25)}
@@ -263,6 +266,7 @@ html:not(.loaded) body{overflow:hidden}
   </section>
 
   <p class="svk" aria-hidden="true">(02) Services <span>· Ce qu’on fait</span></p>
+  <div class="svd" aria-live="polite"><p class="n"></p><p></p></div>
 
   <section class="end" id="contact">
     <p>Un projet en tête ? Parlons de votre site.</p>
