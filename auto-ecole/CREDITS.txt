@@ -1,0 +1,4 @@
+Clignote, site de démonstration d’une entreprise fictive, fait par Obtura Studio.
+
+Dessins, logo et code : Obtura Studio. Aucune photo, aucune bibliothèque extérieure.
+Polices : Overpass (dessinée d’après l’écriture des panneaux routiers américains). Licence SIL Open Font License 1.1 (voir fonts/LICENCE-*).

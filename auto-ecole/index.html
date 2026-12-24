@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clignote, auto-école à Nantes (démonstration)</title>
+<meta name="description" content="Garez la voiture pour de vrai dans la page, puis réservez votre première leçon à Nantes. Site de démonstration, entreprise fictive.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#8ED16C">
+<meta property="og:type" content="website"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Clignote, auto-école à Nantes (démonstration)"><meta property="og:description" content="Garez la voiture pour de vrai dans la page, puis réservez votre première leçon à Nantes.">
+<meta property="og:url" content="https://bateautigre.github.io/test/auto-ecole/index.html"><meta property="og:image" content="https://bateautigre.github.io/test/auto-ecole/img/partage.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/overpass-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/overpass-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body class="">
+<a class="evite" href="index.html#contenu">Aller au contenu</a>
+<header class="tete">
+<a class="logo" href="index.html" aria-label="Clignote, accueil"><svg viewBox="0 0 300 64" aria-hidden="true"><path d="M4 32L34 6V20H60V44H34V58Z" fill="#FFC61A" stroke="#262A33" stroke-width="5" stroke-linejoin="round" class="cligno"/><text x="74" y="47" font-family="Overpass" font-weight="900" font-size="46" letter-spacing="-1.500" fill="#262A33">Clignote</text></svg></a>
+<nav class="nav" aria-label="Pages"><a href="index.html" aria-current=page>Le créneau</a><a href="formules.html">Les prix</a><a href="code.html">Tester son code</a></nav>
+<p class="demo">Site de démonstration, entreprise fictive, réalisé par Obtura Studio</p>
+</header>
+<main id="contenu" tabindex="-1">
+
+<section class="jeu" aria-label="Le jeu du créneau"><canvas id="rue" role="img" aria-label="Vue de dessus : une voiture jaune à garer entre deux voitures stationnées, à droite"></canvas>
+<div class="titre panneau"><h1>Auto-école à Nantes. Commencez par un créneau.</h1><p>Garez la voiture jaune à droite, entre les deux autres. Ici, un choc ne coûte rien.</p></div>
+<div class="bord"><div class="pedales"><button type="button" id="recule">Recule</button><button type="button" id="avance">Avance</button></div>
+<label class="volant"><svg viewBox="-50 -50 100 100" aria-hidden="true"><g id="roue" fill="none" stroke="#fff"><circle r="40" stroke-width="11"/><path d="M-40 0H40M0 0V40" stroke-width="9"/><circle r="11" fill="#FFC61A" stroke="none"/><path d="M-6-40H6" stroke="#FFC61A" stroke-width="11"/></g></svg><div><span><b>Volant</b></span><input type="range" id="volant" min="-36" max="36" value="0" step="1" aria-label="Volant, de gauche à droite"><span aria-hidden="true"><i>Gauche</i><i>Droite</i></span></div></label>
+<p class="message" id="message" role="status">Gardez une pédale appuyée. Au clavier : les quatre flèches.</p>
+<div class="aides"><button type="button" class="btn" id="montre">Montrez-moi</button><button type="button" class="btn nu" id="encore">Recommencer</button></div></div></section>
+<section class="trajet"><h2>Le permis, dans l’ordre</h2><ol class="bornes"><li style="--h:40px"><div class="panneau blanc"><h3>Vous venez nous voir</h3><p>Une heure au volant avec un moniteur, 45 €. On vous dit combien d’heures prévoir, sans gonfler.</p></div></li><li style="--h:96px"><div class="panneau "><h3>Le code</h3><p>En ligne chez vous ou en salle le mardi et le jeudi soir. L’examen coûte 30 €.</p></div></li><li style="--h:60px"><div class="panneau "><h3>Les leçons</h3><p>Une ou deux heures, on vient vous chercher au lycée, à la fac ou au travail.</p></div></li><li style="--h:130px"><div class="panneau "><h3>L’examen blanc</h3><p>35 minutes, avec un autre moniteur que le vôtre. Il ne vous fait pas de cadeau.</p></div></li><li style="--h:76px"><div class="panneau jaune"><h3>L’examen</h3><p>On vous accompagne et on attend avec vous. Le résultat arrive deux jours plus tard.</p></div></li></ol><div class="chaussee" aria-hidden="true"><svg viewBox="0 0 200 92" aria-hidden="true"><rect x="4" y="4" width="192" height="84" rx="26" fill="#FFC61A" stroke="#262A33" stroke-width="6"/><path d="M128 14C146 20 146 72 128 78L112 72V20Z" fill="#262A33"/><path d="M40 16C32 26 32 66 40 76L56 72V20Z" fill="#262A33"/><rect x="64" y="26" width="42" height="40" rx="5" fill="#fff" stroke="#262A33" stroke-width="4"/><path d="M186 14l8 10M186 78l8-10" stroke="#fff" stroke-width="6"/></svg></div></section>
+<section class="equipe"><div><h2>Le même moniteur du début à la fin</h2><p>C’est bête, mais ça change tout : il sait ce que vous avez raté la semaine dernière. S’il est malade, on vous prévient la veille et vous choisissez de reporter ou non.</p><p>Vous annulez jusqu’à 48 heures avant sans payer. Vos heures non utilisées vous sont remboursées si vous arrêtez.</p></div><div class="panneau blanc"><h3 style="font-size:1.6rem;margin-bottom:.5rem">Trois voitures</h3><p>Deux boîtes manuelles et une automatique, toutes avec doubles commandes et caméra de recul débranchée. On apprend à regarder.</p></div></section>
+<section class="inscrire" id="inscrire"><div><h2>Une heure d’essai, 45 €</h2><ul><li>Elle est déduite si vous vous inscrivez</li><li>Aucun papier à apporter, juste votre carte d’identité</li><li>Dès 15 ans pour la conduite accompagnée</li></ul></div>
+<form data-demo="Dans une vraie auto-école, on vous rappellerait pour fixer l’heure.">
+<label class="champ"><span>Votre prénom</span><input id="prenom" name="prenom" autocomplete="given-name" required data-erreur="Écrivez votre prénom."></label>
+<label class="champ"><span>Votre téléphone</span><input id="tel" name="tel" type="tel" autocomplete="tel" required pattern="[0-9 +.]{10,}" data-erreur="Écrivez un numéro à 10 chiffres."></label>
+<label class="champ"><span>Quel jour vous arrange</span><input id="jour" name="jour" type="date" required data-erreur="Choisissez une date à partir de demain."></label>
+<label class="champ"><span>Boîte</span><select id="boite" name="boite"><option>Manuelle</option><option>Automatique</option><option>Je ne sais pas encore</option></select></label>
+<div class="plein"><button class="btn nu">Réserver l’heure d’essai</button><p style="margin-top:1rem">Vos infos restent dans cette page. <a href="confidentialite.html">En savoir plus</a></p><p class="reponse" role="status" hidden></p></div></form></section>
+<section class="avis"><div class="panneau"><h2>Ici, les vrais avis de vos élèves</h2><p>On n’en invente pas pour une démo. Sur votre site, on affiche ceux que vous avez déjà, avec leur date et leur source.</p></div></section>
+</main>
+<footer class="pied">
+<div class="pied-haut"><div class="direction"><p>Boulevard des Demi-Tours</p><p>Quartier Beaujoire, Nantes</p></div><p><b>Bureau</b><br>Lundi au vendredi, 10 h à 12 h 30 et 14 h à 19 h<br>Samedi, 10 h à 13 h</p><p><b>Leçons</b><br>Lundi au samedi, 8 h à 20 h</p><p><a href="tel:+33261914078">02 61 91 40 78</a><br><a href="mailto:bonjour@clignote.example">bonjour@clignote.example</a></p></div>
+<div class="bas"><p>Site de démonstration, entreprise fictive, réalisé par Obtura Studio. L’auto-école, l’adresse, les prix et les horaires sont inventés.</p>
+<p class="legal"><a href="mentions-legales.html">Mentions légales</a> <a href="confidentialite.html">Confidentialité</a> <a href="mailto:contact@obturastudio.fr">Écrire à Obtura Studio</a></p></div>
+</footer>
+<script src="js/creneau.js" defer></script><script src="js/formulaire.js" defer></script>
+</body>
+</html>
