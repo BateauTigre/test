@@ -1,4 +1,4 @@
-import { nantes, plages, plus, hm, scene, lampe, calme, mobile } from './outils.js';
+import { nantes, plages, plus, hm, scene, lampe, calme, mobile, effacer } from './outils.js';
 import { FILM, MOTS, prises, pierreDe } from './prises.js';
 import { LETTRES } from './etat.js';
 
@@ -22,10 +22,10 @@ function montage() {
 }
 
 async function tourner() {
-  const f = await scene(toile, FILM, { dedans: true }); if (!f) return; let M = montage(), ou = '', bouge = 0, dernier = -1; const L = lampe($('incliner'));
+  const f = await scene(toile, FILM, { dedans: true }); if (!f) return; let M = montage(), ou = '', bouge = 0, dernier = -1; const L = lampe($('incliner')), voile = effacer(document.querySelectorAll('.gemme .dit'));
   const cadre = () => { f.motL = innerHeight > innerWidth ? 3.5 : Math.min(6.2, 3.9 * innerWidth / innerHeight); }; cadre();
   const placer = t => {
-    const y = scrollY, [v, s] = M(y); if (y !== dernier) { dernier = y; bouge = t; }
+    const y = scrollY, [v, s] = M(y); if (y !== dernier) { dernier = y; bouge = t; voile(); }
     if (s !== ou) { ou = s; const p = pierreDe(s); racine.dataset.pierre = p; if (p !== f.e.pierre) f.definir({ ...f.e, pierre: p }); f.nommer(s.startsWith('p-') ? MOTS[p] : f.nom); }
     const seul = L.pris ? 0 : 1, a = t / 1000; let x = L.x * .85 + seul * Math.sin(a * .55) * .55, z = L.y * .4 + seul * Math.sin(a * .37) * .18;
     v.lx += x; v.ly = Math.max(-.35, Math.min(1.1, v.ly + z)); v.tx += x * 3.5; v.ty += z * 6; v.ox += L.x * .012 * v.foc; v.oy += L.y * .008 * v.foc;

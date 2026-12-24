@@ -41,3 +41,9 @@ export function lampe(bt) {
   }
   return L;
 }
+
+/* écran en hauteur : le texte s'efface en montant, avant de passer devant la pierre */
+export function effacer(blocs) {
+  const l = [...blocs].map(b => [b, 1]);
+  return () => { const H = innerHeight, D = H > innerWidth; for (const x of l) { const t = x[0].getBoundingClientRect().top / H, o = !D || x[0].contains(document.activeElement) ? 1 : Math.max(0, Math.min(1, (t - .20) / .14)); if (Math.abs(o - x[1]) > .01 || (o !== x[1] && (o === 0 || o === 1))) { x[1] = o; x[0].style.opacity = o; } } };
+}

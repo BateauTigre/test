@@ -9,9 +9,9 @@ export const METAUX = { jaune: [1.0, .66, .24], rose: [1.0, .62, .44], gris: [.8
 export const PIERRES = {
   diamant:    { n: 2.417, d: .040, a: [.004, .004, .007], culasse: 40.9, l: [.95, 1.0, 1.08], v: [.045, .065, .068] },
   saphir:     { n: 1.766, d: .016, a: [.74, .40, .040], culasse: 42.5, l: [.10, .32, 1.7], v: [.010, .036, .10] },
-  emeraude:   { n: 1.578, d: .012, a: [.92, .13, .40], culasse: 44, l: [.06, 1.25, .42], v: [.008, .072, .038] },
+  emeraude:   { n: 1.578, d: .012, a: [.92, .13, .40], culasse: 44, l: [.05, 1.12, .60], v: [.008, .072, .038] },
   tourmaline: { n: 1.632, d: .015, a: [.045, .50, .20], culasse: 43.5, l: [1.6, .24, .66], v: [.060, .026, .052] },
-  grenat:     { n: 1.76, d: .020, a: [.09, 1.05, .74], culasse: 42.5, l: [1.7, .20, .10], v: [.072, .030, .014] },
+  grenat:     { n: 1.76, d: .020, a: [.09, 1.05, .74], culasse: 42.5, l: [1.6, .10, .09], v: [.072, .030, .014] },
   aucune:     { n: 1.5, d: 0, a: [0, 0, 0], culasse: 41, l: [0, 0, 0], v: [.026, .045, .030] }
 };
 
@@ -136,7 +136,7 @@ void main(){
 
 /* ------------------------------------------------------------------ pierre */
 const fsPierre = (N, B, dedans) => TETE + `${dedans ? 'in vec2 vQ;' : 'in vec3 vP, vN, vW; in float vZ;'} out vec4 o;
-uniform mat4 uM; uniform vec3 uOeilL, uF, uAbs, uCX, uCY, uCZ; uniform vec4 uPl[${N}]; uniform float uSerti2, uIor, uDisp, uSerti, uEch, uEntree, uMotF, uMotL, uMotY, uTempo, uFond, uZ; uniform vec2 uTan, uDec2; uniform sampler2D uMot;
+uniform mat4 uM; uniform vec3 uOeilL, uF, uAbs, uCX, uCY, uCZ; uniform vec4 uPl[${N}]; uniform float uSerti2, uIor, uDisp, uSerti, uEch, uEntree, uMotF, uMotL, uMotY, uTempo, uFond, uZ, uFeu; uniform vec2 uTan, uDec2; uniform sampler2D uMot;
 ${MONDE}
 vec3 monde(vec3 d){ return mat3(uM)*d; }
 vec3 lampes(vec3 w){
@@ -166,12 +166,14 @@ void main(){
   vec3 c=vec3(0.), p, d, T=vec3(1.), acc=vec3(0.), D;
   ${dedans ? `D=normalize(uCX*(vQ.x+uDec2.x)*uTan.x+uCY*(vQ.y+uDec2.y)*uTan.y-uCZ); p=uOeilL; d=D; T=exp(-uAbs*1.9)*1.0;`
     : `vec3 N=normalize(vN); D=normalize(vP-uOeilL); float ci=max(-dot(D,N),0.), F=fresnel(ci,uIor)*uEntree;
-  vec3 Rw=monde(reflect(D,N)); c=F*reflet(vW,Rw,.015)*(uSerti2>0.?.62:1.); c+=F*lampes(Rw)*.8;
+  vec3 Rw=monde(reflect(D,N)); vec3 tn=uTeinte/max(max(uTeinte.r,uTeinte.g),uTeinte.b); c=F*reflet(vW,Rw,.015)*(uSerti2>0.?.30*mix(vec3(1.),tn,.75):vec3(1.)); c+=F*lampes(Rw)*.8;
   p=vP; d=refract(D,N,1./mix(1.,uIor,uEntree)); T=(1.-F)*exp(-uAbs*uSerti2); if(dot(d,d)<.5) d=-N;`}
-  vec3 ior=vec3(uIor-uDisp,uIor,uIor+uDisp); float mot=0.; vec3 mc=vec3(0.);
+  vec3 ior=vec3(uIor-uDisp,uIor,uIor+uDisp); float mot=0.; vec3 mc=vec3(0.), feu=vec3(0.), iris=vec3(0.); vec3 Fl=normalize(vec3(-uLd.x*.55,.62,-uLd.z*.55)*mat3(uM)), Fm=normalize(vec3(uLd.z,.5,-uLd.x)*mat3(uM));
   for(int i=0;i<${B};i++){
     float t=1e5; vec3 n=vec3(0.,1.,0.);
     for(int k=0;k<${N};k++){ float dn=dot(d,uPl[k].xyz); if(dn>1e-4){ float q=(uPl[k].w-dot(p,uPl[k].xyz))/dn; if(q<t&&q>-.05){t=q;n=uPl[k].xyz;} } }
+    ${dedans ? '' : `for(int j=0;j<3;j++){ vec3 q=normalize(d+(float(j)-1.)*uDisp*(uSerti2>0.?2.:4.5)*cross(n,d)); float a=dot(q,Fl), b=dot(q,Fm); feu[j]+=exp(-float(i)*.38)*(.022+.17*smoothstep(.35,.95,a)+1.05*smoothstep(.90,.985,a)+.75*smoothstep(.86,.97,b)); }
+    if(uSerti2<=0.&&i>0){ float a=max(dot(d,Fl),dot(d,Fm)), h=fract((a-.74)*3.1+dot(n,vec3(1.7,.6,2.3))); iris+=exp(-float(i)*.25)*smoothstep(.80,.90,a)*smoothstep(1.,.95,a)*step(.60,fract(dot(n,vec3(7.3,3.1,5.7))+dot(d,Fl)*1.3))*max(vec3(1.)-abs(vec3(h*3.-.4,h*3.-1.5,h*3.-2.6)),0.); }`}
     t=max(t,0.); p+=d*t; T*=exp(-uAbs*t*uEch);
     if(uMotF>.002 && i<3){ // le nom, écrit derrière la pierre : chaque facette le décale et sépare ses couleurs
       vec3 e=uOeilL; float k=(uMotY-e.y)/min(D.y,-.05); vec2 q=(i==0)?(e+D*k).xz:p.xz*1.15; vec2 s=n.xz*(i==0?.045:.42)*uMotL*.5;
@@ -185,8 +187,8 @@ void main(){
     if(k3.b>0.) acc.b+=T.b*(1.-Fi)*voir(ior.b*d+(sqrt(k3.b)-ior.b*co)*n).b;
     T*=Fi; d=reflect(d,-n);
   }
-  acc+=T*(.05+uTeinte*.10); c+=acc*1.1;
-  c=c*(1.-.45*mot*uMotF)+mc*uMotF*vec3(2.5,2.4,2.2);
+  acc+=T*(.05+uTeinte*.10); c+=acc*1.1; ${dedans ? '' : 'vec3 plus=(1.-F)*(uSerti2>0.?feu*uTeinte*tn*.62+feu*feu*feu*.10*uLc/max(uLc.g,.01):iris*1.5)*uFeu;'}
+  ${dedans ? '' : 'if(uSerti2<=0.){ c=mix(vec3(dot(c,vec3(.333))),c,1.35)*.62; c/=1.+.35*max(c.r,max(c.g,c.b)); } c+=plus;'} c=c*(1.-.45*mot*uMotF)+mc*uMotF*vec3(2.5,2.4,2.2);
   o=vec4(${dedans ? 'c,uZ' : 'brume(c,vW),vZ'});
 }`;
 const VS_PLEIN = `#version 300 es
@@ -265,6 +267,7 @@ void main(){
   float nr=uIor+(float(ch)-1.)*uDisp; vec3 d=refract(-L,normalize(n+b),1./nr); float T=.95*ci, dist=0.;
   for(int i=0;i<=saut;i++){
     float t=1e5; for(int k=0;k<${N};k++){ float dn=dot(d,uPl[k].xyz); if(dn>1e-4){ float q=(uPl[k].w-dot(p,uPl[k].xyz))/dn; if(q<t&&q>-.05){t=q;n=uPl[k].xyz;} } }
+    
     t=max(t,0.); p+=d*t; dist+=t; vec3 m=normalize(n+vec3(sin(p.y*2.+p.z*1.7),0.,cos(p.x*1.9))*.030); float co=dot(d,m), k2=1.-nr*nr*(1.-co*co), Fi=1.;
     if(k2>0.){ float ct=sqrt(k2), a=(nr*co-ct)/(nr*co+ct); Fi=clamp(a*a,0.,1.); }
     if(i==saut){ if(k2<=0.) return; T*=1.-Fi; d=nr*d+(sqrt(k2)-nr*co)*m; } else { T*=Fi; d=reflect(d,m); }
@@ -431,7 +434,7 @@ export class Film {
     this.passeCaus(); if (!ded) this.passeOmbre();
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.ms.f); gl.viewport(0, 0, W, H); gl.clearColor(this.ai[0] * .28, this.ai[1] * .28, this.ai[2] * .28, 200); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND);
     const met = METAUX[e.metal], loc = a => [0, 1, 2].map(i => this.M[i * 4] * a[0] + this.M[i * 4 + 1] * a[1] + this.M[i * 4 + 2] * a[2]);
-    const gemme = d => { const { p, u } = this.pierreProg(d); gl.useProgram(p); this.commun(u); const M = mul(this.M, new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, this.yG, 0, 1])); gl.uniformMatrix4fv(u.uM, false, M); if (u.uDec) gl.uniform3f(u.uDec, 0, 0, 0); gl.uniform3fv(u.uOeilL, oG); gl.uniform3fv(u.uF, met); gl.uniform3fv(u.uAbs, this.g.a); gl.uniform4fv(u.uPl, this.plats); gl.uniform1f(u.uIor, this.g.n); gl.uniform1f(u.uDisp, this.g.d); gl.uniform1f(u.uSerti2, e.pierre === 'diamant' ? 0 : .8); gl.uniform1f(u.uSerti, e.serti === 'griffes' ? .75 : 1); gl.uniform1f(u.uEch, Math.min(1.4, 2.6 / this.R));
+    const gemme = d => { const { p, u } = this.pierreProg(d); gl.useProgram(p); this.commun(u); const M = mul(this.M, new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, this.yG, 0, 1])); gl.uniformMatrix4fv(u.uM, false, M); if (u.uDec) gl.uniform3f(u.uDec, 0, 0, 0); gl.uniform3fv(u.uOeilL, oG); gl.uniform3fv(u.uF, met); gl.uniform3fv(u.uAbs, this.g.a); gl.uniform4fv(u.uPl, this.plats); gl.uniform1f(u.uIor, this.g.n); gl.uniform1f(u.uDisp, this.g.d); gl.uniform1f(u.uFeu, v.lum); gl.uniform1f(u.uSerti2, e.pierre === 'diamant' ? 0 : .8); gl.uniform1f(u.uSerti, e.serti === 'griffes' ? .75 : 1); gl.uniform1f(u.uEch, Math.min(1.4, 2.6 / this.R));
       gl.uniform1f(u.uEntree, Math.min(1, Math.max(0, ds) / 2.4)); gl.uniform1f(u.uFond, d ? 1 : 1 - Math.min(1, Math.max(0, ds) / 9)); gl.uniform1f(u.uZ, v.foc); gl.uniform3fv(u.uCX, loc(cam.x)); gl.uniform3fv(u.uCY, loc(cam.y)); gl.uniform3fv(u.uCZ, loc(cam.z)); gl.uniform2f(u.uTan, asp / f, 1 / f); if (u.uDec2) gl.uniform2f(u.uDec2, v.dx, v.dy); gl.uniform1f(u.uMotF, v.mot); gl.uniform1f(u.uMotL, this.motL || 3); gl.uniform1f(u.uMotY, -.25 * this.R); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.texM); gl.uniform1i(u.uMot, 2); d ? this.plein() : this.trace(this.mP); };
     if (ded) { gl.disable(gl.DEPTH_TEST); gemme(true); }
     else {

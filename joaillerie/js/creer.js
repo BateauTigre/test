@@ -6,7 +6,7 @@ let e = lire(), b = null, vue = 'face', tour = null, minuteur;
 
 /* les trois prises de vue, calculées pour le cadre disponible */
 const VUES = {
-  face: a => { const ro = f().ro, h = e.pierre === 'aucune' ? 2 * ro + 5 : 2 * ro + 9, d = Math.max(h / (innerWidth < 900 ? .54 : .47), (2 * ro + 6) / (.56 * a)); return { ox: 0, oy: h * .5 + d * .10, oz: d, cx: 0, cy: h * .5 - 1.6, cz: 0, fov: .55, foc: d - 1, ap: 5, couche: 0, cone: .17, ty: 10, nom: 0 }; },
+  face: a => { const ro = f().ro, h = e.pierre === 'aucune' ? 2 * ro + 5 : 2 * ro + 9, d = Math.max(h / (innerWidth < 900 ? .54 : .47), (2 * ro + 6) / (.56 * a)); return { ox: 0, oy: h * .5 + d * .27, oz: d, cx: 0, cy: h * .5 - 1.6, cz: 0, fov: .55, foc: d - 1, ap: 5, couche: 0, cone: .17, ty: 10, nom: 0 }; },
   dessus: a => { const g = f().pg, y = g[1], l = e.pierre === 'aucune' || e.serti === 'etoile' ? 17 : 13, d = Math.max(l / .56, l * 1.05 / (.56 * a)); return { ox: 0, oy: y + d * .80, oz: d * .60, cx: 0, cy: y - 1.4, cz: 0, fov: .55, foc: d - 1, ap: 6, couche: 0, cone: .17, ty: 14, nom: 0 }; },
   gravure: a => { const long = Math.max(10, Math.min(20, (f().ratio || 4) * 2.3 + 3)), d = Math.max(8.4, long / (.62 * a)); return e.cote === 'dehors' ? { ox: 0, oy: 4 + d * .40, oz: 10 + d, cx: 0, cy: .1, cz: 9, fov: .60, foc: d, ap: 6, couche: 1, cone: .16, ty: 2, nom: 0 } : { ox: .4, oy: Math.min(15, 2 + d * .72), oz: d * .86, cx: 0, cy: 2.1, cz: -.3, fov: .60, foc: Math.hypot(d * .86, d * .72) - .3, ap: 6, couche: 0, cone: .16, ty: 3, nom: 0 }; }
 };
@@ -72,3 +72,6 @@ maj(); if (e.gravure && !new URLSearchParams(location.search).has('anneau')) vue
   toile.addEventListener('pointermove', x => { if (der === null) return; const d = x.clientX - der; der = x.clientX; v = d; tourner((tour ?? b.v.lac) + d * .011); });
   const fin = () => { if (der !== null && !calme && Math.abs(v) > 2) tourner((tour ?? 0) + v * .05); der = null; v = 0; }; toile.addEventListener('pointerup', fin); toile.addEventListener('pointercancel', () => { der = null; });
 })();
+
+// sur ordinateur, la barre du prix se range quand le pied de page arrive
+new IntersectionObserver(x => $('barre').classList.toggle('range', x[0].isIntersecting && !$('barre').contains(document.activeElement))).observe(document.querySelector('.pied'));

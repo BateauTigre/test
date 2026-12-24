@@ -25,7 +25,8 @@ export function prises(debout) {
       const s = i % 2 ? 1 : -1, a = s * [.12, .26, .20, .32, .10][i];
       const v = (t, d, y, cy, nz, ny) => { const k = a + t * s, o = [Math.sin(k) * d, y, Math.cos(k) * d], g = D ? 0 : -s * (d * .16); // la pierre d'un côté, le texte de l'autre
         const c = [Math.cos(k) * -g * s * s, cy, Math.sin(k) * g]; return pr(o, c, { fov: D ? .80 : .60, foc: Math.hypot(d, y - 22.4) - .8, ap: D ? 5 : 6, cone: .15, lx: s * .55, ly: .6, ty: 16, nom: 1, nx: -Math.sin(k) * 34 + (D ? 0 : -g * 2.1), ny, nz, lum: 1.05 }); };
-      return [['p-' + p, .22, D ? v(-.05, 44, 24, 17, 29, 33) : v(-.05, 36, 24, 17, 52, 21)], ['p-' + p, .72, D ? v(.08, 25, 29, 19.6, 20, 23) : v(.08, 21, 30, 20.6, 41, 16)]];
+      return D ? [['p-' + p, .22, v(-.05, 40, 33, 16.6, 29, 26)], ['p-' + p, .66, v(.08, 25, 34, 19.4, 20, 21)], ['p-' + p, .88, { ...v(.12, 26, 35, 19.6, 20, 21), dy: -.34 }]]
+        : [['p-' + p, .22, v(-.05, 33, 32, 16.6, 52, 18.5)], ['p-' + p, .72, v(.08, 20, 34, 20.4, 41, 15)]];
     }),
     ['plante', .30, pr([-17.5, 9.5, 3.5], [-15, .6, -8.6], { fov: D ? .95 : .72, foc: 14, ap: 12, tx: -14, ty: 0, tz: -8, cone: .12, lx: .5, ly: .5 })],
     ['plante', .75, pr([-15, 7.8, 9.5], [-11.5, 1.4, -8], { fov: D ? .95 : .72, foc: 18.6, ap: 11, tx: -12, ty: 0, tz: -8, cone: .13, lx: .2, ly: .5 })],
