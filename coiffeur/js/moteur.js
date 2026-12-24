@@ -6,7 +6,7 @@ import { TEINTES } from './teintes.js';
 import { ciseaux as mailleCiseaux, chouchou, buste, cape } from './mailles.js';
 
 export const NP = 36;
-const SEG = 68, COL = NP + 2;
+const SEG = Math.min(innerWidth, innerHeight) < 700 ? 42 : 68, COL = NP + 2;
 export const doux = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 export const mel = (a, b, k) => a + (b - a) * k;
 export function alea(n) { let a = n | 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -46,7 +46,7 @@ const VS = `#version 300 es
 precision highp float; precision highp int;
 layout(location=0) in vec4 a; // meche, x dans la meche, z dans la meche, largeur
 layout(location=1) in vec4 b; // graine, ton, vagabondage, genre (0 corps, 1 surface, 2 cheveu seul)
-uniform mat4 PV; uniform vec3 OEIL; uniform float LN, PXL, FOU; uniform int PASSE;
+invariant gl_Position; uniform mat4 PV; uniform vec3 OEIL; uniform float LN, PXL, FOU, INCL; uniform int PASSE;
 ${COURBE}
 out vec4 vA; /* u, s, q, ton */ out vec3 vP, vT, vX; out vec4 vB; /* graine, pointe, genre, longueur du bout */ out vec3 vC; /* occlusion, largeur*/
 void main(){
@@ -63,13 +63,15 @@ void main(){
   float lar=a.w*w*bout;
   if(seul){ ox*=1.+FOU*(.25+.5*s)*(1.+.6*sin(s*9.+ph)); oz*=1.2; lar=max(a.w*.004,PXL*distance(OEIL,p.xyz)*.55); }
   float q=ox+(seul?0.:u*a.w);
-  vec3 P=p.xyz+X*(ox*w*bout+u*lar)+Z*(oz*w*bout*.8-(seul?0.:u*u*a.w*w*.42));
+  vec3 P=p.xyz+X*(ox*w*bout+u*lar)+Z*(oz*w*bout*.8-(seul?0.:u*u*a.w*w*.42)+(seul?0.:INCL*u*a.w*w*(fract(ph*.731)>.5?1.:-1.)*(.6+.8*fract(ph*1.37))));
   vA=vec4(u,s,clamp(q,-1.,1.),b.y); vP=P; vT=T; vX=X; vB=vec4(b.x,i0.z,b.w,i0.y); vC=vec3(clamp(.5+.5*oz,0.,1.)*i1.y,a.w,i0.x);
   gl_Position=PV*vec4(P,1.);
 }`;
 const FS_OMBRE = `#version 300 es
 precision highp float; in vec4 vA; in vec4 vB; void main(){ if(abs(vA.x)>.86||vB.z>1.5) discard; }`;
-const FS = fin => `#version 300 es
+/* temps : 0 tout en une fois ; 1 le cheveu visible seulement (profondeur) ; 2 l'éclairage, une seule fois par pixel */
+const FS = (fin, temps = 0) => `#version 300 es
+${temps ? '#define TEMPS' + temps : ''}
 ${fin ? '#define FIN' : ''}
 precision highp float; precision highp int;
 in vec4 vA; in vec3 vP, vT, vX; in vec4 vB; in vec3 vC; out vec4 o;
@@ -84,7 +86,14 @@ void main(){
   if(!seul){ al=1.-smoothstep(-.12,.12,abs(u)-.72-(m2.b-.5)*.62-(m1.b-.5)*.3);
     float fin=vB.w-mix(.012,.16,vB.y)*(m2.b*.6+m1.b*.5); al*=1.-smoothstep(-.004,.006,s-fin); al*=smoothstep(-.003,.003,s-vC.z-.022*(m2.b*.6+m1.b*.6)); }
   else al=.55*(1.-smoothstep(vB.w-.06,vB.w,s));
+#ifdef TEMPS2
+  al=1.;
+#else
   if(al<.06) discard;
+#endif
+#ifdef TEMPS1
+  o=vec4(film(A[1]*.3),al); return;
+#endif
 #ifdef FIN
   float rel=seul?0.:(g*.55-u*u*.9)*vC.y*.13; gl_FragDepth=gl_FragCoord.z+(-rel)*PZ*(1.-gl_FragCoord.z)*(1.-gl_FragCoord.z);
 #endif
@@ -190,9 +199,22 @@ function mecheTexture() {
   return { W, H, px };
 }
 
+/* Téléphone : la netteté suit l'appareil. Si baisser ne change rien (économie d'énergie, 30 images par seconde), on n'insiste pas. */
+function rythme(min) {
+  let t = [], q = 1, avant = 0, qa = 1, sans = 0, pause = 4, haut = 0, somme = 0; const r = { q: 1, trop: false };
+  r.mesure = ms => {
+    if (ms > 900 || pause-- > 0) return false; pause = 0; t.push(ms); somme += ms; if (t.length < 12 && (somme < 900 || t.length < 4)) return false; somme = 0; const m = t.sort((a, b) => a - b)[t.length >> 1]; t = [];
+    if (m <= 20.5) { avant = sans = haut = 0; return false; }
+    if (avant && m > avant * .9) { if (++sans > 1) { pause = 600; avant = sans = 0; if (m > 29 && m < 36) { r.q = q = qa; return true; } return false; } } else { sans = 0; qa = q; }
+    const n = Math.max(min, m > 110 ? 0 : q * Math.max(.62, Math.min(.88, Math.sqrt(15 / m)))); if (n === q) { if (m > 75 && ++haut > 1) r.trop = true; avant = 0; return false; }
+    avant = m; q = r.q = n; pause = 3; return true;
+  };
+  return r;
+}
+
 export class Scene {
   constructor(o) {
-    this.o = Object.assign({ meches: 170, rubans: 7, seuls: 5, dprMax: 2, graine: 5, teinte: 'henne', ombre: 1024, fin: true, garder: false }, o); this.c = this.o.canvas;
+    this.o = Object.assign({ meches: 170, rubans: 7, seuls: 5, dprMax: 2, graine: 5, teinte: 'henne', ombre: 1024, fin: true, garder: false, leger: false }, o); this.c = this.o.canvas;
     const gl = this.gl = this.c.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: this.o.garder });
     if (!gl) throw new Error('webgl2');
     this.np = NP; this.N = this.o.meches; const N = this.N, r = alea(this.o.graine);
@@ -213,7 +235,7 @@ export class Scene {
   va(P) { const gl = this.gl; if (!P.ok) { if (!gl.getProgramParameter(P.p, gl.LINK_STATUS)) throw new Error([gl.VERTEX_SHADER, gl.FRAGMENT_SHADER].map(t => gl.getShaderInfoLog(P.p['s' + t])).join('\n') + gl.getProgramInfoLog(P.p)); const n = gl.getProgramParameter(P.p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(P.p, i), k = a.name.replace('[0]', ''); P.u[k] = gl.getUniformLocation(P.p, a.name); } P.ok = true; } gl.useProgram(P.p); return P.u; }
   texture(w, h, fi, f, t, d, mag, wrap) { const gl = this.gl, x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, fi, w, h, 0, f, t, d || null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mag); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, mag); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap || gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap || gl.CLAMP_TO_EDGE); return x; }
   prepare() {
-    const gl = this.gl; this.pc = this.prog(VS, FS(this.o.fin)); this.po = this.prog(VS, FS_OMBRE); this.pb = this.prog(VO, FO); this.pm = this.prog(VM, FM); this.pf = this.prog(VP, FLOU); this.pl = this.prog(VM, `#version 300 es
+    const gl = this.gl; const deux = this.o.leger; this.pc = this.prog(VS, FS(this.o.fin && !deux, deux ? 2 : 0)); if (deux) this.pa = this.prog(VS, FS(false, 1)); this.po = this.prog(VS, FS_OMBRE); this.pb = this.prog(VO, FO); this.pm = this.prog(VM, FM); this.pf = this.prog(VP, FLOU); this.pl = this.prog(VM, `#version 300 es
 precision mediump float; in vec2 vU; uniform sampler2D N; void main(){ if(texture(N,vU).a<.5) discard; }`); this.pz = this.prog(VP, FIN);
     this.pbo = this.prog(VO, `#version 300 es
 precision mediump float; void main(){}`);
@@ -305,19 +327,19 @@ envoie() {
   }
   dessine() {
     if (this.perdu || !this.W) return; const { gl, lum: L, cam } = this; this.mats(); this.enchute = false; this.envoie(); const l1 = nor(L.cle), l2 = nor(L.contre), n = this.nombre || this.nb;
-    const cen = [L.spot[0] * .6 + cam.vise[0] * .4, cam.vise[1], 0], ray = L.portee || 3.6; const LM = mul(ortho(ray * Math.min(1.5, Math.max(.8, this.l / this.hh)), ray, .5, 16.5), vue([cen[0] + l1[0] * 8, cen[1] + l1[1] * 8, l1[2] * 8], cen));
+    const cen = [L.spot[0] * .6 + cam.vise[0] * .4, cam.vise[1], 0], ray = L.portee || 3.6; const LM0 = mul(ortho(ray * Math.min(1.5, Math.max(.8, this.l / this.hh)), ray, .5, 16.5), vue([cen[0] + l1[0] * 8, cen[1] + l1[1] * 8, l1[2] * 8], cen));
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true);
     const cheveux = (u, c) => { gl.bindVertexArray(this.vao); gl.uniform1i(u.PASSE, 0); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SEG + 1) * 2, c); if (this.enchute) { gl.uniform1i(u.PASSE, 1); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SEG + 1) * 2, c); } };
     /* 1. ce que voit la lumiere */
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fs); gl.viewport(0, 0, this.o.ombre, this.o.ombre); gl.clear(gl.DEPTH_BUFFER_BIT); let u = this.va(this.po); gl.uniform1i(u.G, 0); gl.uniformMatrix4fv(u.PV, false, LM); gl.uniform3fv(u.OEIL, cam.oeil); gl.uniform1f(u.LN, this.N); gl.uniform1f(u.PXL, .001); gl.uniform1f(u.FOU, 1); cheveux(u, Math.min(n, this.N * 4));
-    const obj = this.objets.filter(o => o.vu); if (obj.length) { u = this.va(this.pbo); gl.uniformMatrix4fv(u.PV, false, LM); for (const o of obj) { gl.uniformMatrix4fv(u.MO, false, o.m); gl.bindVertexArray(o.v); gl.drawElements(gl.TRIANGLES, o.n, gl.UNSIGNED_SHORT, 0); } }
-    const tl = this.lettres; if (tl && tl.a > .5 && tl.z < .6) { u = this.va(this.pl); gl.uniformMatrix4fv(u.PV, false, LM); gl.uniform4f(u.Q, tl.x, tl.y, tl.l, tl.h); gl.uniform1f(u.QZ, tl.z); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tl.t); gl.uniform1i(u.N, 3); gl.bindVertexArray(this.vide); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.activeTexture(gl.TEXTURE0); }
+    const refait = !this.o.leger || !this.LM || (this.tourO = !this.tourO); if (refait) this.LM = LM0; const LM = this.LM; let u; if (refait) { gl.bindFramebuffer(gl.FRAMEBUFFER, this.fs); gl.viewport(0, 0, this.o.ombre, this.o.ombre); gl.clear(gl.DEPTH_BUFFER_BIT); u = this.va(this.po); gl.uniform1i(u.G, 0); gl.uniformMatrix4fv(u.PV, false, LM); gl.uniform3fv(u.OEIL, cam.oeil); gl.uniform1f(u.LN, this.N); gl.uniform1f(u.PXL, .001); gl.uniform1f(u.FOU, 1); cheveux(u, Math.min(n, this.N * 4));
+    }
+    const obj = this.objets.filter(o => o.vu); if (refait && obj.length) { u = this.va(this.pbo); gl.uniformMatrix4fv(u.PV, false, LM); for (const o of obj) { gl.uniformMatrix4fv(u.MO, false, o.m); gl.bindVertexArray(o.v); gl.drawElements(gl.TRIANGLES, o.n, gl.UNSIGNED_SHORT, 0); } }
+    const tl = this.lettres; if (refait && tl && tl.a > .5 && tl.z < .6) { u = this.va(this.pl); gl.uniformMatrix4fv(u.PV, false, LM); gl.uniform4f(u.Q, tl.x, tl.y, tl.l, tl.h); gl.uniform1f(u.QZ, tl.z); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tl.t); gl.uniform1i(u.N, 3); gl.bindVertexArray(this.vide); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.activeTexture(gl.TEXTURE0); }
     /* 2. la scene */
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.M); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, this.S);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, this.fm); gl.viewport(0, 0, this.W, this.H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    const ouvre = () => { gl.bindFramebuffer(gl.FRAMEBUFFER, this.fm); gl.viewport(0, 0, this.W, this.H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); if (obj.length) { const u = this.va(this.pb); com(u); for (const o of obj) { gl.uniformMatrix4fv(u.MO, false, o.m); gl.uniform3fv(u.TEINTE, o.teinte); gl.uniform1i(u.GENRE, o.genre); gl.bindVertexArray(o.v); gl.drawElements(gl.TRIANGLES, o.n, gl.UNSIGNED_SHORT, 0); } } };
     const com = u => { gl.uniformMatrix4fv(u.PV, false, this.PV); gl.uniform3fv(u.OEIL, cam.oeil); gl.uniform3fv(u.L1, l1); gl.uniform3fv(u.C1, L.c1); gl.uniform3fv(u.L2, l2); gl.uniform3fv(u.C2, L.c2); gl.uniform3fv(u.CIEL, L.ciel); gl.uniform3fv(u.SOL, L.sol); gl.uniform3fv(u.BRUME, L.brume); gl.uniform4f(u.BR, L.bd, L.bf, L.bm, L.reflet); gl.uniform3fv(u.SPOT, L.spot); gl.uniform1f(u.EXPO, L.expo); gl.uniform1i(u.S, 2); gl.uniformMatrix4fv(u.LM, false, LM); gl.uniform1f(u.ST, 1 / 1024); };
-    if (obj.length) { u = this.va(this.pb); com(u); for (const o of obj) { gl.uniformMatrix4fv(u.MO, false, o.m); gl.uniform3fv(u.TEINTE, o.teinte); gl.uniform1i(u.GENRE, o.genre); gl.bindVertexArray(o.v); gl.drawElements(gl.TRIANGLES, o.n, gl.UNSIGNED_SHORT, 0); } }
-    gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); u = this.va(this.pc); com(u); gl.uniform1i(u.G, 0); gl.uniform1i(u.M, 1); gl.uniform1f(u.LN, this.N); gl.uniform1f(u.PXL, 2 * Math.tan(cam.fov * Math.PI / 360) / this.H * Math.max(1, this.dpr * .8)); gl.uniform1f(u.FOU, this.fou); gl.uniform1f(u.AMB, L.amb); gl.uniform1f(u.PZ, 40.5 / (.5 * 40)); gl.uniform3fv(u.A, this.A); gl.uniform3fv(u.B, this.B); gl.uniform4f(u.F, this.front.x, this.front.y, this.front.r, Math.min(.9, .1 + this.front.r * .3)); cheveux(u, n);
+    ouvre(); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); for (const p of this.pa ? [this.pa, this.pc] : [this.pc]) { u = this.va(p); const eclaire = this.pa && p === this.pc; if (eclaire) { gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.depthFunc(gl.EQUAL); gl.depthMask(false); } gl.uniform1f(u.INCL, this.pa ? .45 : 0); com(u); gl.uniform1i(u.G, 0); gl.uniform1i(u.M, 1); gl.uniform1f(u.LN, this.N); gl.uniform1f(u.PXL, 2 * Math.tan(cam.fov * Math.PI / 360) / this.H * Math.max(1, this.dpr * .8)); gl.uniform1f(u.FOU, this.fou); gl.uniform1f(u.AMB, L.amb); gl.uniform1f(u.PZ, 40.5 / (.5 * 40)); gl.uniform3fv(u.A, this.A); gl.uniform3fv(u.B, this.B); gl.uniform4f(u.F, this.front.x, this.front.y, this.front.r, Math.min(.9, .1 + this.front.r * .3)); cheveux(u, n); if (eclaire) { gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); } }
     const t = this.lettres; if (t && t.a > .01) { gl.bindVertexArray(this.vide); u = this.va(this.pm); com(u); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, t.t); gl.uniform1i(u.N, 3); gl.uniform1i(u.LETTRES, 1); gl.uniform1f(u.ALPHA, t.a); gl.uniform3fv(u.LET, t.c); gl.uniform4f(u.Q, t.x, t.y, t.l, t.h); gl.uniform1f(u.QZ, t.z); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
     gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.bindVertexArray(this.vide); u = this.va(this.pm); com(u); gl.uniform1i(u.LETTRES, 0); gl.uniform3fv(u.MUR, L.mur); gl.uniform3fv(u.MUR2, L.mur2); gl.uniform4f(u.Q, cam.vise[0], cam.vise[1], 14, 9); gl.uniform1f(u.OMB, L.ombremur); gl.uniform1f(u.QZ, L.murz); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     /* 3. profondeur de champ, halo, grain */
@@ -328,13 +350,15 @@ envoie() {
   }
   /* appareil lent : moins de pixels, puis moins de rubans */
   allege() { this.cran = (this.cran || 0) + 1; if (this.cran > 4) return; if (this.cran !== 3) this.o.dprMax = Math.max(.75, Math.min(this.dpr, this.o.dprMax) * .78); else { this.nombre = this.N * 5; this.o.ombre = 512; this.carte(); } this.taille(this.l, this.hh); }
+  regle(q) { this.d0 = this.d0 || this.dpr; this.o.dprMax = this.d0 * q; if (q < .7 && !this.nombre) this.nombre = this.N * Math.min(4, this.o.rubans); this.taille(this.l, this.hh); }
   /* une seule boucle : 60 pas de simulation par seconde, arretee quand l'onglet est cache ou la scene hors de l'ecran */
   lance(image) {
-    let avant = 0, reste = 0, moy = 14, vues = 0, tourne = false, lent = 0, avant0 = 0; const tenir = force(); this.visible = true; this.actif = performance.now();
+    let avant = 0, reste = 0, moy = 14, vues = 0, tourne = false, lent = 0, avant0 = 0; const tenir = force(), leger = this.o.leger, ryt = rythme(.55); let saute = false; this.visible = true; this.actif = performance.now();
     const pas = t => {
       if (!this.visible || document.hidden || this.perdu) { tourne = false; return; } requestAnimationFrame(pas);
-      const dt = avant ? t - avant : 16.7; if (t - this.actif > 15000 && dt < 30) return; /* personne ne touche : une image sur deux */ avant = t;
-      if (!tenir && dt < 120 && t - this.actif < 15000) { moy += (dt - moy) * .05; if (++vues > 50 && moy > 24) { vues = 0; moy = 14; this.allege(); } }
+      const dt = avant ? t - avant : 16.7, cal = t - this.actif > (leger ? 1500 : 15000); if (dt < (cal ? leger ? 26 : 30 : leger ? 10 : 0)) { saute = saute || cal; return; } /* personne ne touche : une image sur deux */ avant = t;
+      if (leger && !tenir && !saute && ryt.mesure(dt)) this.regle(ryt.q); saute = false;
+      if (!leger && !tenir && dt < 120 && t - this.actif < 15000) { moy += (dt - moy) * .05; if (++vues > 50 && moy > 24) { vues = 0; moy = 14; this.allege(); } }
       if (!tenir && avant0) { lent = dt > 140 ? lent + dt : Math.max(0, lent - 60); if (lent > 900 && lent < 3000 && !(this.cran > 2)) { this.allege(); this.allege(); this.allege(); lent = 0; } else if (lent > 900) { this.perdu = true; if (this.quandPerdu) this.quandPerdu(); return; } } avant0 = 1;
       reste += Math.min(60, dt); let n = 0; while (reste >= 16.6 && n < 4) { this.avance(); reste -= 16.67; n++; } if (n === 4) reste = 0; image(t, Math.min(60, dt)); this.dessine();
     };

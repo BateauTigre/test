@@ -17,7 +17,7 @@ const abandonne = () => { html.classList.add('repli'); document.querySelectorAll
 
 function commence() {
   const c = $('#plateau'), petit = Math.min(innerWidth, innerHeight) < 700;
-  S = new Scene({ canvas: c, meches: petit ? 118 : 190, rubans: petit ? 6 : 7, seuls: petit ? 4 : 6, dprMax: petit ? 1.5 : 1.75, ombre: petit ? 768 : 1024 });
+  S = new Scene({ canvas: c, meches: petit ? 118 : 190, rubans: petit ? 5 : 7, seuls: petit ? 4 : 6, dprMax: petit ? 1.15 : 1.75, ombre: petit ? 512 : 1024, leger: petit });
   S.paireCiseaux(); S.chouchous(); garde(() => html.classList.add('vivant'));
   const actes = [...document.querySelectorAll('[data-acte]')]; let pts = [], W = 0, Hh = 0, ys = scrollY, debut = 0, sx = 0, sy = 0, mx = 0, my = 0, avantCoupe = -1;
   const mesure = () => { if (!S || S.perdu) return; const ok = innerHeight >= 480; if (ok !== html.classList.contains('vivant')) { garde(() => html.classList.toggle('vivant', ok)); ys = scrollY; } if (!c.clientWidth) return; const vh = c.clientHeight, y = scrollY; pts = actes.map(e => { const r = e.getBoundingClientRect(), t = r.top + y; return { n: e.dataset.acte, vue: e.querySelector('.vue'), y0: Math.max(0, t), y1: Math.max(0, t) + Math.max(0, r.height - innerHeight) }; }); if (c.clientWidth !== W || Math.abs(vh - Hh) > 90) { W = c.clientWidth; Hh = vh; d = decor(S, W, Hh); if (m) for (const q in m) S.gl.deleteTexture(m[q].t); m = mots(S, d); }

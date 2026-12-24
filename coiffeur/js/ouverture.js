@@ -3,7 +3,7 @@ import { Scene, possible, doux } from './moteur.js';
 import { ouverture } from './decor.js';
 const o = document.querySelector('[data-ouv]'), n = o.dataset.ouv, c = o.querySelector('canvas');
 const commence = () => {
-  const petit = innerWidth < 700, S = new Scene({ canvas: c, meches: petit ? 90 : 150, rubans: 6, seuls: 4, dprMax: petit ? 1.5 : 1.75, ombre: petit ? 512 : 1024 }); let d, W = 0, H = 0, sx = 0, mx = 0;
+  const petit = innerWidth < 700, S = new Scene({ canvas: c, meches: petit ? 90 : 150, rubans: petit ? 5 : 6, seuls: 4, dprMax: petit ? 1.15 : 1.75, leger: petit, ombre: petit ? 512 : 1024 }); let d, W = 0, H = 0, sx = 0, mx = 0;
   const radios = [...document.querySelectorAll('[name=l]')], voulue = () => Math.max(0, radios.findIndex(r => r.checked)), rien = () => !radios.some(r => r.checked); let de = n === 'tarifs' ? 'l3' : 'b', a = de, k = 1;
   const mesure = () => { const w = c.clientWidth, h = c.clientHeight; if (!w || w === W && Math.abs(h - H) < 60) return; W = w; H = h; if (d) S.gl.deleteTexture(d.mot.t); d = ouverture(S, n, W, H); S.cam = d.cam; S.lum = d.lum; S.lettres = d.mot; };
   mesure(); new ResizeObserver(mesure).observe(c);

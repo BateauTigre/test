@@ -92,7 +92,7 @@ const fig = $('.r-fig'), calme = matchMedia('(prefers-reduced-motion: reduce)').
 const mix = (a, b, k) => a + (b - a) * k;
 class Tete {
   constructor(c) {
-    const petit = innerWidth < 900; this.S = new Scene({ canvas: c, meches: petit ? 130 : 190, rubans: petit ? 5 : 6, seuls: 4, dprMax: petit ? 1.5 : 1.75, ombre: 1024, teinte: 'chatain' }); this.S.mannequin(); this.c = c; this.k = 1; this.v = { lon: .7, onde: 1.2, vol: 0 }; this.sx = this.mx = 0; this.n = 0;
+    const petit = innerWidth < 900; this.S = new Scene({ canvas: c, meches: petit ? 130 : 190, rubans: petit ? 5 : 6, seuls: 4, dprMax: petit ? 1.2 : 1.75, ombre: petit ? 512 : 1024, leger: petit, teinte: 'chatain' }); this.S.mannequin(); this.c = c; this.k = 1; this.v = { lon: .7, onde: 1.2, vol: 0 }; this.sx = this.mx = 0; this.n = 0;
     this.mesure(true); this.S.vise('_a', '_a', 0); this.S.mats(); this.S.net(); new ResizeObserver(() => this.mesure()).observe(c);
   }
   mesure(neuf) { const w = this.c.clientWidth, h = this.c.clientHeight; if (!neuf && (!w || w === this.w && Math.abs(h - this.h) < 60)) return; this.w = w; this.h = h; this.d = cadreTete(this.S, w, h); this.S.cam = this.d.cam; this.S.lum = { ...this.d.lum }; this.pose('_a'); if (!neuf) { this.S.vise('_a', '_a', 0); if (calme) this.fixe(); } }
