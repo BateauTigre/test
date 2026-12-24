@@ -31,6 +31,7 @@ Bagel Fat One pour les titres, ronde comme une prise. Lexend pour le texte. Mur 
 
 - Trajet de la caméra de l'accueil : `LARGE`, `HAUT` et `VERS` dans `js/accueil.js`.
 - Couleurs et mots géants des autres pages : `PAGES` dans `js/pan.js`. Un nouveau mot demande de recalculer ses lettres dans `3d/`.
+- Pour garder la 3D même sur un appareil très lent (démonstration, tests) : ajouter `?3d=1` à l’adresse de l’accueil.
 - Après un changement de scène, refaire les images `img/vue-*.webp`.
 
 ## Pour un vrai client

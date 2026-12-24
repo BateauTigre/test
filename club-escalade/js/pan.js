@@ -3,7 +3,7 @@ import { T, PETIT, lisse, mix, borne, hasard, teinte, matiereMur, Prises, orient
 const V = (x, y, z) => new T.Vector3(x, y, z), racine = document.documentElement, D = 9, FOV = 48;
 const PAGES = { // mots, couleur du mur, des lettres, des prises, et d'où part la caméra
   planning: { mur: 'violet', autre: 'rose', lettre: 'jaune', p: ['jaune', 'rose', 'blanc', 'vert', 'rouge'], de: [-3.4, -2.6, -2.4], vers: [.5, .35], roulis: .05, l: ['Le', 'planning'] },
-  tarifs: { mur: 'vert', autre: 'jaune', lettre: 'jaune', p: ['violet', 'jaune', 'blanc', 'rose', 'rouge'], de: [3.4, -2.4, -2.2], vers: [-.5, .3], roulis: -.05, l: ['160€', '210€'], pas: 1.06 },
+  tarifs: { mur: 'vert', autre: 'jaune', lettre: 'jaune', p: ['violet', 'jaune', 'blanc', 'rose', 'rouge'], de: [3.4, -2.4, -2.2], vers: [-.5, .3], roulis: -.05, l: ['160€', '210€'], pas: 1.4 },
   club: { mur: 'jaune', autre: 'rouge', lettre: 'rouge', p: ['violet', 'vert', 'rose', 'blanc', 'rouge'], de: [-3, 2.6, -2.0], vers: [.4, -.4], roulis: -.06, l: ['Un club,', 'donc', 'des gens'], lp: ['Un club,', 'donc des', 'gens'] },
   essai: { mur: 'rouge', autre: 'violet', lettre: 'jaune', p: ['violet', 'blanc', 'vert', 'jaune', 'rose'], de: [3.0, -3.0, -2.6], vers: [-.4, .45], roulis: .06, l: ['Viens', 'essayer'] },
   chute: { mur: 'violet', autre: 'rouge', lettre: 'jaune', p: ['jaune', 'rose', 'blanc', 'vert', 'rouge'], de: [-1, 4.6, -1.8], vers: [.1, -.9], roulis: .16, l: ['Raté,', 'la prise', 'a tourné.'], chute: 1 },
@@ -46,7 +46,7 @@ async function demarre() {
   }
   const pp = V(0, 0, 0), ph = V(0, 0, 0); let vue = null;
   function place() { // étiquettes vissées sous les grands chiffres : elles suivent la caméra
-    const la = y < H; if (!la && vue === false) return; vue = la; poses.forEach((e) => { const a = ancres[+e.dataset.ligne]; pp.set(a.x0 + a.ex * .16, a.y - a.ex * .13, .2).project(cam); e.style.transform = `translate(${((pp.x + 1) * W / 2).toFixed(1)}px,${((1 - pp.y) * H / 2 + y - ouv.offsetTop).toFixed(1)}px) rotate(${(-cam.rotation.z * .6).toFixed(3)}rad)`; });
+    const la = y < H; if (!la && vue === false) return; vue = la; poses.forEach((e) => { const a = ancres[+e.dataset.ligne]; ph.set(a.x, a.y - a.ex * .19, .2).project(cam); pp.set(a.x0 + a.ex * .16, a.y - a.ex * .19, .2).project(cam); e.style.transform = `translate(${((pp.x + 1) * W / 2).toFixed(1)}px,${((1 - pp.y) * H / 2 + y - ouv.offsetTop).toFixed(1)}px) rotate(${Math.atan2((pp.y - ph.y) * H, (ph.x - pp.x) * W).toFixed(3)}rad)`; });
   }
   R.shadowMap.autoUpdate = false; const vise = { x: 0, y: 0, a: 0, b: 0 }, cell = V(99, 99, 99), vs = V(), cible = V(), tmp = V(); let y = scrollY, tourne = false, dernier = 0, debut = 0; let fige = -1; const lances = new Set();
   function placer(yy, t) {

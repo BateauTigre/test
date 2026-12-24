@@ -52,7 +52,7 @@ main:focus{outline:0}
 .lien{background:none;border:0;padding:10px 0;min-height:44px;text-decoration:underline;font-weight:600;cursor:pointer;text-underline-offset:.18em}
 
 /* pied de page : le tapis de réception */
-.tapis{background:var(--encre);color:#fff;border-top:14px solid var(--violet)}
+.tapis{opacity:.998;background:var(--encre);color:#fff;border-top:14px solid var(--violet)}
 .tapis-dedans{padding:44px var(--bord) 36px;display:grid;gap:30px}
 .tapis-nom{font:400 clamp(3.8rem,20.5vw,8.5rem)/.8 var(--fort);color:var(--jaune);white-space:nowrap}
 .tapis a{display:inline-block;padding:10px 0;min-height:44px}.tapis address a{margin-right:18px}
@@ -271,3 +271,4 @@ html:not(.js) #filtres,html:not(.js) #calc{display:none}
  @keyframes arrive{0%{opacity:0;-webkit-mask-size:60% 60%;mask-size:60% 60%}30%{opacity:1}100%{opacity:1;-webkit-mask-size:420% 420%;mask-size:420% 420%}}
 }
 @media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+@media(min-width:341px) and (max-width:379px){.scotch{font-size:.71875rem;padding-inline:7px 9px;letter-spacing:-.01em}}
