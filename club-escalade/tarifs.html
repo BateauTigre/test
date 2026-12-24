@@ -9,12 +9,16 @@
 <meta name="theme-color" content="#1fae66">
 <meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Gros Bac">
 <meta property="og:title" content="Tarifs et adhésion, Gros Bac à Nantes"><meta property="og:description" content="Adhésion à l’année : 160 € jusqu’à 17 ans, 210 € ensuite, licence et assurance comprises. Calcule ton prix selon le mois, la famille et le quotient.">
-<meta property="og:url" content="https://bateautigre.github.io/test/club-escalade/tarifs.html"><meta property="og:image" content="https://bateautigre.github.io/test/club-escalade/img/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Le mur jaune de Gros Bac et une grimpeuse encordée">
+<meta property="og:url" content="https://bateautigre.github.io/test/club-escalade/tarifs.html"><meta property="og:image" content="https://bateautigre.github.io/test/club-escalade/img/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Les lettres GROS BAC, en grosses prises rouges vissées sur un mur d’escalade jaune">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
-<script>document.documentElement.className='js'</script>
+<link rel="stylesheet" href="css/pan.css">
+<link rel="preload" as="image" href="img/vue-page-tarifs-h.webp" media="(max-aspect-ratio:95/100)">
+<link rel="preload" as="image" href="img/vue-page-tarifs-l.webp" media="(min-aspect-ratio:951/1000)">
+<script>document.documentElement.className='js'+(matchMedia('(prefers-reduced-motion:reduce)').matches||innerHeight<540||!window.WebGL2RenderingContext?'':' grimpe');window.passage='onpagereveal' in window?new Promise(r=>{addEventListener('pagereveal',e=>e.viewTransition?e.viewTransition.finished.then(r,r):r());setTimeout(r,2500)}):0</script>
+<link rel="modulepreload" href="vendor/three.min.js"><link rel="modulepreload" href="js/mur3d.js"><link rel="preload" href="3d/tarifs.bin" as="fetch" crossorigin><script src="js/pan.js" type="module" onerror="document.documentElement.classList.remove('grimpe')"></script>
 </head>
 <body class="theme-vert p-tarifs">
 <a class="evite" href="#contenu">Aller au contenu</a>
@@ -24,10 +28,10 @@
 <button class="menu" type="button" aria-expanded="false" aria-controls="nav"><span class="menu-mot">Menu</span></button>
 <nav id="nav" class="nav" aria-label="Menu principal"><ul><li><a class="bloc violet" href="planning.html">Planning</a></li><li><a class="bloc vert" href="tarifs.html" aria-current="page">Tarifs</a></li><li><a class="bloc jaune" href="le-club.html">Le club</a></li><li><a class="bloc rouge" href="essai.html">Séance d’essai</a></li></ul></nav>
 </header>
+<canvas id="pan" data-pan="tarifs" aria-hidden="true"></canvas>
 <main id="contenu" tabindex="-1">
-<div class="t-tete"><h1>Une année de grimpe, licence comprise</h1>
-<dl class="prix"><div><dt>De 6 à 17 ans</dt><dd>160 €</dd></div><div><dt>18 ans et plus</dt><dd>210 €</dd></div></dl></div>
-<section class="calcul" aria-labelledby="t-calc"><div class="calcul-form"><h2 id="t-calc">Et pour vous ?</h2>
+<section class="ouv "><picture class="vue"><source media="(max-aspect-ratio:95/100)" srcset="img/vue-page-tarifs-h.webp" width="780" height="1688"><img src="img/vue-page-tarifs-l.webp" width="1600" height="1000" alt="" fetchpriority=high></picture><h1 class="lu">Tarifs : une année de grimpe, licence comprise</h1><dl class="prix"><div class="pose" data-ligne="0"><dt>De 6 à 17 ans</dt><dd>160 €</dd></div><div class="pose" data-ligne="1"><dt>18 ans et plus</dt><dd>210 €</dd></div></dl><div class="ouv-mot" data-panneau><p>Une année de grimpe, licence, assurance et baudrier compris.</p></div></section>
+<section class="calcul" aria-labelledby="t-calc"><div class="calcul-form" data-panneau><h2 id="t-calc">Et pour vous ?</h2>
 <noscript><p>Le calcul demande JavaScript. Appelle-nous au 02 61 91 44 06, ou suis le détail juste en dessous.</p></noscript>
 <form id="calc">
 <div class="compteur"><label for="jeunes">Grimpeurs de 6 à 17 ans</label><div><button type="button" data-pas="-1" data-pour="jeunes" aria-label="Un jeune de moins">−</button><input id="jeunes" name="jeunes" type="number" inputmode="numeric" min="0" max="8" value="1"><button type="button" data-pas="1" data-pour="jeunes" aria-label="Un jeune de plus">+</button></div></div>
@@ -35,17 +39,17 @@
 <div class="champ"><label for="mois">Vous commencez en</label><select id="mois"><option value="10">septembre</option><option value="9">octobre</option><option value="8">novembre</option><option value="7">décembre</option><option value="6">janvier</option><option value="5">février</option><option value="4">mars</option><option value="3">avril</option><option value="2">mai</option><option value="1">juin</option></select></div>
 <div class="champ"><label for="qf">Quotient familial de la Caf</label><select id="qf"><option value="0">Plus de 900 €, ou je ne sais pas</option><option value="25">De 601 à 900 €</option><option value="50">600 € ou moins</option></select></div>
 </form></div>
-<div class="addition" aria-live="polite" id="addition"><h3>L’addition</h3><table><caption class="lu">Détail pour une année complète</caption><thead><tr><th scope="col">Qui</th><th scope="col">Cotisation</th><th scope="col">Licence</th></tr></thead><tbody><tr><th scope="row">Un jeune</th><td>110 €</td><td>50 €</td></tr><tr><th scope="row">Un adulte</th><td>150 €</td><td>60 €</td></tr></tbody></table></div></section>
-<section class="dedans"><h2>Dedans, il y a</h2><ul class="gros"><li>ta séance chaque semaine, de septembre à juin</li><li>la licence fédérale et l’assurance de la saison</li><li>le baudrier, la corde et le système d’assurage prêtés</li><li>la grimpe libre, dès que tu es autonome</li></ul>
-<p>À prévoir en plus : tes chaussons. On te les prête à l’essai et pour ton premier mois, après on t’aide à en trouver d’occasion à la bourse du club.</p></section>
-<section class="regles-prix"><h2>Comment on compte</h2>
+<div class="addition" data-panneau aria-live="polite" id="addition"><h3>L’addition</h3><table><caption class="lu">Détail pour une année complète</caption><thead><tr><th scope="col">Qui</th><th scope="col">Cotisation</th><th scope="col">Licence</th></tr></thead><tbody><tr><th scope="row">Un jeune</th><td>110 €</td><td>50 €</td></tr><tr><th scope="row">Un adulte</th><td>150 €</td><td>60 €</td></tr></tbody></table></div></section>
+<section class="dedans"><div data-panneau><h2>Dedans, il y a</h2><ul class="gros"><li>ta séance chaque semaine, de septembre à juin</li><li>la licence fédérale et l’assurance de la saison</li><li>le baudrier, la corde et le système d’assurage prêtés</li><li>la grimpe libre, dès que tu es autonome</li></ul>
+<p>À prévoir en plus : tes chaussons. On te les prête à l’essai et pour ton premier mois, après on t’aide à en trouver d’occasion à la bourse du club.</p></div></section>
+<section class="regles-prix"><div data-panneau><h2>Comment on compte</h2>
 <dl><div><dt>Cotisation et licence</dt><dd>Le prix a deux morceaux. La cotisation fait tourner le club : 110 € pour un jeune, 150 € pour un adulte. La licence et l’assurance coûtent 50 € ou 60 €, sans réduction possible.</dd></div>
 <div><dt>En cours d’année</dt><dd>La cotisation compte dix mois, de septembre à juin. Tu paies ceux qui restent, licence entière.</dd></div>
 <div><dt>Quotient familial</dt><dd>Moins 50 % sur la cotisation jusqu’à 600 €, moins 25 % jusqu’à 900 €. Apporte ton attestation Caf.</dd></div>
 <div><dt>En famille</dt><dd>Moins 15 % sur la cotisation du deuxième inscrit, moins 30 % à partir du troisième. Si le quotient est plus avantageux, on prend le quotient.</dd></div>
 <div><dt>Payer</dt><dd>En une ou trois fois, sans frais, par virement, chèque ou espèces.</dd></div>
 <div><dt>Santé</dt><dd>À l’adhésion tu remplis un questionnaire de santé, enfant comme adulte. Si une réponse est « oui », il faut un certificat médical. Sinon, rien d’autre.</dd></div></dl>
-<a class="bouton" href="essai.html">Commencer par un essai gratuit</a></section>
+<a class="bouton" href="essai.html">Commencer par un essai gratuit</a></div></section>
 </main>
 <footer class="tapis">
 <div class="tapis-dedans">

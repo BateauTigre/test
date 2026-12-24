@@ -4,18 +4,20 @@ PHOTOS (2)
 img/grimpeur-dos.webp : grimpeur de dos sur un mur orange. Auteur : cegoh, via Freerange Stock (freerangestock.com). Licence CC0. Recadrée et compressée.
 img/mur-volumes.webp : mur gris à volumes, un grimpeur suspendu. Auteur : Burst, via Freerange Stock (freerangestock.com). Licence CC0. Recadrée et compressée.
 
-IMAGES FAITES POUR CE SITE (Obtura Studio)
-Prises, lettres GROS BAC, volumes (img/bac-*, bidoigt-*, goutte-*, pince-*, plat-*, reglette-*, lettre-*, volume-*) : relief calculé puis éclairé par un script, aucune image extérieure. Les lettres partent du dessin de la police Bagel Fat One.
-Grimpeuse (img/grimpeuse.webp, img/grimpeuse-chute.webp et dessin animé de l'accueil), matériel et schéma de la corde : dessinés en code.
-img/partage.jpg : capture de l'accueil du site.
-img/favicon.svg : dessin maison.
+IMAGES ET MODÈLES FAITS POUR CE SITE (Obtura Studio)
+Mur, prises, volumes, corde, dégaines, magnésie : modelés et éclairés en code dans js/mur3d.js, js/paroi.js et js/pan.js. Aucun modèle ni texture d'une autre source.
+3d/*.bin : lettres et chiffres en relief, calculés à partir du dessin de la police Bagel Fat One (SIL Open Font License 1.1).
+img/vue-*.webp et img/partage.jpg : images fixes prises dans ces mêmes scènes.
+img/bac-*, bidoigt-*, pince-*, plat-*, reglette-* : prises calculées et éclairées par un script.
+img/nuage.webp, img/trouee.webp : nuage de magnésie du changement de page, calculé.
+img/favicon.svg et schéma de la corde : dessins maison.
 
 POLICES
 Bagel Fat One (JAMO) : SIL Open Font License 1.1, texte complet dans fonts/.
 Lexend (The Lexend Project Authors) : SIL Open Font License 1.1, texte complet dans fonts/.
 
 BIBLIOTHÈQUES
-Aucune.
+Three.js 0.188.0, réduit aux modules utiles (vendor/three.min.js) : licence MIT, texte dans vendor/LICENCE-three.txt.
 
 DONNÉES
 Vacances scolaires 2026-2027, académie de Nantes, zone B : ministère de l'Éducation nationale, data.education.gouv.fr.

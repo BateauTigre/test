@@ -1,0 +1,49 @@
+/* L'accueil. Sans 3D : des vues fixes, une par écran. Avec la classe « grimpe » : une seule scène derrière tout, et les textes sont posés sur la paroi. */
+.accueil{--mur:#1a0a3c;color:#fff}
+.accueil .tete{position:fixed;inset:0 0 auto;color:var(--encre)}
+.voie{position:relative;isolation:isolate}
+#paroi{display:none}
+.pan{position:relative;isolation:isolate;min-height:100vh;min-height:100svh;display:grid;align-items:end;padding:120px var(--bord) 40px}
+.vue{position:absolute;inset:0;z-index:-1}.vue img{width:100%;height:100%;object-fit:cover}
+.plaque{width:min(340px,100%);padding:30px 28px 30px;background:var(--craie);color:var(--encre);display:grid;gap:11px;justify-items:start;clip-path:polygon(0 .8%,98% 0,100% 1.6%,100% 100%,2% 99%)}
+.plaque h2{font-size:2.125rem;line-height:.98}
+.plaque p{font-size:1rem;line-height:1.45}
+.plaque.sombre,.plaque.ausol{background:#2a0f5e;color:#fff}.plaque.jaune{background:var(--jaune)}
+.plaque.sombre h2,.plaque.ausol h2{color:var(--jaune)}
+.plaque.sombre .bouton,.plaque.ausol .bouton,.sol .bouton{background:var(--jaune);color:var(--encre)}
+.plaque.sombre :focus-visible,.plaque.ausol :focus-visible,.sol :focus-visible{outline-color:#fff;box-shadow:none}
+.plaque .bouton{margin-top:6px}
+.adulte{font-weight:700;font-size:1.1875rem!important}
+.prochaines{width:100%}
+.prochaines a{display:block;padding:9px 0 10px;min-height:44px;border-top:2px solid var(--encre);line-height:1.3;text-decoration:none}.prochaines a:hover{text-decoration:underline}
+.prochaines b{font-weight:700}.prochaines b::first-letter{text-transform:uppercase}.prochaines span{display:block;font-size:.9375rem}
+.patere{display:grid;gap:12px}.patere h3{font-size:1rem}.patere li{font-size:.9375rem;line-height:1.4;padding-top:3px}
+/* premier écran */
+.sol{padding:0}
+.sol-texte{padding:80px var(--bord) 22px;display:grid;gap:14px;background:linear-gradient(transparent,rgba(24,8,56,.8) 100px,#180838 75%)}
+.sol-mot{display:grid;gap:14px;justify-items:start}
+.accroche{font:400 1.75rem/1.02 var(--fort);text-wrap:balance}
+.sol dl{display:grid;gap:8px;font-size:.9375rem;line-height:1.4}
+.sol dl div{display:grid;grid-template-columns:82px 1fr;gap:10px}.sol dt{font-weight:700;color:var(--jaune);line-height:1.4}
+.sol dd a{display:inline-block;min-height:44px;padding:10px 0;margin:-10px 0}
+.sol .etat{font-size:.9375rem;font-weight:600}
+@media(min-width:760px){
+ .plaque{width:440px;padding:42px 42px 40px;gap:14px}.plaque h2{font-size:3rem}.plaque p{font-size:1.0625rem}
+ .plaque.ausol{width:560px}.plaque.ausol h2{font-size:3.75rem}
+ [data-etape=premier] .plaque{width:640px}.patere{grid-template-columns:1fr 1fr;gap:28px}.patere li{font-size:1rem}
+ .pan{justify-items:end;padding-right:9vw;align-items:center}.sol{align-items:end;justify-items:stretch;padding:0}
+ .accroche{font-size:2.5rem}
+ .sol dl{grid-template-columns:auto auto auto;justify-content:start;column-gap:44px}.sol dl div{display:block}
+}
+@media(min-width:1100px){.sol-texte{grid-template-columns:minmax(0,1fr) auto;column-gap:56px;align-items:end;padding-bottom:30px}.sol .etat{grid-column:1/-1}.accroche{font-size:2.75rem;max-width:13em}}
+@media(min-width:760px) and (max-height:760px){.plaque{padding:32px;gap:10px}.plaque h2{font-size:2.5rem}.plaque.ausol h2{font-size:3rem}}
+
+/* la grimpe */
+.grimpe #paroi{display:block;position:fixed;inset:0 0 auto;width:100%;height:100vh;height:100lvh;z-index:-1;visibility:hidden;touch-action:pan-y}
+.allumee #paroi{visibility:visible}.sol .vue{transition:opacity .5s,visibility 0s .5s}.allumee .sol .vue{opacity:0;visibility:hidden}
+.grimpe .pan .vue{display:none}.grimpe .sol .vue{display:block;position:fixed;inset:0 0 auto;height:100vh;height:100lvh;z-index:-2}
+.grimpe .pan{display:block;height:210vh;pointer-events:none}.grimpe .pan.sol{height:100svh;display:grid;z-index:2;pointer-events:none}.grimpe .sol-texte{pointer-events:auto}
+.grimpe [data-etape=premier]{height:260vh}.grimpe [data-etape=avis]{height:150vh}
+.grimpe .plaque{position:fixed;left:0;top:0;transform-origin:0 0;translate:none;opacity:0;pointer-events:none;background:none;clip-path:none;will-change:transform;backface-visibility:hidden}
+.accueil .tapis{position:relative;z-index:1}
+html:not(.grimpe) [data-etape=tarifs]{align-items:end}

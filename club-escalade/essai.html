@@ -9,12 +9,16 @@
 <meta name="theme-color" content="#ff5a24">
 <meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Gros Bac">
 <meta property="og:title" content="Réserver une séance d’essai gratuite, Gros Bac à Nantes"><meta property="og:description" content="Choisis ta séance et ta date : essai gratuit dès 6 ans, chaussons et baudrier prêtés, groupes débutants du lundi au samedi à Nantes.">
-<meta property="og:url" content="https://bateautigre.github.io/test/club-escalade/essai.html"><meta property="og:image" content="https://bateautigre.github.io/test/club-escalade/img/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Le mur jaune de Gros Bac et une grimpeuse encordée">
+<meta property="og:url" content="https://bateautigre.github.io/test/club-escalade/essai.html"><meta property="og:image" content="https://bateautigre.github.io/test/club-escalade/img/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Les lettres GROS BAC, en grosses prises rouges vissées sur un mur d’escalade jaune">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
-<script>document.documentElement.className='js'</script>
+<link rel="stylesheet" href="css/pan.css">
+<link rel="preload" as="image" href="img/vue-page-essai-h.webp" media="(max-aspect-ratio:95/100)">
+<link rel="preload" as="image" href="img/vue-page-essai-l.webp" media="(min-aspect-ratio:951/1000)">
+<script>document.documentElement.className='js'+(matchMedia('(prefers-reduced-motion:reduce)').matches||innerHeight<540||!window.WebGL2RenderingContext?'':' grimpe');window.passage='onpagereveal' in window?new Promise(r=>{addEventListener('pagereveal',e=>e.viewTransition?e.viewTransition.finished.then(r,r):r());setTimeout(r,2500)}):0</script>
+<link rel="modulepreload" href="vendor/three.min.js"><link rel="modulepreload" href="js/mur3d.js"><link rel="preload" href="3d/essai.bin" as="fetch" crossorigin><script src="js/pan.js" type="module" onerror="document.documentElement.classList.remove('grimpe')"></script>
 </head>
 <body class="theme-rouge p-essai">
 <a class="evite" href="#contenu">Aller au contenu</a>
@@ -24,10 +28,11 @@
 <button class="menu" type="button" aria-expanded="false" aria-controls="nav"><span class="menu-mot">Menu</span></button>
 <nav id="nav" class="nav" aria-label="Menu principal"><ul><li><a class="bloc violet" href="planning.html">Planning</a></li><li><a class="bloc vert" href="tarifs.html">Tarifs</a></li><li><a class="bloc jaune" href="le-club.html">Le club</a></li><li><a class="bloc rouge" href="essai.html" aria-current="page">Séance d’essai</a></li></ul></nav>
 </header>
+<canvas id="pan" data-pan="essai" aria-hidden="true"></canvas>
 <main id="contenu" tabindex="-1">
-<div class="e-tete"><h1>Viens essayer</h1><p>Une séance entière, gratuite, avec les chaussons et le baudrier prêtés. Une seule règle : avoir 6 ans.</p><p class="etat" data-etat></p></div>
+<section class="ouv "><picture class="vue"><source media="(max-aspect-ratio:95/100)" srcset="img/vue-page-essai-h.webp" width="780" height="1688"><img src="img/vue-page-essai-l.webp" width="1600" height="1000" alt="" fetchpriority=high></picture><h1 class="lu">Viens essayer</h1><div class="ouv-mot" data-panneau><p>Une séance entière, gratuite, avec les chaussons et le baudrier prêtés. Une seule règle : avoir 6 ans.</p><p class="etat" data-etat></p></div></section>
 <noscript><p class="feuille sans">Le formulaire a besoin de JavaScript. Appelle-nous au <a href="tel:+33261914406">02 61 91 44 06</a> pendant les heures d’ouverture avec ton prénom, ton âge et le jour qui t’arrange.</p></noscript>
-<div class="essai-corps" id="corps"><form id="essai" novalidate>
+<div class="essai-corps" id="corps"><form id="essai" novalidate data-panneau>
 <div id="bilan" class="bilan" role="alert" tabindex="-1" hidden></div>
 <fieldset><legend>Qui grimpe ?</legend><div class="deux-champs"><div class="champ"><label for="prenom">Prénom</label><input id="prenom" name="prenom" autocomplete="given-name" required></div>
 <div class="champ court"><label for="age">Âge</label><input id="age" name="age" type="number" inputmode="numeric" min="6" max="99" required aria-describedby="age-aide"><p class="aide-champ" id="age-aide">En années, dès 6 ans.</p></div></div></fieldset>
@@ -40,9 +45,9 @@
 <label class="case" id="accord-l" hidden><input type="checkbox" id="accord" name="accord"><span>Je suis son parent ou son responsable légal, et je l’autorise à grimper ce jour-là.</span></label></fieldset>
 <button class="bouton" type="submit">Voir le récapitulatif</button>
 <p class="petit">Ces informations restent sur ton écran, rien n’est envoyé ni gardé. <a href="confidentialite.html">Confidentialité</a></p></form>
-<aside class="fiche" aria-label="Ta fiche, remplie au fur et à mesure"><p class="fiche-nom" id="f-nom">Ta voie</p><dl><div><dt>Quand</dt><dd id="f-quand">à choisir</dd></div><div><dt>Avec</dt><dd id="f-avec">à choisir</dd></div><div><dt>Cotation</dt><dd id="f-cot">4a pour s’échauffer</dd></div><div><dt>Prix</dt><dd>gratuit</dd></div></dl></aside></div>
+<aside class="fiche" data-panneau aria-label="Ta fiche, remplie au fur et à mesure"><p class="fiche-nom" id="f-nom">Ta voie</p><dl><div><dt>Quand</dt><dd id="f-quand">à choisir</dd></div><div><dt>Avec</dt><dd id="f-avec">à choisir</dd></div><div><dt>Cotation</dt><dd id="f-cot">4a pour s’échauffer</dd></div><div><dt>Prix</dt><dd>gratuit</dd></div></dl></aside></div>
 <section class="recap" id="recap" tabindex="-1" hidden></section>
-<section class="deroule"><h2>Comment ça se passe</h2><p>Dix minutes avant l’heure, tu trouves l’accueil à gauche du mur. On te règle un baudrier, on s’échauffe et on apprend le nœud en huit. Ensuite tu grimpes, encadré du début à la fin. Un parent peut rester sur le banc, il y a du café.</p></section>
+<section class="deroule"><div data-panneau><h2>Comment ça se passe</h2><p>Dix minutes avant l’heure, tu trouves l’accueil à gauche du mur. On te règle un baudrier, on s’échauffe et on apprend le nœud en huit. Ensuite tu grimpes, encadré du début à la fin. Un parent peut rester sur le banc, il y a du café.</p></div></section>
 </main>
 <footer class="tapis">
 <div class="tapis-dedans">

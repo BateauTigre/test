@@ -1,0 +1,69 @@
+/* Pages intérieures : la paroi derrière, des panneaux vissés devant. */
+#pan{display:none}
+.grimpe #pan{display:block;position:fixed;inset:0 0 auto;width:100%;height:100vh;height:100lvh;z-index:-1;visibility:hidden;touch-action:pan-y}
+.allumee #pan{visibility:visible}
+body{isolation:isolate}
+body main{background:none!important}body main::before{display:none!important}
+.grimpe body{background:none}.grimpe{background:#1a0a3c}
+:root{--vis:radial-gradient(circle,#1c0d33 0 2.6px,#8f8ba3 3px 6px,#e9e6f2 6.4px 7.4px,rgba(34,11,74,.28) 8px,transparent 10px)}
+[data-panneau]{position:relative;background-color:var(--craie);color:var(--encre);background-image:var(--vis),var(--vis),var(--vis),var(--vis);background-size:22px 22px;background-repeat:no-repeat;background-position:8px 8px,calc(100% - 8px) 8px,8px calc(100% - 8px),calc(100% - 8px) calc(100% - 8px);box-shadow:0 2px 0 #cfc8df,0 5px 0 #a99fc4,0 26px 34px -8px rgba(20,4,50,.6),0 9px 12px rgba(20,4,50,.4)}
+.sombre[data-panneau],.tri[data-panneau],.dedans [data-panneau],.roles div[data-panneau]{background-color:#2a0f5e;color:#fff;box-shadow:0 2px 0 #43208a,0 5px 0 #1a0740,0 26px 34px -8px rgba(20,4,50,.6)}
+/* ouverture */
+.ouv{position:relative;isolation:isolate;min-height:calc(100vh - 78px);min-height:calc(100svh - 78px);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 var(--bord) 34px}
+.ouv .vue{position:absolute;inset:-78px 0 0;z-index:-1}.vue img{width:100%;height:100%;object-fit:cover}
+.ouv .vue{transition:opacity .5s,visibility 0s .5s}.allumee .ouv .vue{opacity:0;visibility:hidden}
+.ouv-mot{padding:26px 34px 28px;max-width:560px;font-size:1.125rem;display:grid;gap:12px}
+.ouv-mot .etat{font-weight:700}
+.p-club .ouv-mot,.p-essai .ouv-mot{align-self:flex-end}
+.prix{position:absolute;inset:0;pointer-events:none}
+.pose{position:absolute;left:0;top:0;transform-origin:0 0}
+.pose dt{background:var(--encre);color:#fff;font-weight:700;font-size:1.125rem;padding:7px 16px 9px;clip-path:polygon(0 0,98% 6%,100% 100%,2% 94%)}
+.pose dd{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html:not(.prete) .prix{position:static;display:flex;flex-wrap:wrap;gap:10px;padding-bottom:14px}html:not(.prete) .pose{position:static}html:not(.prete) .pose dd{position:static;width:auto;height:auto;clip-path:none;font:400 1.75rem/1.2 var(--fort);letter-spacing:0;background:#fff;color:var(--encre);padding:4px 16px 8px}
+main>section:not(.ouv),main>.essai-corps{background:none!important;padding:54px var(--bord)!important;margin:0!important}
+main>section [data-panneau]{padding:44px 26px 40px}
+main>section:not(.ouv) h2{color:inherit}
+/* planning */
+.p-planning main{padding:0}
+.tri{margin:0 var(--bord);padding:30px 26px 14px}
+.tri .filtres{padding:6px 6px 4px}.tri .compte{padding:12px 6px 4px}.tri .vide{margin:12px 6px 18px}
+.filtres span{background:#4a22a8}
+.semaine{padding-top:48px}
+.jour{clip-path:none!important;padding-top:30px!important;position:relative}
+main>.niveaux{color:#fff}.niveaux>h2{color:var(--jaune)!important;font-size:clamp(2.4rem,7vw,5rem)}
+.niveaux dl div[data-panneau]{border:0;padding:34px 30px 32px;margin:0;background-color:color-mix(in srgb,var(--c) 34%,#fff)}.niveaux dl{gap:22px!important}
+.niveaux dt{font:400 2.1rem/1.1 var(--fort)}
+/* tarifs */
+main>.calcul{display:grid}.calcul-form{align-self:start}
+.addition{clip-path:none;margin:0!important;rotate:.8deg}
+.dedans h2{color:var(--jaune)!important}.dedans [data-panneau]{max-width:1080px}
+.regles-prix [data-panneau]{max-width:1080px;margin-left:auto}
+/* club */
+.verifs{display:block!important}.verifs>div{display:grid;gap:26px;max-width:1240px}
+.roles{display:grid;gap:26px}.roles h2{color:var(--jaune)!important;font-size:clamp(2.6rem,8vw,6rem)}
+img[data-panneau]{padding:0!important;border:14px solid var(--craie);width:100%;object-fit:cover}
+.roles>img{aspect-ratio:4/5;max-width:520px}
+main>.aide{display:grid;gap:26px}.aide>div{background-color:var(--jaune)!important}.aide img{clip-path:none!important;min-height:0;height:auto}
+.lexique li>div{background:none}.lexique>div{background-color:var(--craie)}
+.cot-mot{max-width:640px}.echelle li{padding:34px 30px!important}.echelle li:nth-child(1){background-color:#bfe9d2}.echelle li:nth-child(2){background-color:#ffe08a}.echelle li:nth-child(3){background-color:#ffb79e}.echelle b{color:var(--encre)!important}
+.regles>div{background-color:var(--jaune)!important;max-width:900px;margin-left:auto}
+/* essai */
+#essai{margin-inline:0;padding:40px 24px}.fiche{border-top:0!important;padding:38px 28px 30px!important}
+.recap{margin:54px var(--bord)!important;padding:40px 28px!important;background:var(--craie)!important}
+.deroule>div{display:grid;gap:12px;max-width:820px}
+.ouv-mot ul a{display:inline-block;padding:8px 0;min-height:44px;font-weight:600}
+@media(min-width:960px){
+ .ouv,.ouv .vue{--h:68px}.ouv{min-height:calc(100svh - 68px);padding-bottom:46px}.ouv .vue{inset:-68px 0 0}
+ main>section [data-panneau]{padding:56px 58px 54px}main>section:not(.ouv),main>.essai-corps{padding-block:76px!important}
+ .ouv-mot{padding:30px 40px 32px!important}
+ .p-tarifs .ouv-mot{align-self:flex-end}
+ .tri{padding:40px 46px 20px}
+ .roles{grid-template-columns:minmax(300px,4fr) 8fr;align-items:center}.roles-corps{grid-template-columns:1fr 1fr!important}.role.grand{grid-row:auto!important;grid-column:1/-1;font-size:1.375rem!important}.role.grand b{font-size:2.2rem!important}
+ main>.aide{grid-template-columns:7fr 5fr;align-items:center}.aide>div{margin-left:-90px;z-index:1}
+ .cot-mot{margin-bottom:10px}.echelle{gap:30px!important}
+ .niveaux dl{align-items:start}.niveaux dl div:nth-child(2){margin-top:44px!important}.niveaux dl div:nth-child(3){margin-top:88px!important}
+ #essai{padding:58px 56px}
+}
+.dedans p{padding-top:30px;max-width:52ch}.pose dt{white-space:nowrap}
+html:not(.grimpe) body{background-image:var(--trous),linear-gradient(118deg,rgba(255,255,255,.13) 0 38%,transparent 38.1%);background-size:56px 56px,100% 1400px}
+.prix div.pose{margin:0;align-self:auto}.ouv-mot p{text-wrap:pretty}.p-tarifs .ouv-mot{max-width:420px}
