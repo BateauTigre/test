@@ -1,0 +1,32 @@
+ORPIN, site de démonstration réalisé par Obtura Studio
+
+PHOTOS (page « L'atelier » et page « Rendez-vous »)
+Toutes viennent de Burst, la banque d'images de Shopify.
+Licence « Burst Some Rights Reserved » : usage commercial gratuit, attribution
+non obligatoire, revente des photos telles quelles interdite.
+Recadrées et converties en WebP.
+
+img/feu.webp, img/feu-s.webp
+  Matthew Henry, « ring forged in fire »
+  https://www.shopify.com/stock-photos/photos/ring-forged-in-fire
+img/lime.webp, img/lime-s.webp
+  Sarah Pflug, « jeweler files ring »
+  https://www.shopify.com/stock-photos/photos/jeweler-files-ring
+img/etabli.webp, img/etabli-s.webp
+  Matthew Henry, « jeweler working at workbench »
+  https://www.shopify.com/stock-photos/photos/jeweler-working-at-workbench
+
+IMAGES FAITES POUR CE SITE (Obtura Studio)
+Bagues, pierres, étapes de fabrication, vues de secours : images de synthèse
+sorties du moteur 3D du site (js/bague.js et js/geometrie.js).
+Logo, favicon, fissure et plantes : dessins SVG.
+Granit (granit.webp) : texture générée. Image de partage (partage.jpg) : montage.
+
+POLICES (hébergées sur le site, dossier fonts/)
+Federo, Cyreal. SIL Open Font License 1.1 (fonts/LICENCE-*.txt)
+  https://fonts.google.com/specimen/Federo
+Commissioner, Kostas Bartsokas. SIL Open Font License 1.1 (fonts/LICENCE-*.txt)
+  https://fonts.google.com/specimen/Commissioner
+
+BIBLIOTHÈQUES
+Aucune. La 3D est écrite directement en WebGL2, le reste en JavaScript simple.
