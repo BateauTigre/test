@@ -1,0 +1,25 @@
+CRÉDITS, site de démonstration « Mèche Courte » (Obtura Studio)
+
+PHOTOS
+Toutes viennent de Burst, la banque d'images gratuites de Shopify (https://burst.shopify.com, devenue https://www.shopify.com/stock-photos),
+licence « Burst Some Rights Reserved » : usage commercial gratuit, sans obligation de crédit.
+Toutes ont été recadrées, étalonnées dans les mêmes tons et converties en WebP.
+
+img/bacs-*.webp      « Hair Salon Sinks On Red Brick », Shopify Partners            /photos/hair-salon-sinks-on-red-brick
+img/mains-*.webp     « Hands Trimming Long Hair », Shopify Partners             /photos/hands-trimming-long-hair
+img/outils-*.webp    « Hair Tools On White Towel », Shopify Partners            /photos/hair-tools-on-white-towel
+img/brushing-*.webp  « Blowdrying Hair », Shopify Partners                      /photos/blowdrying-hair
+img/barbe-*.webp     « Close Up Of A Beard… », Avelino Calvar Martinez   /photos/close-up-of-a-beard-on-the-bottom-of-a-persons-face
+
+Auteur et licence vérifiés sur la page de chaque photo le 24/12/2026.
+
+IMAGES CRÉÉES POUR LE SITE (Obtura Studio)
+Chevelure de l'accueil et de l'outil (js/chevelure.js), têtes de secours, mèches, nuancier, image de partage : rendus de ce même programme.
+Logo, favicon, ciseaux, peigne et peignoir : dessins SVG.
+
+POLICES (SIL Open Font License 1.1, textes dans fonts/)
+Shrikhand, Jonny Pinhorn
+Sofia Sans et Sofia Sans Condensed, The Sofia Sans Project Authors (Lettersoup)
+
+BIBLIOTHÈQUES
+Aucune.
