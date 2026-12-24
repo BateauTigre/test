@@ -2,11 +2,22 @@
 
 Site de démonstration d'un restaurant de poisson fictif à Nantes, réalisé par Obtura Studio.
 
-**L'idée.** La page suit l'heure du visiteur. Avant 15 h, c'est la marée basse : estran clair, bateau posé, menu du midi. Après 15 h, la mer est montée : nuit, lampe allumée, menu du soir. Le bouton « Midi / Soir » fait monter l'eau sur toute la page et change tout au passage.
+**L'idée.** On plonge. L'accueil s'ouvre à fleur d'eau, avec « BASSE » au-dessus de la surface et « MER » dessous. En défilant, on passe sous l'eau : le menu du moment, les espèces de saison, puis le fond où l'on réserve à la lueur d'une lampe. On remonte ensuite à quai pour les horaires.
+
+**L'heure compte.** Avant 15 h, soleil haut et eau verte. Après, nuit bleue et lanterne. Le bouton « Midi / Soir » fait courir le soleil et monter la marée dans la même scène, et change le menu au passage.
+
+**La saison.** L'accueil ouvre sur le mois en cours. Les espèces du moment sont pleines, les autres en contour, avec le mois où elles reviennent.
 
 **Les polices.** Young Serif pour les titres et le nom, Schibsted Grotesk pour le reste. Les deux sont dans `fonts/` avec leur licence.
 
-**Comment c'est fait.** HTML, CSS et JavaScript simples, sans construction ni bibliothèque. Les horaires et les jours fermés sont dans `js/heure.js`, la marée dans `js/maree.js`, la réservation dans `js/resa.js`, le filtre d'allergènes dans `js/carte.js`. Sans JavaScript, les deux menus s'affichent et la réservation se fait par téléphone.
+**Comment c'est fait.** HTML, CSS et JavaScript simples, sans construction ni bibliothèque.
+
+- `js/mer.js` : la mer (WebGL 2). Une seule boucle, en pause quand l'onglet est caché. La finesse s'adapte à l'appareil.
+- `js/service.js` : le bouton Midi / Soir. `js/saison.js` : les mois. `js/heure.js` : horaires et jours fermés.
+- `js/resa.js` : la réservation. `js/carte.js` : le filtre d'allergènes.
+- Les images `img/a-*.webp` montrent la même scène avant que la mer ne s'anime, ou si elle ne peut pas.
+- Mouvement réduit : la mer est dessinée, mais immobile. Sans JavaScript, tout se lit et la réservation se fait par téléphone.
+- D'une page à l'autre, une vague recouvre l'écran (Chrome, Edge et Safari récents ; ailleurs, le lien s'ouvre normalement).
 
 ## Inspirations
 
