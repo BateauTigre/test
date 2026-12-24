@@ -1,0 +1,5 @@
+Captures : Obtura Studio, faites sur les cinq sites de démonstration de ce dépôt.
+Les photos visibles dans ces captures sont créditées dans le CREDITS.txt de chaque site
+(restaurant/, coiffeur/, menuisier/, club-escalade/, joaillerie/).
+Logo : Obtura Studio.
+Polices : Anton et Inter Tight, licence SIL Open Font License 1.1 (textes dans fonts/).
