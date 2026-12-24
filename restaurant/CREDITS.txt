@@ -1,0 +1,34 @@
+CRÉDITS DU SITE « BASSE MER » (démonstration Obtura Studio)
+
+PHOTOS
+Toutes ont été recadrées, étalonnées et converties en WebP. Licences lues en décembre 2026.
+
+img/huitres-midi-*    « Mussels on ice », Chance Agrella, Freerange Stock, licence Freerange
+                      https://www.freerangestock.com/photo/23338/mussels-on-ice
+img/huitres-soir-*    « A bunch of oysters on ice with a bowl », compte Unsplash sur Freerange Stock, CC0
+                      https://www.freerangestock.com/photo/67176
+img/mains-*           « Close up of hands holding fresh oysters », Charlotte Coneybeer, Freerange Stock, CC0
+                      https://www.freerangestock.com/photo/159447
+img/estran-*          « Boats on mudflats near coast », Ian Livesey, Freerange Stock, CC0
+img/estran-soir-*     La même photo, passée en nuit et avec une lampe ajoutée
+                      https://www.freerangestock.com/photo/172884
+img/bars-*            « Fresh fishes in a market », luka, Freerange Stock, licence Freerange
+                      https://www.freerangestock.com/photo/36843
+img/saint-jacques-*   « A hand holding a shell with a shell inside », André, Freerange Stock, CC0
+                      https://www.freerangestock.com/photo/156586
+img/vins-*            « Filling wine glasses on counter », Brodie, Burst par Shopify, licence Burst Some Rights Reserved
+                      https://burst.shopify.com/photos/filling-wine-glasses-on-counter
+img/table-soir-*      « Close up of warm dinner setting », Ernest Tong, Burst par Shopify, même licence
+                      https://burst.shopify.com/photos/close-up-of-warm-dinner-setting
+img/table-midi-*      « Table for two », Gordon Hatusupy, Burst par Shopify, même licence
+                      https://burst.shopify.com/photos/table-for-two
+
+DESSINS, LOGO, PLAN, IMAGE DE PARTAGE
+Obtura Studio.
+
+POLICES
+Young Serif, The Young Serif Project Authors, SIL Open Font License 1.1 (fonts/OFL-Young-Serif.txt)
+Schibsted Grotesk, The Schibsted Grotesk Project Authors, SIL Open Font License 1.1 (fonts/OFL-Schibsted-Grotesk.txt)
+
+BIBLIOTHÈQUES
+Aucune. Le code est écrit pour ce site.
