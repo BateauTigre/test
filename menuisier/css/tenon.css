@@ -59,6 +59,9 @@ a:hover{text-decoration-thickness:2px}
 .scene canvas,.scene .cotes{position:absolute;inset:0;width:100%;height:100%}
 .scene canvas{opacity:0;transition:opacity .45s}.pret .scene canvas{opacity:1}.sans3d .scene{display:none}
 .cotes path{stroke:#fff;stroke-width:1.2;fill:none}.cotes text{fill:#fff;font:700 18px var(--t);text-anchor:middle;paint-order:stroke;stroke:#10235c;stroke-width:5px;stroke-linejoin:round}
+/* la 3D abandonnée en route : la page garde ses hauteurs, les images prennent la place du canvas */
+.scene .relais{position:absolute;inset:0;opacity:0;transition:opacity .45s}.scene .relais.la{opacity:1}.relais img{width:100%;height:100%;object-fit:cover;display:block}
+.repli .scene .cotes{display:none}
 .film,.etape.final{position:relative;z-index:1}
 .etape{position:relative;padding-inline:var(--m);min-height:150svh}
 .etape .dit{position:sticky;top:60svh;padding-bottom:22px;max-width:560px}
@@ -278,7 +281,6 @@ input:is([type=number],[type=text],[type=tel],[type=email]),textarea,select{font
 h2[tabindex="-1"]:focus,h2[tabindex="-1"]:focus-visible{outline:0}
 #fautes{margin-bottom:20px}
 @media(max-width:480px) and (max-height:720px){.cadre{width:39svh;margin-left:-19.5svh;top:8svh}}
-.fixe,.fixe2{-webkit-mask-image:linear-gradient(90deg,#0000,#000 14%,#000 88%,#0000),linear-gradient(#0000,#000 6%,#000 86%,#0000);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#0000,#000 14%,#000 88%,#0000),linear-gradient(#0000,#000 6%,#000 86%,#0000);mask-composite:intersect}
 
 /* d'une page à l'autre : la nouvelle page arrive poussée par une planche, l'en-tête ne bouge pas */
 @media(prefers-reduced-motion:no-preference){
@@ -296,3 +298,14 @@ h2[tabindex="-1"]:focus,h2[tabindex="-1"]:focus-visible{outline:0}
 @media(max-aspect-ratio:1/1){.tete-photo img{object-position:80% 50%}}
 @media(min-width:1000px) and (max-width:1499px){.essences{grid-template-columns:1fr}.essences label:first-child{grid-column:auto}}
 @media(min-width:1080px) and (max-width:1299px){.cases a,.cases .vue{padding-inline:15px}.cases .rouge a{padding-inline:18px}.cases .vue{white-space:normal;font-size:.76rem;line-height:1.2}.cases .vue b{font-size:.92rem;white-space:normal}}
+
+/* galerie : chaque scène se fond dans la suivante */
+.plein picture{position:absolute;inset:0;-webkit-mask-image:linear-gradient(#0000,#000 14%,#000 80%,#0000);mask-image:linear-gradient(#0000,#000 14%,#000 80%,#0000)}
+.plein:first-of-type picture{-webkit-mask-image:linear-gradient(#000 80%,#0000);mask-image:linear-gradient(#000 80%,#0000)}
+@media(min-width:900px){.plein{--fondu:20svh;background:none}
+ .plein+.plein{margin-top:calc(var(--fondu)*-1)}
+ .plein picture,.plein:first-of-type picture{-webkit-mask-image:none;mask-image:none}
+ .plein+.plein picture{-webkit-mask-image:linear-gradient(#0000,#000 calc(var(--fondu)*.55));mask-image:linear-gradient(#0000,#000 calc(var(--fondu)*.55))}
+ .plein>a>div,.plein:nth-of-type(1)>a>div{bottom:calc(var(--fondu) + 3svh)}.plein+.plein>a{top:var(--fondu)}.plein+.plein>a picture{top:calc(var(--fondu)*-1)}}
+.etape .dit:focus-within{opacity:1!important}
+@media(min-width:760px) and (min-aspect-ratio:1/1){.etape.droite .dit{margin-left:auto;width:31vw}}

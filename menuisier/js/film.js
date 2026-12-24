@@ -32,9 +32,9 @@ export const PLANS = [
   { // 2 — queues d'aronde
     L: { oeil: [905, 1010, 1240], cible: [405, 655, 735], champ: 27, dx: .2, dy: .02, ouv: 1.1, lettres: ['L', -1000], voile: VG }, P: { oeil: [1010, 1080, 1420], cible: [405, 655, 735], champ: 32, dy: -.17, ouv: 1.1, lettres: ['P', -1150], voile: VB }, cone: .925, expo: 2.0, relief: 1.4 },
   { // 3 — le plateau
-    L: { oeil: [-1150, 1230, 1100], cible: [-40, 850, 0], champ: 34, dx: .2, dy: .04, ouv: 1, lettres: ['L', -1000], voile: VG }, P: { oeil: [-1250, 1420, 1500], cible: [-20, 850, 0], champ: 37, dy: -.16, ouv: 1, lettres: ['P', -1150], voile: [0, .001, .70, 0] }, cone: .925, expo: 1.85, relief: 1.2 },
+    L: { oeil: [-1150, 1230, 1100], cible: [-40, 850, 0], champ: 38, dx: .26, dy: .04, ouv: 1, lettres: ['L', -1000], voile: [.08, .66, -1, .92] }, P: { oeil: [-1250, 1420, 1500], cible: [-20, 850, 0], champ: 45, dy: -.24, ouv: 1, lettres: ['P', -1150], voile: [0, .001, .70, 0] }, cone: .925, expo: 1.85, relief: 1.2 },
   { // 4 — tenon et mortaise
-    L: { oeil: [1120, 960, 1020], cible: [470, 655, 110], champ: 29, dx: .2, ouv: 1.1, lettres: ['L', -1000], voile: VG }, P: { oeil: [1240, 1040, 1160], cible: [470, 655, 110], champ: 38, dy: -.17, ouv: 1.1, lettres: ['P', -1150], voile: VB }, cone: .925, expo: 2.0, relief: 1.4 },
+    L: { oeil: [1120, 960, 1020], cible: [470, 655, 110], champ: 32, dx: -.12, ouv: 1.1, lettres: ['L', -1000], voile: [1, .46, -1, .85] }, P: { oeil: [1240, 1040, 1160], cible: [470, 655, 110], champ: 38, dy: -.17, ouv: 1.1, lettres: ['P', -1150], voile: VB }, cone: .925, expo: 2.0, relief: 1.4 },
   { // 5 — l'explosion
     L: { oeil: [620, 420, 2650], cible: [0, 720, 0], champ: 50, dx: .12, ouv: .9, point: 2700, lettres: ['L', -1000], voile: [.0, .42, -1, .7] }, P: { oeil: [520, 520, 3300], cible: [0, 700, 0], champ: 50, dy: -.1, ouv: .9, point: 3100, lettres: ['P', -1150], voile: [0, .001, .42, 0] }, cone: .885, expo: 2.0 },
   { // 6 — table
@@ -89,7 +89,8 @@ export async function preparer(canvas, opt) {
     A.pose({ oeil: o, cible: c, champ: n(a.champ, b.champ), dx: n(a.dx, b.dx), dy: n(a.dy, b.dy), ouv: n(a.ouv, b.ouv), point: n(a.point, b.point) });
     const F = A.uF; F.uExpo.value = n(a.expo, b.expo); F.uBrume.value = n(a.brume, b.brume); A.U.uRelief.value = n(a.relief, b.relief); A.U.uCone.value = n(a.cone, b.cone);
     // le voile : bas de l'image (téléphone) ou côté gauche (écran large), jamais les deux à moitié
-    F.uVoile.value.set(n(a.v[0], b.v[0]), n(a.v[1], b.v[1]), a.v[2] < 0 && b.v[2] < 0 ? -1 : n(Math.max(a.v[2], .001), Math.max(b.v[2], .001)), n(a.v[3], b.v[3]));
+    if ((a.v[0] > a.v[1]) !== (b.v[0] > b.v[1]) && a.v[2] < 0 && b.v[2] < 0) { const q = k < .5 ? a.v : b.v; F.uVoile.value.set(q[0], q[1], -1, q[3] * Math.abs(1 - 2 * k)); } // le voile change de côté
+    else F.uVoile.value.set(n(a.v[0], b.v[0]), n(a.v[1], b.v[1]), a.v[2] < 0 && b.v[2] < 0 ? -1 : n(Math.max(a.v[2], .001), Math.max(b.v[2], .001)), n(a.v[3], b.v[3]));
     // le nom, debout au fond
     const la = a.lettres, lb = b.lettres, L = la.map((v, j) => mix(v, lb[j], i === 5 ? doux(f * 1.5) : k)); A.lettres(aligner(J.av, L[0], L[1], L[2], { y: L[3], lignes: !large && i > 0 ? [[0, 1, 2], [3, 4]] : null }));
     if (!large && i === 0) { const z = aligner(J.av, la[0], la[1], la[2], { y: la[3] }), w = aligner(J.av, lb[0], lb[1], lb[2], { y: lb[3], lignes: [[0, 1, 2], [3, 4]] }); A.lettres(z.map((p, j) => p.map((x, m) => mix(x, w[j][m], k)))); }
@@ -141,9 +142,9 @@ export async function demarrer({ scene, canvas, svg, etapes, surPret, surPlan })
   await Promise.all(['900 100px Rokkitt', '700 16px Rokkitt'].map(f => document.fonts.load(f)));
   const { A, etat, J, piece } = await preparer(canvas, { petit });
   const cotes = COTES.map(c => ({ ...c, txt: c.t, ...ligne(svg), i: c.p ? J.noms.indexOf(c.p) : -1 })), film = etapes.map(e => +e.dataset.plan), cad = cadence(petit, fige);
-  let W = 0, H = 0, bornes = [], but = [0, 0], est = null, sou = [0, 0], se = [0, 0], boucle = 0, prec = 0, dernier = 0, vu = true, t0 = performance.now(), plan = -1, lu = '';
+  let W = 0, H = 0, bornes = [], but = [0, 0], est = null, sou = [0, 0], se = [0, 0], boucle = 0, prec = 0, dernier = 0, vu = true, t0 = performance.now(), plan = -1, tr = 0, mort = false;
   const tailler = () => { A.taille(W, H, Math.max(.35, cad.dpr(W, H))); };
-  const mesurer = () => { const r = canvas.getBoundingClientRect(); W = r.width; H = r.height; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); tailler(); bornes = etapes.map(e => { const b = e.getBoundingClientRect(); return [b.top + scrollY, b.height]; }); est = null; reveiller(); };
+  const mesurer = () => { if (mort) return; const r = canvas.getBoundingClientRect(); W = r.width; H = r.height; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); tailler(); bornes = etapes.map(e => { const b = e.getBoundingClientRect(); return [b.top + scrollY, b.height]; }); est = null; reveiller(); };
   const ou = () => { const y = scrollY + innerHeight * .5, n = bornes.length; for (let i = n - 1; i >= 0; i--) if (y >= bornes[i][0] || !i) { const k = film[i], p = (y - bornes[i][0]) / bornes[i][1], suit = film[i + 1] === k + 1 && k !== 13; const h = i ? borne(p / .55, 0, 1) : borne(scrollY / (innerHeight * .25), 0, 1); const f = suit ? borne((p - .52) / .48, 0, 1) : 0; if (k === 13 && y > bornes[i][0] + bornes[i][1] + innerHeight) return [14, 0]; return [k + f, f > 0 ? 1 : h]; } return [0, 0]; };
   const visible = () => { // la scène est-elle cachée par une feuille opaque ?
     const h = innerHeight; for (const e of etapes) { const b = e.getBoundingClientRect(); if (b.bottom > 8 && b.top < h - 8) return true; } return false; };
@@ -161,12 +162,12 @@ export async function demarrer({ scene, canvas, svg, etapes, surPret, surPlan })
     const p = Math.round(est[0]); if (p !== plan) { plan = p; surPlan?.(p); }
     if (now - dernier < 15000) demander(); // sans geste pendant 15 s, l'image se fige
   };
-  let tr = 0, mort = false; const demander = () => { if (!boucle && !mort) boucle = requestAnimationFrame(image); }, reveiller = () => { dernier = performance.now(); demander(); }, arreter = () => { mort = true; cancelAnimationFrame(boucle); };
+  const demander = () => { if (!boucle && !mort) boucle = requestAnimationFrame(image); }, reveiller = () => { dernier = performance.now(); demander(); }, arreter = () => { mort = true; cancelAnimationFrame(boucle); };
   const regarder = () => { const v = visible(); if (v !== vu) { vu = v; canvas.style.visibility = v ? '' : 'hidden'; } if (vu) reveiller(); };
   addEventListener('scroll', regarder, { passive: true });
   if (matchMedia('(hover:hover)').matches) addEventListener('pointermove', e => { sou = [e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2]; reveiller(); }, { passive: true });
   document.addEventListener('visibilitychange', () => { if (!document.hidden) reveiller(); });
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); arreter(); surPret(false); });
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!mort) { arreter(); surPret(false); } });
   let l0 = innerWidth, rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (innerWidth !== l0 || !petit) { l0 = innerWidth; mesurer(); } }, 120); });
   new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(mesurer, 120); }).observe(document.querySelector('main'));
   // première image avant de montrer quoi que ce soit

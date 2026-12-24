@@ -82,7 +82,7 @@ function recap() {
 champs(); cocher(); rendre(false);
 // la 3D arrive après le dessin ; sans elle, le dessin coté reste
 if (!matchMedia('(prefers-reduced-motion:reduce)').matches && !navigator.connection?.saveData) { const boite = $('#vue3d'), R = document.documentElement;
-  const lancer = () => { R.classList.add('vol3d'); boite.addEventListener('perdu', () => R.classList.remove('vol3d')); import('./apercu.js').then(m => m.apercu(boite, mesure)).then(v => { v.montrer(c, true); vue = v; if (mesure) window.__vue = v; }).catch(e => { console.info('3D indisponible', e); R.classList.remove('vol3d'); }); };
+  const lancer = () => { R.classList.add('vol3d'); boite.addEventListener('perdu', () => { const f = $('#devis'), y = f.getBoundingClientRect().top; R.classList.remove('vol3d'); scrollBy({ top: f.getBoundingClientRect().top - y, behavior: 'instant' }); }); import('./apercu.js').then(m => m.apercu(boite, mesure)).then(v => { v.montrer(c, true); vue = v; if (mesure) window.__vue = v; }).catch(e => { console.info('3D indisponible', e); R.classList.remove('vol3d'); }); };
   const g = document.createElement('canvas').getContext('webgl2'); if (g) { g.getExtension('WEBGL_lose_context')?.loseContext(); lancer(); } }
 matchMedia('(min-width:1000px)').addEventListener('change', () => rendre(false));
 // au moment des coordonnées, le dessin laisse la place sur téléphone
