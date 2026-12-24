@@ -47,6 +47,8 @@ button,input{font:inherit;color:inherit}
 
 /* ---------- accueil : la chevelure tient toute la page */
 .p-accueil{background:var(--rose)}
+/* le pied opaque faisait rogner le haut du plateau par le navigateur : .999 l'evite */
+.p-accueil .pied{opacity:.999}
 #plateau{display:none;position:fixed;left:0;top:0;width:100vw;height:100lvh;z-index:0;pointer-events:none}
 .vivant #plateau{display:block}
 .p-accueil main{position:relative}
@@ -56,6 +58,7 @@ button,input{font:inherit;color:inherit}
 .vivant .vue{position:sticky;top:0;height:100svh;min-height:0}
 .fixe,.fixe img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
 .vivant .fixe{opacity:0;visibility:hidden}
+.repli #plateau{display:none}.repli .acte .fixe{opacity:1;visibility:visible;transition:none}
 .vivant .acte-rideau .fixe{transition:opacity .45s,visibility 0s .45s}
 .vivant .acte-rideau{height:320svh}.vivant .acte-longueurs{height:190svh}.vivant .acte-nappe{height:260svh}.vivant .acte-tresse,.vivant .acte-boucles,.vivant .acte-raide{height:165svh}
 
@@ -116,7 +119,7 @@ button,input{font:inherit;color:inherit}
 .fin-titre{font-size:clamp(2.75rem,14vw,6.5rem);line-height:.92}
 .fin p{max-width:24em}
 .acte-noue .fin{padding-top:16svh}
-@media (max-width:899px){.fin{width:68%}.fin p{font-size:1.0625rem;line-height:1.35}}
+@media (max-width:899px){.acte-avis .vue,.vivant .acte-avis .vue{min-height:0;height:64svh}.acte-avis .fin{padding:0}.fin{width:68%}.fin p{font-size:1.0625rem;line-height:1.35}}
 .fin-heures{background:var(--aub);color:#fff;padding:14px 18px 12px;font:600 1.125rem/1.45 var(--etroit)}
 .fin h2:not(.fin-titre){font-size:clamp(2.25rem,9vw,4.25rem)}
 .horaires{border-collapse:collapse;width:100%;font:500 1.25rem/1 var(--etroit)}
@@ -311,6 +314,6 @@ button,input{font:inherit;color:inherit}
 .ouv-perdu h1{font-size:clamp(3rem,14vw,7rem);margin-bottom:16px}.ouv-perdu p{max-width:26em;margin-bottom:12px;font-weight:500}.ouv-perdu .bouton{margin-right:20px}
 @media (min-width:900px){.ouv-perdu>div{justify-self:end;width:56%;padding-top:30svh}}
 @media (scripting:none){.nu-choix,.nu-glisse{display:none}}
-html:not(.vivant) .nu-glisse{display:none}
+html:not(.vivant) .nu-glisse,.repli .nu-glisse{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation:none!important;scroll-behavior:auto!important}}
 @media print{.entete{position:static;color:#000;background:none}}

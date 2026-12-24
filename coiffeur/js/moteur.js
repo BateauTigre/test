@@ -175,8 +175,10 @@ void main(){
 }`;
 
 /* sans vraie carte graphique, on garde les images fixes : la page reste rapide */
+/* ?scene=1 dans l'adresse : la scene animee reste, a pleine qualite, meme sans carte graphique (captures) */
+const force = () => window.__essai || new URLSearchParams(location.search).has('scene');
 export function possible() {
-  try { const g = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: !window.__essai }); if (!g) return false; const ok = g.getParameter(g.MAX_VERTEX_TEXTURE_IMAGE_UNITS) > 0; const e = g.getExtension('WEBGL_lose_context'); e && e.loseContext(); return ok; } catch (e) { return false; }
+  try { const g = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: !force() }); if (!g) return false; const ok = g.getParameter(g.MAX_VERTEX_TEXTURE_IMAGE_UNITS) > 0; const e = g.getExtension('WEBGL_lose_context'); e && e.loseContext(); return ok; } catch (e) { return false; }
 }
 /* texture de cheveux : ton, pente, hasard du bout, eclat. Les mipmaps effacent les details trop fins. */
 function mecheTexture() {
@@ -328,12 +330,12 @@ envoie() {
   allege() { this.cran = (this.cran || 0) + 1; if (this.cran > 4) return; if (this.cran !== 3) this.o.dprMax = Math.max(.75, Math.min(this.dpr, this.o.dprMax) * .78); else { this.nombre = this.N * 5; this.o.ombre = 512; this.carte(); } this.taille(this.l, this.hh); }
   /* une seule boucle : 60 pas de simulation par seconde, arretee quand l'onglet est cache ou la scene hors de l'ecran */
   lance(image) {
-    let avant = 0, reste = 0, moy = 14, vues = 0, tourne = false, lent = 0, avant0 = 0; this.visible = true; this.actif = performance.now();
+    let avant = 0, reste = 0, moy = 14, vues = 0, tourne = false, lent = 0, avant0 = 0; const tenir = force(); this.visible = true; this.actif = performance.now();
     const pas = t => {
       if (!this.visible || document.hidden || this.perdu) { tourne = false; return; } requestAnimationFrame(pas);
       const dt = avant ? t - avant : 16.7; if (t - this.actif > 15000 && dt < 30) return; /* personne ne touche : une image sur deux */ avant = t;
-      if (dt < 120 && t - this.actif < 15000) { moy += (dt - moy) * .05; if (++vues > 50 && moy > 24) { vues = 0; moy = 14; this.allege(); } }
-      if (!window.__essai && avant0) { lent = dt > 140 ? lent + dt : Math.max(0, lent - 60); if (lent > 900 && lent < 3000 && !(this.cran > 2)) { this.allege(); this.allege(); this.allege(); lent = 0; } else if (lent > 900) { this.perdu = true; if (this.quandPerdu) this.quandPerdu(); return; } } avant0 = 1;
+      if (!tenir && dt < 120 && t - this.actif < 15000) { moy += (dt - moy) * .05; if (++vues > 50 && moy > 24) { vues = 0; moy = 14; this.allege(); } }
+      if (!tenir && avant0) { lent = dt > 140 ? lent + dt : Math.max(0, lent - 60); if (lent > 900 && lent < 3000 && !(this.cran > 2)) { this.allege(); this.allege(); this.allege(); lent = 0; } else if (lent > 900) { this.perdu = true; if (this.quandPerdu) this.quandPerdu(); return; } } avant0 = 1;
       reste += Math.min(60, dt); let n = 0; while (reste >= 16.6 && n < 4) { this.avance(); reste -= 16.67; n++; } if (n === 4) reste = 0; image(t, Math.min(60, dt)); this.dessine();
     };
     const va = () => { if (tourne || !this.visible || document.hidden) return; tourne = true; avant = avant0 = 0; requestAnimationFrame(pas); };

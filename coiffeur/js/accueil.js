@@ -10,12 +10,19 @@ const montre = t => { nomT.textContent = TEINTES[t].nom; lienT.href = `rendez-vo
 const teindre = (t, x, y) => { choisie = t; montre(t); if (S) { const w = S.monde(x, y, .3); S.vers(t, w[0], w[1]); } };
 document.querySelector('.nu-choix').addEventListener('change', e => { const r = e.target.parentElement.getBoundingClientRect(); teindre(e.target.value, r.left + r.width / 2, r.top); });
 
+/* passer des images fixes a la scene, ou l'inverse, change la hauteur de la page : on garde ce qui est a l'ecran a sa place */
+const garde = change => { const m = innerHeight / 2, e = [...document.querySelectorAll('.vue,.pied')].find(x => { const r = x.getBoundingClientRect(); return r.top <= m && r.bottom > m; }), h = e && e.getBoundingClientRect().top; html.style.overflowAnchor = 'none'; change(); if (!e || scrollY < 1) return; const a = e.classList.contains('vue') ? e.parentElement : e; for (let i = 0; i < 2; i++) scrollTo({ top: a.getBoundingClientRect().top + scrollY - h, behavior: 'instant' }); };
+/* l'appareil ne suit pas : les images prennent la place tout de suite, la page raccourcit une fois le defilement pose */
+const abandonne = () => { html.classList.add('repli'); document.querySelectorAll('.vue').forEach(v => { v.style.opacity = ''; }); let doigt = 0, mn; const arme = () => { clearTimeout(mn); mn = setTimeout(() => { if (doigt) return; for (const [n, f] of ev) removeEventListener(n, f); garde(() => html.classList.remove('vivant', 'repli')); }, 350); }, ev = [['scroll', arme], ['touchstart', () => { doigt = 1; }], ['touchend', () => { doigt = 0; arme(); }], ['touchcancel', () => { doigt = 0; arme(); }]]; for (const [n, f] of ev) addEventListener(n, f, { passive: true }); arme(); };
+
 function commence() {
   const c = $('#plateau'), petit = Math.min(innerWidth, innerHeight) < 700;
   S = new Scene({ canvas: c, meches: petit ? 118 : 190, rubans: petit ? 6 : 7, seuls: petit ? 4 : 6, dprMax: petit ? 1.5 : 1.75, ombre: petit ? 768 : 1024 });
-  S.paireCiseaux(); S.chouchous(); html.classList.add('vivant');
+  S.paireCiseaux(); S.chouchous(); garde(() => html.classList.add('vivant'));
   const actes = [...document.querySelectorAll('[data-acte]')]; let pts = [], W = 0, Hh = 0, ys = scrollY, debut = 0, sx = 0, sy = 0, mx = 0, my = 0, avantCoupe = -1;
-  const mesure = () => { if (!S || S.perdu) return; html.classList.toggle('vivant', innerHeight >= 480); if (!c.clientWidth) return; const vh = c.clientHeight, y = scrollY; pts = actes.map(e => { const r = e.getBoundingClientRect(), t = r.top + y; return { n: e.dataset.acte, vue: e.querySelector('.vue'), y0: Math.max(0, t), y1: Math.max(0, t) + Math.max(0, r.height - innerHeight) }; }); if (c.clientWidth !== W || Math.abs(vh - Hh) > 90) { W = c.clientWidth; Hh = vh; d = decor(S, W, Hh); if (m) for (const q in m) S.gl.deleteTexture(m[q].t); m = mots(S, d); } };
+  const mesure = () => { if (!S || S.perdu) return; const ok = innerHeight >= 480; if (ok !== html.classList.contains('vivant')) { garde(() => html.classList.toggle('vivant', ok)); ys = scrollY; } if (!c.clientWidth) return; const vh = c.clientHeight, y = scrollY; pts = actes.map(e => { const r = e.getBoundingClientRect(), t = r.top + y; return { n: e.dataset.acte, vue: e.querySelector('.vue'), y0: Math.max(0, t), y1: Math.max(0, t) + Math.max(0, r.height - innerHeight) }; }); if (c.clientWidth !== W || Math.abs(vh - Hh) > 90) { W = c.clientWidth; Hh = vh; d = decor(S, W, Hh); if (m) for (const q in m) S.gl.deleteTexture(m[q].t); m = mots(S, d); }
+    /* tout en bas, le rideau noue remonte avec la page : le texte reste dans l'ouverture */
+    const f = pts[pts.length - 1], fin = document.documentElement.scrollHeight - innerHeight, b0 = (Hh - f.vue.clientHeight) / 2; f.y1 = Math.max(f.y0, fin); [b0, b0 + Math.max(0, fin - f.y0)].forEach((v, i) => { const q = -v * 2 * d.H / Hh, k = d.actes.avis.cam[i]; k.oeil = [0, q, k.oeil[2]]; k.vise = [0, q, k.vise[2]]; }); };
   mesure(); addEventListener('resize', mesure); new ResizeObserver(mesure).observe(document.body);
   /* la teinte de chaque acte, tant que la cliente n'a pas choisi la sienne */
   const teinteDe = (n, p) => choisie || (n === 'nappe' ? p < .22 ? 'henne' : p < .5 ? 'acajou' : p < .78 ? 'rose' : 'miel' : { tresse: 'miel', raide: 'noir' }[n] || 'henne');
@@ -47,7 +54,7 @@ function commence() {
   radios.forEach(r => r.addEventListener('change', () => { tq = r.value; }));
   /* premiere image, puis la boucle */
   S.mats(); image(performance.now(), 16, 1); debut = 0; S.net(); if (tq !== 'henne') S.front.r = 99; S.dessine(); S.lance(image);
-  S.quandPerdu = () => html.classList.remove('vivant');
+  S.quandPerdu = abandonne;
   if (window.__essai) window.__S = { S, image, saute: y => { scrollTo({ top: y, behavior: 'instant' }); ys = y; }, etat: () => etat(ys), pts: () => pts };
 }
 const pret = () => { if (calme.matches || innerHeight < 480 || !possible()) return; try { commence(); } catch (e) { html.classList.remove('vivant'); S = null; console.info(e.message); } };

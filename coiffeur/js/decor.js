@@ -31,8 +31,8 @@ export const AUB = [.055, .012, .035], CREME = [.95, .80, .78];
 export function mots(S, d) {
   const { e, haut } = d; const m = {}; m.nom = S.ecrit(['Mèche', 'Courte'], 0, haut ? .62 : .24, haut ? e.l * 1.92 : e.l * 1.36, .05, CREME);
   const pose = (k, t, x, y, l, z, c) => { m[k] = S.ecrit([t], x, y, l, z, c); };
-  pose('tresse', 'Tresser', haut ? 0 : -e.l * .2, haut ? .95 : .3, e.l * (haut ? 1.8 : 1.36), haut ? 1.05 : .1, haut ? CREME : [.95, .42, .5]);
-  pose('boucles', 'Boucler', 0, haut ? .9 : .3, e.l * (haut ? 1.9 : 1.8), haut ? .56 : .2, AUB);
+  pose('tresse', 'Tresser', haut ? e.l * .06 : -e.l * .2, haut ? .95 : .3, e.l * (haut ? 1.52 : 1.36), haut ? 1.05 : .1, haut ? AUB : [.95, .42, .5]);
+  pose('boucles', 'Boucler', 0, haut ? .9 : .3, e.l * (haut ? 1.5 : 1.8), haut ? .98 : .2, AUB);
   pose('raide', 'Lisser', haut ? 0 : -e.l * .06, haut ? .9 : .3, e.l * (haut ? 1.68 : 1.42), 1.0, [.62, .1, .03]);
   return m;
 }
