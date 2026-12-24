@@ -11,7 +11,7 @@ if(!gl){R.classList.add('sans-gl');return}
 /* ------------------------------------------------------------------ shaders */
 var COMMUN=`#version 300 es
 precision highp float;precision highp int;
-uniform vec2 uRes;uniform float uT,uJour,uCam,uTan,uLigne,uFond,uLampe,uPort,uDec;uniform vec3 uSol,uLampPos;
+uniform vec2 uRes;uniform float uClair,uT,uJour,uCam,uTan,uLigne,uFond,uLampe,uPort,uDec;uniform vec3 uSol,uLampPos;
 #define PROCHE 1.15
 // jour = 1 à midi, 0 le soir
 float lentille(float x){return .030*sin(x*2.3+uT*.85)+.017*sin(x*5.3-uT*1.3+1.)+.006*sin(x*12.7+uT*2.3)+.0025*sin(x*31.-uT*4.1);}
@@ -57,6 +57,7 @@ vec3 ciel(vec3 d,bool net){
   vec3 zen=mix(vec3(.004,.030,.062),vec3(.045,.165,.235),jour),hor=mix(vec3(.014,.100,.135),vec3(.36,.56,.55),jour);
   float ouest=pow(max(dot(normalize(vec3(d.x,0.,d.z)),normalize(vec3(uSol.x,0.,uSol.z+.0001))),0.),3.);
   hor=mix(hor,mix(vec3(.35,.20,.20),vec3(1.35,.56,.20),ouest),crep*.85);zen=mix(zen,vec3(.10,.13,.24),crep*.5);
+  zen=mix(zen,vec3(.17,.37,.44),uClair);hor=mix(hor,vec3(.40,.57,.57),uClair);
   vec3 c=mix(hor,zen,1.-exp(-y*3.4));
   c+=(1.-jour)*(1.-crep)*vec3(.10,.115,.080)*exp(-y*13.)*(.35+.65*ouest);
   float s=max(dot(d,uSol),0.);
@@ -177,8 +178,8 @@ vec3 dessous(vec3 ro,vec3 rd){
   if(rd.y>.004){ // la surface vue d'en bas
     float ts=(.02-ro.y)/rd.y;if(ts<60.){vec3 p=ro+rd*max(ts,0.);float e=max(.012,ts*.006);vec2 b=p.xz;int n=ts<4.?15:10;float h=mer(b*1.7,n);vec3 no=normalize(vec3((mer(b*1.7+vec2(e*1.7,0.),n)-h)*AMP,e*1.35,(mer(b*1.7+vec2(0.,e*1.7),n)-h)*AMP));no.y=-no.y;
       vec3 rr=refract(rd,normalize(vec3(no.x,no.y,no.z)),1.333);vec3 s;
-      if(dot(rr,rr)<.01)s=milieu(reflect(rd,no),ro.y)*1.05;else{s=ciel(rr,false)*mix(vec3(.75,.95,1.),vec3(.80,1.05,.92),uJour);float g=max(dot(rr,uSol),0.);s+=mix(vec3(1.2,.5,.2),vec3(2.4,2.3,1.6),uJour)*(pow(g,40.)*2.+pow(g,6.)*.35)*smoothstep(-.06,.03,uSol.y);
-        vec3 l=uLampPos-p;s+=vec3(1.,.5,.18)*uLampe*pow(max(dot(rr,normalize(l)),0.),30.)*3.*step(0.,uLampPos.y);}
+      float co=dot(rd,no),fen=smoothstep(0.,.42,1.-1.777*(1.-co*co))*.62;vec3 re=milieu(reflect(rd,no),ro.y)*1.05;if(dot(rr,rr)<.01)s=re;else{s=ciel(rr,false)*mix(vec3(.75,.95,1.),vec3(.80,1.05,.92),uJour);float g=max(dot(rr,uSol),0.);s+=mix(vec3(1.2,.5,.2),vec3(2.4,2.3,1.6),uJour)*(pow(g,40.)*2.+pow(g,6.)*.35)*smoothstep(-.06,.03,uSol.y);
+        vec3 l=uLampPos-p;s+=vec3(1.,.5,.18)*uLampe*pow(max(dot(rr,normalize(l)),0.),30.)*3.*step(0.,uLampPos.y);s=mix(re,s,fen);}
       c=mix(m,s,exp(-ts*k*.85));t=ts;}}
   else{ // le fond
     float a=(ro.y+uFond-1.1)/max(-rd.y,.001);a=max(a,0.);if(a<46.){for(int i=0;i<26;i++){vec3 p=ro+rd*a;float h=p.y-sol(p.xz);if(h<.004*(1.+a))break;a+=h*.7;if(a>46.)break;}
@@ -371,7 +372,7 @@ function position(s){
   for(i=0;i<cles.length;i++)if(s<=cles[i][0])break;
   if(i===0)prof=0;else if(i===cles.length)prof=cles[i-1][1];else prof=mel(cles[i-1][1],cles[i][1],lisse(cles[i-1][0],cles[i][0],s));
   var dec=mel(dec0,-.02,lisse(L0*.6,L0+H*1.1,s)),loin=0;
-  if(quai){var a=haut(quai),b=a+quai.offsetHeight-H,u=(s-a)/Math.max(1,b-a);
+  if(quai){var a=haut(quai),b=a+quai.offsetHeight-H,a0=a-H*.3,u=(s-a0)/Math.max(1,b-a0);
     if(s>a-H*.9){loin=1;dec=mel(-.02,decQ,lisse(a-H*.6,a+(b-a)*.35,s))}
     if(u>0){q=Math.min(1,u/.62);q=q*q*(3-2*q);L=mel(-H*.25,Lq,q);prof=mel(-.6,0,Math.min(1,u*4));if(s>b)L=Lq-(s-b)}
     if(u>0&&s>b)dec=decQ+(0)*1}
@@ -387,10 +388,10 @@ function calculer(){
   if(e.loin){az=mel(portrait?.1:-.55,portrait?-.16:-.50,vJour);el=mel(-.36,.17,vJour)}
   etat={li:li,L:L,cam:cam,dec:e.dec,el:el,az:az,loin:e.loin};uDecCour=e.dec;
   var nuit=1-vJour,sous=lisse(-.1,-1.6,cam),fond=lisse(-7,-11.5,cam),as=W/H;
-  etat.lampe=Math.max(nuit*.95,fond*1.05);
+  if(scene==='reserver')fond=Math.max(fond,lisse(0,-.75,cam));etat.lampe=Math.max(nuit*.95,fond*1.05);
   var lz=portrait?4.0:3.9,lxs=portrait?.74:1.16,lys=portrait?Math.min(scene==='accueil'?1.02:.86,.46*H/W):.86;if(e.loin){lxs=portrait?.55:2.1;lys=portrait?.92:1.0}
   var dx=portrait?.52:2.0,dy=portrait?1.62:.72;if(scene!=='accueil'){dy+=fond*(portrait?0:.62);dx+=fond*(portrait?.1:.35)}
-  etat.lp=[mel(lxs,dx,sous),mel(lys,cam+dy+(1-Math.max(nuit,fond))*5,sous),lz];
+  etat.lp=[mel(lxs,dx,sous),mel(lys,cam+dy+(1-Math.max(nuit,fond))*5,sous),lz];if(scene==='reserver'&&!portrait)etat.lp[0]=mel(lxs,2.35,fond);
   var c=B.dataset.mot,seul=scene!=='accueil',z=4.4,m=motInfo,X=z*tan*as;
   if(!m||!m.t){etat.boite=null;return}
   var ratio=m.iw/m.ih,larg=seul?(portrait?1.86:Math.min(1.62,ratio*.30)):(portrait?1.98:1.335),hw=X*larg/2,et=seul?(portrait?1.5:1.18):(portrait?1.36:1.04),hh=hw/ratio*et,x=seul?-X+hw+(portrait?X*.05:X*.02):(portrait?0:-X+hw+X*.015),y=seul?hh*.40:-hh*.035;
@@ -399,7 +400,7 @@ function calculer(){
 var motInfo=null;
 
 function U(p,wr,hr,port){var u=p.u,f=function(k,v){if(u[k]!==undefined)gl.uniform1f(u[k],v)},c=Math.cos(etat.el);gl.useProgram(p);
-  if(u.uRes)gl.uniform2f(u.uRes,wr,hr);f('uT',temps);f('uJour',vJour);f('uCam',etat.cam);f('uTan',tan);f('uLigne',etat.li);f('uFond',FOND_Y);f('uLampe',etat.lampe);f('uPort',port);f('uDec',etat.dec);
+  if(u.uRes)gl.uniform2f(u.uRes,wr,hr);f('uT',temps);f('uJour',vJour);f('uClair',etat.loin?vJour:0);f('uCam',etat.cam);f('uTan',tan);f('uLigne',etat.li);f('uFond',FOND_Y);f('uLampe',etat.lampe);f('uPort',port);f('uDec',etat.dec);
   if(u.uSol)gl.uniform3f(u.uSol,Math.sin(etat.az)*c,Math.sin(etat.el),Math.cos(etat.az)*c);if(u.uLampPos)gl.uniform3f(u.uLampPos,etat.lp[0],etat.lp[1],etat.lp[2]);
   if(u.uMot)gl.uniform1i(u.uMot,0);if(u.uImg)gl.uniform1i(u.uImg,0);if(u.uBruit)gl.uniform1i(u.uBruit,1);
   if(u.uBoite){var b=etat.boite,voir=b&&etat.cam>-5.5;gl.uniform4f(u.uBoite,voir?b[0]:0,voir?b[1]:0,voir?b[2]:0,voir?b[3]:0);gl.uniform4f(u.uPose,voir?etat.hh:1,etat.ep||.1,1,0);f('uMarge',etat.marge||1)}
@@ -419,7 +420,7 @@ function dessiner(dt){
       gl.uniform4f(pL.u.uRect,p.x-m+dx,y-m+dy,p.w+2*m,p.h+2*m);gl.uniform2f(pL.u.uTourne,Math.cos(a),Math.sin(a));gl.uniform1f(pL.u.uTexte,p.texte?1:0);gl.uniform1f(pL.u.uVoile,p.texte?0:.05);gl.bindTexture(gl.TEXTURE_2D,p.t);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)});
     gl.blendFunc(gl.ONE,gl.ONE);U(pG,W,H,D);gl.uniform1f(pG.u.uTaille,D*(H/900+.35)*2.1);gl.drawArrays(gl.POINTS,0,portrait?150:340);
   }
-  if(quai){var pl=quai.querySelector('.hors-eau');if(pl){var r=vDefil>haut(quai)-H*.2?Math.max(0,etat.L-6):0;pl.style.clipPath='inset(-10vh -100vw '+(r<=0?'100%':Math.max(-40,H-r)+'px')+' -100vw)'}}
+  if(quai){var pl=quai.querySelector('.hors-eau');if(pl){var hq=haut(quai),r=vDefil>hq-H*.3?Math.max(0,etat.L-6-Math.max(0,hq-vDefil)+Math.max(0,vDefil-hq-quai.offsetHeight+H)):0;pl.style.clipPath='inset(-10vh -100vw '+(r<=0?'100%':Math.max(-40,H-r)+'px')+' -100vw)'}}
 }
 /* ------------------------------------------------------------------ la boucle, une seule */
 var lent=[],nImg=0;

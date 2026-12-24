@@ -238,7 +238,7 @@ html:not(.js) .moment article+article{margin-top:80px}
 }
 
 /* ---- Les avis ---- */
-.avis{padding:20svh var(--bord) 34svh}
+.avis{padding:16svh var(--bord) 10svh}
 .avis h2{font-size:clamp(2.1rem,4.4vw,4rem);max-width:12em}
 .avis .dit{max-width:36em;margin-top:14px}
 .corde{display:grid;gap:22px;margin-top:40px}
@@ -247,7 +247,7 @@ html:not(.js) .moment article+article{margin-top:80px}
 .etiquette i{display:block;border-bottom:2px dotted var(--doux);margin:0 0 20px}.etiquette i:nth-child(3){width:62%}
 .etiquette span{color:var(--doux);font-size:.9375rem}
 @media(min-width:900px){
-  .avis{display:grid;grid-template-columns:1fr 1.7fr;gap:6vw}
+  .avis{padding-bottom:calc(16svh + 60px);display:grid;grid-template-columns:1fr 1.7fr;gap:6vw}
   .corde{grid-template-columns:repeat(3,1fr);margin:0;gap:2.4vw}
   .etiquette{padding:56px 20px 18px;min-height:270px}
   .etiquette::before{left:50%;margin-left:-8px;top:18px}
@@ -259,7 +259,7 @@ html:not(.js) .moment article+article{margin-top:80px}
 .quai{position:relative}
 html:not(.gl-ok) .quai{--encre:#f2faf6;--doux:#cfe6df;--trait:#f2faf64d}
 html:not(.gl-ok) .quai .air{--encre:#f2faf6;--doux:#cfe6df;--trait:#f2faf64d}
-.gl-ok .quai{height:250svh}
+.gl-ok .quai{height:155svh}
 .gl-ok .quai .fixe{position:sticky;top:0;height:100svh}
 #horaires{position:absolute;bottom:100svh;left:0;height:1px;width:1px}
 html:not(.gl-ok) #horaires{bottom:auto;top:0}
@@ -287,7 +287,7 @@ sup{font-size:.7em;line-height:0}
 
 /* ---- Pied de page ---- */
 .etat+.mot,.ciel .mot{text-shadow:0 0 16px var(--fond)}
-.pied{padding:38vh var(--bord) 108px;position:relative;background:linear-gradient(transparent 20%,var(--voile) 48%)}
+.pied{padding:15vh var(--bord) 108px;position:relative;background:linear-gradient(transparent,var(--voile) 15vh)}
 .calme .pied,html:not(.gl-ok) .pied{padding-top:60px}
 .pied .cols{display:grid;gap:26px}
 .pied a{min-height:44px;display:inline-flex;align-items:center}
@@ -375,13 +375,13 @@ body:not([data-mer=accueil]) .pied{padding-top:90px}
 
 /* le voile laisse les produits et la lampe en pleine lumière */
 :is(.equipe,.legende,.venir,.vins,.pratique,.avis)::before{top:0}
-.coquillages::before{top:66vw}
+.coquillages::before{top:66vw}.avis::before{bottom:0}
 .journee::before{top:calc(16svh + 56vw)}
 @media(min-width:900px){
   .journee::before{top:calc(40svh + 38vw)}
-  .coquillages::before{top:-80px;left:33vw}.vins::before{right:26vw}
+  .coquillages::before{top:-80px;left:33vw}.vins::before,.resa.page::before{right:26vw}.pratique::before{opacity:.55}
   .coquillages::before{-webkit-mask:linear-gradient(90deg,transparent,#000 9vw),linear-gradient(transparent,#000 90px calc(100% - 90px),transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 9vw) intersect,linear-gradient(transparent,#000 90px calc(100% - 90px),transparent)}
-  .vins::before{-webkit-mask:linear-gradient(270deg,transparent,#000 9vw),linear-gradient(transparent,#000 90px calc(100% - 90px),transparent);-webkit-mask-composite:source-in;mask:linear-gradient(270deg,transparent,#000 9vw) intersect,linear-gradient(transparent,#000 90px calc(100% - 90px),transparent)}
+  .vins::before,.resa.page::before{-webkit-mask:linear-gradient(270deg,transparent,#000 9vw),linear-gradient(transparent,#000 90px calc(100% - 90px),transparent);-webkit-mask-composite:source-in;mask:linear-gradient(270deg,transparent,#000 9vw) intersect,linear-gradient(transparent,#000 90px calc(100% - 90px),transparent)}
 }
 
 /* ---- Le lieu ---- */
@@ -434,13 +434,15 @@ body:not([data-mer=accueil]) .pied{padding-top:90px}
 .recap .rien{background:var(--accent);color:var(--sur-accent);padding:16px 18px;font-weight:700;margin:22px 0 14px;font-size:1.1875rem}
 .actions{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
 .btn-lien{border:0;background:none;text-decoration:underline;text-underline-offset:.22em;font-weight:600;min-height:44px;padding:0}
-.pratique{padding:20svh var(--bord) 40px;display:grid;gap:40px}
+.pratique{padding:11svh var(--bord) 40px;display:grid;gap:40px}
 .pratique h2{font-size:2.1rem;margin-bottom:12px}
-@media(min-width:900px){.pratique{grid-template-columns:1.2fr 1fr;gap:7vw;padding-top:36svh}.pratique h2{font-size:3.4rem}}
+@media(min-width:900px){.pratique{grid-template-columns:1.2fr 1fr;gap:7vw;padding-top:15svh}.pratique h2{font-size:3.4rem}}
 
 /* ---- Prose posée sur l'eau claire : une ombre derrière ---- */
 .mains .dit::before,.reperes::before{content:"";position:absolute;z-index:-1;inset:-70px calc(-1*var(--bord)) -80px;background:radial-gradient(closest-side,var(--voile) 45%,transparent);opacity:.85}
-.reperes{isolation:isolate}.reperes::before{opacity:.72}
+.reperes{isolation:isolate}.reperes::before{opacity:.92}
+@media(min-width:900px){.reperes::before{inset:-130px calc(-1*var(--bord)) calc(-1*clamp(28px,6svh,64px)) -34vw;opacity:.8;background:linear-gradient(90deg,transparent,var(--voile) 78%);-webkit-mask:linear-gradient(transparent,#000 150px);mask:linear-gradient(transparent,#000 150px)}}
+[data-service=soir] .saison .corps::before{opacity:.95}
 .resa.bande .corps::before{content:"";position:absolute;z-index:-1;inset:-6% 24% -6% -30%;background:radial-gradient(closest-side,var(--voile) 40%,transparent);opacity:.6}.resa.bande .corps{position:relative}
 
 /* ---- Textes légaux, 404 ---- */
