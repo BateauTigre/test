@@ -45,7 +45,7 @@ float mer(vec2 p,int n){
   return s/a;}
 #define AMP .46
 float H(vec2 p,int n){float r=length(p);return (mer(p*1.7,n)-.36)*AMP*smoothstep(.7,3.4,r)*mix(1.,.72,uJour);}
-vec3 Nmer(vec2 p,float t){float e=max(.0035,t*.0016);int n=t<5.?22:t<14.?16:11;float h=H(p,n);vec3 v=vec3(h-H(p+vec2(e,0.),n),e,h-H(p+vec2(0.,e),n));v.xz*=1./(1.+t*.03);return normalize(v);}
+vec3 Nmer(vec2 p,float t){float e=max(.0035,t*.0016);int n=t<5.?@22:14@:t<14.?@16:10@:@11:7@;float h=H(p,n);vec3 v=vec3(h-H(p+vec2(e,0.),n),e,h-H(p+vec2(0.,e),n));v.xz*=1./(1.+t*.03);return normalize(v);}
 float caustiques(vec2 p){
   vec2 q=p*.15;vec4 w=bruit(q*.45+uT*.004),w2=bruit(q*1.7-uT*.006);q+=(w.rb-.5)*.20+(w2.br-.5)*.055;
   float a=bruit(q+vec2(uT*.011,uT*.007)).g,b=bruit(q*1.27+vec2(-uT*.009,uT*.012)+.4).g;
@@ -164,7 +164,7 @@ vec3 surface(vec3 ro,vec3 rd,float t){
 vec3 dessus(vec3 ro,vec3 rd){
   float t=-1.,tm=1e4;vec3 q,c;
   if(rd.y<.10){ // marche jusqu'à la houle
-    float a=0.;for(int i=0;i<56;i++){vec3 p=ro+rd*a;float h=p.y-H(p.xz,a<4.?11:8);if(h<.0012*(1.+a*(rd.y>0.?.1:1.))){t=max(a,.001);break;}if(rd.y>.004&&a>16.)break;a+=max(h*.72,.0022*(1.+a*2.5));if(a>90.)break;}
+    float a=0.;for(int i=0;i<@56:42@;i++){vec3 p=ro+rd*a;float h=p.y-H(p.xz,a<4.?@11:8@:@8:6@);if(h<.0012*(1.+a*(rd.y>0.?.1:1.))){t=max(a,.001);break;}if(rd.y>.004&&a>16.)break;a+=max(h*.72,.0022*(1.+a*2.5));if(a>90.)break;}
     if(t<0.&&rd.y<-.0005)t=-ro.y/rd.y>0.?min(-ro.y/rd.y,900.):900.;}
   if(uBoite.w>0.)tm=touche(ro,rd,46,q);
   if(tm>0.&&tm<1e3&&(t<0.||tm<t))c=lettre(ro,rd,tm,q,false),t=tm;
@@ -176,7 +176,7 @@ float sol(vec2 p){float r=bruit(p*.031).r;float q=bruit(p*.07+.3).b;return -uFon
 vec3 dessous(vec3 ro,vec3 rd){
   vec3 k=absorb(),c=milieu(rd,ro.y),q;float t=60.;bool plein=false;vec3 m=c;
   if(rd.y>.004){ // la surface vue d'en bas
-    float ts=(.02-ro.y)/rd.y;if(ts<60.){vec3 p=ro+rd*max(ts,0.);float e=max(.012,ts*.006);vec2 b=p.xz;int n=ts<4.?15:10;float h=mer(b*1.7,n);vec3 no=normalize(vec3((mer(b*1.7+vec2(e*1.7,0.),n)-h)*AMP,e*1.35,(mer(b*1.7+vec2(0.,e*1.7),n)-h)*AMP));no.y=-no.y;
+    float ts=(.02-ro.y)/rd.y;if(ts<60.){vec3 p=ro+rd*max(ts,0.);float e=max(.012,ts*.006);vec2 b=p.xz;int n=ts<4.?@15:10@:@10:7@;float h=mer(b*1.7,n);vec3 no=normalize(vec3((mer(b*1.7+vec2(e*1.7,0.),n)-h)*AMP,e*1.35,(mer(b*1.7+vec2(0.,e*1.7),n)-h)*AMP));no.y=-no.y;
       vec3 rr=refract(rd,normalize(vec3(no.x,no.y,no.z)),1.333);vec3 s;
       float co=dot(rd,no),fen=smoothstep(0.,.42,1.-1.777*(1.-co*co))*.62;vec3 re=milieu(reflect(rd,no),ro.y)*1.05;if(dot(rr,rr)<.01)s=re;else{s=ciel(rr,false)*mix(vec3(.75,.95,1.),vec3(.80,1.05,.92),uJour);float g=max(dot(rr,uSol),0.);s+=mix(vec3(1.2,.5,.2),vec3(2.4,2.3,1.6),uJour)*(pow(g,40.)*2.+pow(g,6.)*.35)*smoothstep(-.06,.03,uSol.y);
         vec3 l=uLampPos-p;s+=vec3(1.,.5,.18)*uLampe*pow(max(dot(rr,normalize(l)),0.),30.)*3.*step(0.,uLampPos.y);s=mix(re,s,fen);}
@@ -190,8 +190,8 @@ vec3 dessous(vec3 ro,vec3 rd){
         s=s*(li+lampe(p,n)*mix(vec3(.95,.86,.98),vec3(.85,1.,1.25),uJour)*1.35);c=mix(m,s,exp(-a*k*.8));t=a;}}}
   if(uBoite.w>0.){float tm=touche(ro,rd,46,q);if(tm>0.&&tm<t){c=mix(m,lettre(ro,rd,tm,q,true),exp(-tm*k*.50));t=tm;}}
   // rais de lumière : on compte la lumière que laissent passer les vagues
-  float g=0.,pr=jourSous(ro.y);if(pr>.03){vec3 sl=normalize(vec3(uSol.x*.8,max(uSol.y,.5)+.5,uSol.z*.35));float tm=min(t,15.),dt=tm/16.,a=dt*(.82+.18*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))));
-    for(int i=0;i<16;i++){vec3 p=ro+rd*a;vec2 x=(p-sl*(p.y/sl.y)).xz;float w=bruit(x*.085+vec2(uT*.0035,uT*.002)).g*bruit(x*.031-uT*.002).r;g+=w*w*exp(-a*.13)*exp(min(p.y,0.)*.22);a+=dt;}
+  float g=0.,pr=jourSous(ro.y);if(pr>.03){vec3 sl=normalize(vec3(uSol.x*.8,max(uSol.y,.5)+.5,uSol.z*.35));float tm=min(t,15.),dt=tm/@16.:9.@,a=dt*(.82+.18*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))));
+    for(int i=0;i<@16:9@;i++){vec3 p=ro+rd*a;vec2 x=(p-sl*(p.y/sl.y)).xz;float w=bruit(x*.085+vec2(uT*.0035,uT*.002)).g*bruit(x*.031-uT*.002).r;g+=w*w*exp(-a*.13)*exp(min(p.y,0.)*.22);a+=dt;}
     g*=dt;c+=mix(vec3(.05,.13,.16),vec3(.52,.95,.62),uJour)*g*1.0*(.35+.65*smoothstep(-.5,.5,rd.y));}
   vec3 l;float tl;if(uLampe>.001){if(dessLampe(ro,rd,t,l,tl)){c=mix(m,l,exp(-tl*k*.35));t=tl;}
     float g2=lueur(ro,rd,uLampPos,t);c+=vec3(1.,.42,.12)*uLampe*(uLampPos.y>0.?g2*.008:g2*.010+min(g2*g2*.0021,1.2));}
@@ -320,13 +320,13 @@ function surface(){
   gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,ft,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
 function haut(el){var y=0;while(el){y+=el.offsetTop;el=el.offsetParent}return y}
 function mesurer(){
-  W=cv.clientWidth;H=cv.clientHeight;portrait=W<H*.86;D=Math.min(devicePixelRatio||1,fige?2:portrait?2:1.5);cv.width=Math.round(W*D);cv.height=Math.round(H*D);
+  W=cv.clientWidth;H=cv.clientHeight;portrait=W<H*.86;D=Math.min(devicePixelRatio||1,fige?2:1.5);cv.width=Math.round(W*D);cv.height=Math.round(H*D);
   tan=(portrait?.27:.83)*H/W;var ou=document.querySelector('.ouverture'),l=ou.querySelector('.ligne-eau');
   L0=haut(l);bande=W*(portrait?.085:.034);var ndc=function(y){return 1-2*y/H};dec0=ndc(L0-bande);
   quai=document.querySelector('.quai');if(quai){Lq=H*(portrait?.77:.64);decQ=ndc(Lq-bande*1.25)}
   cles=[];[].forEach.call(document.querySelectorAll('[data-prof]'),function(e){if(!e.offsetParent&&getComputedStyle(e).position!=='fixed')return;cles.push([haut(e)+e.offsetHeight/2-H/2,+e.dataset.prof])});
   cles.unshift([L0+H*.12,0]);if(quai)cles.push([haut(quai),-.6]);cles.sort(function(a,b){return a[0]-b[0]});
-  var nb=portrait?.62:1;echMax=fige?(logiciel?.62:1):D>1?(portrait?1:1):.9;ech=Math.min(ech||1,echMax);if(!fige&&!mesurer.fait)ech=Math.min(echMax,Math.sqrt((portrait?210000:620000)/(W*H)));mesurer.fait=true;surface();
+  var nb=portrait?.62:1;echMax=fige?(logiciel?.62:1):D>1?1:.9;ech=Math.min(ech||1,echMax);if(!fige&&!mesurer.fait)ech=Math.min(echMax,Math.sqrt((portrait?120000:620000)/(W*H)));mesurer.fait=true;surface();
   plans.forEach(function(p){placer(p)});
 }
 /* photos détourées et grands mots, posés dans l'eau à la place exacte des éléments de la page */
@@ -423,8 +423,24 @@ function dessiner(dt){
   if(quai){var pl=quai.querySelector('.hors-eau');if(pl){var hq=haut(quai),r=vDefil>hq-H*.3?Math.max(0,etat.L-6-Math.max(0,hq-vDefil)+Math.max(0,vDefil-hq-quai.offsetHeight+H)):0;pl.style.clipPath='inset(-10vh -100vw '+(r<=0?'100%':Math.max(-40,H-r)+'px')+' -100vw)'}}
 }
 /* ------------------------------------------------------------------ la boucle, une seule */
-var lent=[],nImg=0;
-function image(ms){tid=0;if(!vu||document.hidden)return;var dt=avant?Math.min(.05,(ms-avant)/1000):0,brut=avant?ms-avant:16;avant=ms;
+/* Téléphone : la netteté suit l'appareil. Si baisser ne change rien (économie d'énergie, 30 images par seconde), on n'insiste pas. */
+function rythme(min) {
+  var t = [], q = 1, avant = 0, qa = 1, sans = 0, pause = 4, haut = 0, somme = 0; var r = { q: 1, trop: false };
+  r.mesure = function(ms) {
+    if (ms > 900 || pause-- > 0) return false; pause = 0; t.push(ms); somme += ms; if (t.length < 12 && (somme < 900 || t.length < 4)) return false; somme = 0; var m = t.sort(function(a, b) { return a - b })[t.length >> 1]; t = [];
+    if (m <= 20.5) { avant = sans = haut = 0; return false; }
+    if (avant && m > avant * .9) { if (++sans > 1) { pause = 600; avant = sans = 0; if (m > 29 && m < 36) { r.q = q = qa; return true; } return false; } } else { sans = 0; qa = q; }
+    var n = Math.max(min, m > 110 ? 0 : q * Math.max(.62, Math.min(.88, Math.sqrt(15 / m)))); if (n === q) { if (m > 75 && ++haut > 1) r.trop = true; avant = 0; return false; }
+    avant = m; q = r.q = n; pause = 3; return true;
+  };
+  return r;
+}
+var lent=[],nImg=0,ryt=rythme(.45),ech0=0,geste=0,saute=false;
+['scroll','touchstart','touchmove','pointerdown'].forEach(function(e){addEventListener(e,function(){geste=performance.now()},{passive:true})});
+function image(ms){tid=0;if(!vu||document.hidden)return;
+  // téléphone : 60 images par seconde au plus, 30 quand personne ne touche l'écran
+  if(portrait&&!fige&&avant&&!anim){var ec=ms-avant,cal=ms-geste>1500&&vDefil===scrollY;if(ec<(cal?26:10)){saute=saute||cal;demander();return}}
+  var dt=avant?Math.min(.05,(ms-avant)/1000):0,brut=avant?ms-avant:16;avant=ms;
   defil=scrollY;
   if(fige)vDefil=defil;else vDefil+=(defil-vDefil)*(1-Math.pow(.00001,dt));if(Math.abs(defil-vDefil)<.3)vDefil=defil;
   if(anim)avancer(ms);
@@ -433,7 +449,8 @@ function image(ms){tid=0;if(!vu||document.hidden)return;var dt=avant?Math.min(.0
   dessiner(fige?0:dt);
   if(!prem){prem=true;R.classList.add('gl-ok')}
   if(!fige){ // la finesse suit l'appareil
-    if(++nImg>8&&!anim){lent.push(brut);if(lent.length>=24){lent.sort(function(a,b){return a-b});var md=lent[12];lent=[];
+    if(portrait){if(++nImg>8&&!anim&&!saute){ech0=ech0||ech;if(ryt.mesure(brut)){ech=ech0*ryt.q;surface()}if(ryt.trop){fige=true;ech=.4;surface()}}saute=false}
+    else if(++nImg>8&&!anim){lent.push(brut);if(lent.length>=24){lent.sort(function(a,b){return a-b});var md=lent[12];lent=[];
       if(md>150||(ech<=.31&&md>70)){fige=true;ech=.4;surface()}else if(md>21&&ech>.3){ech=Math.max(.3,ech*(md>34?.72:.86));surface()}else if(md<17.6&&ech<echMax&&nImg>200&&!image.plein){ech=Math.min(echMax,ech*1.1);surface();image.essai=(image.essai||0)+1;if(image.essai>5)image.plein=true}}}
     demander()}
   else if(anim||vDefil!==scrollY)demander();
@@ -455,7 +472,9 @@ window.Mer={
 
 /* ------------------------------------------------------------------ mise à l'eau */
 var bInst,vide;
-pF=prog(PLEIN,FOND);pE=prog(PLEIN,ECRAN);pP=prog(V_POISSON,F_POISSON);pG=prog(V_GRAIN,F_GRAIN);pL=prog(V_PLAN,F_PLAN);
+// téléphone : moins de vaguelettes et moins de pas, l'écran est trop petit pour les voir
+var tel=Math.min(innerWidth,innerHeight)<700&&innerWidth<innerHeight;
+pF=prog(PLEIN,FOND.replace(/@([\d.]+):([\d.]+)@/g,tel?'$2':'$1'));pE=prog(PLEIN,ECRAN);pP=prog(V_POISSON,F_POISSON);pG=prog(V_GRAIN,F_GRAIN);pL=prog(V_PLAN,F_PLAN);
 function partir(){
   if(![pF,pE,pP,pG,pL].every(pret)){R.classList.add('sans-gl');return}
   vide=gl.createVertexArray();fb=gl.createFramebuffer();bruitT=bruitTex();
