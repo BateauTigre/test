@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les plateaux de fromages, Fromagerie Talon (démonstration)</title>
+<meta name="description" content="Dites combien vous êtes, on compose le plateau avec le bon poids et le prix. Site de démonstration, entreprise fictive.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#A5D3F7">
+<meta property="og:type" content="website"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Les plateaux de fromages, Fromagerie Talon (démonstration)"><meta property="og:description" content="Dites combien vous êtes, on compose le plateau avec le bon poids et le prix.">
+<meta property="og:url" content="https://bateautigre.github.io/test/fromagerie/plateaux.html"><meta property="og:image" content="https://bateautigre.github.io/test/fromagerie/img/partage.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/sansita-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/red-hat-text-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body class="">
+<a class="evite" href="plateaux.html#contenu">Aller au contenu</a>
+<header class="tete">
+<a class="logo" href="index.html" aria-label="Fromagerie Talon, accueil"><svg viewBox="0 0 270 78" aria-hidden="true"><ellipse cx="135" cy="39" rx="132" ry="37" fill="#D3222E"/><ellipse cx="135" cy="39" rx="124" ry="30" fill="none" stroke="#FFD447" stroke-width="3"/><path d="M34 47L64 26 70 47Z" fill="#FFD447"/><path d="M34 47H70V54H34Z" fill="#fff"/><circle cx="56" cy="42" r="3" fill="#D3222E"/><text x="86" y="56" font-family="Sansita" font-weight="900" font-size="50" fill="#fff">Talon</text></svg></a>
+<nav class="nav" aria-label="Pages"><a href="index.html">À la coupe</a><a href="plateaux.html" aria-current=page>Les plateaux</a><a href="cave.html">La cave</a></nav>
+<p class="demo">Site de démonstration, entreprise fictive, réalisé par Obtura Studio</p>
+</header>
+<main id="contenu" tabindex="-1">
+<section class="plateau"><h1>Vous êtes combien à table ?</h1>
+<div class="planche"><svg viewBox="0 0 680 560" id="planche" role="img" aria-label="Le plateau composé"><ellipse cx="340" cy="296" rx="334" ry="252" fill="#C98A4B"/><ellipse cx="340" cy="278" rx="334" ry="252" fill="#E9B277"/><path d="M40 210Q340 160 640 210M12 300Q340 258 668 300M60 400Q340 366 620 400" stroke="#D79C5F" stroke-width="5" fill="none"/><g id="parts-dessin"></g></svg></div>
+<div class="compose"><div class="gens"><output id="nb" for="gens">8</output><label for="gens">personnes<input type="range" id="gens" min="2" max="30" value="8"></label></div>
+<fieldset class="moment"><legend class="vh">Moment du repas</legend><label><input type="radio" name="mo" value="80" checked><span>Après le plat</span></label><label><input type="radio" name="mo" value="120"><span>À l’apéro</span></label><label><input type="radio" name="mo" value="230"><span>En repas complet</span></label></fieldset>
+<ul class="parts" id="parts"></ul><p class="bilan"><span id="poids-total"></span><output id="prix-total"></output></p><a class="btn" href="tel:+33261914093">Réserver par téléphone</a><p style="margin-top:.9rem">Commandez deux jours avant, une semaine avant Noël. La planche est prêtée, vous la rapportez lavée.</p></div></section>
+<section class="conseils"><div><h2>Sortez-le plus tôt</h2><p>Une heure hors du frigo, encore dans son papier. Un fromage froid n’a presque pas de goût.</p></div><div><h2>Commencez par le chèvre</h2><p>On va du plus doux au plus fort. Le bleu passe en dernier, sinon on ne sent plus les autres.</p></div><div><h2>Gardez le papier</h2><p>Remballez les restes dedans, dans le bac à légumes. Pas de film plastique, il étouffe la croûte.</p></div></section>
+<script type="application/json" id="data">[{"n": "Comté 18 mois", "f": "Vache, pâte dure", "p": 29, "c": "#D9962F", "i": "#FFDF80", "s": "bloc"}, {"n": "Brie de Meaux", "f": "Vache, pâte molle", "p": 24, "c": "#FFF8EC", "i": "#FFE08A", "s": "part"}, {"n": "Selles-sur-Cher", "f": "Chèvre cendré", "p": 36, "c": "#8C9096", "i": "#fff", "s": "rond"}, {"n": "Fourme d’Ambert", "f": "Vache, bleu doux", "p": 21, "c": "#CFCBC0", "i": "#FBF3D6", "s": "bleu"}, {"n": "Ossau-Iraty", "f": "Brebis, pâte pressée", "p": 31, "c": "#C77B3B", "i": "#FFF0BE", "s": "part"}, {"n": "Saint-Nectaire", "f": "Vache, pâte pressée", "p": 26, "c": "#A08C76", "i": "#FFE9A6", "s": "part"}, {"n": "Langres", "f": "Vache, croûte lavée", "p": 30, "c": "#F2963F", "i": "#FFF0C2", "s": "rond"}]</script>
+</main>
+<footer class="pied">
+<div class="pied-haut"><p class="gros">Place du Petit-Lait, quartier Saint-Félix, Nantes</p><p>Mardi au vendredi, 9 h à 13 h et 15 h 30 à 19 h 30<br>Samedi, 8 h 30 à 19 h 30<br>Dimanche, 9 h à 12 h 30</p><p><a href="tel:+33261914093">02 61 91 40 93</a><br><a href="mailto:bonjour@talon-fromages.example">bonjour@talon-fromages.example</a></p></div>
+<div class="bas"><p>Site de démonstration, entreprise fictive, réalisé par Obtura Studio. La fromagerie, l’adresse, les prix et les horaires sont inventés. Les fromages, eux, existent.</p>
+<p class="legal"><a href="mentions-legales.html">Mentions légales</a> <a href="confidentialite.html">Confidentialité</a> <a href="mailto:contact@obturastudio.fr">Écrire à Obtura Studio</a></p></div>
+</footer>
+<script src="js/plateau.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+Fromagerie Talon, site de démonstration d’une entreprise fictive, fait par Obtura Studio.
+
+Dessins, logo et code : Obtura Studio. Aucune photo, aucune bibliothèque extérieure.
+Polices : Sansita (titres), Red Hat Text (texte). Licence SIL Open Font License 1.1 (voir fonts/LICENCE-*).
