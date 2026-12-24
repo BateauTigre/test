@@ -1,0 +1,21 @@
+GROS BAC, club d'escalade fictif, site de démonstration d'Obtura Studio
+
+PHOTOS (2)
+img/grimpeur-dos.webp : grimpeur de dos sur un mur orange. Auteur : cegoh, via Freerange Stock (freerangestock.com). Licence CC0. Recadrée et compressée.
+img/mur-volumes.webp : mur gris à volumes, un grimpeur suspendu. Auteur : Burst, via Freerange Stock (freerangestock.com). Licence CC0. Recadrée et compressée.
+
+IMAGES FAITES POUR CE SITE (Obtura Studio)
+Prises, lettres GROS BAC, volumes (img/bac-*, bidoigt-*, goutte-*, pince-*, plat-*, reglette-*, lettre-*, volume-*) : relief calculé puis éclairé par un script, aucune image extérieure. Les lettres partent du dessin de la police Bagel Fat One.
+Grimpeuse (img/grimpeuse.webp, img/grimpeuse-chute.webp et dessin animé de l'accueil), matériel et schéma de la corde : dessinés en code.
+img/partage.jpg : capture de l'accueil du site.
+img/favicon.svg : dessin maison.
+
+POLICES
+Bagel Fat One (JAMO) : SIL Open Font License 1.1, texte complet dans fonts/.
+Lexend (The Lexend Project Authors) : SIL Open Font License 1.1, texte complet dans fonts/.
+
+BIBLIOTHÈQUES
+Aucune.
+
+DONNÉES
+Vacances scolaires 2026-2027, académie de Nantes, zone B : ministère de l'Éducation nationale, data.education.gouv.fr.
