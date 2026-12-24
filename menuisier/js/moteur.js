@@ -215,7 +215,7 @@ export async function creer(canvas, { petit = innerWidth < 760, console: avecCon
   const bruit = new T.DataTexture(br, nb, nb, T.RGBAFormat, T.HalfFloatType); bruit.wrapS = bruit.wrapT = T.RepeatWrapping; bruit.magFilter = bruit.minFilter = T.LinearFilter; bruit.needsUpdate = true;
 
   const cam = new T.PerspectiveCamera(35, 1, .012, 26), camO = new T.PerspectiveCamera(62, 1, 1.2, 9.5), camH = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-  const TO = 2048, rtO = new T.WebGLRenderTarget(TO, TO), rtH = new T.WebGLRenderTarget(512, 512, { type: T.HalfFloatType });
+  const TO = petit ? 1024 : 2048, rtO = new T.WebGLRenderTarget(TO, TO), rtH = new T.WebGLRenderTarget(512, 512, { type: T.HalfFloatType });
   rtO.depthTexture = new T.DepthTexture(TO, TO, T.UnsignedIntType); rtO.depthTexture.minFilter = rtO.depthTexture.magFilter = T.NearestFilter;
   camO.position.copy(POS); camO.lookAt(VISE); camO.updateMatrixWorld(); camO.updateProjectionMatrix();
   const axe = VISE.clone().sub(POS).normalize();
@@ -224,7 +224,7 @@ export async function creer(canvas, { petit = innerWidth < 760, console: avecCon
   const U = {
     uBruit: { value: bruit }, uPos: { value: POS }, uAxe: { value: axe }, uCone: { value: .925 }, uSoir: { value: 1 }, uOmbre: { value: rtO.depthTexture }, uDessus: { value: rtH.texture },
     uVOmbre: { value: new T.Matrix4().multiplyMatrices(camO.projectionMatrix, camO.matrixWorldInverse) }, uPlan: { value: new T.Vector2(camO.near, camO.far) }, uTanO: { value: Math.tan(camO.fov * Math.PI / 360) },
-    uCadreH: { value: new T.Vector4(0, 0, 2.6, 3) }, uTaps: { value: petit ? 10 : 18 }, uOeil: { value: cam.position }, uB: { value: uB }, uFront: { value: new T.Vector4(1, 0, 0, -99) }, uTour: { value: new T.Matrix4() }, uAmb: { value: .62 }, uRelief: { value: 1.1 }, uCoupe: { value: new T.Vector4(0, 1, 0, 99) }
+    uCadreH: { value: new T.Vector4(0, 0, 2.6, 3) }, uTaps: { value: petit ? 7 : 18 }, uOeil: { value: cam.position }, uB: { value: uB }, uFront: { value: new T.Vector4(1, 0, 0, -99) }, uTour: { value: new T.Matrix4() }, uAmb: { value: .62 }, uRelief: { value: 1.1 }, uCoupe: { value: new T.Vector4(0, 1, 0, 99) }
   };
   const S = new T.Scene(), proj = v => v.replaceAll('PROJ', 'projectionMatrix*viewMatrix');
   const matiere = (v, f, u = {}) => { const m = new T.ShaderMaterial({ vertexShader: proj(v), fragmentShader: f, uniforms: { ...U, ...u } }); m.extensions = {}; return m; };
@@ -285,7 +285,7 @@ export async function creer(canvas, { petit = innerWidth < 760, console: avecCon
   const plein = new T.Mesh(new T.PlaneGeometry(2, 2)); plein.frustumCulled = false; const SP = new T.Scene(); SP.add(plein); const camP = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const mP = (f, u) => new T.ShaderMaterial({ vertexShader: PLEIN, fragmentShader: f, uniforms: u, depthTest: false, depthWrite: false, blending: T.NoBlending });
   let rt, rh1, rh2, W = 0, H = 0, dpr = 1;
-  const uF = { ...U, uImg: { value: null }, uProf: { value: null }, uHalo: { value: null }, uTaille: { value: new T.Vector2() }, uPl: { value: new T.Vector2(cam.near, cam.far) }, uInv: { value: new T.Matrix4() }, uMise: uPt.uMise, uT: uPt.uT, uDof: { value: petit ? 16 : 30 }, uBrume: { value: 1 }, uNoir: { value: 1 }, uGrain: { value: .04 }, uExpo: { value: 2.0 }, uVoile: { value: new T.Vector4(0, .001, -1, 0) } };
+  const uF = { ...U, uImg: { value: null }, uProf: { value: null }, uHalo: { value: null }, uTaille: { value: new T.Vector2() }, uPl: { value: new T.Vector2(cam.near, cam.far) }, uInv: { value: new T.Matrix4() }, uMise: uPt.uMise, uT: uPt.uT, uDof: { value: petit ? 9 : 30 }, uBrume: { value: 1 }, uNoir: { value: 1 }, uGrain: { value: .04 }, uExpo: { value: 2.0 }, uVoile: { value: new T.Vector4(0, .001, -1, 0) } };
   const mF = mP(F_FINAL, uF), uHa = { uImg: { value: null }, uPas: { value: new T.Vector2() }, uSeuil: { value: 0 } }, mH = mP(F_HALO, uHa);
   const passe = (m, cible) => { plein.material = m; R.setRenderTarget(cible); R.render(SP, camP); };
 
@@ -294,7 +294,7 @@ export async function creer(canvas, { petit = innerWidth < 760, console: avecCon
     montrer({ console: c = true, planches: p = true, lettres: l = true }) { if (consoleM) consoleM.visible = c; planchesM.visible = p; if (lettresM) lettresM.visible = l; },
     taille(w, h, d) { const nw = Math.max(2, Math.round(w * d)), nh = Math.max(2, Math.round(h * d)); if (nw === W && nh === H) return; W = nw; H = nh; dpr = d; R.setPixelRatio(1); R.setSize(W, H, false);
       rt?.dispose(); rt?.depthTexture?.dispose(); rh1?.dispose(); rh2?.dispose();
-      rt = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, samples: 4 }); rt.depthTexture = new T.DepthTexture(W, H, T.UnsignedIntType); rt.depthTexture.minFilter = rt.depthTexture.magFilter = T.NearestFilter;
+      rt = new T.WebGLRenderTarget(W, H, { type: T.HalfFloatType, samples: petit ? 2 : 4 }); rt.depthTexture = new T.DepthTexture(W, H, T.UnsignedIntType); rt.depthTexture.minFilter = rt.depthTexture.magFilter = T.NearestFilter;
       const o = { type: T.HalfFloatType, depthBuffer: false }; rh1 = new T.WebGLRenderTarget(W >> 2, H >> 2, o); rh2 = new T.WebGLRenderTarget(W >> 2, H >> 2, o); uF.uTaille.value.set(W, H); uPt.uH.value = H; },
     // pose : oeil et cible en mm, champ vertical en degrés, décalage du sujet dans l'image (-.5 à .5), point (mm), ouverture
     pose(p) { cam.aspect = W / H; cam.fov = p.champ; cam.position.set(...p.oeil).multiplyScalar(.001); cam.up.set(p.roule || 0, 1, 0); cam.lookAt(p.cible[0] * .001, p.cible[1] * .001, p.cible[2] * .001);

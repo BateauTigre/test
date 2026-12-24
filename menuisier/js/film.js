@@ -135,7 +135,19 @@ export const tracer = (o, A, B, a, b, texte) => {
   if (o.x !== texte) o.t.textContent = o.x = texte; o.t.setAttribute('transform', `translate(${(a[0] + b[0]) / 2 + Math.sin(k) * e} ${(a[1] + b[1]) / 2 - Math.cos(k) * e}) rotate(${an})`);
 };
 // résolution qui suit la machine ; rend faux si même au plus bas l'image ne suit pas
-export const cadence = (petit, fige) => { let q = 1, m = 16, n = 0; return { get q() { return q; }, mesurer(dt) { if (fige || dt > .8) return true; m += (dt * 1000 - m) * .12; if (++n < 14) return true; if (m > 27 && q > .5) { q = Math.max(.5, q * .8); n = 0; m = 18; } else if (m > 150) return false; else if (m < 11 && q < 1 && n > 240) { q = Math.min(1, q * 1.12); n = 0; } return true; }, dpr(w, h) { return Math.min(devicePixelRatio || 1, petit ? 1.5 : 2, Math.sqrt((petit ? 9e5 : 2.1e6) / (w * h))) * q; } }; };
+/* Téléphone : la netteté suit l'appareil. Si baisser ne change rien (économie d'énergie, 30 images par seconde), on n'insiste pas. */
+function rythme(min) {
+  let t = [], q = 1, avant = 0, qa = 1, sans = 0, pause = 4, haut = 0, somme = 0; const r = { q: 1, trop: false };
+  r.mesure = ms => {
+    if (ms > 900 || pause-- > 0) return false; pause = 0; t.push(ms); somme += ms; if (t.length < 12 && (somme < 900 || t.length < 4)) return false; somme = 0; const m = t.sort((a, b) => a - b)[t.length >> 1]; t = [];
+    if (m <= 20.5) { avant = sans = haut = 0; return false; }
+    if (avant && m > avant * .9) { if (++sans > 1) { pause = 600; avant = sans = 0; if (m > 29 && m < 36) { r.q = q = qa; return true; } return false; } } else { sans = 0; qa = q; }
+    const n = Math.max(min, m > 110 ? 0 : q * Math.max(.62, Math.min(.88, Math.sqrt(15 / m)))); if (n === q) { if (m > 75 && ++haut > 1) r.trop = true; avant = 0; return false; }
+    avant = m; q = r.q = n; pause = 3; return true;
+  };
+  return r;
+}
+export const cadence = (petit, fige) => { if (petit) { const r = rythme(.5); return { get q() { return r.q; }, mesurer(dt) { if (!fige) r.mesure(dt * 1000); return !r.trop; }, dpr(w, h) { return Math.min(devicePixelRatio || 1, 1.15, Math.sqrt(4.2e5 / (w * h))) * r.q; } }; } let q = 1, m = 16, n = 0; return { get q() { return q; }, mesurer(dt) { if (fige || dt > .8) return true; m += (dt * 1000 - m) * .12; if (++n < 14) return true; if (m > 27 && q > .5) { q = Math.max(.5, q * .8); n = 0; m = 18; } else if (m > 150) return false; else if (m < 11 && q < 1 && n > 240) { q = Math.min(1, q * 1.12); n = 0; } return true; }, dpr(w, h) { return Math.min(devicePixelRatio || 1, 2, Math.sqrt(2.1e6 / (w * h))) * q; } }; };
 
 export async function demarrer({ scene, canvas, svg, etapes, surPret, surPlan }) {
   const petit = innerWidth < 760, fige = location.hash === '#mesure';
@@ -152,7 +164,7 @@ export async function demarrer({ scene, canvas, svg, etapes, surPret, surPlan })
     const u = est[0]; for (const c of cotes) { const f = borne(1 - Math.abs(u - c.e) * 5, 0, 1); if (f < .02) { if (c.on) { c.G.style.display = 'none'; c.on = 0; } continue; } if (!c.on) { c.G.style.display = ''; c.on = 1; } c.G.style.opacity = f;
       const T = [[0, 0], [0, 0], [.17, .262], [.36, .56], [.62, .9]][c.e], d = c.i < 0 ? [0, 0, 0] : piece(c.i, mix(...T, Math.min(1, est[1])), 0, [0, 0, 0]).d, P = v => A.projeter(v[0] + d[0], v[1] + d[1], v[2] + d[2], W, H), s = (p, v) => p.map((x, j) => x + v[j]); tracer(c, P(c.a), P(c.b), P(s(c.a, c.v)), P(s(c.b, c.v)), c.txt); } };
   const image = now => {
-    boucle = 0; if (!vu || document.hidden) return; const brut = (now - prec) / 1000; prec = now; const dt = borne(brut, .001, .06);
+    boucle = 0; if (!vu || document.hidden) return; if (petit && now - prec < 10) return demander(); const brut = (now - prec) / 1000; prec = now; const dt = borne(brut, .001, .06);
     but = ou(); if (!est || Math.abs(but[0] - est[0]) > 4) { est = but.slice(); }
     const k = 1 - Math.exp(-dt * 7.5), ks = 1 - Math.exp(-dt * 3.5); est[0] += (but[0] - est[0]) * k; est[1] += (but[1] - est[1]) * k; if (Math.abs(but[0] - est[0]) < 3e-4) est[0] = but[0]; se[0] += (sou[0] - se[0]) * ks; se[1] += (sou[1] - se[1]) * ks;
     const bouge = Math.abs(but[0] - est[0]) + Math.abs(but[1] - est[1]) > .0015 || Math.hypot(sou[0] - se[0], sou[1] - se[1]) > .01;
