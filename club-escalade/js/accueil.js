@@ -85,15 +85,15 @@ async function demarre() {
     A.rendu.uE.expo.value = .92 * mix(.55, 1, lisse(0, .9, t)); if (!arrivee) return;
     L.forEach((m, i) => { const k = t - .12 - i * .085, e = m.scale.x; m.userData.z0 ??= m.position.z; if (k > 0 && !m.userData.la) { m.userData.la = 1; const b = m.geometry.boundingSphere.center; poudre.bouffee(tmp.set(b.x * e, b.y * e, .5).applyQuaternion(m.quaternion).add(m.position).clone(), new T.Vector3(0, 0, 1), PETIT ? 7 : 11, 1.6, .6, 1.7); } const f = k <= 0 ? 0 : Math.exp(-k * 7) * Math.cos(k * 26); m.scale.z = e * (1 - .32 * f); }); A.R.shadowMap.needsUpdate = true; if (t > 1.9) { arrivee = false; }
   }
-  const lances = new Set();
+  const lances = new Set(); let geste = 0, saute = false; for (const e of ['scroll', 'touchstart', 'touchmove']) addEventListener(e, () => { geste = performance.now(); }, { passive: true });
   function presse(m) { lances.add(m); m.userData.tp = 0; }
   function boucle(t) {
-    if (!tourne) return; requestAnimationFrame(boucle); const dt = Math.min(.05, (t - dernier) / 1000 || .016), reel = (t - dernier) / 1000; dernier = t; const s = t / 1000; if (!debut) debut = s;
+    if (!tourne) return; requestAnimationFrame(boucle); if (PETIT && pret && !FORCE) { const cal = t - geste > 1500 && y === scrollY && !lances.size; if (t - dernier < (cal ? 26 : 10)) { saute = saute || cal; return; } } const dt = Math.min(.05, (t - dernier) / 1000 || .016), reel = (t - dernier) / 1000; dernier = t; const s = t / 1000; if (!debut) debut = s;
     y += (scrollY - y) * (1 - Math.exp(-Math.min(reel || dt, .3) * 9)); if (Math.abs(scrollY - y) > H * 2.5) y = scrollY; if (Math.abs(scrollY - y) < .4) y = scrollY;
     secousse *= Math.exp(-dt * 3); if (!pret) { entree(s - debut); pret = s - debut > 2.2; }
     for (const m of lances) { const k = m.userData.tp += dt; m.scale.z = m.scale.x * (1 - .3 * Math.exp(-k * 7) * Math.cos(k * 26)); A.R.shadowMap.needsUpdate = true; if (k > 1) lances.delete(m); }
     if (rendu.trop && !FORCE) return secours(); if (rendu.lent && pret && y === scrollY && !lances.size && !A.prises.vives.size && poudre.t > poudre.fin && secousse < .01) return;
-    const [o, f] = placer(y, s); voie(dt); textes(dt); A.image(dt, f, o); if (reel < .5) rendu.mesure(reel);
+    const [o, f] = placer(y, s); voie(dt); textes(dt); A.image(dt, f, o); if (reel < .5 && !saute) rendu.mesure(reel); saute = false;
   }
   const marche = () => { const v = visible && !document.hidden && racine.classList.contains('grimpe'); if (v && !tourne) { tourne = true; dernier = performance.now(); requestAnimationFrame(boucle); } else if (!v) tourne = false; };
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; marche(); }).observe(document.getElementById('voie'));

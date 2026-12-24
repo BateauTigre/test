@@ -48,7 +48,7 @@ async function demarre() {
   function place() { // étiquettes vissées sous les grands chiffres : elles suivent la caméra
     const la = y < H; if (!la && vue === false) return; vue = la; poses.forEach((e) => { const a = ancres[+e.dataset.ligne]; ph.set(a.x, a.y - a.ex * .19, .2).project(cam); pp.set(a.x0 + a.ex * .16, a.y - a.ex * .19, .2).project(cam); e.style.transform = `translate(${((pp.x + 1) * W / 2).toFixed(1)}px,${((1 - pp.y) * H / 2 + y - ouv.offsetTop).toFixed(1)}px) rotate(${Math.atan2((pp.y - ph.y) * H, (ph.x - pp.x) * W).toFixed(3)}rad)`; });
   }
-  R.shadowMap.autoUpdate = false; const vise = { x: 0, y: 0, a: 0, b: 0 }, cell = V(99, 99, 99), vs = V(), cible = V(), tmp = V(); let y = scrollY, tourne = false, dernier = 0, debut = 0; let fige = -1; const lances = new Set();
+  R.shadowMap.autoUpdate = false; const vise = { x: 0, y: 0, a: 0, b: 0 }, cell = V(99, 99, 99), vs = V(), cible = V(), tmp = V(); let y = scrollY, tourne = false, dernier = 0, debut = 0; let fige = -1, geste = 0, saute = false; const lances = new Set(); for (const e of ['scroll', 'touchstart', 'touchmove']) addEventListener(e, () => { geste = performance.now(); }, { passive: true });
   function placer(yy, t) {
     const k = 1 - lisse(0, H * .7, yy), yc = -(yy + H / 2) * m; vise.a += (vise.x - vise.a) * .05; vise.b += (vise.y - vise.b) * .05; const bx = vise.a * .3 + Math.sin(t * .31) * .06;
     ph.copy(O.t).addScaledVector(O.d, O.k); ph.x += bx * 1.4; ph.y -= vise.b * .4; pp.copy(O.t); cam.position.set(bx * .15, yc, D).lerp(ph, k); cible.set(bx * .15, yc, 0).lerp(pp, k); cam.up.set(0, 1, 0); cam.lookAt(cible); cam.rotateZ(C.roulis * k); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); return [cam.position.distanceTo(cible), mix(.05, .28, k)];
@@ -59,11 +59,11 @@ async function demarre() {
   }
   const presse = (o) => { lances.add(o); o.userData.tp = 0; };
   function boucle(t) {
-    if (!tourne) return; requestAnimationFrame(boucle); const reel = (t - dernier) / 1000, dt = Math.min(.05, reel || .016), s = t / 1000; dernier = t; if (!debut) debut = s; y = scrollY; const e = s - debut;
+    if (!tourne) return; requestAnimationFrame(boucle); if (PETIT && debut && t / 1000 - debut > 3) { const cal = t - geste > 1500 && y === scrollY && !lances.size; if (t - dernier < (cal ? 26 : 10)) { saute = saute || cal; return; } } const reel = (t - dernier) / 1000, dt = Math.min(.05, reel || .016), s = t / 1000; dernier = t; if (!debut) debut = s; y = scrollY; const e = s - debut;
     rendu.uE.expo.value = .94 * mix(.6, 1, lisse(0, .8, e)); if (e < 2 && y < H * .6) { lettres.forEach((o, i) => { const k = e - .1 - i * .05; if (k > 0 && !o.userData.la) { o.userData.la = 1; o.userData.tp = 0; lances.add(o); const b = o.geometry.boundingSphere.center, q = o.scale.x; poudre.bouffee(tmp.set(b.x * q, b.y * q, .4).add(o.position).clone(), V(0, 0, 1), PETIT ? 5 : 8, 1.4, .45, 1.5); } }); }
     for (const o of lances) { const k = o.userData.tp += dt; o.scale.z = o.scale.x * (1 - .3 * Math.exp(-k * 7) * Math.cos(k * 26)); R.shadowMap.needsUpdate = true; if (k > 1) lances.delete(o); }
     if (rendu.lent && e > 3 && y === fige && !lances.size && !prises.vives.size && poudre.t > poudre.fin) return; fige = y;
-    const [f, o] = placer(y, s); place(); image(dt, f, o, s); if (reel < .5) rendu.mesure(reel);
+    const [f, o] = placer(y, s); place(); image(dt, f, o, s); if (reel < .5 && !saute) rendu.mesure(reel); saute = false;
   }
   const marche = () => { const v = !document.hidden; if (v && !tourne) { tourne = true; dernier = performance.now(); requestAnimationFrame(boucle); } else if (!v) tourne = false; };
   document.addEventListener('visibilitychange', marche); toile.addEventListener('webglcontextlost', () => { tourne = false; racine.classList.remove('grimpe', 'allumee'); });

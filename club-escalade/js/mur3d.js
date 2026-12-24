@@ -264,16 +264,28 @@ export function reflets(R, teintes = ['#ffffff', '#ffd9a0', '#ff5fa2', '#4a7dff'
 }
 
 /* ---------- rendu : profondeur de champ, halo, étalonnage, grain ---------- */
+/* Téléphone : la netteté suit l'appareil. Si baisser ne change rien (économie d'énergie, 30 images par seconde), on n'insiste pas. */
+function rythme(min) {
+  let t = [], q = 1, avant = 0, qa = 1, sans = 0, pause = 4, haut = 0, somme = 0; const r = { q: 1, trop: false };
+  r.mesure = ms => {
+    if (ms > 900 || pause-- > 0) return false; pause = 0; t.push(ms); somme += ms; if (t.length < 12 && (somme < 900 || t.length < 4)) return false; somme = 0; const m = t.sort((a, b) => a - b)[t.length >> 1]; t = [];
+    if (m <= 20.5) { avant = sans = haut = 0; return false; }
+    if (avant && m > avant * .9) { if (++sans > 1) { pause = 600; avant = sans = 0; if (m > 29 && m < 36) { r.q = q = qa; return true; } return false; } } else { sans = 0; qa = q; }
+    const n = Math.max(min, m > 110 ? 0 : q * Math.max(.62, Math.min(.88, Math.sqrt(15 / m)))); if (n === q) { if (m > 75 && ++haut > 1) r.trop = true; avant = 0; return false; }
+    avant = m; q = r.q = n; pause = 3; return true;
+  };
+  return r;
+}
 export class Rendu {
   constructor(toile, o = {}) {
     const R = this.R = new T.WebGLRenderer({ canvas: toile, antialias: false, powerPreference: 'high-performance', alpha: false, stencil: false });
     if (!R.capabilities.isWebGL2) throw new Error('webgl2'); R.toneMapping = T.NoToneMapping; R.outputColorSpace = T.LinearSRGBColorSpace; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; R.info.autoReset = true; textures(Math.min(8, R.capabilities.getMaxAnisotropy()));
-    this.q = 1; this.max = o.dpr || (PETIT ? 1.6 : 1.5); this.temps = []; this.toile = toile;
-    const H = { type: T.HalfFloatType, depthBuffer: false }; this.A = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4 }); this.A.depthTexture = new T.DepthTexture(4, 4); this.B = new T.WebGLRenderTarget(4, 4, H); this.C = new T.WebGLRenderTarget(4, 4, H); this.D = new T.WebGLRenderTarget(4, 4, H);
+    this.q = 1; this.max = o.dpr || (PETIT ? 1.15 : 1.5); this.temps = []; this.toile = toile;
+    const H = { type: T.HalfFloatType, depthBuffer: false }; this.A = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: PETIT ? 2 : 4 }); this.A.depthTexture = new T.DepthTexture(4, 4); this.B = new T.WebGLRenderTarget(4, 4, H); this.C = new T.WebGLRenderTarget(4, 4, H); this.D = new T.WebGLRenderTarget(4, 4, H);
     const V = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', M = (u, f) => new T.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: u, vertexShader: V, fragmentShader: f });
     const u = this.u = { foc: { value: 8 }, ouv: { value: .5 }, near: { value: .1 }, far: { value: 100 }, px: { value: new T.Vector2() }, s: { value: this.A.texture }, z: { value: this.A.depthTexture } };
     const CO = 'uniform sampler2D s,z;uniform float foc,ouv,near,far;uniform vec2 px;varying vec2 v;float prof(vec2 q){float d=texture2D(z,q).r;return near*far/(far-d*(far-near));}float coc(vec2 q){float d=prof(q);return clamp(ouv*abs(d-foc)/max(d,.2)*(d<foc?1.5:1.),0.,1.);}';
-    this.mFlou = M(u, CO + 'void main(){float c0=coc(v);vec3 a=texture2D(s,v).rgb;float w=1.;float R=max(c0,.12)*px.y*0.+max(c0,.1)*.016;for(int i=1;i<20;i++){float f=float(i),r=sqrt(f/20.)*R,t=f*2.39996;vec2 q=v+vec2(cos(t)*px.x,sin(t))*r;float c=coc(q);float k=smoothstep(r*.45,r*.95+1e-4,c*.016)+.04;vec3 e=texture2D(s,q).rgb;e=min(e,vec3(6.));a+=e*k;w+=k;}gl_FragColor=vec4(a/w,1.);}');
+    this.mFlou = M(u, CO + `void main(){float c0=coc(v);vec3 a=texture2D(s,v).rgb;float w=1.;float R=max(c0,.12)*px.y*0.+max(c0,.1)*.016;for(int i=1;i<${PETIT ? 11 : 20};i++){float f=float(i),r=sqrt(f/${PETIT ? 11 : 20}.)*R,t=f*2.39996;vec2 q=v+vec2(cos(t)*px.x,sin(t))*r;float c=coc(q);float k=smoothstep(r*.45,r*.95+1e-4,c*.016)+.04;vec3 e=texture2D(s,q).rgb;e=min(e,vec3(6.));a+=e*k;w+=k;}gl_FragColor=vec4(a/w,1.);}`);
     this.mClair = M({ s: { value: this.B.texture } }, 'uniform sampler2D s;varying vec2 v;void main(){vec2 p=1./vec2(textureSize(s,0));vec3 c=vec3(0.);for(int i=0;i<4;i++){c+=texture2D(s,v+p*vec2(float(i%2)*2.-1.,float(i/2)*2.-1.)).rgb*.25;}float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(min(c,vec3(8.))*smoothstep(.85,2.,l),1.);}');
     this.uF = { s: { value: null }, d: { value: new T.Vector2() } }; this.mGauss = M(this.uF, 'uniform sampler2D s;uniform vec2 d;varying vec2 v;void main(){vec3 c=texture2D(s,v).rgb*.16;for(int i=1;i<8;i++){float f=float(i),w=.16*exp(-f*f/18.);c+=(texture2D(s,v+d*f*1.6).rgb+texture2D(s,v-d*f*1.6).rgb)*w;}gl_FragColor=vec4(c*.88,1.);}');
     this.uE = { ...u, fl: { value: this.B.texture }, ha: { value: this.C.texture }, t: { value: 0 }, expo: { value: 1 }, vig: { value: .32 }, voile: { value: 0 }, ch: { value: 1 } };
@@ -296,6 +308,7 @@ export class Rendu {
   }
   // La définition baisse si l'appareil peine, remonte prudemment.
   mesure(dt) {
+    if (PETIT) { const r = this.ryt ||= rythme(.5); if (r.mesure(dt * 1000)) { this.q = r.q; this.taille(this.w, this.h); } this.trop = r.trop; this.lent = r.q <= .5; return; }
     this.temps.push(dt); this.somme = (this.somme || 0) + dt; if (this.temps.length < 40 && !(this.somme > 1.5 && this.temps.length > 7)) return; const l = this.temps.sort((a, b) => a - b)[this.temps.length * .6 | 0]; this.temps = []; this.somme = 0;
     if (this.q <= .52 && l > .05) this.lent = true; if (this.q <= .52 && l > .13) this.trop = true; const q = this.q; if (l > .026) this.q = Math.max(.5, q * (l > .06 ? .6 : .82)); else if (l < .012 && q < 1 && !this.bas) { this.q = Math.min(1, q * 1.12); } if (this.q < q) this.essais = (this.essais || 0) + 1; if (this.essais > 2 || this.q <= .5) this.bas = true; if (this.q !== q) this.taille(this.w, this.h);
   }
