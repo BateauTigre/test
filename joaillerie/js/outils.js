@@ -17,15 +17,27 @@ export function ferie(d) {
 export const plages = d => { const j = d.getUTCDay(); return ferie(d) || j === 0 || j === 1 ? [] : j === 6 ? [[600, 1020]] : [[600, 750], [840, 1110]]; };
 export const hm = m => `${Math.floor(m / 60)}\u00a0h${m % 60 ? '\u00a0' + String(m % 60).padStart(2, '0') : ''}`;
 
-export async function charger3d(canvas, opts) {
-  const t = document.createElement('canvas').getContext('webgl2'); if (!t) return null; t.getExtension('WEBGL_lose_context')?.loseContext();
-  try { const m = await import('./bague.js'); await Promise.allSettled([document.fonts.load('40px Federo'), document.fonts.load('500 40px Commissioner')]); return new m.Bague(canvas, { mobile, dpr: mobile ? 1.75 : 2, ...opts }); }
-  catch (e) { return null; }
+/* la scène, partagée par toutes les pages. Rend null si l'appareil ne sait pas : les images fixes restent en place */
+export async function scene(canvas, etat, o = {}) {
+  const abandon = () => { document.documentElement.classList.remove('film', 'vif'); document.documentElement.classList.add('sans3d'); };
+  try {
+    const [m] = await Promise.all([import('./film.js'), Promise.allSettled([document.fonts.load('40px Federo'), document.fonts.load('500 40px Commissioner')])]);
+    const f = await m.Film.creer(canvas, { mobile, dpr: mobile ? 1.25 : 1.5, ...o }, etat); let vu = true; const maj = () => vu && !document.hidden && !o.fixe ? f.demarrer() : f.arreter();
+    f.lancer = () => { f.fixer(); f.rendre(); requestAnimationFrame(() => document.documentElement.classList.add('vif'));
+      new IntersectionObserver(e => { vu = e[0].isIntersecting; maj(); }).observe(canvas); document.addEventListener('visibilitychange', maj); new ResizeObserver(() => { f.sale = true; o.fixe ? f.rendre() : f.reveil(); }).observe(canvas); maj(); };
+    canvas.addEventListener('webglcontextlost', () => { f.arreter(); abandon(); }); window.__orpin = f; return f;
+  } catch (e) { abandon(); return null; }
 }
-/* en pause hors écran et onglet caché */
-export function surveiller(b, el) {
-  let vu = true; const maj = () => vu && !document.hidden ? b.demarrer() : b.arreter();
-  new IntersectionObserver(e => { vu = e[0].isIntersecting; maj(); }).observe(el); document.addEventListener('visibilitychange', maj);
-  new ResizeObserver(() => { b.sale = true; b.reveil(); }).observe(el);
-  b.c.addEventListener('webglcontextlost', () => { b.arreter(); el.classList.remove('vif'); document.documentElement.classList.remove('vif-ok'); document.getElementById('config')?.classList.add('sans3d'); });
+/* la lampe : elle suit la souris, le doigt (même pendant qu'on fait défiler) ou l'inclinaison. x et y vont de -1 à 1 */
+export function lampe(bt) {
+  const L = { x: 0, y: 0, t: 0, pris: false }, pose = (x, y) => { L.x = Math.max(-1, Math.min(1, x)); L.y = Math.max(-1, Math.min(1, y)); L.t = performance.now(); L.pris = true; };
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') pose(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); }, { passive: true });
+  const doigt = e => { const t = e.touches[0]; if (t) pose(t.clientX / innerWidth * 2 - 1, 1 - t.clientY / innerHeight * 2); }; addEventListener('touchstart', doigt, { passive: true }); addEventListener('touchmove', doigt, { passive: true });
+  L.poser = pose; const D = window.DeviceOrientationEvent;
+  if (bt && D && matchMedia('(pointer:coarse)').matches && isSecureContext && !calme) {
+    let ref = null, recu = false; const dit = document.getElementById('dit-lampe'), refus = () => { bt.hidden = true; if (dit) dit.textContent = 'Glissez le doigt sur l\'image : la lampe suit.'; };
+    const ori = e => { if (e.beta == null || e.gamma == null) return; recu = true; ref = ref || { b: e.beta, g: e.gamma }; const q = screen.orientation?.angle || 0, g = e.gamma - ref.g, h = e.beta - ref.b, [x, y] = q === 90 ? [h, -g] : q === 270 ? [-h, g] : [g, h]; pose(x / 22, y / 26); };
+    bt.hidden = false; bt.addEventListener('click', async () => { try { if (D.requestPermission && await D.requestPermission() !== 'granted') throw 0; addEventListener('deviceorientation', ori); bt.textContent = 'Penchez doucement le téléphone'; setTimeout(() => { if (!recu) refus(); }, 1500); } catch (e) { refus(); } });
+  }
+  return L;
 }

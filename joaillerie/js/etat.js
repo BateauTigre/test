@@ -34,7 +34,7 @@ export function normaliser(q) {
   if (e.serti === 'etoile' && !etoilePossible(e)) e.serti = 'griffes';
   return e;
 }
-export const lire = () => normaliser(Object.fromEntries(new URLSearchParams(location.search)));
+export const lire = (s = location.search) => normaliser(Object.fromEntries(new URLSearchParams(s)));
 export function ecrire(e) {
   const p = new URLSearchParams();
   p.set('anneau', e.anneau); p.set('metal', e.metal); p.set('pierre', e.pierre);

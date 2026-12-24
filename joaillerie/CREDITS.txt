@@ -1,6 +1,6 @@
 ORPIN, site de démonstration réalisé par Obtura Studio
 
-PHOTOS (page « L'atelier » et page « Rendez-vous »)
+PHOTOS (page « L'atelier »)
 Toutes viennent de Burst, la banque d'images de Shopify.
 Licence « Burst Some Rights Reserved » : usage commercial gratuit, attribution
 non obligatoire, revente des photos telles quelles interdite.
@@ -12,15 +12,11 @@ img/feu.webp, img/feu-s.webp
 img/lime.webp, img/lime-s.webp
   Sarah Pflug, « jeweler files ring »
   https://www.shopify.com/stock-photos/photos/jeweler-files-ring
-img/etabli.webp, img/etabli-s.webp
-  Matthew Henry, « jeweler working at workbench »
-  https://www.shopify.com/stock-photos/photos/jeweler-working-at-workbench
 
 IMAGES FAITES POUR CE SITE (Obtura Studio)
-Bagues, pierres, étapes de fabrication, vues de secours : images de synthèse
-sorties du moteur 3D du site (js/bague.js et js/geometrie.js).
-Logo, favicon, fissure et plantes : dessins SVG.
-Granit (granit.webp) : texture générée. Image de partage (partage.jpg) : montage.
+Bagues, pierres, granit, plantes, reflets, images fixes et image de partage :
+images de synthèse sorties du moteur 3D du site (js/film.js, js/decor.js,
+js/geometrie.js). Logo et favicon : dessins SVG.
 
 POLICES (hébergées sur le site, dossier fonts/)
 Federo, Cyreal. SIL Open Font License 1.1 (fonts/LICENCE-*.txt)

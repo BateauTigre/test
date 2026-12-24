@@ -1,17 +1,22 @@
 import { lire, ecrire, resume, prix, euros, semaines, NOMS } from './etat.js';
-import { nantes, plages, plus, hm, charger3d } from './outils.js';
+import { nantes, plages, plus, hm, scene, lampe, calme } from './outils.js';
 
 const $ = i => document.getElementById(i), form = $('rdv'), avec = new URLSearchParams(location.search).has('anneau'), e = avec ? lire() : null;
 const dl = r => r.map(([a, b]) => { const t = document.createElement('dt'), d = document.createElement('dd'); t.textContent = a; d.textContent = b; return [t, d]; }).flat();
 
+/* la bague dessinée, ou une monture qui attend sa pierre, dans la même lumière que le reste du site */
+const vue = (boite, b0) => { const toile = boite.querySelector('canvas'), img = boite.querySelector('img'); document.documentElement.dataset.pierre = b0.vide ? 'aucune' : b0.pierre;
+  scene(toile, b0, { fixe: calme, garder: calme }).then(b => {
+    if (!b) { toile.hidden = true; img.hidden = false; return; } if (!b0.vide) img.hidden = true; b.vide = !!b0.vide; b.placer();
+    const L = lampe(null), k = b0.vide, h = e?.pierre === 'aucune' ? 2 * b.ro + 5 : 2 * b.ro + 9, a = toile.clientWidth / toile.clientHeight, d = k ? Math.max(24, 15 / (.56 * a)) : Math.max(h / .56, (2 * b.ro + 6) / (.56 * a));
+    b.viser(k ? { ox: 5, oy: 20 + d * .45, oz: d * .85, cx: 0, cy: 18, cz: 0, fov: .55, foc: d - 2, ap: 6, lac: -.3, cone: .17, ty: 14, nom: 0 } : { ox: 0, oy: h * .5 + d * .12, oz: d, cx: 0, cy: h * .5 - 1.6, cz: 0, fov: .55, foc: d - 1, ap: 5, lac: -.5, cone: .17, ty: 10, nom: 0 });
+    b.avant = (dt, t) => { b.v.lx = -.35 + (L.pris ? L.x * .8 : Math.sin(t / 2000) * .5); b.v.ly = .55 + L.y * .4; b.eco = performance.now() - L.t > 3000; }; b.lancer();
+  }); };
 if (e) {
   $('vide').hidden = true; $('recap').hidden = false; $('r-dl').append(...dl(resume(e))); $('r-tot').textContent = euros(prix(e).total); $('r-del').textContent = `Prix indicatif TTC. ${semaines(e)} semaines de fabrication.`; $('r-mod').href = 'creer.html?' + ecrire(e);
   if (e.pierre === 'aucune' && e.anneau !== 'fil') $('motif').selectedIndex = 1;
-  charger3d($('recap').querySelector('canvas'), { garder: true }).then(b => {
-    if (!b) { $('recap').querySelector('canvas').hidden = true; const i = $('r-img'); i.hidden = false; i.src = `img/a-${e.anneau}-${e.metal}.webp`; i.alt = `Anneau ${NOMS.anneau[e.anneau]} en ${NOMS.metal[e.metal]}`; return; }
-    b.definir(e); b.viser({ ele: .45, lac: -.5, zoom: .98 }); b.eclairer(-.3, .6); b.fixer(); const r = () => { b.dimension(); b.rendre(); }; r(); new ResizeObserver(r).observe(b.c);
-  });
-}
+  $('r-img').src = `img/a-${e.anneau}-${e.metal}.webp`; $('r-img').alt = `Anneau ${NOMS.anneau[e.anneau]} en ${NOMS.metal[e.metal]}`; vue($('recap').querySelector('.im'), e);
+} else vue($('vide').querySelector('.im'), { anneau: 'demijonc', metal: 'jaune', pierre: 'saphir', forme: 'rond', mm: 6.5, serti: 'griffes', taille: 53, gravure: '', cote: 'dedans', ecriture: 'orpin', vide: true });
 
 /* les douze prochains jours ouverts ; un rendez-vous dure 45 minutes */
 const n = nantes(), creneaux = d => plages(d).flatMap(([a, z]) => { const o = []; for (let m = a; m + 45 <= z; m += 45) o.push(m); return o; }).filter(m => +d !== +n.jour || m > n.min + 60);

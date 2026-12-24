@@ -1,20 +1,23 @@
 <!doctype html>
-<html lang="fr">
+<html lang="fr" data-pierre="aucune">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>L'atelier | Orpin, bagues à Nantes</title>
 <meta name="description" content="Comment une bague est fabriquée chez Orpin : la maquette, la soudure, le sertissage et la gravure. Comment choisir sa pierre et son or, faire une mise à taille et quels délais prévoir.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#dadddb">
+<meta name="theme-color" content="#0b120e">
+<meta name="color-scheme" content="dark">
+<script>if(!matchMedia("(prefers-reduced-motion:reduce)").matches&&window.WebGL2RenderingContext)document.documentElement.classList.add("film")</script>
 <meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta property="og:site_name" content="Orpin">
 <meta property="og:title" content="L'atelier | Orpin, bagues à Nantes">
 <meta property="og:description" content="Comment une bague est fabriquée chez Orpin : la maquette, la soudure, le sertissage et la gravure. Comment choisir sa pierre et son or, faire une mise à taille et quels délais prévoir.">
 <meta property="og:url" content="https://bateautigre.github.io/test/joaillerie/l-atelier.html">
-<meta property="og:image" content="https://bateautigre.github.io/test/joaillerie/img/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Bague Orpin en or rose et tourmaline, posée sur du granit clair">
+<meta property="og:image" content="https://bateautigre.github.io/test/joaillerie/img/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Le nom Orpin lu à travers les facettes d'une tourmaline rose">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/federo.woff2" as="font" type="font/woff2" crossorigin>
+<style>@view-transition{navigation:auto}</style>
 <link rel="stylesheet" href="css/orpin.css">
 </head>
 <body>
@@ -25,15 +28,15 @@
 <nav class="nav" aria-label="Pages du site"><a href="creer.html">Créer sa bague</a><a href="les-pieces.html">Les pièces</a><a href="l-atelier.html" aria-current="page">L'atelier</a><a href="rendez-vous.html">Rendez-vous</a></nav>
 </header>
 <main id="contenu">
+<div class="feu"><img src="img/feu.webp" srcset="img/feu-s.webp 760w, img/feu.webp 1500w" sizes="(orientation:portrait) 150vh, 100vw" width="1500" height="1000" alt="Chalumeau de bijoutier dont la flamme lèche un anneau de métal tenu par une pince" fetchpriority="high" decoding="async"><h1>L'atelier</h1></div>
 <div class="page">
-<h1>L'atelier</h1>
-<div class="feu"><img src="img/feu.webp" srcset="img/feu-s.webp 760w, img/feu.webp 1500w" sizes="100vw" width="1500" height="1000" alt="Chalumeau de bijoutier dont la flamme lèche un anneau de métal tenu par une pince" fetchpriority="high" decoding="async"></div>
 <div class="deux"><h2 class="grand2">Un anneau, c'est un bout de fil qu'on ferme au feu</h2>
 <div class="lead"><p>On coupe un fil d'or à la longueur du doigt, on le cintre, on soude les deux bouts. La soudure ne se voit plus ensuite, mais tout part de là.</p><p>Le reste se fait à la lime, au burin et à la brosse. Nous sommes trois : une personne dessine et vous reçoit, une autre fabrique, la troisième sertit et grave.</p></div></div>
 
-<section class="etats"><h2 class="grand2">La même bague, quatre fois</h2>
-<ol role="list"><li><img src="img/e1.webp" width="680" height="714" alt="Anneau en or jaune sans pierre" loading="lazy" decoding="async"><h3>L'anneau</h3><p>Soudé, mis au rond sur le triboulet, limé, puis poli une première fois. Une semaine, avec l'essai de la maquette.</p></li><li><img src="img/e2.webp" width="680" height="714" alt="Le même anneau avec quatre griffes vides" loading="lazy" decoding="async"><h3>La monture</h3><p>Quatre griffes et un petit panier soudés sur l'anneau. On vérifie que la pierre entre juste, sans forcer.</p></li><li><img src="img/e3.webp" width="680" height="714" alt="Le même anneau, un saphir rond tenu par les griffes" loading="lazy" decoding="async"><h3>La pierre</h3><p>On taille une encoche dans chaque griffe, on pose la pierre, on rabat le métal. C'est l'heure la plus silencieuse de la semaine.</p></li><li><img src="img/e4.webp" width="680" height="714" alt="L'intérieur de l'anneau gravé « Nantes, 3 mai »" loading="lazy" decoding="async"><h3>Les mots</h3><p>La gravure vient après le polissage, sinon la brosse l'effacerait. Au burin, une lettre prend environ cinq minutes.</p></li></ol></section>
-
+</div>
+<section class="etats"><div class="colle"><canvas id="toile" class="toile-colle" aria-hidden="true"></canvas></div><h2 class="vh">La même bague, quatre fois</h2>
+<div class="etape" data-etape><picture class="fixe"><source media="(orientation:portrait)" srcset="img/f-e1-m.webp" width="780" height="1560"><img src="img/f-e1.webp" width="1600" height="1000" alt="Anneau en or jaune sans pierre" loading="lazy"></picture><div class="tient"><h3 class="feux">L'anneau</h3><p>Soudé, mis au rond sur le triboulet, limé, puis poli une première fois. Une semaine, avec l'essai de la maquette.</p></div></div><div class="etape" data-etape><picture class="fixe"><source media="(orientation:portrait)" srcset="img/f-e2-m.webp" width="780" height="1560"><img src="img/f-e2.webp" width="1600" height="1000" alt="Le même anneau avec des griffes vides" loading="lazy"></picture><div class="tient"><h3 class="feux">La monture</h3><p>Les griffes et un petit panier soudés sur l'anneau. On vérifie que la pierre entre juste, sans forcer.</p></div></div><div class="etape" data-etape><picture class="fixe"><source media="(orientation:portrait)" srcset="img/f-e3-m.webp" width="780" height="1560"><img src="img/f-e3.webp" width="1600" height="1000" alt="Le même anneau, un saphir rond tenu par les griffes" loading="lazy"></picture><div class="tient"><h3 class="feux">La pierre</h3><p>On taille une encoche dans chaque griffe, on pose la pierre, on rabat le métal. C'est l'heure la plus silencieuse de la semaine.</p></div></div><div class="etape" data-etape><picture class="fixe"><source media="(orientation:portrait)" srcset="img/f-e4-m.webp" width="780" height="1560"><img src="img/f-e4.webp" width="1600" height="1000" alt="L'intérieur de l'anneau gravé « Nantes, 3 mai »" loading="lazy"></picture><div class="tient"><h3 class="feux">Les mots</h3><p>La gravure vient après le polissage, sinon la brosse l'effacerait. Au burin, une lettre prend environ cinq minutes.</p></div></div></section>
+<div class="page">
 <section class="choix"><h2 class="grand2">Quelle pierre pour tous les jours&nbsp;?</h2>
 <p class="lead">La dureté dit si une pierre se raye. La poussière contient du quartz, dureté 7 : en dessous, une pierre se dépolit avec le temps. Elle ne dit pas si la pierre casse : même un diamant peut s'ébrécher.</p>
 <table class="tb"><caption class="vh">Dureté, traitements et entretien des pierres</caption><thead><tr><th scope="col">Pierre</th><th scope="col">Dureté (Mohs)</th><th scope="col">Ce qu'il faut savoir</th><th scope="col">Entretien</th></tr></thead><tbody>
@@ -65,5 +68,6 @@
 </div>
 <div class="bas"><p>Site de démonstration, entreprise fictive, réalisé par Obtura Studio.</p><a href="mentions-legales.html">Mentions légales</a><a href="confidentialite.html">Confidentialité</a></div>
 </footer>
+<script type="module" src="js/atelier.js"></script>
 </body>
 </html>
