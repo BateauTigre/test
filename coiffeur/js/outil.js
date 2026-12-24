@@ -1,5 +1,8 @@
 import { LONGUEURS, ENVIES, HEURES, parId, proposer, duree, heure, liste, maintenant, plus, cle, ouverture, dit } from './tarifs.js';
-import { Chevelure, TEINTES } from './chevelure.js';
+import { TEINTES } from './teintes.js';
+import { Scene, possible, doux } from './moteur.js';
+import { tete } from './poses.js';
+import { cadreTete } from './decor.js';
 const $ = s => document.querySelector(s), choix = $('#choix'), prise = $('#prise'), outil = $('#outil'), recap = $('#recap');
 outil.hidden = false;
 const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -30,7 +33,7 @@ const colore = () => prop.lignes.some(l => l.famille === 'colorer');
 function dessine() {
   if (!H) return; const i = LONGUEURS.findIndex(l => l.id === c.longueur), fait = f => prop.lignes.some(l => l.famille === f); let lon = LONGUEURS[i].dessin;
   if (fait('couper')) lon = c.taille === 'court' ? .3 : c.taille === 'pointes' ? lon - .03 : i ? LONGUEURS[i - 1].dessin + .02 : .3;
-  H.regle({ longueur: lon, teinte: fait('colorer') ? c.teinte : 'chatain', ondes: fait('coiffer') ? .1 : fait('reparer') ? .7 : 2, volume: fait('coiffer') ? .9 : 0, brillance: fait('reparer') || fait('coiffer') ? 1.45 : .85 });
+  H.regle({ longueur: lon, teinte: fait('colorer') ? c.teinte : 'chatain', ondes: fait('coiffer') ? .1 : fait('reparer') ? .6 : 1.2, volume: fait('coiffer') ? .8 : 0, brillance: fait('reparer') || fait('coiffer') ? 1.9 : 1 });
 }
 
 function jours() {
@@ -84,15 +87,34 @@ prise.addEventListener('submit', e => {
   $('#refaire').onclick = () => { recap.hidden = true; prise.hidden = false; prise.querySelector('#jours input:checked').focus(); };
 });
 
-/* la figure */
+/* la tete : une pose recalculee a chaque choix, et de vraies meches qui tombent quand on raccourcit */
 const fig = $('.r-fig'), calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
-try {
-  H = new Chevelure({ canvas: fig.querySelector('canvas'), brins: innerWidth < 1100 ? 2000 : 4000, guides: 72, teinte: 'chatain', longueur: LONGUEURS.find(l => l.id === c.longueur).dessin, ondes: 2, fin: innerWidth < 1100 ? 1.5 : 1.05 });
-  const mesure = () => { const a = fig.getBoundingClientRect(), b = fig.querySelector('.crane').getBoundingClientRect(), r = b.width / 2; H.cadre(a.width, a.height, b.left - a.left + r, b.top - a.top + r, r); if (calme) { H.net(); H.dessine(); } };
-  if (calme) { choix.addEventListener('change', () => { H.net(); H.dessine(); }); } else H.lance();
-  new ResizeObserver(mesure).observe(fig); mesure();
-  const m = e => { const a = fig.getBoundingClientRect(); H.peigne(e.clientX - a.left, e.clientY - a.top); };
-  if (!calme) { fig.addEventListener('pointermove', m, { passive: true }); for (const n of ['pointerleave', 'pointercancel']) fig.addEventListener(n, () => H.lache()); }
-} catch (e) { H = null; const i = new Image(); i.src = 'img/tete-longue.webp'; i.alt = ''; i.className = 'fixe'; fig.querySelector('.crane').append(i); fig.querySelector('canvas').remove(); }
+const mix = (a, b, k) => a + (b - a) * k;
+class Tete {
+  constructor(c) {
+    const petit = innerWidth < 900; this.S = new Scene({ canvas: c, meches: petit ? 130 : 190, rubans: petit ? 5 : 6, seuls: 4, dprMax: petit ? 1.5 : 1.75, ombre: 1024, teinte: 'chatain' }); this.S.mannequin(); this.c = c; this.k = 1; this.v = { lon: .7, onde: 1.2, vol: 0 }; this.sx = this.mx = 0; this.n = 0;
+    this.mesure(true); this.S.vise('_a', '_a', 0); this.S.mats(); this.S.net(); new ResizeObserver(() => this.mesure()).observe(c);
+  }
+  mesure(neuf) { const w = this.c.clientWidth, h = this.c.clientHeight; if (!neuf && (!w || w === this.w && Math.abs(h - this.h) < 60)) return; this.w = w; this.h = h; this.d = cadreTete(this.S, w, h); this.S.cam = this.d.cam; this.S.lum = { ...this.d.lum }; this.pose('_a'); if (!neuf) { this.S.vise('_a', '_a', 0); if (calme) this.fixe(); } }
+  pose(n) { this.S.pose(n, ...tete({ ...this.d, ...this.v })); }
+  regle({ longueur, teinte, ondes, volume, brillance }) {
+    const S = this.S, av = this.v; this.v = { lon: longueur, onde: ondes, vol: volume }; this.S.lum.reflet = brillance; if (teinte !== S.teinte) S.vers(teinte, 0, this.d.cy + this.d.R); if (av.lon === longueur && av.onde === ondes && av.vol === volume) return calme && this.fixe();
+    S.viser(); S.depart('_d'); this.pose('_a'); const e = S.poses._a.e, NP = S.np; for (let i = 0; i < S.N; i++) { const f = e[i * 3 + 1], o = S.tombe[i]; if (o && (o.rien || o.y < -9)) S.tombe[i] = null; if (!calme && this.pret && f < S.fin[i] - .03) { const j = Math.min(NP - 1, Math.max(1, Math.round(f * (NP - 1)))); S.coupe(i, S.P[(i * NP + j) * 4 + 1]); } else if (S.tombe[i]) S.repousse(i); }
+    this.k = 0; S.vise('_d', '_a', 0); if (calme) this.fixe();
+  }
+  fixe() { const S = this.S; this.k = 1; S.vise('_a', '_a', 0); S.front.r = 99; S.tombe.fill(null); S.net(); S.fige = 1; this.plan(); S.dessine(); }
+  image() { const S = this.S; this.pret = 1; if (this.k < 1) this.k = Math.min(1, this.k + .016); S.vise('_d', '_a', this.k >= 1 ? 1 : doux(0, 1, this.k)); if (this.k >= 1) S.vise('_a', '_a', 0); this.sx += (this.mx - this.sx) * .06; this.plan(); if (performance.now() - (S.pousse.t || 0) > 900) S.pousse.f *= .94; }
+  /* la camera : de pres, ou reculee quand la tete se range en haut a gauche */
+  plan() { const S = this.S, d = this.d, t = this.t || 0, z = 1 + 1.05 * t, x = .56 * d.e.l * z * t, y = mix(.0, d.cy + 1.5 * d.R - d.H * z, t); S.cam = { ...d.cam, oeil: [x + this.sx * 1.5, y + .1 * (1 - t), 8.6 * z], vise: [x, y, 0] }; S.lum.foyer = 8.2 * z; S.lum.bd = 9 * z + 2; S.lum.bf = 14 * z + 2; }
+  touche(e) { const r = this.c.getBoundingClientRect(), g = r.width / this.w, w = this.S.monde((e.clientX - r.left) / g, (e.clientY - r.top) / g, this.d.R), u = this.S.pousse; this.mx = (e.clientX - r.left) / r.width * 2 - 1; Object.assign(u, { x: w[0], y: w[1], f: Math.min(.55, u.f + .08), r: .3, t: performance.now() }); }
+}
+const tt = $('.r-tete');
+if (possible()) try {
+  H = new Tete(fig.querySelector('canvas')); fig.classList.add('vif'); if (!calme) { H.S.lance(() => H.image()); fig.addEventListener('pointermove', e => H.touche(e), { passive: true }); H.S.quandPerdu = () => fig.classList.remove('vif'); }
+  if (window.__essai) window.__S = { S: H.S, image: () => H.image(), H };
+} catch (e) { H = null; console.info(e.message); }
+/* sur telephone, la tete se range en haut quand on descend dans les questions */
+const range = () => { if (innerWidth >= 900) { fig.style.transform = ''; if (H) H.t = 0; return; } const v = Math.max(0, -tt.getBoundingClientRect().top), max = tt.offsetHeight - 180, t = Math.min(1, v / max); if (H) { H.t = t; fig.style.transform = v ? `translateY(${v}px)` : ''; if (calme) { H.plan(); H.S.dessine(); } } else fig.style.transform = v ? `translate(${-t * 26}%,${v}px) scale(${1 - .52 * t})` : ''; tt.classList.toggle('range', t > .5); };
+addEventListener('scroll', range, { passive: true }); addEventListener('resize', range); range();
 maj1();
-if (H && calme) { H.net(); H.dessine(); }
+if (H && calme) H.fixe();

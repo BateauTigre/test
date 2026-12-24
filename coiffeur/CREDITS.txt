@@ -14,8 +14,9 @@ img/barbe-*.webp     « Close Up Of A Beard… », Avelino Calvar Martinez   /ph
 Auteur et licence vérifiés sur la page de chaque photo le 24/12/2026.
 
 IMAGES CRÉÉES POUR LE SITE (Obtura Studio)
-Chevelure de l'accueil et de l'outil (js/chevelure.js), têtes de secours, mèches, nuancier, image de partage : rendus de ce même programme.
-Logo, favicon, ciseaux, peigne et peignoir : dessins SVG.
+Chevelure, ciseaux, chouchous, tête et cape : calculés par le programme du site (js/moteur.js, js/mailles.js).
+img/acte-*.webp, img/tete.webp, img/balai.webp, img/partage.jpg : rendus de ce même programme.
+Logo et favicon : dessins SVG.
 
 POLICES (SIL Open Font License 1.1, textes dans fonts/)
 Shrikhand, Jonny Pinhorn

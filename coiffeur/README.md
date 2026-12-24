@@ -1,6 +1,8 @@
 # Mèche Courte, salon de coiffure (site de démonstration)
 
-**L'idée.** Une cliente de dos, en peignoir rose. On la peigne au doigt ou à la souris, puis le défilement la coupe au carré, et le mot « Courte » avec. La même chevelure sert dans l'outil de rendez-vous : elle raccourcit et change de couleur selon les choix.
+**L'idée.** Les cheveux sont le site. Une chevelure immense cache le nom ; on l'écarte au doigt ou à la souris. Au défilement, de vrais ciseaux la coupent, puis la même chevelure porte les prix par longueur, change de couleur, se tresse, se boucle, se lisse et s'attache en rideau. Sur le rendez-vous, elle est sur la tête d'une cliente de dos et suit chaque choix. D'une page à l'autre, une mèche balaie l'écran.
+
+**Comment c'est fait.** Un moteur 3D écrit pour ce site, sans bibliothèque ni modèle téléchargé : `js/moteur.js` (cheveux, lumière, coupe), `js/poses.js` (coiffures), `js/decor.js` (cadrages et éclairages), `js/mailles.js` (ciseaux, chouchous, tête et cape). Sans carte graphique, sur un appareil trop lent, en mouvement réduit ou sans JavaScript, des images fixes du même moteur prennent la place.
 
 **Polices.** Shrikhand pour les titres courts (une enseigne peinte de coiffeur des années 70), Sofia Sans pour le texte, Sofia Sans Condensed pour les prix, les horaires et les listes. **Couleurs** : rose peignoir, aubergine, cuivre du henné.
 
@@ -17,6 +19,6 @@
 ## Pour un vrai client
 - Prix, durées et horaires : `js/tarifs.js`, puis les mêmes chiffres dans `tarifs.html`, `index.html` et `le-salon.html`.
 - Téléphone, adresse et mail : en-tête et pied de page de chaque page. Retirer les mentions de démonstration et le `noindex`.
-- Photos : celles du salon à la place de celles de `img/`. Remplacer le miroir vide par de vrais avis datés et sourcés.
+- Photos : celles du salon à la place de celles de `img/`. Remplacer la zone vide des avis par de vrais avis datés et sourcés.
 - Envoi du formulaire : `js/outil.js` (fonction « submit »), ou un lien vers le logiciel de réservation du salon. Les créneaux affichés sont inventés.
 - Mentions légales et confidentialité : à refaire au nom du salon (SIREN, médiateur, durée de conservation des données).
