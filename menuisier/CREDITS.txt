@@ -1,0 +1,28 @@
+ATELIER TENON, site de démonstration réalisé par Obtura Studio
+
+IMAGES DE SYNTHÈSE
+Tous les meubles, vues démontées et images de partage : modélisés pour ce site et
+rendus par son propre moteur (js/moteur.js, js/meubles.js). Le bois est calculé, sans
+photo ni texture extérieure. Forme de la console et bandes img/bois-*.webp : Blender.
+
+PHOTOS (recadrées, couleurs refroidies)
+img/photo-rabot-*.webp     « Man crafting wood », Matthew Henry
+                           Burst by Shopify, burst.shopify.com/photos/man-crafting-wood
+                           Creative Commons Zéro (CC0)
+img/photo-crayon-*.webp    « Marking wood to cut », Yurii Romanov
+                           Burst by Shopify, burst.shopify.com/photos/marking-wood-to-cut
+                           Licence Burst (usage commercial gratuit, sans attribution obligatoire)
+img/photo-copeau-*.webp    « Wood shaving », Sarah Pflug
+                           Burst by Shopify, burst.shopify.com/photos/wood-shaving
+                           Licence Burst
+img/photo-varlopes-*.webp  « Wood plan », Isabelle Heeling
+                           Skitterphoto, skitterphoto.com/photos/4619/wood-plan
+                           Creative Commons Zéro (CC0)
+
+POLICES (fichiers et licences dans fonts/)
+Rokkitt, The Rokkitt Project Authors, SIL Open Font License 1.1
+Golos Text, The Golos Text Project Authors, SIL Open Font License 1.1
+
+CODE
+Three.js 0.188, licence MIT (vendor/LICENSE-three.txt), réduit aux classes utilisées
+Dessins cotés, icônes, plan de l'atelier et favicon : dessinés pour ce site
