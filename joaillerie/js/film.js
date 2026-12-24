@@ -308,6 +308,18 @@ void main(){ vec2 u=vQ*.5+.5; float r2=dot(vQ,vQ); vec2 ab=vQ*r2*.0009;
   float g=fract(sin(dot(gl_FragCoord.xy+fract(uTps)*61.,vec2(12.9898,78.233)))*43758.5453)-.5; x+=g*.030*(1.-.6*x); o=vec4(x,1.); }`;
 
 /* ================================================================== moteur */
+/* Téléphone : la netteté suit l'appareil. Si baisser ne change rien (économie d'énergie, 30 images par seconde), on n'insiste pas. */
+function rythme(min) {
+  let t = [], q = 1, avant = 0, qa = 1, sans = 0, pause = 4, haut = 0, somme = 0; const r = { q: 1, trop: false };
+  r.mesure = ms => {
+    if (ms > 900 || pause-- > 0) return false; pause = 0; t.push(ms); somme += ms; if (t.length < 12 && (somme < 900 || t.length < 4)) return false; somme = 0; const m = t.sort((a, b) => a - b)[t.length >> 1]; t = [];
+    if (m <= 20.5) { avant = sans = haut = 0; return false; }
+    if (avant && m > avant * .9) { if (++sans > 1) { pause = 600; avant = sans = 0; if (m > 29 && m < 36) { r.q = q = qa; return true; } return false; } } else { sans = 0; qa = q; }
+    const n = Math.max(min, m > 110 ? 0 : q * Math.max(.62, Math.min(.88, Math.sqrt(15 / m)))); if (n === q) { if (m > 75 && ++haut > 1) r.trop = true; avant = 0; return false; }
+    avant = m; q = r.q = n; pause = 3; return true;
+  };
+  return r;
+}
 export class Film {
   /* prépare tout sans figer la page : les programmes se compilent en parallèle quand le navigateur le permet */
   static async creer(c, o, e) { const f = new Film(c, o); f.definir(e); if (f.G) { f.pierreProg(false); if (o.dedans) f.pierreProg(true); f.causProg(); } await f.attendre(); f.preparer(); f.fixer(); return f; }
@@ -431,7 +443,7 @@ export class Film {
     this.dimension(); if (!this.e || !this.sc) return; const gl = this.gl, e = this.e, v = this.p, W = this.c.width, H = this.c.height, asp = W / H, pi = PIERRES[e.pierre]; this.placer();
     this.oeil = [v.ox, v.oy, v.oz]; const cam = regard(this.oeil, [v.cx, v.cy, v.cz], v.rou, [v.ux, v.uy, v.uz]), f = 1 / Math.tan(v.fov / 2), n = .06, F = 240; this.PV = mul(new Float32Array([f / asp, 0, 0, 0, 0, f, 0, 0, v.dx, v.dy, (F + n) / (n - F), -1, 0, 0, 2 * F * n / (n - F), 0]), cam.m); this.lumiere();
     const oL = versLocal(this.M, this.oeil), oG = this.mP ? [oL[0], oL[1] - this.yG, oL[2]] : oL; let ds = 1e9; if (this.mP) { ds = -1e9; for (const q of this.G.plans) ds = Math.max(ds, V.dot(q, oG) - q[3]); } const ded = this.ded = ds < .012 && !this.vide;
-    this.passeCaus(); if (!ded) this.passeOmbre();
+    this.passeCaus(); if (!ded) { if (this.o.mobile && this.OPVd && (this.tour = !this.tour) && !this.sale) this.OPV = this.OPVd; else { this.passeOmbre(); this.OPVd = this.OPV; this.sale = false; } } // téléphone : les ombres se redessinent une image sur deux
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.ms.f); gl.viewport(0, 0, W, H); gl.clearColor(this.ai[0] * .28, this.ai[1] * .28, this.ai[2] * .28, 200); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND);
     const met = METAUX[e.metal], loc = a => [0, 1, 2].map(i => this.M[i * 4] * a[0] + this.M[i * 4 + 1] * a[1] + this.M[i * 4 + 2] * a[2]);
     const gemme = d => { const { p, u } = this.pierreProg(d); gl.useProgram(p); this.commun(u); const M = mul(this.M, new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, this.yG, 0, 1])); gl.uniformMatrix4fv(u.uM, false, M); if (u.uDec) gl.uniform3f(u.uDec, 0, 0, 0); gl.uniform3fv(u.uOeilL, oG); gl.uniform3fv(u.uF, met); gl.uniform3fv(u.uAbs, this.g.a); gl.uniform4fv(u.uPl, this.plats); gl.uniform1f(u.uIor, this.g.n); gl.uniform1f(u.uDisp, this.g.d); gl.uniform1f(u.uFeu, v.lum); gl.uniform1f(u.uSerti2, e.pierre === 'diamant' ? 0 : .8); gl.uniform1f(u.uSerti, e.serti === 'griffes' ? .75 : 1); gl.uniform1f(u.uEch, Math.min(1.4, 2.6 / this.R));
@@ -461,7 +473,7 @@ export class Film {
   }
   tirage(W, H) {
     const gl = this.gl, v = this.p, ap = v.ap * .001 * H, max = Math.min(H * .022, this.o.mobile ? 18 : 30); let q; const T = (u, k, t) => { gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, t.t); gl.uniform1i(u, k); }, vers = c => { gl.bindFramebuffer(gl.FRAMEBUFFER, c ? c.f : null); gl.viewport(0, 0, c ? c.w : W, c ? c.h : H); };
-    q = this.flouP; gl.useProgram(q.p); vers(this.fl); T(q.u.uT, 0, this.sc); gl.uniform2f(q.u.uPx, 1 / W, 1 / H); gl.uniform1f(q.u.uAp, ap); gl.uniform1f(q.u.uFoc, v.foc); gl.uniform1f(q.u.uMax, max); gl.uniform1i(q.u.uNb, this.o.mobile ? 22 : 44); this.plein(); this.legers(W, H);
+    q = this.flouP; gl.useProgram(q.p); vers(this.fl); T(q.u.uT, 0, this.sc); gl.uniform2f(q.u.uPx, 1 / W, 1 / H); gl.uniform1f(q.u.uAp, ap); gl.uniform1f(q.u.uFoc, v.foc); gl.uniform1f(q.u.uMax, max); gl.uniform1i(q.u.uNb, this.o.mobile ? 12 : 44); this.plein(); this.legers(W, H);
     q = this.basP; gl.useProgram(q.p); this.bl.forEach((b, i) => { const s = i ? this.bl[i - 1] : this.fl; vers(b); T(q.u.uT, 0, s); gl.uniform2f(q.u.uPx, .5 / s.w, .5 / s.h); T(q.u.uP, 1, i ? this.noirT : this.po); gl.uniform1f(q.u.uSeuil, i ? 0 : .85); this.plein(); });
     q = this.hautP; gl.useProgram(q.p); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); for (let i = this.bl.length - 1; i > 0; i--) { vers(this.bl[i - 1]); T(q.u.uT, 0, this.bl[i]); gl.uniform2f(q.u.uPx, 1 / this.bl[i].w, 1 / this.bl[i].h); this.plein(); } gl.disable(gl.BLEND);
     q = this.finP; gl.useProgram(q.p); vers(null); T(q.u.uT, 0, this.sc); T(q.u.uF, 1, this.fl); T(q.u.uB, 2, this.bl[0]); T(q.u.uP, 3, this.po); gl.uniform2f(q.u.uRes, W, H); gl.uniform1f(q.u.uAp, ap); gl.uniform1f(q.u.uFoc, v.foc); gl.uniform1f(q.u.uMax, max); gl.uniform1f(q.u.uTps, this.tps); gl.uniform1f(q.u.uExpo, .95 * v.expo); gl.uniform1f(q.u.uHalo, .085); gl.uniform1f(q.u.uNuit, v.nuit); this.plein(); gl.bindVertexArray(null);
@@ -493,9 +505,11 @@ export class Film {
   }
   pas(t) {
     if (this.eco && (this.pair = !this.pair)) { this.raf = requestAnimationFrame(x => this.pas(x)); return; }
+    if (this.o.mobile && t - this.t0 < 10 && t > this.t0) { this.raf = requestAnimationFrame(x => this.pas(x)); return; }
     this.raf = 0; const br = (t - this.t0) / 1000, dt = Math.min(.05, Math.max(.001, br)); this.t0 = t; this.tps += dt; if (this.avant) this.avant(dt, t); this.avancer(dt); this.rendre();
     // appareil lent : la définition baisse avant la fluidité
-    if (!this.eco && br > .03 && br < .5 && !this.o.garder) { if (++this.lent > 14 && this.o.dpr > .6) { this.o.dpr = Math.max(.6, Math.min(this.o.dpr, window.devicePixelRatio || 1) * .8); this.lent = 0; } } else if (this.lent) this.lent -= .5;
+    if (this.o.mobile) { if (!this.eco && !this.o.garder) { this.ryt ||= rythme(.55); this.d0 ||= Math.min(this.o.dpr, window.devicePixelRatio || 1); if (this.ryt.mesure(br * 1000)) this.o.dpr = this.d0 * this.ryt.q; if (this.ryt.trop && this.quandTrop) return this.quandTrop(); } }
+    else if (!this.eco && br > .03 && br < .5 && !this.o.garder) { if (++this.lent > 14 && this.o.dpr > .6) { this.o.dpr = Math.max(.6, Math.min(this.o.dpr, window.devicePixelRatio || 1) * .8); this.lent = 0; } } else if (this.lent) this.lent -= .5;
     if (!this.raf && this.actif) this.raf = requestAnimationFrame(x => this.pas(x));
   }
 }

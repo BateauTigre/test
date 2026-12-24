@@ -22,10 +22,13 @@ export async function scene(canvas, etat, o = {}) {
   const abandon = () => { document.documentElement.classList.remove('film', 'vif'); document.documentElement.classList.add('sans3d'); };
   try {
     const [m] = await Promise.all([import('./film.js'), Promise.allSettled([document.fonts.load('40px Federo'), document.fonts.load('500 40px Commissioner')])]);
-    const f = await m.Film.creer(canvas, { mobile, dpr: mobile ? 1.25 : 1.5, ...o }, etat); let vu = true; const maj = () => vu && !document.hidden && !o.fixe ? f.demarrer() : f.arreter();
+    const f = await m.Film.creer(canvas, { mobile, dpr: mobile ? 1 : 1.5, ...o }, etat); let vu = true; const maj = () => vu && !document.hidden && !o.fixe ? f.demarrer() : f.arreter();
     f.lancer = () => { f.fixer(); f.rendre(); requestAnimationFrame(() => document.documentElement.classList.add('vif'));
       new IntersectionObserver(e => { vu = e[0].isIntersecting; maj(); }).observe(canvas); document.addEventListener('visibilitychange', maj); new ResizeObserver(() => { f.sale = true; o.fixe ? f.rendre() : f.reveil(); }).observe(canvas); maj(); };
-    canvas.addEventListener('webglcontextlost', () => { f.arreter(); abandon(); }); window.__orpin = f; return f;
+    canvas.addEventListener('webglcontextlost', () => { f.arreter(); abandon(); }); window.__orpin = f;
+    // téléphone vraiment trop juste : les images fixes prennent la place, sans perdre l'endroit lu
+    f.quandTrop = () => { f.arreter(); const m = innerHeight / 2, e = [...document.querySelectorAll('main section, main > div')].findLast(x => { const r = x.getBoundingClientRect(); return r.top <= m && r.bottom > m; }), r = e && e.getBoundingClientRect(), k = r && (m - r.top) / r.height; abandon(); if (r && scrollY > 1) { const n = e.getBoundingClientRect(); if (n.height) scrollTo({ top: scrollY + n.top + k * n.height - m, behavior: 'instant' }); } };
+    return f;
   } catch (e) { abandon(); return null; }
 }
 /* la lampe : elle suit la souris, le doigt (même pendant qu'on fait défiler) ou l'inclinaison. x et y vont de -1 à 1 */
